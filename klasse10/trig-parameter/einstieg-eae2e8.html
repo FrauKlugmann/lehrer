@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Einstieg · Wie lautet die korrekte Funktionsgleichung?</title>
+<style>
+  :root{ --gruen:#2e7d32; --hell:#e8f5e9; --sin:#2E7D32; --pa:#C62828; --pe:#00838F; --pb:#E65100; --pd:#1565C0; }
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; margin:0; overflow:hidden; }
+  body{ font-family:Arial,Helvetica,sans-serif; color:#000; background:#fff; display:flex; flex-direction:column; }
+  header{ background:var(--gruen); color:#fff; padding:.5vh 2vw; display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+  header h1{ font-size:clamp(1.1rem,2.6vh,1.9rem); margin:0; }
+  header .klein{ font-size:clamp(.7rem,1.5vh,1rem); letter-spacing:.06em; opacity:.9; }
+  .knoepfe{ display:flex; gap:.6rem; flex-wrap:wrap; justify-content:flex-end; }
+  button{ font:inherit; font-size:clamp(.9rem,2vh,1.25rem); font-weight:bold; border-radius:.6rem; border:2px solid #fff; background:#fff; color:var(--gruen); padding:.35em 1em; cursor:pointer; }
+  button.zweit{ background:transparent; color:#fff; }
+  button:disabled{ opacity:.4; cursor:default; }
+  #inhalt{ flex:1; min-height:0; display:flex; flex-direction:column; transition:filter .4s; }
+  body.pop #inhalt{ filter:blur(7px); }
+  main{ flex:1; min-height:0; display:grid; grid-template-columns:1fr 31%; gap:1.2vw; padding:1vh 1.5vw 0; }
+  .links{ display:flex; flex-direction:column; min-height:0; }
+  .frage{ font-size:clamp(1.2rem,3.3vh,2.4rem); font-weight:bold; margin:0 0 .4vh; display:flex; justify-content:space-between; align-items:baseline; }
+  .frage small{ font-size:.6em; color:#555; font-weight:normal; }
+  #graph{ flex:1; min-height:0; width:100%; }
+  #graph text{ paint-order:stroke; stroke:#fff; stroke-width:6px; stroke-linejoin:round; }
+  #graph .glow{ filter:drop-shadow(0 0 6px #43a047) drop-shadow(0 0 14px #66bb6a); }
+  .rechts{ display:flex; flex-direction:column; gap:1vh; min-height:0; font-size:clamp(.95rem,2.2vh,1.5rem); }
+  .kasten{ border:2px solid var(--gruen); border-radius:.8rem; overflow:hidden; }
+  .kasten h2{ margin:0; background:var(--hell); font-size:clamp(.85rem,1.9vh,1.2rem); padding:.3em .8em; }
+  .kasten .in{ padding:.5em .8em; }
+  .grundform{ font-size:1.15em; white-space:nowrap; text-align:center; padding:.2em 0 .5em; }
+  .pa{ color:var(--pa); font-weight:bold; } .pe{ color:var(--pe); font-weight:bold; } .pb{ color:var(--pb); font-weight:bold; } .pd{ color:var(--pd); font-weight:bold; }
+  .felder{ display:grid; grid-template-columns:auto 1fr auto 1fr; gap:.4em .5em; align-items:center; }
+  .felder label{ font-size:1.15em; text-align:right; }
+  .felder input{ font:inherit; font-size:1.1em; width:100%; min-width:5.5em; padding:.2em .4em; border:2px solid #9e9e9e; border-radius:.4rem; text-align:center; }
+  .felder input:focus{ outline:none; border-color:var(--gruen); background:#f1f8e9; }
+  .klein2{ font-size:.85em!important; color:#333; }
+  .frei{ display:flex; align-items:center; gap:.4em; font-size:1.25em; font-weight:bold; }
+  .frei input{ flex:1; font:inherit; font-weight:normal; padding:.25em .4em; border:2px solid #9e9e9e; border-radius:.4rem; min-width:0; }
+  .frei input:focus{ outline:none; border-color:var(--gruen); background:#f1f8e9; }
+  .tasten{ display:flex; flex-wrap:wrap; gap:.3em; margin-top:.5em; }
+  .tasten button{ border-color:#9e9e9e; color:#000; font-size:clamp(.85rem,1.9vh,1.15rem); padding:.2em .6em; min-width:2.4em; }
+  .hinweis{ font-size:.7em; color:#555; margin:.4em 0 0; }
+  .reihe{ display:flex; gap:.5em; flex-wrap:wrap; margin-top:.6em; }
+  .reihe button{ border-color:var(--gruen); font-size:clamp(.8rem,1.8vh,1.1rem); padding:.3em .7em; }
+  .reihe button.voll{ background:var(--gruen); color:#fff; }
+  #rueck{ min-height:3.2em; padding:.5em .8em; border-radius:.6rem; font-weight:bold; display:flex; flex-direction:column; gap:.2em; justify-content:center; }
+  #rueck.ok{ background:#e8f5e9; border:2px solid #43a047; color:#1b5e20; }
+  #rueck.nein{ background:#fff8e1; border:2px solid #f9a825; color:#6d4c00; }
+  #rueck .gl{ font-weight:normal; color:#000; }
+  #loesung{ min-height:2.4em; font-size:1.15em; text-align:center; padding:.3em; visibility:hidden; color:var(--sin); font-weight:bold; }
+  #loesung.da{ visibility:visible; }
+  .legende{ font-size:.75em; display:flex; flex-direction:column; gap:.25em; }
+  .legende span{ display:inline-block; width:2.4em; height:0; vertical-align:middle; margin-right:.5em; }
+  .bruch{ display:inline-flex; flex-direction:column; align-items:center; line-height:1.05; vertical-align:middle; font-size:.9em; }
+  .bruch span:first-child{ border-bottom:2px solid currentColor; padding:0 .15em; }
+  .bruch span:last-child{ padding:0 .15em; }
+  .unten{ padding:.8vh 1.5vw; display:grid; grid-template-columns:repeat(4,1fr); gap:1vw; }
+  .karte{ border:2px solid var(--gruen); border-radius:.8rem; overflow:hidden; min-height:4.6em; background:#fff; cursor:pointer; }
+  .karte h2{ margin:0; background:var(--hell); font-size:clamp(.85rem,1.9vh,1.2rem); padding:.3em .8em; display:flex; justify-content:space-between; }
+  .karte h2 small{ font-weight:normal; color:#555; }
+  .karte p{ margin:0; padding:.4em .8em; font-size:clamp(.8rem,1.8vh,1.15rem); visibility:hidden; }
+  .karte.da p{ visibility:visible; }
+  footer{ text-align:right; font-size:.75rem; color:#333; padding:.2vh 1.5vw .6vh; }
+  #schleier{ position:fixed; inset:0; background:rgba(255,255,255,.55); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); display:none; align-items:center; justify-content:center; z-index:50; cursor:pointer; }
+  #schleier.an{ display:flex; }
+  #popup{ width:min(82vw,1300px); border:5px solid var(--gruen); border-radius:1.4rem; background:#fff; box-shadow:0 1.5vh 6vh rgba(0,0,0,.35); overflow:hidden; transform:translateY(110vh); transition:transform .6s cubic-bezier(.2,.9,.3,1.1); }
+  #schleier.oben #popup{ transform:none; }
+  #popup h2{ margin:0; background:var(--gruen); color:#fff; font-size:clamp(1.4rem,4vh,2.6rem); padding:.35em .8em; }
+  #popup p{ margin:0; padding:.7em .9em .9em; font-size:clamp(1.5rem,5vh,3.4rem); line-height:1.3; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="klein">EMIL-PETRI-SCHULE ARNSTADT · MATHEMATIK KLASSE 10</div>
+    <h1>Wie lautet die korrekte Funktionsgleichung?</h1>
+  </div>
+  <div class="knoepfe">
+    <button class="zweit" id="vorn">Von vorn</button>
+    <button class="zweit" id="zurueck">◀ Zurück</button>
+    <button class="zweit" id="nochmal">↺ Nochmal ansehen</button>
+    <button id="weiter">Nächstes Beispiel ▶</button>
+  </div>
+</header>
+
+<div id="inhalt">
+<main>
+  <div class="links">
+    <p class="frage"><span></span><small id="nr">Beispiel 1 von 10</small></p>
+    <svg id="graph" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet"></svg>
+  </div>
+  <div class="rechts">
+    <div class="kasten">
+      <h2>Eure Vermutung</h2>
+      <div class="in">
+        <div class="grundform klein2">Grundform: f(x) = <span class="pa">a</span> · sin(<span class="pb">b</span> · (x + <span class="pd">d</span>)) + <span class="pe">e</span></div>
+        <div class="frei"><span>f(x) =</span><input id="ff" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+        <div class="tasten">
+          <button data-t="sin(">sin</button><button data-t="cos(">cos</button><button data-t="x">x</button><button data-t="π">π</button>
+          <button data-t="·">·</button><button data-t="(">(</button><button data-t=")">)</button><button data-t="+">+</button><button data-t="−">−</button><button data-t="/">/</button><button data-z="1">⌫</button>
+        </div>
+        <p class="hinweis">z. B. &nbsp;sin(x + π/2) &nbsp;oder&nbsp; 2 · sin x &nbsp;oder&nbsp; sin(2x) − 1<br>Die Stern-Taste ergibt den Malpunkt.</p>
+        <div class="reihe">
+          <button class="voll" id="zeichnen">Vermutung zeichnen</button>
+          <button id="loeschen">Zurücksetzen</button>
+        </div>
+      </div>
+    </div>
+    <div id="rueck"></div>
+    <div class="kasten">
+      <h2>Auflösung</h2>
+      <div class="in">
+        <div id="loesung"></div>
+        <div class="reihe"><button id="zeigen">Gleichung zeigen</button></div>
+      </div>
+    </div>
+    <div class="legende">
+      <div><span style="border-top:4px solid #9e9e9e"></span>Grundfunktion f(x) = sin x</div>
+      <div><span style="border-top:5px solid var(--sin)"></span>gesuchte Funktion</div>
+      <div><span style="border-top:4px dashed #000"></span>eure Vermutung</div>
+    </div>
+  </div>
+</main>
+
+<div class="unten">
+  <div class="karte" id="k1" data-n="1" data-t="Parameter e"><h2><span>Parameter <span class="pe">e</span></span> <small>antippen</small></h2><p>Der Parameter <span class="pe">e</span> verschiebt den Graphen in y‑Richtung. Die Mittellinie ist y = <span class="pe">e</span>.</p></div>
+  <div class="karte" id="k2" data-n="2" data-t="Parameter d"><h2><span>Parameter <span class="pd">d</span></span> <small>antippen</small></h2><p>Der Parameter <span class="pd">d</span> verschiebt den Graphen in x‑Richtung: <b>Plus heißt links</b>, Minus heißt rechts.</p></div>
+  <div class="karte" id="k3" data-n="3" data-t="Parameter a"><h2><span>Parameter <span class="pa">a</span></span> <small>antippen</small></h2><p>Der Parameter <span class="pa">a</span> streckt oder staucht den Graphen in y‑Richtung. Bei <span class="pa">a</span> = −1 wird er an der x‑Achse gespiegelt.</p></div>
+  <div class="karte" id="k4" data-n="4" data-t="Parameter b"><h2><span>Parameter <span class="pb">b</span></span> <small>antippen</small></h2><p>Der Parameter <span class="pb">b</span> staucht oder streckt den Graphen in x‑Richtung. Dadurch ändert sich die Periode.</p></div>
+</div>
+<footer>Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</footer>
+</div>
+
+<div id="schleier"><div id="popup"><h2></h2><p></p></div></div>
+
+<script>
+const P=Math.PI;
+const BSP=[
+  {a:1,b:1,d:0,e:2},{a:1,b:1,d:0,e:-1},{a:1,b:1,d:0,e:3},
+  {a:1,b:1,d:P/2,e:0},{a:1,b:1,d:-P/2,e:0},{a:1,b:1,d:-P,e:0},
+  {a:2,b:1,d:0,e:0},{a:0.5,b:1,d:0,e:0},{a:-1,b:1,d:0,e:0},
+  {a:1,b:2,d:0,e:0}
+];
+const GRUND={a:1,b:1,d:0,e:0};
+const XMIN=-6.75, XMAX=6.9, YMIN=-2.75, YMAX=4.6, W=1000, H=560;
+const sx=x=>(x-XMIN)/(XMAX-XMIN)*W, sy=y=>H-(y-YMIN)/(YMAX-YMIN)*H;
+const f=(p,x)=>p.a*Math.sin(p.b*(x+p.d))+p.e;
+
+let nr=0, verm=null, glow=false, verlauf=[], anim=null, aktP={...GRUND}, kOffen=[];
+
+// ---------- Zahlen und Gleichungen schreiben ----------
+const komma=z=>String(Math.round(z*1000)/1000).replace('.',',').replace('-','−');
+function bruchHTML(z,n){ return `<span class="bruch"><span>${z}</span><span>${n}</span></span>`; }
+function piHTML(v){ // v = d als Zahl, liefert z. B. π/2, 3π/4, π
+  const r=Math.abs(v)/P;
+  for(let n=1;n<=12;n++){ const z=Math.round(r*n); if(z>0&&Math.abs(r-z/n)<1e-6){
+      const zz=(z===1?'':z)+'π'; return n===1? zz : bruchHTML(zz,n); } }
+  return komma(Math.abs(v));
+}
+function zahlHTML(v){ // für a, b, e: Brüche wie 1/3 mit Bruchstrich
+  const a=Math.abs(v);
+  if(Math.abs(a*1000-Math.round(a*1000))>1e-6)
+    for(let n=2;n<=12;n++){ const z=Math.round(a*n); if(Math.abs(a-z/n)<1e-9) return bruchHTML(z,n); }
+  return komma(a);
+}
+function gleichung(p){
+  let arg;
+  const dT = p.d===0? '' : (p.d>0? ' + ':' − ')+piHTML(p.d);
+  const bT = komma(p.b)==='1'? '' : zahlHTML(p.b)+' · ';
+  if(!bT && !dT) arg=null;
+  else if(bT && dT) arg=`${bT}(x${dT})`;
+  else if(bT) arg=`${bT}x`;
+  else arg=`x${dT}`;
+  const fn = arg? `sin(${arg})` : 'sin x';
+  let aT = Math.abs(p.a-1)<1e-9? '' : Math.abs(p.a+1)<1e-9? '−' : (p.a<0?'−':'')+zahlHTML(p.a)+' · ';
+  const eT = Math.abs(p.e)<1e-9? '' : (p.e>0?' + ':' − ')+zahlHTML(p.e);
+  return `f(x) = ${aT}${fn}${eT}`;
+}
+
+// ---------- Freihand-Eingabe lesen (eigener kleiner Rechner, kein eval) ----------
+function leseTerm(text){
+  let s=text.replace(/^\s*(f\s*\(\s*x\s*\)|y)\s*=\s*/i,'').replace(/[−–]/g,'-').replace(/[·×*]/g,'*').replace(/:/g,'/').replace(/,/g,'.').toLowerCase();
+  const T=[]; let i=0;
+  while(i<s.length){
+    const c=s[i];
+    if(/\s/.test(c)){ i++; continue; }
+    if(/[0-9.]/.test(c)){ let j=i; while(j<s.length&&/[0-9.]/.test(s[j])) j++; const w=s.slice(i,j); if((w.match(/\./g)||[]).length>1) throw 0; const v=parseFloat(w); if(isNaN(v)) throw 0; T.push({t:'z',v}); i=j; continue; }
+    if(s.startsWith('sin',i)){ T.push({t:'f',v:'sin'}); i+=3; continue; }
+    if(s.startsWith('cos',i)){ T.push({t:'f',v:'cos'}); i+=3; continue; }
+    if(s.startsWith('pi',i)){ T.push({t:'z',v:Math.PI}); i+=2; continue; }
+    if(c==='π'){ T.push({t:'z',v:Math.PI}); i++; continue; }
+    if(c==='x'){ T.push({t:'x'}); i++; continue; }
+    if('+-*/^()'.includes(c)){ T.push({t:c}); i++; continue; }
+    throw 0;
+  }
+  let k=0; const sieh=()=>T[k]||{t:'ende'}, nimm=()=>T[k++];
+  const startFaktor=q=>['z','x','f','('].includes(q.t);
+  function summe(){ let a=produkt(); while(sieh().t==='+'||sieh().t==='-'){ const o=nimm().t, b=produkt(), l=a; a= o==='+'? x=>l(x)+b(x) : x=>l(x)-b(x); } return a; }
+  function produkt(){ let a=vorzeichen();
+    while(true){ const q=sieh();
+      if(q.t==='*'||q.t==='/'){ nimm(); const b=vorzeichen(), l=a; a= q.t==='*'? x=>l(x)*b(x) : x=>l(x)/b(x); }
+      else if(startFaktor(q)){ const b=potenz(), l=a; a=x=>l(x)*b(x); }
+      else return a; } }
+  function vorzeichen(){ if(sieh().t==='-'){ nimm(); const a=vorzeichen(); return x=>-a(x); } if(sieh().t==='+'){ nimm(); return vorzeichen(); } return potenz(); }
+  function potenz(){ const a=grund(); if(sieh().t==='^'){ nimm(); const b=vorzeichen(); return x=>Math.pow(a(x),b(x)); } return a; }
+  function grund(){ const q=nimm()||{t:'ende'};
+    if(q.t==='z'){ const v=q.v; return ()=>v; }
+    if(q.t==='x') return x=>x;
+    if(q.t==='('){ const a=summe(); if(nimm()?.t!==')') throw 0; return a; }
+    if(q.t==='f'){ const fn=Math[q.v]; let a;
+      if(sieh().t==='('){ nimm(); a=summe(); if(nimm()?.t!==')') throw 0; }
+      else { a=vorzeichen(); while(startFaktor(sieh())){ const b=potenz(), l=a; a=x=>l(x)*b(x); } }
+      return x=>fn(a(x)); }
+    throw 0; }
+  const f=summe(); if(k<T.length) throw 0;
+  if(!isFinite(f(1.234))) throw 0;
+  return f;
+}
+
+// ---------- Zeichnen ----------
+function pfad(p){
+  let s=''; const N=700;
+  for(let i=0;i<=N;i++){ const x=XMIN+(XMAX-XMIN)*i/N; let y=typeof p==='function'? p(x) : f(p,x); if(!isFinite(y)) y=0;
+    y=Math.max(YMIN-1,Math.min(YMAX+1,y)); s+=(i?'L':'M')+sx(x).toFixed(1)+','+sy(y).toFixed(1); }
+  return s;
+}
+function svgBruch(x,y,z,n,minus){
+  return `<g font-size="22" text-anchor="middle">${minus?`<text x="${x-26}" y="${y+12}">−</text>`:''}
+    <text x="${x}" y="${y}">${z}</text><line x1="${x-14}" y1="${y+6}" x2="${x+14}" y2="${y+6}" stroke="#000" stroke-width="1.6"/>
+    <text x="${x}" y="${y+27}">${n}</text></g>`;
+}
+function achsen(){
+  let s='';
+  for(let k=-4;k<=4;k++){ const x=sx(k*P/2); s+=`<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="#eceff1" stroke-width="1.5"/>`; }
+  for(let y=Math.ceil(YMIN);y<=Math.floor(YMAX);y++){ s+=`<line x1="0" y1="${sy(y)}" x2="${W}" y2="${sy(y)}" stroke="#eceff1" stroke-width="1.5"/>`; }
+  const y0=sy(0), x0=sx(0);
+  s+=`<line x1="0" y1="${y0}" x2="${W-6}" y2="${y0}" stroke="#000" stroke-width="2"/><path d="M${W},${y0} l-14,-6 v12z"/>
+      <line x1="${x0}" y1="${H}" x2="${x0}" y2="8" stroke="#000" stroke-width="2"/><path d="M${x0},2 l-6,14 h12z"/>
+      <text x="${W-18}" y="${y0-12}" font-size="22" font-style="italic">x</text><text x="${x0+12}" y="22" font-size="22" font-style="italic">y</text>`;
+  for(let k=-4;k<=4;k++){ if(!k) continue; const x=sx(k*P/2), m=k<0, a=Math.abs(k);
+    s+=`<line x1="${x}" y1="${y0-6}" x2="${x}" y2="${y0+6}" stroke="#000" stroke-width="2"/>`;
+    if(a%2) s+=svgBruch(x,y0+28,(a===1?'':a)+'π',2,m);
+    else s+=`<text x="${x}" y="${y0+32}" font-size="22" text-anchor="middle">${m?'−':''}${a===2?'':a/2}π</text>`;
+  }
+  for(let y=Math.ceil(YMIN);y<=Math.floor(YMAX);y++){ if(!y) continue;
+    s+=`<line x1="${x0-6}" y1="${sy(y)}" x2="${x0+6}" y2="${sy(y)}" stroke="#000" stroke-width="2"/>
+        <text x="${x0-12}" y="${sy(y)+7}" font-size="22" text-anchor="end">${y<0?'−':''}${Math.abs(y)}</text>`; }
+  return s;
+}
+const ACHSEN=achsen();
+function male(){
+  let s=ACHSEN+`<path d="${pfad(GRUND)}" fill="none" stroke="#9e9e9e" stroke-width="4"/>`;
+  s+=`<path class="${glow?'glow':''}" d="${pfad(aktP)}" fill="none" stroke="var(--sin)" stroke-width="5.5" stroke-linejoin="round"/>`;
+  if(verm) s+=`<path d="${pfad(verm)}" fill="none" stroke="#000" stroke-width="4" stroke-dasharray="14 10"/>`;
+  document.getElementById('graph').innerHTML=s;
+}
+
+// ---------- Verwandeln: Grundfunktion → gesuchte Funktion ----------
+function abspielen(){
+  if(anim) cancelAnimationFrame(anim);
+  const ziel=BSP[nr]; aktP={...GRUND}; glow=false; male();
+  const t0=performance.now()+700, dauer=3200;
+  const lauf=t=>{
+    const k=Math.max(0,Math.min(1,(t-t0)/dauer)), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    aktP={a:1+(ziel.a-1)*e, b:1+(ziel.b-1)*e, d:ziel.d*e, e:ziel.e*e}; male();
+    if(k<1) anim=requestAnimationFrame(lauf); else { anim=null; aktP={...ziel}; male(); }
+  };
+  anim=requestAnimationFrame(lauf);
+}
+
+// ---------- Vermutung prüfen ----------
+const FF=document.getElementById('ff');
+const rueck=document.getElementById('rueck');
+const schoen=t=>t.replace(/\*/g,'·').replace(/pi/gi,'π').replace(/-/g,'−');
+function felderLeer(){ FF.value=''; }
+function pruefen(){
+  let fn;
+  try{ fn=leseTerm(FF.value); }catch(e){ rueck.className='nein'; rueck.innerHTML='Das kann ich nicht lesen. Prüfe Klammern und Schreibweise.'; return; }
+  verm=fn;
+  let max=0; for(let i=0;i<=400;i++){ const x=XMIN+(XMAX-XMIN)*i/400; max=Math.max(max,Math.abs(fn(x)-f(BSP[nr],x))); }
+  if(anim){ cancelAnimationFrame(anim); anim=null; aktP={...BSP[nr]}; }
+  glow = max<0.03;
+  const gl='f(x) = '+schoen(FF.value.trim().replace(/^\s*(f\s*\(\s*x\s*\)|y)\s*=\s*/i,''));
+  const div=document.createElement('div'); div.className='gl'; div.textContent=gl;
+  rueck.className= glow?'ok':'nein';
+  rueck.innerHTML= glow? '<div>Deckungsgleich – richtig!</div>' : '<div>Noch nicht deckungsgleich. Was weicht ab?</div>';
+  rueck.appendChild(div);
+  male();
+}
+// Stern-Taste ergibt den Malpunkt
+FF.addEventListener('input',()=>{ if(FF.value.includes('*')){ const p=FF.selectionStart; FF.value=FF.value.replace(/\*/g,'·'); FF.setSelectionRange(p,p); } });
+FF.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); pruefen(); } });
+document.querySelectorAll('.tasten button').forEach(b=>{ b.addEventListener('mousedown',e=>e.preventDefault());
+  b.onclick=()=>{ const a=FF.selectionStart??FF.value.length, z=FF.selectionEnd??a;
+    if(b.dataset.z){ const von=a===z? Math.max(0,a-1):a; FF.value=FF.value.slice(0,von)+FF.value.slice(z); FF.focus(); FF.setSelectionRange(von,von); return; }
+    const t=b.dataset.t; FF.value=FF.value.slice(0,a)+t+FF.value.slice(z); FF.focus(); FF.setSelectionRange(a+t.length,a+t.length); }; });
+document.getElementById('zeichnen').onclick=pruefen;
+document.getElementById('loeschen').onclick=()=>{ felderLeer(); verm=null; glow=false; rueck.className=''; rueck.innerHTML=''; male(); };
+document.getElementById('zeigen').onclick=()=>{ const l=document.getElementById('loesung'); l.innerHTML=gleichung(BSP[nr]); l.classList.toggle('da'); };
+
+// ---------- Beispiele wechseln ----------
+function zeigeBeispiel(){
+  document.getElementById('nr').textContent=`Beispiel ${nr+1} von ${BSP.length}`;
+  felderLeer(); verm=null; glow=false; rueck.className=''; rueck.innerHTML='';
+  const l=document.getElementById('loesung'); l.classList.remove('da'); l.innerHTML='';
+  document.getElementById('zurueck').disabled=nr===0;
+  document.getElementById('weiter').disabled=nr===BSP.length-1;
+  abspielen();
+}
+document.getElementById('weiter').onclick=()=>{ if(nr<BSP.length-1){ nr++; zeigeBeispiel(); } };
+document.getElementById('zurueck').onclick=()=>{ if(nr>0){ nr--; zeigeBeispiel(); } };
+document.getElementById('nochmal').onclick=()=>{ verm=null; rueck.className=''; rueck.innerHTML=''; abspielen(); };
+document.getElementById('vorn').onclick=()=>{ nr=0; kOffen=[]; document.querySelectorAll('.karte').forEach(k=>k.classList.remove('da')); zeigeBeispiel(); };
+
+// ---------- Erkenntnisse als Pop-up ----------
+const schleier=document.getElementById('schleier'), popup=document.getElementById('popup');
+function oeffne(n){
+  const k=document.getElementById('k'+n);
+  popup.querySelector('h2').textContent='Erkenntnis · '+k.dataset.t;
+  popup.querySelector('p').innerHTML=k.querySelector('p').innerHTML;
+  schleier.classList.add('an'); document.body.classList.add('pop');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>schleier.classList.add('oben')));
+  k.classList.add('da');
+}
+function schliesse(){
+  if(!schleier.classList.contains('oben')) return;
+  schleier.classList.remove('oben');
+  setTimeout(()=>{ schleier.classList.remove('an'); document.body.classList.remove('pop'); },600);
+}
+document.querySelectorAll('.karte').forEach(k=>k.onclick=()=>oeffne(+k.dataset.n));
+schleier.onclick=schliesse;
+document.addEventListener('keydown',e=>{
+  if(schleier.classList.contains('an')){ if(['Escape',' ','Enter'].includes(e.key)){ e.preventDefault(); schliesse(); } return; }
+  if(e.target.tagName==='INPUT') return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){ e.preventDefault(); document.getElementById('weiter').click(); }
+  if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); document.getElementById('zurueck').click(); }
+});
+zeigeBeispiel();
+</script>
+</body>
+</html>
