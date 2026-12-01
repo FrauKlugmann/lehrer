@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Einstieg · Winkel und Kreisbogen</title>
+<style>
+  :root{ --blau:#1565C0; --orange:#C2410C; --gruen:#2e7d32; --hell:#e8f5e9; }
+  *{ box-sizing:border-box; }
+  html,body{ height:100%; margin:0; overflow:hidden; }
+  body{ font-family:Arial,Helvetica,sans-serif; color:#000; background:#fff; display:flex; flex-direction:column; }
+  header{ background:var(--gruen); color:#fff; padding:.5vh 2vw; display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+  header h1{ font-size:clamp(1.1rem,2.6vh,1.9rem); margin:0; }
+  header .klein{ font-size:clamp(.7rem,1.5vh,1rem); letter-spacing:.06em; opacity:.9; }
+  .knoepfe{ display:flex; gap:.6rem; flex-wrap:wrap; justify-content:flex-end; }
+  button{ font:inherit; font-size:clamp(.9rem,2vh,1.25rem); font-weight:bold; border-radius:.6rem; border:2px solid #fff; background:#fff; color:var(--gruen); padding:.35em 1em; cursor:pointer; }
+  button.zweit{ background:transparent; color:#fff; }
+  button:disabled{ opacity:.4; cursor:default; }
+  #inhalt{ flex:1; min-height:0; display:flex; flex-direction:column; transition:filter .4s; }
+  body.pop #inhalt{ filter:blur(7px); }
+  main{ flex:1; min-height:0; display:grid; grid-template-columns:38% 62%; gap:1vw; padding:1vh 1.5vw 0; }
+  .links{ display:flex; flex-direction:column; min-height:0; }
+  .frage{ font-size:clamp(1.3rem,3.6vh,2.6rem); font-weight:bold; margin:0 0 .5vh; transform-origin:left top; white-space:nowrap; position:relative; z-index:3; }
+  .frage.puls{ animation:puls 1.8s ease-in-out; }
+  @keyframes puls{ 0%{transform:scale(1)} 35%{transform:scale(1.8);color:var(--gruen)} 65%{transform:scale(1.8);color:var(--gruen)} 100%{transform:scale(1)} }
+  #gross{ flex:1; min-height:0; width:100%; }
+  .rechts{ display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(2,1fr); gap:.8vh .8vw; min-height:0; }
+  .platz{ border:2px dashed #cfd8dc; border-radius:.8rem; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:0; padding:.3vh; cursor:pointer; background:#fff; }
+  .platz.voll{ border:2px solid var(--gruen); }
+  .platz svg{ flex:1; min-height:0; width:100%; visibility:hidden; }
+  .platz.voll svg{ visibility:visible; }
+  .bogen{ height:2.4em; font-size:clamp(1rem,2.6vh,1.8rem); font-weight:bold; color:var(--orange); display:flex; align-items:center; gap:.3em; visibility:hidden; }
+  .bogen.da{ visibility:visible; }
+  .bruch{ display:inline-flex; flex-direction:column; align-items:center; line-height:1.05; vertical-align:middle; }
+  .bruch span:first-child{ border-bottom:2px solid currentColor; padding:0 .2em; }
+  .bruch span:last-child{ padding:0 .2em; }
+  .unten{ padding:.8vh 1.5vw; display:grid; grid-template-columns:1fr 1fr 1.25fr; gap:1vw; }
+  .zeile{ grid-column:1 / 4; min-height:2.9em; font-size:clamp(1rem,2.6vh,1.8rem); display:flex; align-items:center; gap:3em; flex-wrap:wrap; }
+  .f1{ border:3px solid var(--orange); background:#fff7ed; border-radius:.5rem; padding:.2em .8em; font-weight:bold; visibility:hidden; }
+  .f1 .u{ color:var(--orange); } .f1 .r{ color:var(--blau); }
+  .f2{ visibility:hidden; }
+  .f1.da,.f2.da{ visibility:visible; }
+  .karte{ border:2px solid var(--gruen); border-radius:.8rem; overflow:hidden; min-height:5.2em; background:#fff; cursor:pointer; }
+  .karte h2{ margin:0; background:var(--hell); font-size:clamp(.85rem,1.9vh,1.2rem); padding:.3em .8em; display:flex; justify-content:space-between; }
+  .karte h2 small{ font-weight:normal; color:#555; }
+  .karte p{ margin:0; padding:.4em .8em; font-size:clamp(.9rem,2.1vh,1.35rem); visibility:hidden; }
+  .karte.da p{ visibility:visible; }
+  .kern{ color:var(--gruen); font-weight:bold; white-space:nowrap; }
+  footer{ text-align:right; font-size:.75rem; color:#333; padding:.2vh 1.5vw .6vh; }
+  .w{ fill:var(--blau); fill-opacity:.25; stroke:var(--blau); }
+  .b{ fill:none; stroke:var(--orange); stroke-linecap:round; }
+  .wt{ fill:var(--blau); font-weight:bold; text-anchor:middle; dominant-baseline:middle; }
+  .bt{ fill:var(--orange); font-weight:bold; }
+  /* Pop-up für die Erkenntnisse */
+  #schleier{ position:fixed; inset:0; background:rgba(255,255,255,.55); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); display:none; align-items:center; justify-content:center; z-index:50; cursor:pointer; }
+  #schleier.an{ display:flex; }
+  #popup{ width:min(82vw,1300px); border:5px solid var(--gruen); border-radius:1.4rem; background:#fff; box-shadow:0 1.5vh 6vh rgba(0,0,0,.35); overflow:hidden; transform:translateY(110vh); transition:transform .6s cubic-bezier(.2,.9,.3,1.1); }
+  #schleier.oben #popup{ transform:none; }
+  #popup h2{ margin:0; background:var(--gruen); color:#fff; font-size:clamp(1.4rem,4vh,2.6rem); padding:.35em .8em; }
+  #popup p{ margin:0; padding:.7em .9em .9em; font-size:clamp(1.6rem,5.4vh,3.6rem); line-height:1.3; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="klein">EMIL-PETRI-SCHULE ARNSTADT · MATHEMATIK KLASSE 10</div>
+    <h1>Winkel und Kreisbogen</h1>
+  </div>
+  <div class="knoepfe">
+    <button class="zweit" id="vorn">Von vorn</button>
+    <button class="zweit" id="zurueck">◀ Zurück</button>
+    <button class="zweit" id="sprung">Nächste Frage ▶▶</button>
+    <button id="weiter">Weiter ▶</button>
+  </div>
+</header>
+
+<div id="inhalt">
+<main>
+  <div class="links">
+    <p class="frage" id="frage">Was fällt euch auf?</p>
+    <svg id="gross" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet"></svg>
+  </div>
+  <div class="rechts" id="rechts"></div>
+</main>
+
+<div class="unten">
+  <div class="zeile">
+    <span class="f1" id="f1">Umfang des Kreises: &nbsp; <span class="u">u</span> = 2 · π · <span class="r">r</span></span>
+    <span class="f2" id="f2">am Einheitskreis: &nbsp; u = 2 · π · 1 LE = 2π LE</span>
+  </div>
+  <div class="karte" id="k1" data-n="1"><h2>Erkenntnis 1 <small>antippen</small></h2><p>Zu jedem Winkel gehört ein bestimmter Kreisbogen.</p></div>
+  <div class="karte" id="k2" data-n="2"><h2>Erkenntnis 2 <small>antippen</small></h2><p>Die Länge des Kreisbogens lässt sich mit der Umfangsformel des Kreises berechnen.</p></div>
+  <div class="karte" id="k3" data-n="3"><h2>Erkenntnis 3 <small>antippen</small></h2><p>Die Länge des Bogens hängt auch vom Radius ab. Deshalb gilt <span class="kern">180° ≙ π</span> nur am Einheitskreis (r = 1 LE).</p></div>
+</div>
+<footer>Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</footer>
+</div>
+
+<div id="schleier"><div id="popup"><h2></h2><p></p></div></div>
+
+<script>
+const WINKEL=[30,45,60,90,180,270];
+const BOGEN={30:['π','6'],45:['π','4'],60:['π','3'],90:['π','2'],180:['π',null],270:['3π','2']};
+const FRAGEN=['Was fällt euch auf?','Wie lang ist der Bogen?','Gleicher Winkel – gleicher Bogen?'];
+// Zustand: gezeigte Winkel, Bogenlängen, aktueller Winkel im großen Kreis, Phase 0–2, Formelzeilen 0–2, Werte am Doppelkreis, geöffnete Erkenntnisse
+let Z, verlauf=[], laeuft=false;
+function neu(){ Z={w:[],b:[],akt:0,phase:0,formel:0,werte:false,k:[]}; verlauf=[]; }
+const merke=()=>verlauf.push(JSON.stringify(Z));
+
+const rad=g=>g*Math.PI/180;
+function pkt(cx,cy,R,g){ return [cx+R*Math.cos(rad(g)), cy-R*Math.sin(rad(g))]; }
+function sektor(cx,cy,R,g){ const [x,y]=pkt(cx,cy,R,g); return `M${cx},${cy} L${cx+R},${cy} A${R},${R} 0 ${g>180?1:0} 0 ${x},${y} Z`; }
+function bogen(cx,cy,R,g){ const [x,y]=pkt(cx,cy,R,g); return `M${cx+R},${cy} A${R},${R} 0 ${g>180?1:0} 0 ${x},${y}`; }
+function bruch(z,n){ return n? `<span class="bruch"><span>${z}</span><span>${n}</span></span>` : z; }
+
+function klein(g){
+  const c=130,R=95,m=g<=45?54:(g>=180?32:40);
+  const [x,y]=pkt(c,c,R,g), [tx,ty]=pkt(c,c,g<=45?74:(g>=180?52:60),g/2);
+  return `<circle cx="${c}" cy="${c}" r="${R}" fill="none" stroke="#bbb" stroke-width="2"/>
+  <path class="w" d="${sektor(c,c,m,g)}" stroke-width="2"/>
+  <line x1="${c}" y1="${c}" x2="${c+R}" y2="${c}" stroke="#000" stroke-width="3"/>
+  <line x1="${c}" y1="${c}" x2="${x}" y2="${y}" stroke="#000" stroke-width="3"/>
+  <path class="b" d="${bogen(c,c,R,g)}" stroke-width="9"/>
+  <text class="wt" x="${tx}" y="${ty}" font-size="${g<=45?19:22}">${g}°</text>`;
+}
+function grossKreis(g){
+  const cx=200,cy=205,R=150;
+  let s=`<line x1="20" y1="${cy}" x2="385" y2="${cy}" stroke="#999" stroke-width="1.5"/>
+  <line x1="${cx}" y1="20" x2="${cx}" y2="390" stroke="#999" stroke-width="1.5"/>
+  <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#000" stroke-width="2.5"/>
+  <text x="${cx+62}" y="${cy+26}" font-size="20">r = 1 LE</text>`;
+  if(g>0){
+    const [x,y]=pkt(cx,cy,R,g), m=g<=45?80:58, [tx,ty]=pkt(cx,cy,g<=45?108:86,g/2);
+    s+=`<path class="w" d="${sektor(cx,cy,m,g)}" stroke-width="2.5"/>
+    <line x1="${cx}" y1="${cy}" x2="${cx+R}" y2="${cy}" stroke="#000" stroke-width="4"/>
+    <line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#000" stroke-width="4"/>
+    <path class="b" d="${bogen(cx,cy,R,g)}" stroke-width="11"/>
+    <text class="wt" x="${tx}" y="${ty}" font-size="26">${Math.round(g)}°</text>`;
+  }
+  document.getElementById('gross').innerHTML=s;
+}
+function grossZwei(mitWerten){
+  const cx=110,cy=330,R1=85,R2=170;
+  let s=`<line x1="20" y1="${cy}" x2="385" y2="${cy}" stroke="#999" stroke-width="1.5"/>
+  <line x1="${cx}" y1="20" x2="${cx}" y2="390" stroke="#999" stroke-width="1.5"/>
+  <path class="w" d="${sektor(cx,cy,48,90)}" stroke-width="2.5"/>
+  <line x1="${cx}" y1="${cy}" x2="${cx+R2}" y2="${cy}" stroke="#000" stroke-width="4"/>
+  <line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-R2}" stroke="#000" stroke-width="4"/>
+  <path class="b" d="${bogen(cx,cy,R1,90)}" stroke-width="10"/>
+  <path class="b" d="${bogen(cx,cy,R2,90)}" stroke-width="10"/>
+  <text class="wt" x="${cx+19}" y="${cy-19}" font-size="20">90°</text>
+  <text x="${cx+8}" y="${cy+26}" font-size="19">r = 1 LE</text>
+  <text x="${cx+95}" y="${cy+52}" font-size="19">r = 2 LE</text>
+  <line x1="${cx}" y1="${cy+34}" x2="${cx+R1}" y2="${cy+34}" stroke="#000" stroke-width="1.5"/>
+  <line x1="${cx}" y1="${cy+60}" x2="${cx+R2}" y2="${cy+60}" stroke="#000" stroke-width="1.5"/>`;
+  if(mitWerten){
+    s+=`<text class="bt" x="${cx+10}" y="${cy-100}" font-size="19">b ≈ 1,57 LE</text>
+    <text class="bt" x="${cx+132}" y="${cy-128}" font-size="21">b ≈ 3,14 LE</text>`;
+  }
+  document.getElementById('gross').innerHTML=s;
+}
+
+const rechts=document.getElementById('rechts');
+WINKEL.forEach(g=>{
+  const d=document.createElement('div'); d.className='platz'; d.id='p'+g; d.dataset.g=g;
+  d.innerHTML=`<svg viewBox="0 0 260 260" preserveAspectRatio="xMidYMid meet">${klein(g)}</svg>
+  <div class="bogen" id="b${g}">b = ${bruch(...BOGEN[g])} LE</div>`;
+  rechts.appendChild(d);
+});
+
+const frageEl=document.getElementById('frage');
+function puls(){ frageEl.classList.remove('puls'); void frageEl.offsetWidth; frageEl.classList.add('puls'); }
+
+function zeige(){
+  WINKEL.forEach(g=>{
+    document.getElementById('p'+g).classList.toggle('voll', Z.w.includes(g));
+    document.getElementById('b'+g).classList.toggle('da', Z.b.includes(g));
+  });
+  document.getElementById('f1').classList.toggle('da', Z.formel>=1);
+  document.getElementById('f2').classList.toggle('da', Z.formel>=2);
+  [1,2,3].forEach(n=>document.getElementById('k'+n).classList.toggle('da', Z.k.includes(n)));
+  frageEl.textContent=FRAGEN[Z.phase];
+  if(Z.phase===2) grossZwei(Z.werte); else grossKreis(Z.akt);
+  document.getElementById('zurueck').disabled = verlauf.length===0;
+  document.getElementById('weiter').disabled = Z.phase===2 && Z.werte;
+  document.getElementById('sprung').disabled = Z.phase===2;
+}
+
+// Winkel wächst im großen Kreis und schwebt dann nach rechts
+function zeigeWinkel(g){
+  laeuft=true;
+  const von=Z.akt<g?Z.akt:0, t0=performance.now(), dauer=900;
+  Z.akt=g; Z.w.push(g);
+  (function bild(t){
+    const k=Math.min(1,(t-t0)/dauer), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    grossKreis(von+(g-von)*e);
+    if(k<1){ requestAnimationFrame(bild); return; }
+    const platz=document.getElementById('p'+g), a=document.getElementById('gross').getBoundingClientRect();
+    platz.classList.add('voll');
+    const z=platz.getBoundingClientRect();
+    const dx=(a.left+a.width/2)-(z.left+z.width/2), dy=(a.top+a.height/2)-(z.top+z.height/2);
+    const s=Math.min(a.width,a.height)/Math.min(z.width,z.height);
+    const an=platz.animate([{transform:`translate(${dx}px,${dy}px) scale(${s})`,borderColor:'transparent',background:'transparent'},{transform:'none'}],{duration:1100,easing:'ease-in-out'});
+    an.onfinish=()=>{ laeuft=false; zeige(); };
+  })(t0);
+}
+
+function vor(){
+  if(laeuft) return;
+  if(Z.phase===0){
+    const g=WINKEL.find(x=>!Z.w.includes(x));
+    merke();
+    if(g){ zeigeWinkel(g); return; }
+    Z.phase=1; zeige(); puls(); return;
+  }
+  if(Z.phase===1){
+    merke();
+    if(Z.formel<2){ Z.formel++; zeige(); return; }
+    Z.phase=2; zeige(); puls(); return;
+  }
+  if(!Z.werte){ merke(); Z.werte=true; zeige(); }
+}
+function sprung(){
+  if(laeuft||Z.phase===2) return;
+  merke(); Z.phase++; zeige(); puls();
+}
+function rueck(){ if(laeuft||!verlauf.length) return; Z=JSON.parse(verlauf.pop()); zeige(); }
+
+// Platz antippen: leerer Platz zeigt den Winkel, voller Platz zeigt oder verbirgt die Bogenlänge
+rechts.addEventListener('click',e=>{
+  const p=e.target.closest('.platz'); if(!p||laeuft) return;
+  const g=+p.dataset.g; merke();
+  if(!Z.w.includes(g)){ if(Z.phase===2){ Z.w.push(g); zeige(); } else zeigeWinkel(g); return; }
+  Z.b=Z.b.includes(g)?Z.b.filter(x=>x!==g):Z.b.concat(g); zeige();
+});
+
+// Erkenntnisse als Pop-up
+const schleier=document.getElementById('schleier'), popup=document.getElementById('popup');
+function oeffne(n){
+  const k=document.getElementById('k'+n);
+  popup.querySelector('h2').textContent='Erkenntnis '+n;
+  popup.querySelector('p').innerHTML=k.querySelector('p').innerHTML;
+  schleier.classList.add('an'); document.body.classList.add('pop');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>schleier.classList.add('oben')));
+  if(!Z.k.includes(n)){ merke(); Z.k.push(n); }
+}
+function schliesse(){
+  if(!schleier.classList.contains('oben')) return;
+  schleier.classList.remove('oben');
+  setTimeout(()=>{ schleier.classList.remove('an'); document.body.classList.remove('pop'); zeige(); },600);
+}
+document.querySelectorAll('.karte').forEach(k=>k.onclick=()=>{ if(!laeuft) oeffne(+k.dataset.n); });
+schleier.onclick=schliesse;
+
+document.getElementById('weiter').onclick=vor;
+document.getElementById('sprung').onclick=sprung;
+document.getElementById('zurueck').onclick=rueck;
+document.getElementById('vorn').onclick=()=>{ if(!laeuft){ neu(); zeige(); puls(); } };
+document.addEventListener('keydown',e=>{
+  if(schleier.classList.contains('an')){ if(e.key==='Escape'||e.key===' '||e.key==='Enter'){ e.preventDefault(); schliesse(); } return; }
+  if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){ e.preventDefault(); vor(); }
+  if(e.key==='ArrowLeft'||e.key==='PageUp'){ e.preventDefault(); rueck(); }
+});
+neu(); zeige(); setTimeout(puls,400);
+</script>
+</body>
+</html>
