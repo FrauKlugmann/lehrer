@@ -54,6 +54,9 @@ header span{font-size:15px;opacity:.9}
 .baum .ring.on{animation:ring 1s ease-in-out infinite}
 @keyframes ring{0%,100%{opacity:.2;stroke-width:2}50%{opacity:1;stroke-width:5}}
 .baum .neu{opacity:0;transition:opacity .4s}.baum .neu.on{opacity:1}
+.baum .br{opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(.3);transition:opacity .5s,transform .7s cubic-bezier(.3,1.6,.5,1)}
+.baum .br.on{opacity:1;transform:scale(1)}
+.baum .br text{font:bold 24px Arial,sans-serif;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#FEF7E8;stroke-width:4px}
 .baum .leg{opacity:0;transition:opacity .6s}.baum .leg.on{opacity:1}
 .baum .leg text{font:bold 10px Arial,sans-serif;text-anchor:middle}
 </style>
@@ -132,6 +135,14 @@ const nr=a=>SATZ.findIndex(x=>x.startsWith(a));
 const B={vier:nr('Dann gibt es genau vier'),cc:nr('De Méré gewinnt beide'),cf:nr('De Méré gewinnt die erste'),fc:nr('Der Freund gewinnt die erste'),ff:nr('Oder der Freund gewinnt beide'),baum:nr('So etwas nennt man'),ende:nr('Pascal und Fermat schreiben')};
 // Pfad je Möglichkeit: [Knoten, Kanten mit Farbe]
 const PFAD={cc:[['c','cc'],[['wc','C'],['ccc','C']]],cf:[['c','cf'],[['wc','C'],['ccf','F']]],fc:[['f','fc'],[['wf','F'],['ffc','C']]],ff:[['f','ff'],[['wf','F'],['fff','F']]]};
+
+// ---- Bruchzahlen über den Münzstapeln in Bild 9 ----
+function bruch(x,y,z,n,farbe){const g=el('g',{class:'br'});
+ el('text',{x:x,y:y-16,fill:farbe},g).textContent=z;
+ el('line',{x1:x-13,y1:y,x2:x+13,y2:y,stroke:farbe,'stroke-width':3,'stroke-linecap':'round'},g);
+ el('text',{x:x,y:y+16,fill:farbe},g).textContent=n;return g;}
+const BR=[bruch(770,697,'3','4','#B71C1C'),bruch(919,697,'1','4','#1565C0')];
+B.teil=nr('Die gerechte Teilung');
 function baum(k){
  const an={};let kant={};
  ['cc','cf','fc','ff'].forEach(m=>{if(k>=B[m]){PFAD[m][0].forEach(n=>an[n]=1);}
@@ -141,6 +152,7 @@ function baum(k){
  Object.entries(KANTEN).forEach(([e,o])=>{o.C.classList.toggle('on',kant[e]==='C');o.F.classList.toggle('on',kant[e]==='F');o.T.classList.toggle('on',alleT);});
  RINGE.forEach(r=>r.classList.toggle('on',k===B.vier));
  leg.classList.toggle('on',k>=B.cc);
+ BR.forEach((g,i)=>g.classList.toggle('on',k>=B.teil+(i?0:0)));
  neu.classList.toggle('on',k>=B.vier-2);
 }
 const frame=document.createElement('div');frame.className='frame';frame.innerHTML='<span class="nr"></span>';cam.appendChild(frame);
