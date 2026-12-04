@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wofür würdest du dich entscheiden? – Einstieg Prozentrechnung</title>
+<style>
+  :root{
+    --g:#1565C0; --w:#C2410C; --p:#2E7D32; --tuerkis:#0e9aa7; --tuerkis-hell:#e3f6f7;
+    --rand:#d0d7de; --grau:#555;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif}
+  body{min-height:100vh;display:flex;flex-direction:column}
+  header{background:var(--p);color:#fff;padding:12px 24px;display:flex;align-items:center;gap:18px}
+  header h1{margin:0;font-size:clamp(20px,2.4vw,34px);flex:1}
+  .score{display:flex;gap:10px;font-size:clamp(14px,1.4vw,20px)}
+  .score span{background:rgba(255,255,255,.18);border-radius:20px;padding:5px 14px;white-space:nowrap}
+  .score b{font-size:1.15em}
+  main{flex:1;padding:16px 24px 8px;max-width:1500px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+
+  /* Rundenleiste */
+  .runden{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .runden .dot{width:34px;height:34px;border-radius:50%;border:2px solid var(--tuerkis);display:flex;align-items:center;justify-content:center;font-weight:bold;color:var(--tuerkis);cursor:pointer;user-select:none}
+  .runden .dot.aktiv{background:var(--tuerkis);color:#fff}
+  .runden .dot.fertig{background:var(--tuerkis-hell)}
+  .runden .dot.aktiv{background:var(--tuerkis);color:#fff}
+  .runden .dot.klasse::after{content:"✓";font-size:11px;margin-left:1px}
+  .runden .label{margin-right:6px;color:var(--grau)}
+
+  /* Situation */
+  .situation{display:flex;gap:18px;align-items:center;border:2px solid var(--tuerkis);border-radius:16px;padding:14px 18px;background:var(--tuerkis-hell)}
+  .situation .icon{font-size:clamp(40px,5vw,70px);line-height:1}
+  .situation .txt{flex:1}
+  .situation h2{margin:0 0 4px;font-size:clamp(20px,2.2vw,32px)}
+  .situation p{margin:0;font-size:clamp(16px,1.6vw,23px)}
+  .situation .frage{font-weight:bold;margin-top:6px}
+  .vorlesen{border:none;background:#fff;border:2px solid var(--tuerkis);border-radius:50%;width:48px;height:48px;font-size:24px;cursor:pointer;flex-shrink:0}
+
+  /* Angebote */
+  .angebote{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .karte{border:3px solid var(--rand);border-radius:18px;padding:14px 16px 12px;display:flex;flex-direction:column;gap:8px;cursor:pointer;position:relative;transition:transform .15s,border-color .2s,box-shadow .2s;background:#fff}
+  .karte:hover{transform:translateY(-2px)}
+  .karte .kopf{display:flex;align-items:center;gap:10px}
+  .karte .buchst{width:44px;height:44px;border-radius:50%;background:#000;color:#fff;font-weight:bold;font-size:24px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .karte .name{font-weight:bold;font-size:clamp(16px,1.5vw,22px)}
+  .karte .angebot{font-size:clamp(20px,2.1vw,30px);line-height:1.35;min-height:2.7em}
+  .karte .angebot .klein{font-size:.7em;color:var(--grau);display:block}
+  .g{color:var(--g);font-weight:bold}.p{color:var(--p);font-weight:bold}.w{color:var(--w);font-weight:bold}
+  .durch{text-decoration:line-through}
+
+  .stimmen{display:flex;align-items:center;gap:10px;margin-top:auto;border-top:1px dashed var(--rand);padding-top:8px}
+  .stimmen button{width:40px;height:40px;border-radius:50%;border:2px solid var(--tuerkis);background:#fff;color:var(--tuerkis);font-size:22px;font-weight:bold;cursor:pointer}
+  .stimmen .zahl{font-size:28px;font-weight:bold;min-width:34px;text-align:center}
+  .stimmen .balken{flex:1;height:14px;background:#eef1f3;border-radius:7px;overflow:hidden}
+  .stimmen .balken div{height:100%;width:0;background:var(--tuerkis);transition:width .3s}
+
+  .ergebnis{display:none;font-size:clamp(20px,2vw,28px);font-weight:bold;text-align:center;padding:6px;border-radius:10px;background:#f3f4f6}
+  .rechenweg{display:none;font-size:clamp(14px,1.3vw,19px);line-height:1.6;background:#fafafa;border:1px solid var(--rand);border-radius:10px;padding:8px 12px}
+  .zeigeRW{display:none;align-self:flex-start;border:none;background:none;color:var(--tuerkis);font-size:16px;font-weight:bold;cursor:pointer;padding:0}
+
+  .aufgeloest .karte{cursor:default}
+  .aufgeloest .karte:hover{transform:none}
+  .aufgeloest .ergebnis,.aufgeloest .zeigeRW{display:block}
+  .karte.richtig{border-color:var(--p);box-shadow:0 0 0 4px rgba(46,125,50,.2)}
+  .karte.richtig .ergebnis{background:#e8f5e9;color:var(--p)}
+  .karte.richtig::before{content:"🏆 Beste Wahl";position:absolute;top:-16px;right:14px;background:var(--p);color:#fff;font-weight:bold;padding:4px 12px;border-radius:14px;font-size:15px}
+  .karte.falsch{opacity:.78}
+
+  .gemeinsam{display:none;border:2px solid var(--p);border-radius:14px;padding:10px 16px;font-size:clamp(15px,1.4vw,20px);line-height:1.6;background:#f4fbf4}
+  .aufgeloest .gemeinsam.da{display:block}
+
+  /* Steuerleiste + Fuchs */
+  .unten{display:flex;align-items:flex-end;gap:18px}
+  .fuchs{display:flex;align-items:flex-end;gap:10px;flex:1}
+  .fuchs .bild{width:90px;height:90px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:64px}
+  .fuchs .bild img{max-width:100%;max-height:100%}
+  .blase{position:relative;background:#fff7ed;border:2px solid var(--w);border-radius:16px;padding:10px 14px;font-size:clamp(15px,1.5vw,21px);min-height:52px}
+  .blase::before{content:"";position:absolute;left:-12px;bottom:16px;border:6px solid transparent;border-right-color:var(--w);border-width:8px 12px 8px 0}
+  .knoepfe{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+  .btn{border:none;border-radius:12px;padding:12px 20px;font-size:clamp(15px,1.4vw,20px);font-weight:bold;cursor:pointer;color:#fff;background:var(--tuerkis)}
+  .btn.rot{background:#c62828}
+  .btn.grau{background:#9aa3ab}
+  .btn[disabled]{opacity:.4;cursor:default}
+  .uhr{font-variant-numeric:tabular-nums}
+
+  /* Endbildschirm */
+  .ende{display:none;flex:1;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px}
+  .ende h2{font-size:clamp(28px,3.5vw,52px);margin:0}
+  .ende .gross{font-size:clamp(22px,2.4vw,34px)}
+  .ende .tafel{display:flex;gap:40px;font-size:clamp(26px,3vw,44px);font-weight:bold}
+  .ende .tafel div{border:3px solid var(--tuerkis);border-radius:18px;padding:16px 34px}
+
+  footer{text-align:right;font-size:13px;color:#444;padding:6px 24px 10px}
+
+  @media (max-width:900px){
+    .angebote{grid-template-columns:1fr}
+    .unten{flex-direction:column;align-items:stretch}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>🛍️ Wofür würdest du dich entscheiden?</h1>
+  <div class="score">
+    <span>Klasse: <b id="ptKlasse">0</b></span>
+    <span>🦊 Fuchs: <b id="ptFuchs">0</b></span>
+  </div>
+</header>
+
+<main id="spiel">
+  <div class="runden" id="runden"><span class="label">Runde</span></div>
+
+  <div class="situation">
+    <div class="icon" id="sitIcon"></div>
+    <div class="txt">
+      <h2 id="sitTitel"></h2>
+      <p id="sitText"></p>
+      <p class="frage" id="sitFrage"></p>
+    </div>
+    <button class="vorlesen" id="vorlesen" title="Vorlesen">🔊</button>
+  </div>
+
+  <div class="angebote" id="angebote"></div>
+  <div class="gemeinsam" id="gemeinsam"></div>
+
+  <div class="unten">
+    <div class="fuchs">
+      <div class="bild"><img src="fuchs-shopping.png" alt="Fuchs" onerror="this.parentNode.textContent='🦊'"></div>
+      <div class="blase" id="blase"></div>
+    </div>
+    <div class="knoepfe">
+      <button class="btn grau" id="btnUhr">⏱️ 1 Minute Bedenkzeit</button>
+      <button class="btn rot" id="btnAufloesen">Auflösen</button>
+      <button class="btn" id="btnWeiter" disabled>Nächste Runde ➜</button>
+    </div>
+  </div>
+</main>
+
+<section class="ende" id="ende">
+  <div style="font-size:90px">🦊</div>
+  <h2>Endstand</h2>
+  <div class="tafel"><div>Klasse<br><span id="endK">0</span></div><div>Fuchs<br><span id="endF">0</span></div></div>
+  <p class="gross" id="endText"></p>
+  <p class="gross"><b>Ab Montag lernt ihr, wie man so etwas <span class="p">sicher</span> ausrechnet – ohne Bauchgefühl.</b></p>
+  <button class="btn" onclick="neuStart()">Noch einmal spielen</button>
+</section>
+
+<footer>Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</footer>
+
+<script>
+/* Schreibweise: 1 % ≙ … (nie "1 % = …"); · nur als echtes Malzeichen */
+const G=t=>`<span class="g">${t}</span>`, P=t=>`<span class="p">${t}</span>`, W=t=>`<span class="w">${t}</span>`;
+
+const RUNDEN=[
+ {icon:"👟",titel:"Die Traum-Sneaker",
+  text:"Deine Lieblings-Sneaker gibt es in drei Läden.",
+  frage:"Wo kaufst du am günstigsten?",
+  fuchsStart:"Ganz klar: 25 % Rabatt! Mehr Prozente, mehr gespart … oder?",
+  fuchsEnde:"Erwischt! Viel Rabatt bringt nichts, wenn der Startpreis höher ist.",
+  opt:[
+   {name:"Sportshop Flink",angebot:`${G("96,00 €")}<span class="klein">jetzt ${P("25 %")} Rabatt</span>`,
+    erg:"72,00 €",rw:[`1 % ≙ 96 € : 100 = 0,96 €`,`25 % ≙ 25 · 0,96 € = ${W("24 €")}`,`96 € − 24 € = <b>72 €</b>`]},
+   {name:"Schuh-Paradies",angebot:`${G("89,00 €")}<span class="klein">jetzt ${W("20 €")} billiger</span>`,
+    erg:"69,00 €",rw:[`89 € − 20 € = <b>69 €</b>`],ok:true},
+   {name:"Online-Shop",angebot:`<b>74,99 €</b><span class="klein">ohne Rabatt</span>`,
+    erg:"74,99 €",rw:[`Kein Rabatt – der Preis bleibt <b>74,99 €</b>.`]}
+  ]},
+ {icon:"🎧",titel:"Neue Kopfhörer",
+  text:"Drei Angebote für genau dieselben Kopfhörer.",
+  frage:"Welches Angebot ist am günstigsten?",
+  fuchsStart:"30 % – das ist fast ein Drittel! Da kann doch nichts mithalten.",
+  fuchsEnde:"Manchmal ist der Preis ganz ohne Rabatt der beste. Rabatt-Schilder sind Lockvögel!",
+  opt:[
+   {name:"Elektro-Markt",angebot:`${G("119,00 €")}<span class="klein">jetzt ${P("30 %")} Rabatt</span>`,
+    erg:"83,30 €",rw:[`1 % ≙ 119 € : 100 = 1,19 €`,`30 % ≙ 30 · 1,19 € = ${W("35,70 €")}`,`119 € − 35,70 € = <b>83,30 €</b>`]},
+   {name:"Musik-Laden",angebot:`${G("115,00 €")}<span class="klein">jetzt ${W("35 €")} billiger</span>`,
+    erg:"80,00 €",rw:[`115 € − 35 € = <b>80 €</b>`]},
+   {name:"Online-Shop",angebot:`<b>79,99 €</b><span class="klein">ohne Rabatt</span>`,
+    erg:"79,99 €",rw:[`Kein Rabatt – der Preis bleibt <b>79,99 €</b>.`],ok:true}
+  ]},
+ {icon:"🍬",titel:"Gummibärchen-Vorrat",
+  text:"Für den Filmabend brauchst du Gummibärchen. Im Regal liegen drei Packungen.",
+  frage:"Bei welcher Packung bekommst du am meisten für dein Geld?",
+  fuchsStart:"Ich nehme die Riesenpackung. Groß ist immer billiger!",
+  fuchsEnde:"Größte Packung heißt nicht billigste Packung. Vergleiche immer den Preis für gleich viel!",
+  opt:[
+   {name:"Normalpackung",angebot:`<b>200 g</b> für <b>2,40 €</b><span class="klein">&nbsp;</span>`,
+    erg:"1,20 € pro 100 g",rw:[`100 g kosten 2,40 € : 2 = <b>1,20 €</b>`]},
+   {name:"Aktionspackung",angebot:`${G("200 g")} ${P("+ 25 % gratis")}<span class="klein">für 2,80 €</span>`,
+    erg:"1,12 € pro 100 g",ok:true,
+    rw:[`1 % ≙ 200 g : 100 = 2 g`,`25 % ≙ 25 · 2 g = ${W("50 g")} gratis`,`200 g + 50 g = 250 g`,`50 g kosten 2,80 € : 5 = 0,56 €`,`100 g kosten 2 · 0,56 € = <b>1,12 €</b>`]},
+   {name:"Riesenpackung",angebot:`<b>300 g</b> für <b>3,75 €</b><span class="klein">&nbsp;</span>`,
+    erg:"1,25 € pro 100 g",rw:[`100 g kosten 3,75 € : 3 = <b>1,25 €</b>`]}
+  ]},
+ {icon:"🛒",titel:"Reicht mein Geld?",
+  text:"Du hast 50 € dabei. Du nimmst einen Hoodie für 44 € mit 15 % Rabatt und eine Mütze für 12 € mit 25 % Rabatt.",
+  frage:"Was passiert an der Kasse?",
+  fuchsStart:"44 € plus 12 € sind 56 €. Das reicht nie im Leben!",
+  fuchsEnde:"Ohne Rabatt wären es 56 €. Mit Rabatt bleiben dir 3,60 € übrig – reicht für ein Eis!",
+  gemeinsam:[`<b>Hoodie:</b> 1 % ≙ 44 € : 100 = 0,44 € &nbsp;→&nbsp; 15 % ≙ 15 · 0,44 € = ${W("6,60 €")} &nbsp;→&nbsp; 44 € − 6,60 € = <b>37,40 €</b>`,
+             `<b>Mütze:</b> 1 % ≙ 12 € : 100 = 0,12 € &nbsp;→&nbsp; 25 % ≙ 25 · 0,12 € = ${W("3 €")} &nbsp;→&nbsp; 12 € − 3 € = <b>9 €</b>`,
+             `<b>Zusammen:</b> 37,40 € + 9 € = 46,40 € &nbsp;→&nbsp; <b>übrig: 50 € − 46,40 € = 3,60 €</b>`],
+  opt:[
+   {name:"Locker",angebot:`Es reicht.<span class="klein">Mehr als 5 € bleiben übrig.</span>`,erg:"falsch"},
+   {name:"Knapp",angebot:`Es reicht knapp.<span class="klein">Weniger als 5 € bleiben übrig.</span>`,erg:"3,60 € übrig",ok:true},
+   {name:"Peinlich",angebot:`Es reicht nicht.<span class="klein">Ich muss etwas zurücklegen.</span>`,erg:"falsch"}
+  ]},
+ {icon:"🛹",titel:"Das neue Skateboard",
+  text:"Das Skateboard kostet überall 120 €. Jeder Laden lockt mit einer anderen Aktion.",
+  frage:"Wo zahlst du am wenigsten?",
+  fuchsStart:"20 % und dann nochmal 10 % – das sind doch 30 %. A und B sind gleich!",
+  fuchsEnde:"20 % + 10 % sind NICHT 30 %! Die zweiten 10 % gibt es nur vom schon reduzierten Preis.",
+  opt:[
+   {name:"Board-Shop",angebot:`${G("120 €")}<span class="klein">erst ${P("20 %")} Rabatt, an der Kasse nochmal ${P("10 %")}</span>`,
+    erg:"86,40 €",rw:[`1 % ≙ 120 € : 100 = 1,20 €`,`20 % ≙ 20 · 1,20 € = ${W("24 €")} → 120 € − 24 € = 96 €`,`1 % ≙ 96 € : 100 = 0,96 €`,`10 % ≙ 10 · 0,96 € = ${W("9,60 €")} → 96 € − 9,60 € = <b>86,40 €</b>`]},
+   {name:"Fun-Sport",angebot:`${G("120 €")}<span class="klein">${P("30 %")} auf alles</span>`,
+    erg:"84,00 €",ok:true,rw:[`1 % ≙ 120 € : 100 = 1,20 €`,`30 % ≙ 30 · 1,20 € = ${W("36 €")}`,`120 € − 36 € = <b>84 €</b>`]},
+   {name:"Rollbrett-Ranch",angebot:`${G("120 €")}<span class="klein">${W("35 €")} geschenkt</span>`,
+    erg:"85,00 €",rw:[`120 € − 35 € = <b>85 €</b>`]}
+  ]},
+ {icon:"🎬",titel:"Kinoabend zu viert",
+  text:"Du gehst mit drei Freunden ins Kino. Ein Ticket kostet normal 11 €.",
+  frage:"Wie zahlt ihr zu viert am wenigsten?",
+  fuchsStart:"Schülerrabatt natürlich! Den gibt's doch extra für euch.",
+  fuchsEnde:"Bei kleinen Preisen sind 2,50 € pro Ticket mehr wert als 20 %.",
+  opt:[
+   {name:"Schülerrabatt",angebot:`${P("20 %")} Rabatt<span class="klein">auf jedes Ticket</span>`,
+    erg:"35,20 €",rw:[`1 % ≙ 11 € : 100 = 0,11 €`,`20 % ≙ 20 · 0,11 € = ${W("2,20 €")}`,`11 € − 2,20 € = 8,80 €`,`4 · 8,80 € = <b>35,20 €</b>`]},
+   {name:"Gruppenticket",angebot:`4 Personen<span class="klein">zusammen 36 €</span>`,
+    erg:"36,00 €",rw:[`Festpreis: <b>36 €</b>`]},
+   {name:"Kino-Mittwoch",angebot:`jedes Ticket<span class="klein">${W("2,50 €")} billiger</span>`,
+    erg:"34,00 €",ok:true,rw:[`11 € − 2,50 € = 8,50 €`,`4 · 8,50 € = <b>34 €</b>`]}
+  ]},
+ {icon:"🎮",titel:"Die Spielkonsole",
+  text:"Drei Händler, eine Konsole. Shop Blitz hat den Preis letzte Woche erst erhöht und gibt jetzt Rabatt.",
+  frage:"Wo ist die Konsole am billigsten?",
+  fuchsStart:"10 % rauf, 10 % runter – das hebt sich auf. Also 400 €, das teuerste Angebot!",
+  fuchsEnde:"10 % rauf und 10 % runter hebt sich NICHT auf. Diesmal landest du sogar unter 400 €!",
+  opt:[
+   {name:"Shop Blitz",angebot:`${G("400 €")}<span class="klein">erst ${P("10 %")} teurer, jetzt ${P("10 %")} Rabatt</span>`,
+    erg:"396,00 €",ok:true,rw:[`1 % ≙ 400 € : 100 = 4 €`,`10 % ≙ 10 · 4 € = 40 € → 400 € + 40 € = 440 €`,`1 % ≙ 440 € : 100 = 4,40 €`,`10 % ≙ 10 · 4,40 € = ${W("44 €")} → 440 € − 44 € = <b>396 €</b>`]},
+   {name:"Elektro-Max",angebot:`<b>398 €</b><span class="klein">Festpreis</span>`,
+    erg:"398,00 €",rw:[`Kein Rabatt – der Preis bleibt <b>398 €</b>.`]},
+   {name:"Gamer-World",angebot:`${G("420 €")}<span class="klein">jetzt ${P("5 %")} Rabatt</span>`,
+    erg:"399,00 €",rw:[`1 % ≙ 420 € : 100 = 4,20 €`,`5 % ≙ 5 · 4,20 € = ${W("21 €")}`,`420 € − 21 € = <b>399 €</b>`]}
+  ]},
+ {icon:"⚽",titel:"Das Fußball-Trikot",
+  text:"Das Trikot deines Lieblingsvereins kostet 80 €. Zum Saisonende gibt es drei Aktionen.",
+  frage:"Welche Aktion ist die beste?",
+  fuchsStart:"50 % und dann nochmal 20 % – das klingt nach dem Mega-Schnäppchen!",
+  fuchsEnde:"„Zahle nur 35 %“ heißt 65 % Rabatt. Das schlägt sogar 50 % plus 20 %!",
+  opt:[
+   {name:"Fan-Shop",angebot:`${G("80 €")}<span class="klein">${P("50 %")} Rabatt und nochmal ${P("20 %")}</span>`,
+    erg:"32,00 €",rw:[`50 % ≙ die Hälfte: 80 € : 2 = 40 €`,`1 % ≙ 40 € : 100 = 0,40 €`,`20 % ≙ 20 · 0,40 € = ${W("8 €")} → 40 € − 8 € = <b>32 €</b>`]},
+   {name:"Sport-Outlet",angebot:`${G("80 €")}<span class="klein">${W("50 €")} billiger</span>`,
+    erg:"30,00 €",rw:[`80 € − 50 € = <b>30 €</b>`]},
+   {name:"Vereins-Shop",angebot:`${G("80 €")}<span class="klein">Zahle nur ${P("35 %")} des Preises!</span>`,
+    erg:"28,00 €",ok:true,rw:[`1 % ≙ 80 € : 100 = 0,80 €`,`35 % ≙ 35 · 0,80 € = <b>28 €</b>`,`(Das sind 65 % Rabatt.)`]}
+  ]}
+];
+
+let runde=0, stimmen=[0,0,0], aufgeloest=false, ptK=0, ptF=0, ergebnisse=[];
+let uhrTimer=null, rest=0;
+const $=id=>document.getElementById(id);
+
+function baueRundenleiste(){
+  const r=$("runden"); r.innerHTML='<span class="label">Runde</span>';
+  RUNDEN.forEach((_,i)=>{
+    const d=document.createElement("div");
+    d.className="dot"+(i===runde?" aktiv":"")+(ergebnisse[i]!==undefined?" fertig":"");
+    d.textContent=i+1; d.onclick=()=>{ladeRunde(i)}; r.appendChild(d);
+  });
+}
+
+function ladeRunde(i){
+  stoppeUhr(); speechSynthesis.cancel();
+  runde=i; stimmen=[0,0,0]; aufgeloest=false;
+  const R=RUNDEN[i];
+  $("sitIcon").textContent=R.icon; $("sitTitel").textContent=R.titel;
+  $("sitText").textContent=R.text; $("sitFrage").textContent=R.frage;
+  $("blase").innerHTML=R.fuchsStart;
+  const box=$("angebote"); box.innerHTML=""; box.parentNode.classList.remove("aufgeloest");
+  R.opt.forEach((o,k)=>{
+    const c=document.createElement("div"); c.className="karte";
+    c.innerHTML=`<div class="kopf"><div class="buchst">${"ABC"[k]}</div><div class="name">${o.name}</div></div>
+      <div class="angebot">${o.angebot}</div>
+      <div class="ergebnis">${o.erg}</div>
+      ${o.rw?`<button class="zeigeRW">▸ Rechenweg</button><div class="rechenweg">${o.rw.join("<br>")}</div>`:""}
+      <div class="stimmen"><button class="minus">−</button><div class="zahl">0</div><button class="plus">+</button><div class="balken"><div></div></div></div>`;
+    c.onclick=e=>{ if(aufgeloest||e.target.closest("button"))return; stimme(k,1); };
+    c.querySelector(".plus").onclick=()=>{ if(!aufgeloest) stimme(k,1); };
+    c.querySelector(".minus").onclick=()=>{ if(!aufgeloest) stimme(k,-1); };
+    const z=c.querySelector(".zeigeRW");
+    if(z) z.onclick=()=>{ const rw=c.querySelector(".rechenweg"); const an=rw.style.display!=="block";
+      rw.style.display=an?"block":"none"; z.textContent=(an?"▾ ":"▸ ")+"Rechenweg"; };
+    box.appendChild(c);
+  });
+  const gm=$("gemeinsam");
+  if(R.gemeinsam){ gm.innerHTML=R.gemeinsam.join("<br>"); gm.classList.add("da"); } else { gm.innerHTML=""; gm.classList.remove("da"); }
+  $("btnAufloesen").disabled=false;
+  $("btnWeiter").disabled=true;
+  $("btnWeiter").textContent= i===RUNDEN.length-1 ? "Zum Endstand ➜" : "Nächste Runde ➜";
+  baueRundenleiste(); zeigeStimmen();
+}
+
+function stimme(k,d){ stimmen[k]=Math.max(0,stimmen[k]+d); zeigeStimmen(); }
+function zeigeStimmen(){
+  const summe=stimmen.reduce((a,b)=>a+b,0);
+  document.querySelectorAll("#angebote .karte").forEach((c,k)=>{
+    c.querySelector(".zahl").textContent=stimmen[k];
+    c.querySelector(".balken div").style.width=(summe?stimmen[k]/summe*100:0)+"%";
+  });
+}
+
+function aufloesen(){
+  if(aufgeloest) return; aufgeloest=true; stoppeUhr();
+  const R=RUNDEN[runde];
+  $("angebote").parentNode.classList.add("aufgeloest");
+  const richtig=R.opt.findIndex(o=>o.ok);
+  document.querySelectorAll("#angebote .karte").forEach((c,k)=>c.classList.add(k===richtig?"richtig":"falsch"));
+  const summe=stimmen.reduce((a,b)=>a+b,0);
+  let text=R.fuchsEnde;
+  if(summe>0 && ergebnisse[runde]===undefined){
+    const max=Math.max(...stimmen);
+    const klasseRichtig = stimmen[richtig]===max && stimmen.filter(s=>s===max).length===1;
+    if(klasseRichtig){ ptK++; ergebnisse[runde]=1; text="Mist, ihr habt richtig entschieden! "+text; }
+    else { ptF++; ergebnisse[runde]=0; text="Punkt für mich! Die meisten von euch lagen daneben. "+text; }
+  }
+  $("ptKlasse").textContent=ptK; $("ptFuchs").textContent=ptF;
+  $("blase").innerHTML=text;
+  $("btnAufloesen").disabled=true; $("btnWeiter").disabled=false;
+  baueRundenleiste();
+}
+
+function weiter(){
+  if(runde<RUNDEN.length-1){ ladeRunde(runde+1); return; }
+  $("spiel").style.display="none"; $("ende").style.display="flex";
+  $("endK").textContent=ptK; $("endF").textContent=ptF;
+  $("endText").textContent = ptK>ptF ? "Stark! Aber war das Rechnen – oder Glück? 😉"
+    : ptK===ptF ? "Unentschieden! Ganz sicher wart ihr euch aber nicht, oder?"
+    : "Der Fuchs gewinnt! Prozente können ganz schön hinterlistig sein.";
+}
+
+function neuStart(){ ptK=0; ptF=0; ergebnisse=[]; $("ptKlasse").textContent=0; $("ptFuchs").textContent=0;
+  $("ende").style.display="none"; $("spiel").style.display="flex"; ladeRunde(0); }
+
+/* Bedenkzeit */
+function stoppeUhr(){ clearInterval(uhrTimer); uhrTimer=null; $("btnUhr").innerHTML="⏱️ 1 Minute Bedenkzeit"; }
+function starteUhr(){
+  if(uhrTimer){ stoppeUhr(); return; }
+  rest=60; zeigeUhr();
+  uhrTimer=setInterval(()=>{ rest--; zeigeUhr(); if(rest<=0){ stoppeUhr(); gong(); $("btnUhr").innerHTML="⏰ Zeit ist um!"; } },1000);
+}
+function zeigeUhr(){ $("btnUhr").innerHTML=`⏱️ <span class="uhr">0:${String(rest).padStart(2,"0")}</span>`; }
+function gong(){ try{ const a=new (window.AudioContext||window.webkitAudioContext)(); [660,880].forEach((f,i)=>{
+  const o=a.createOscillator(), g=a.createGain(); o.frequency.value=f; o.connect(g); g.connect(a.destination);
+  g.gain.setValueAtTime(.25,a.currentTime+i*.35); g.gain.exponentialRampToValueAtTime(.001,a.currentTime+i*.35+.6);
+  o.start(a.currentTime+i*.35); o.stop(a.currentTime+i*.35+.6); }); }catch(e){} }
+
+/* Vorlesen */
+function vorlesen(){
+  speechSynthesis.cancel();
+  const R=RUNDEN[runde];
+  const tmp=document.createElement("div");
+  const opts=R.opt.map((o,k)=>{ tmp.innerHTML=o.angebot; return `Angebot ${"ABC"[k]}, ${o.name}: ${tmp.textContent}.`; }).join(" ");
+  const u=new SpeechSynthesisUtterance(`${R.titel}. ${R.text} ${R.frage} ${opts}`.replace(/≙/g,"entspricht"));
+  u.lang="de-DE"; u.rate=.92;
+  const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith("de")); if(v) u.voice=v;
+  speechSynthesis.speak(u);
+}
+
+$("btnAufloesen").onclick=aufloesen;
+$("btnWeiter").onclick=weiter;
+$("btnUhr").onclick=starteUhr;
+$("vorlesen").onclick=vorlesen;
+ladeRunde(0);
+</script>
+</body>
+</html>
