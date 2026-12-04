@@ -40,6 +40,22 @@ header span{font-size:15px;opacity:.9}
 .punkte i.war{background:var(--tk)}
 .punkte i.jetzt{background:var(--tkd);outline:2px solid var(--tk);outline-offset:2px}
 .fuss{text-align:right;font-size:12px;color:#444;margin:14px 0 4px}
+
+.baum{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.baum .k{opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(.2);transition:opacity .5s,transform .6s cubic-bezier(.3,1.6,.5,1)}
+.baum .k.on{opacity:1;transform:scale(1)}
+.baum .k circle{stroke:#fff;stroke-width:1.6}
+.baum .k text{font:bold 12.5px Arial,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central}
+.baum .kC circle{fill:#B71C1C}.baum .kF circle{fill:#1565C0}
+.baum .e{stroke-width:4.5;stroke-linecap:round;opacity:0;transition:opacity .4s}
+.baum .e.on{opacity:.95}
+.baum .eC{stroke:#B71C1C}.baum .eF{stroke:#1565C0}.baum .eT{stroke:#0E9E9E}
+.baum .ring{fill:none;stroke:#0E9E9E;stroke-width:3;opacity:0}
+.baum .ring.on{animation:ring 1s ease-in-out infinite}
+@keyframes ring{0%,100%{opacity:.2;stroke-width:2}50%{opacity:1;stroke-width:5}}
+.baum .neu{opacity:0;transition:opacity .4s}.baum .neu.on{opacity:1}
+.baum .leg{opacity:0;transition:opacity .6s}.baum .leg.on{opacity:1}
+.baum .leg text{font:bold 10px Arial,sans-serif;text-anchor:middle}
 </style>
 </head>
 <body>
@@ -90,6 +106,43 @@ const lagen=P.map((r,i)=>{const arr=[];
  if(i===5){const c=new Image();c.src=src;c.className='sharp';c.alt='';
   c.style.clipPath=`circle(${pct(KREIS.r,IW)} at ${pct(KREIS.x,IW)} ${pct(KREIS.y,IH)})`;cam.appendChild(c);arr.push(c);}
  return arr;});
+
+// ---- Baumdiagramm-Animation in Bild 7 (C = Chevalier, F = Freund) ----
+const NS='http://www.w3.org/2000/svg';
+const KN={w:[1576,349],c:[1536,402.5],f:[1612.5,402.5],cc:[1510,453.5],cf:[1560,453.5],fc:[1596,453.5],ff:[1635,453.5]};
+const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 '+IW+' '+IH);svg.setAttribute('class','baum');cam.appendChild(svg);
+function el(tag,attr,par){const e=document.createElementNS(NS,tag);for(const a in attr)e.setAttribute(a,attr[a]);(par||svg).appendChild(e);return e;}
+function kante(a,b,cls){const[x1,y1]=KN[a],[x2,y2]=KN[b],d=Math.hypot(x2-x1,y2-y1),r=10.5/d;
+ return el('line',{x1:x1+(x2-x1)*r,y1:y1+(y2-y1)*r,x2:x2-(x2-x1)*r,y2:y2-(y2-y1)*r,class:'e '+cls});}
+// eigener, sauber deckungsgleicher Baum über dem gemalten
+const neu=el('g',{class:'neu'});
+el('path',{d:'M1556 334 L1596 334 L1650 432 L1650 470 L1494 470 L1494 432 Z',fill:'#FEF7E8'},neu);
+[['w','c'],['c','cc'],['c','cf'],['w','f'],['f','fc'],['f','ff']].forEach(([a,b])=>el('line',{x1:KN[a][0],y1:KN[a][1],x2:KN[b][0],y2:KN[b][1],stroke:'#111','stroke-width':3.2,'stroke-linecap':'round'},neu));
+Object.keys(KN).forEach(n=>el('circle',{cx:KN[n][0],cy:KN[n][1],r:9,fill:'#FEF7E8',stroke:'#111','stroke-width':3.2},neu));
+const KANTEN={};[['w','c'],['c','cc'],['c','cf'],['w','f'],['f','fc'],['f','ff']].forEach(([a,b])=>{
+ KANTEN[a+b]={C:kante(a,b,'eC'),F:kante(a,b,'eF'),T:kante(a,b,'eT')};});
+const KNOTEN={};['c','f','cc','cf','fc','ff'].forEach(n=>{const b=n.slice(-1).toUpperCase(),[x,y]=KN[n];
+ const g=el('g',{class:'k k'+b});el('circle',{cx:x,cy:y,r:10.5},g);const t=el('text',{x:x,y:y+0.5},g);t.textContent=b;KNOTEN[n]=g;});
+const RINGE=['cc','cf','fc','ff'].map(n=>el('circle',{cx:KN[n][0],cy:KN[n][1],r:14,class:'ring'}));
+const leg=el('g',{class:'leg'});
+el('text',{x:1574,y:483,fill:'#B71C1C'},leg).textContent='C = Chevalier';
+el('text',{x:1574,y:496,fill:'#1565C0'},leg).textContent='F = Freund';
+const SATZ=[];S.forEach(s=>saetze(s.t).forEach(x=>SATZ.push(x)));
+const nr=a=>SATZ.findIndex(x=>x.startsWith(a));
+const B={vier:nr('Dann gibt es genau vier'),cc:nr('De Méré gewinnt beide'),cf:nr('De Méré gewinnt die erste'),fc:nr('Der Freund gewinnt die erste'),ff:nr('Oder der Freund gewinnt beide'),baum:nr('So etwas nennt man'),ende:nr('Pascal und Fermat schreiben')};
+// Pfad je Möglichkeit: [Knoten, Kanten mit Farbe]
+const PFAD={cc:[['c','cc'],[['wc','C'],['ccc','C']]],cf:[['c','cf'],[['wc','C'],['ccf','F']]],fc:[['f','fc'],[['wf','F'],['ffc','C']]],ff:[['f','ff'],[['wf','F'],['fff','F']]]};
+function baum(k){
+ const an={};let kant={};
+ ['cc','cf','fc','ff'].forEach(m=>{if(k>=B[m]){PFAD[m][0].forEach(n=>an[n]=1);}
+   if(k===B[m])PFAD[m][1].forEach(([e,f])=>kant[e]=f);});
+ Object.entries(KNOTEN).forEach(([n,g])=>g.classList.toggle('on',!!an[n]));
+ const alleT=k>=B.baum&&k<B.ende;
+ Object.entries(KANTEN).forEach(([e,o])=>{o.C.classList.toggle('on',kant[e]==='C');o.F.classList.toggle('on',kant[e]==='F');o.T.classList.toggle('on',alleT);});
+ RINGE.forEach(r=>r.classList.toggle('on',k===B.vier));
+ leg.classList.toggle('on',k>=B.cc);
+ neu.classList.toggle('on',k>=B.vier-2);
+}
 const frame=document.createElement('div');frame.className='frame';frame.innerHTML='<span class="nr"></span>';cam.appendChild(frame);
 const punkte=$('punkte');
 S.forEach((s,k)=>{const d=document.createElement('i');d.title=s.kap||'Denkpause';d.onclick=()=>springe(k,true);punkte.appendChild(d);});
@@ -137,12 +190,12 @@ function aktualisiere(){
  const neuS=satzSchritt[k];
  if(neuS!==schritt){schritt=neuS;bild();}
  if(k!==satz||neuS!==schritt){satz=k;}
- satz=k;untertitel();
+ satz=k;baum(ende?99:k);untertitel();
 }
 function loop(){aktualisiere();if(!au.paused)requestAnimationFrame(loop);}
 au.addEventListener('play',()=>{gestartet=true;ende=false;$('startbig').style.display='none';denkWartet=false;$('denk').classList.remove('on');status('');knopf();requestAnimationFrame(loop);});
 au.addEventListener('pause',()=>{knopf();if(!denkWartet&&!ende)status('Pausiert – tippe auf ▶ Weiter');});
-au.addEventListener('ended',()=>{ende=true;bild();untertitel();knopf();status('Ende der Geschichte');});
+au.addEventListener('ended',()=>{ende=true;baum(99);bild();untertitel();knopf();status('Ende der Geschichte');});
 au.addEventListener('seeked',aktualisiere);
 au.addEventListener('error',()=>status('Die Tondatei konnte nicht geladen werden.'));
 function spiele(){const p=au.play();if(p&&p.catch)p.catch(()=>status('Bitte noch einmal auf ▶ tippen.'));}
