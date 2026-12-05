@@ -43,6 +43,7 @@ main{border-top:2px solid var(--tuerkis);padding:16px 20px;min-height:640px}
 .step .hd{display:flex;align-items:center;gap:10px;padding:7px 12px;background:#f3f3f3;font-weight:bold;font-size:17px;cursor:pointer}
 .step .hd .n{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--tuerkis);color:#fff;flex:none}
 .step .hd u{text-decoration-thickness:2px;text-underline-offset:4px}
+.step .hd .bed{color:#C62828;font-weight:bold;font-size:19px}
 .step .hd .cond{font-weight:normal;color:#333;margin-left:auto;font-size:15px}
 .step .bd{padding:8px 14px 10px 50px;font-size:20px;line-height:1.7;min-height:40px}
 .step.closed .bd>*{visibility:hidden}
@@ -142,8 +143,8 @@ footer{text-align:right;font-size:13px;color:#333;padding:10px 20px;border-top:1
       <h3>Schema</h3>
       <div style="font-size:16px;line-height:1.7">
         1. Ableitungen bilden<br>
-        2. Notwendige Bedingung: f′(x) = 0<br>
-        3. Hinreichende Bedingung: f″(x<sub>E</sub>) ≠ 0<br>
+        2. Notwendige Bedingung: <b class="red">f′(x) = 0</b><br>
+        3. Hinreichende Bedingung: <b class="red">f″(x<sub>E</sub>) ≠ 0</b><br>
         &nbsp;&nbsp;&nbsp;&nbsp;&lt; 0 → Hochpunkt ; &gt; 0 → Tiefpunkt<br>
         4. Funktionswerte berechnen<br>
         5. Extrempunkte angeben
@@ -356,7 +357,7 @@ function render3(){
   if(m.jetzt) h+=`<div class="box" style="padding:8px 12px"><h3>Jetzt ihr: Berechnet die Extrempunkte! <button class="btn sol${s3.sol[s3.mi]?' on':''}" id="solBtn">${s3.sol[s3.mi]?'Lösung ausblenden':'Lösung zeigen'}</button></h3></div>`;
   m.steps.forEach((st,i)=>{
     const shown = m.jetzt ? s3.sol[s3.mi] : i<s3.open[s3.mi];
-    h+=`<div class="step${shown?'':(m.jetzt?' blank closed':' closed')}" data-st="${i}"><div class="hd"><span class="n">${i+1}</span><u>${HEADS[i][0]}</u>${HEADS[i][1]?`<span class="cond">${HEADS[i][1]}</span>`:''}</div><div class="bd${m.jetzt?' red':''}">${st}</div></div>`;
+    h+=`<div class="step${shown?'':(m.jetzt?' blank closed':' closed')}" data-st="${i}"><div class="hd"><span class="n">${i+1}</span><span><u>${HEADS[i][0]}</u>${HEADS[i][1]?`:&nbsp; <span class="bed">${HEADS[i][1]}</span>`:''}</span></div><div class="bd${m.jetzt?' red':''}">${st}</div></div>`;
   });
   document.getElementById('schema').innerHTML=h;
   document.getElementById('ctrl3').innerHTML = m.jetzt ? '' : `<button class="btn" id="nx">Nächster Schritt</button><button class="btn" id="al">Alle Schritte</button><button class="btn" id="zu">Zudecken</button>`;
