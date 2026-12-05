@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tafelbild · Wie können wir die Extrempunkte berechnen?</title>
+<style>
+:root{--tuerkis:#00838F;--f:#1565C0;--m:#C62828;--tan:#E65100;--null:#2E7D32;--ext:#E65100;--fw:#6A1B9A}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff;color:#000}
+header{display:flex;align-items:center;gap:16px;padding:10px 20px;border-bottom:3px solid var(--tuerkis)}
+header h1{font-size:26px;margin:0;flex:1}
+header small{display:block;font-size:13px;color:#555;font-weight:normal;letter-spacing:.5px;text-transform:uppercase}
+nav{display:flex;gap:6px;padding:10px 20px 0}
+nav button{font:bold 16px Arial;padding:10px 18px;border:2px solid var(--tuerkis);border-bottom:none;border-radius:10px 10px 0 0;background:#fff;color:var(--tuerkis);cursor:pointer}
+nav button.active{background:var(--tuerkis);color:#fff}
+main{border-top:2px solid var(--tuerkis);padding:16px 20px;min-height:640px}
+.btn{font:bold 15px Arial;padding:9px 14px;border:2px solid #333;border-radius:8px;background:#fff;cursor:pointer;margin:3px 4px 3px 0}
+.btn:hover{background:#f2f2f2}
+.btn.on{background:#333;color:#fff}
+.btn.red{border-color:var(--m);color:var(--m)}
+.btn.red.on{background:var(--m);color:#fff}
+.btn.warn{border-color:#b71c1c;color:#b71c1c}
+.btn.warn.confirm{background:#b71c1c;color:#fff}
+.layout1{display:flex;gap:20px}
+.layout{display:grid;grid-template-columns:400px 1fr;gap:24px;align-items:start}
+.panel h2{font-size:20px;margin:4px 0 10px}
+.box{border:2px solid #333;border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.box h3{margin:0 0 8px;font-size:16px}
+.fx{font-size:22px;font-weight:bold;margin:6px 0}
+.path{display:inline-block;background:#eef7f8;border:1px solid var(--tuerkis);border-radius:6px;padding:4px 8px;font-size:14px;margin:2px 0}
+.legend span{display:inline-block;margin-right:14px;font-weight:bold}
+/* Karten */
+.cards{display:flex;flex-wrap:wrap;gap:8px}
+.card{border:2px dashed var(--tuerkis);border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:bold;color:var(--tuerkis);background:#fff;min-width:150px}
+.card:hover{background:#eef7f8}
+#popup{position:fixed;inset:0;background:rgba(255,255,255,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:50;cursor:pointer}
+#popup .inner{background:#fff;border:3px solid var(--tuerkis);border-radius:16px;padding:30px 40px;max-width:760px;font-size:30px;line-height:1.4;box-shadow:0 10px 40px rgba(0,0,0,.2);animation:pop .25s ease}
+#popup .inner b.t{display:block;font-size:18px;color:var(--tuerkis);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+/* Wertetabelle */
+table.wt{border-collapse:collapse;margin:6px 0}
+table.wt td{border:2px solid #000;padding:0;width:70px;height:46px}
+table.wt td input{width:100%;height:100%;border:none;text-align:center;font:bold 20px Arial;background:transparent}
+table.wt tr:first-child td{background:#e6e6e6}
+table.wt td:first-child{background:#e6e6e6}
+/* CAS */
+.cas{width:390px;background:linear-gradient(#f4f5f7,#d4d7dc);border-radius:26px 26px 40px 40px;padding:16px 18px 22px;box-shadow:0 6px 18px rgba(0,0,0,.25),inset 0 0 0 2px #bfc3c9;user-select:none}
+.cas .brand{display:flex;justify-content:space-between;font:bold 13px Arial;color:#444;margin:0 4px 8px}
+.bezel{background:#1d2430;border-radius:10px;padding:10px}
+.screen{position:relative;width:334px;background:#fff;font-family:Arial;overflow:hidden;border-radius:2px}
+.mbar{display:flex;gap:2px;background:linear-gradient(#f7f7f7,#dcdcdc);border-bottom:1px solid #999;height:26px;align-items:center;padding:0 4px;font-size:13px}
+.mbar .mi{padding:3px 7px;cursor:pointer;border-radius:3px}
+.mbar .mi:hover,.mbar .mi.open{background:#2f5fb3;color:#fff}
+.tbar{display:flex;gap:3px;height:24px;align-items:center;padding:0 4px;background:#eceff3;border-bottom:1px solid #aaa}
+.tbar i{display:inline-block;width:22px;height:18px;border:1px solid #9aa;border-radius:3px;background:#fff;font:11px Arial;text-align:center;line-height:16px;font-style:normal;color:#345}
+.screen canvas{display:block}
+.sbar{height:30px;border-top:1px solid #999;background:#f6f6f6;font:15px "Courier New",monospace;padding:6px 8px;white-space:nowrap;overflow:hidden}
+.drop{position:absolute;background:#fff;border:1px solid #555;box-shadow:2px 3px 8px rgba(0,0,0,.3);font-size:13px;z-index:5;min-width:120px}
+.drop div{padding:5px 10px;cursor:pointer;white-space:nowrap}
+.drop div:hover{background:#2f5fb3;color:#fff}
+.drop div.dis{color:#aaa;cursor:default}
+.drop div.dis:hover{background:#fff;color:#aaa}
+.dialog{position:absolute;left:30px;top:70px;width:274px;background:#fff;border:2px solid #2f5fb3;z-index:6;font:14px "Courier New",monospace}
+.dialog .t{background:#2f5fb3;color:#fff;font:bold 13px Arial;padding:4px 8px}
+.dialog .c{padding:8px 10px;line-height:1.5}
+.dialog .ok{display:block;margin:4px auto 10px;font:bold 13px Arial;padding:4px 22px;border:1px solid #333;background:#eee;cursor:pointer}
+.keys{margin-top:16px;display:grid;grid-template-columns:1fr 130px 1fr;align-items:center;gap:8px}
+.pad{position:relative;width:130px;height:130px;border-radius:50%;background:radial-gradient(#fdfdfd,#c3c7cd);box-shadow:inset 0 0 0 2px #9aa0a8;margin:auto}
+.pad button{position:absolute;width:40px;height:40px;border:none;background:transparent;font-size:22px;cursor:pointer;color:#333}
+.pad .l{left:4px;top:45px}.pad .r{right:4px;top:45px}.pad .u{left:45px;top:4px}.pad .d{left:45px;bottom:4px}
+.key{font:bold 13px Arial;padding:9px 0;border-radius:8px;border:1px solid #888;background:linear-gradient(#fff,#d8dbe0);cursor:pointer;text-align:center}
+.key.exe{background:linear-gradient(#5b8de0,#2f5fb3);color:#fff;font-size:16px}
+.numkeys{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:14px}
+.numkeys span{font:bold 13px Arial;padding:7px 0;border-radius:6px;border:1px solid #999;background:linear-gradient(#fdfdfd,#e1e3e7);text-align:center;color:#333}
+.result{font-size:18px;font-weight:bold;margin-top:8px}
+.ok{color:#2E7D32}.no{color:#C62828}
+.terms{display:grid;grid-template-columns:110px repeat(3,110px);gap:6px;align-items:center;font-size:24px;font-weight:bold;margin:8px 0}
+.terms div{text-align:center}
+.inpline{display:flex;align-items:center;gap:8px;font-size:22px;font-weight:bold}
+.inpline input{font:bold 22px Arial;width:340px;padding:6px 8px;border:2px solid #333;border-radius:6px}
+footer{text-align:right;font-size:13px;color:#333;padding:10px 20px;border-top:1px solid #ccc}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1><small>Analysis · Woche 2 · Tafelbild</small>Wie können wir die Extrempunkte berechnen?</h1>
+  <button class="btn warn" id="resetBtn">Alles löschen</button>
+</header>
+<nav id="tabs">
+  <button data-tab="1" class="active">① Begriffe</button>
+  <button data-tab="2">② Tangenten am CAS</button>
+  <button data-tab="3">③ Funktion des Anstiegs</button>
+  <button data-tab="4">④ Rechenregel</button>
+</nav>
+<main>
+  <!-- ========== TAB 1 ========== -->
+  <section id="t1" class="layout1">
+    <canvas id="board" width="780" height="560" style="width:780px;height:560px"></canvas>
+    <div class="panel" style="width:360px">
+      <div class="fx" style="color:var(--f)">f(x) = x³ − 3x + 2</div>
+      <div class="box">
+        <h3>Einzeichnen</h3>
+        <button class="btn" data-show="null">Nullstellen</button>
+        <button class="btn" data-show="ext">Extremstellen</button>
+        <button class="btn" data-show="pkt">Extrempunkte</button>
+        <button class="btn" data-show="fw">Stelle → Funktionswert</button>
+        <button class="btn" data-show="tan">Waagerechte Tangenten</button>
+      </div>
+      <div class="box" id="info1" style="font-size:18px;line-height:1.6;min-height:60px"></div>
+      <div class="cards">
+        <div class="card" data-pop="Erkenntnis|In den Extrempunkten ist die Tangente waagerecht:<br>der Anstieg ist <b>m = 0</b>.">Erkenntnis</div>
+        <div class="card" data-pop="Idee|Wenn wir die <b>Funktion des Anstiegs</b> kennen würden, könnten wir ihre <b>Nullstellen</b> berechnen<br>→ das sind die <b>Extremstellen</b> von f.">Idee</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== TABS 2–4 ========== -->
+  <section id="tCas" class="layout hidden">
+    <div class="cas" id="cas">
+      <div class="brand"><span>CAS</span><span>Grafikrechner</span></div>
+      <div class="bezel">
+        <div class="screen" id="screen">
+          <div class="mbar" id="mbar"></div>
+          <div class="tbar"><i>⌂</i><i>▦</i><i>↔</i><i>⊕</i><i>y=</i><i>✎</i><i>▶</i></div>
+          <canvas id="cs" width="334" height="300" style="width:334px;height:300px"></canvas>
+          <div class="sbar" id="sbar"></div>
+        </div>
+      </div>
+      <div class="keys">
+        <div class="key" style="padding:12px 0">Keyboard</div>
+        <div class="pad">
+          <button class="u" tabindex="-1">▲</button>
+          <button class="l" id="kL" tabindex="-1">◀</button>
+          <button class="r" id="kR" tabindex="-1">▶</button>
+          <button class="d" tabindex="-1">▼</button>
+        </div>
+        <div class="key exe" id="kEXE">EXE</div>
+      </div>
+      <div class="numkeys">
+        <span>7</span><span>8</span><span>9</span><span>(</span><span>)</span>
+        <span>4</span><span>5</span><span>6</span><span>×</span><span>÷</span>
+        <span>1</span><span>2</span><span>3</span><span>+</span><span>−</span>
+        <span>0</span><span>,</span><span>EXP</span><span>(−)</span><span>Clear</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <!-- Tab 2 -->
+      <div id="p2">
+        <div class="fx" style="color:var(--f)">f(x) = x³ − 3x + 2</div>
+        <div class="box">
+          <h3>So geht es am CAS</h3>
+          <span class="path">Analyse ▸ Skizze ▸ Tangente</span> →
+          <span class="path">◀ ▶ Stelle wählen</span> →
+          <span class="path">EXE</span>
+          <div style="margin-top:10px">
+            <button class="btn" id="b2tan">Tangente setzen</button>
+            <button class="btn" id="b2l">◀ 0,1</button>
+            <button class="btn" id="b2r">▶ 0,1</button>
+            <button class="btn" id="b2exe">Tangentengleichung (EXE)</button>
+            <button class="btn" id="b2clr">Tangenten löschen</button>
+          </div>
+          <div style="font-size:14px;color:#555;margin-top:4px">Tipp: Auch ins Rechnerbild tippen setzt die Tangente; Pfeiltasten der Tastatur funktionieren.</div>
+        </div>
+      </div>
+      <!-- Tab 3 -->
+      <div id="p3" class="hidden">
+        <div class="box">
+          <h3>So geht es am CAS</h3>
+          <span class="path">Menü ▸ Tabellenkalkulation</span> → Werte eintragen →
+          <span class="path">Grafik ▸ Streudiagramm</span> →
+          <span class="path">Calc ▸ Regression ▸ …</span>
+          <div style="margin-top:10px">
+            <button class="btn" id="b3sheet">Tabellenkalkulation</button>
+            <button class="btn" id="b3scatter">Streudiagramm</button>
+            <button class="btn" id="b3reg">Regression</button>
+            <button class="btn" id="b3check">Nullstellen prüfen</button>
+          </div>
+        </div>
+        <div class="cards" style="margin-bottom:12px">
+          <div class="card" data-pop="Vermutung|Die Punkte liegen auf einer <b>Parabel</b><br>→ quadratische Funktion.">Vermutung</div>
+          <div class="card" data-pop="Bestätigt|Die Funktion des Anstiegs <b>y = 3x² − 3</b> hat die Nullstellen <b>−1</b> und <b>1</b>.<br>Genau dort hat f ihre Extremstellen.">Erkenntnis</div>
+        </div>
+      </div>
+      <!-- Wertetabelle (Tab 2 + 3) -->
+      <div id="wtBox" class="box">
+        <h3>Wertetabelle</h3>
+        <table class="wt" id="wt"></table>
+        <button class="btn red" id="bSlope">Funktion des Anstiegs einzeichnen</button>
+      </div>
+      <!-- Tab 4 -->
+      <div id="p4" class="hidden">
+        <div class="box">
+          <h3>Wie kommt man rechnerisch von f zur Funktion des Anstiegs?</h3>
+          <div class="terms">
+            <div style="color:var(--f);text-align:left">f(x) =</div><div style="color:var(--f)">x³</div><div style="color:var(--f)">− 3x</div><div style="color:var(--f)">+ 2</div>
+            <div style="text-align:left;color:var(--m)">y =</div><div style="color:var(--m)">3x²</div><div style="color:var(--m)">− 3</div><div style="color:#999">?</div>
+          </div>
+          <div class="cards">
+            <div class="card" data-pop="x³ → 3x²|Der Exponent wird als <b>Faktor</b> nach vorn geschrieben,<br>der neue Exponent ist <b>um 1 kleiner</b>.">x³ → 3x²</div>
+            <div class="card" data-pop="−3x → −3|−3x = −3x¹ → −3 · 1 · x⁰ = <b>−3</b><br>Der Faktor bleibt erhalten.">−3x → −3</div>
+            <div class="card" data-pop="+2 → 0|Eine Konstante hat überall den Anstieg 0<br>→ sie <b>fällt weg</b>.">+2 → ?</div>
+          </div>
+        </div>
+        <div class="box">
+          <h3>Überprüfung an einer zweiten Funktion</h3>
+          <div class="fx" style="color:var(--f)">f(x) = x⁴ − 4x³ + 4x²</div>
+          <div class="inpline"><span style="color:var(--m)">y =</span><input id="mIn" autocomplete="off" spellcheck="false"></div>
+          <div style="margin-top:8px"><button class="btn" id="b4draw">Im CAS zeichnen und prüfen</button></div>
+          <div class="result" id="res4"></div>
+        </div>
+        <div class="cards">
+          <div class="card" data-pop="Neuer Begriff|Die Funktion des Anstiegs heißt<br><b>1. Ableitung</b> von f.<br>Schreibweise: <b>f′(x)</b> (gelesen: „f Strich von x“)">Neuer Begriff</div>
+          <div class="card" data-pop="Weiter geht’s|Die Ableitung von f′ ist die <b>2. Ableitung f″(x)</b>,<br>deren Ableitung die <b>3. Ableitung f‴(x)</b>.">Und dann?</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="popup"><div class="inner" id="popInner"></div></div>
+<footer>Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</footer>
+
+<script>
+/* ---------- Funktionen ---------- */
+const f1 = x => x*x*x - 3*x + 2, d1 = x => 3*x*x - 3;
+const f2 = x => x**4 - 4*x**3 + 4*x*x;
+
+/* ---------- Zahlformat ---------- */
+function num(v,dec=4){ v=Math.round(v*10**dec)/10**dec; if(Math.abs(v)<1e-9) v=0; return v; }
+function casNum(v){ return String(num(v)); }           // CAS-Anzeige wie am Rechner
+function de(v){ return String(num(v)).replace('.',',').replace('-','−'); } // Tafelanzeige
+
+/* ---------- Zeichenhilfe ---------- */
+class Plot{
+  constructor(cv){ this.cv=cv; const r=window.devicePixelRatio||1; this.w=cv.width; this.h=cv.height;
+    cv.width=this.w*r; cv.height=this.h*r; this.c=cv.getContext('2d'); this.c.scale(r,r); }
+  win(x0,x1,y0,y1,pad=0){ Object.assign(this,{x0,x1,y0,y1,pad}); }
+  X(x){ return this.pad+(x-this.x0)/(this.x1-this.x0)*(this.w-2*this.pad); }
+  Y(y){ return this.h-this.pad-(y-this.y0)/(this.y1-this.y0)*(this.h-2*this.pad); }
+  clear(){ this.c.clearRect(0,0,this.w,this.h); this.c.fillStyle='#fff'; this.c.fillRect(0,0,this.w,this.h); }
+  grid(sx,sy,col='#e3e3e3'){ const c=this.c; c.strokeStyle=col; c.lineWidth=1; c.beginPath();
+    for(let x=Math.ceil(this.x0/sx)*sx;x<=this.x1;x+=sx){ c.moveTo(this.X(x),this.Y(this.y0)); c.lineTo(this.X(x),this.Y(this.y1)); }
+    for(let y=Math.ceil(this.y0/sy)*sy;y<=this.y1;y+=sy){ c.moveTo(this.X(this.x0),this.Y(y)); c.lineTo(this.X(this.x1),this.Y(y)); }
+    c.stroke(); }
+  axes(sx,sy,{labels=true,font='14px Arial',tick=4,col='#000',lw=1.5,arrows=false}={}){ const c=this.c; c.strokeStyle=col; c.fillStyle=col; c.lineWidth=lw;
+    c.beginPath(); c.moveTo(this.X(this.x0),this.Y(0)); c.lineTo(this.X(this.x1),this.Y(0)); c.moveTo(this.X(0),this.Y(this.y0)); c.lineTo(this.X(0),this.Y(this.y1)); c.stroke();
+    if(arrows){ this.arrow(this.X(this.x1),this.Y(0),0); this.arrow(this.X(0),this.Y(this.y1),-Math.PI/2);
+      c.font='bold 16px Arial'; c.textAlign='right'; c.fillText('x',this.X(this.x1)-4,this.Y(0)+20); c.textAlign='left'; c.fillText('y',this.X(0)+10,this.Y(this.y1)+14); }
+    c.lineWidth=1; c.font=font;
+    for(let x=Math.ceil(this.x0/sx)*sx;x<=this.x1-sx/2;x+=sx){ if(Math.abs(x)<1e-9) continue; c.beginPath(); c.moveTo(this.X(x),this.Y(0)-tick); c.lineTo(this.X(x),this.Y(0)+tick); c.stroke();
+      if(labels){ c.fillStyle=col; c.textAlign='center'; c.fillText(de(x),this.X(x),this.Y(0)+24);} }
+    for(let y=Math.ceil(this.y0/sy)*sy;y<=this.y1-sy/2;y+=sy){ if(Math.abs(y)<1e-9) continue; c.beginPath(); c.moveTo(this.X(0)-tick,this.Y(y)); c.lineTo(this.X(0)+tick,this.Y(y)); c.stroke();
+      if(labels){ c.fillStyle=col; c.textAlign='right'; c.fillText(de(y),this.X(0)-8,this.Y(y)+5);} } }
+  arrow(x,y,a){ const c=this.c; c.save(); c.translate(x,y); c.rotate(a); c.beginPath(); c.moveTo(0,0); c.lineTo(-10,-5); c.lineTo(-10,5); c.closePath(); c.fill(); c.restore(); }
+  fn(f,col,lw=2.5,dash=[]){ const c=this.c; c.save(); c.beginPath(); c.rect(this.X(this.x0),this.Y(this.y1),this.X(this.x1)-this.X(this.x0),this.Y(this.y0)-this.Y(this.y1)); c.clip();
+    c.strokeStyle=col; c.lineWidth=lw; c.setLineDash(dash); c.beginPath(); let st=false; const n=600;
+    for(let i=0;i<=n;i++){ const x=this.x0+(this.x1-this.x0)*i/n, y=f(x); if(!isFinite(y)||Math.abs(y)>1e6){st=false;continue;} const py=this.Y(y); if(!st){c.moveTo(this.X(x),py);st=true;} else c.lineTo(this.X(x),py); }
+    c.stroke(); c.restore(); }
+  seg(x1,y1,x2,y2,col,lw=2,dash=[]){ const c=this.c; c.save(); c.strokeStyle=col; c.lineWidth=lw; c.setLineDash(dash); c.beginPath(); c.moveTo(this.X(x1),this.Y(y1)); c.lineTo(this.X(x2),this.Y(y2)); c.stroke(); c.restore(); }
+  dot(x,y,col,r=6,square=false){ const c=this.c; c.fillStyle=col; c.beginPath(); if(square) c.rect(this.X(x)-r,this.Y(y)-r,2*r,2*r); else c.arc(this.X(x),this.Y(y),r,0,7); c.fill(); }
+  ring(x,y,col,r=7){ const c=this.c; c.strokeStyle=col; c.lineWidth=2.5; c.beginPath(); c.arc(this.X(x),this.Y(y),r,0,7); c.stroke(); }
+  text(t,px,py,{col='#000',font='bold 18px Arial',align='left',bg=true}={}){ const c=this.c; c.font=font; c.textAlign=align; c.textBaseline='middle';
+    if(bg){ const w=c.measureText(t).width; const x0=align==='center'?px-w/2:align==='right'?px-w:px; c.fillStyle='rgba(255,255,255,.9)'; c.fillRect(x0-3,py-11,w+6,22); }
+    c.fillStyle=col; c.fillText(t,px,py); c.textBaseline='alphabetic'; }
+  tangent(f,d,x0,col,lw=2){ const m=d(x0), y0=f(x0); this.fn(x=>y0+m*(x-x0),col,lw); }
+}
+
+/* ---------- Popup-Karten ---------- */
+const popup=document.getElementById('popup');
+document.querySelectorAll('.card').forEach(k=>k.onclick=()=>{ const [t,b]=k.dataset.pop.split('|'); document.getElementById('popInner').innerHTML='<b class="t">'+t+'</b>'+b; popup.style.display='flex'; });
+popup.onclick=()=>popup.style.display='none';
+
+/* ---------- Tabs ---------- */
+let tab=1;
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(+b.dataset.tab));
+function setTab(t){ tab=t; document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',+b.dataset.tab===t));
+  document.getElementById('t1').classList.toggle('hidden',t!==1);
+  document.getElementById('tCas').classList.toggle('hidden',t===1);
+  ['p2','p3','p4'].forEach((id,i)=>document.getElementById(id).classList.toggle('hidden',t!==i+2));
+  document.getElementById('wtBox').classList.toggle('hidden',!(t===2||t===3));
+  closeMenus();
+  if(t===2){ cas.mode='graph'; cas.view='f1'; }
+  if(t===3){ cas.mode='sheet'; cas.view='scatter'; }
+  if(t===4){ cas.mode='graph'; cas.view='f2'; }
+  cas.tanMode=false; cas.dialog=false; drawCas(); }
+
+/* =========== TAB 1: Tafelgraph =========== */
+const bp=new Plot(document.getElementById('board'));
+bp.win(-3.5,3.5,-2.5,6.5,30);
+const show={null:false,ext:false,pkt:false,fw:false,tan:false};
+document.querySelectorAll('[data-show]').forEach(b=>b.onclick=()=>{ show[b.dataset.show]=!show[b.dataset.show]; b.classList.toggle('on',show[b.dataset.show]); drawBoard(); });
+function drawBoard(){
+  bp.clear(); bp.grid(0.5,0.5,'#f0f0f0'); bp.grid(1,1,'#dcdcdc'); bp.axes(1,1,{font:'15px Arial',arrows:true});
+  bp.fn(f1,'#1565C0',3.5);
+  bp.text('f',bp.X(1.95),bp.Y(f1(1.95)),{col:'#1565C0',font:'bold 22px Arial',align:'right',bg:false});
+  const info=[];
+  if(show.fw){
+    bp.seg(-1,0,-1,4,'#6A1B9A',2.5,[7,5]); bp.seg(-1,4,-0.22,4,'#6A1B9A',2.5,[7,5]);
+    bp.ring(-1,0,'#6A1B9A',6); bp.ring(0,4,'#6A1B9A',6);
+    info.push('<span style="color:#6A1B9A">Stelle → Funktionswert:<br>&nbsp;&nbsp;−1 → 4 &nbsp;&nbsp;also f(−1) = 4<br>&nbsp;&nbsp;1 → 0 &nbsp;&nbsp;&nbsp;&nbsp;also f(1) = 0</span>');
+  }
+  if(show.tan){ bp.seg(-1.8,4,-0.25,4,'#00838F',4); bp.seg(0.2,0,1.8,0,'#00838F',4); info.push('<span style="color:#00838F">Waagerechte Tangenten in H und T</span>'); }
+  if(show.ext){
+    bp.seg(-1,4,-1,0,'#E65100',2,[4,4]);
+    [-1,1].forEach(x=>{ const c=bp.c; c.strokeStyle='#E65100'; c.lineWidth=5; c.beginPath(); c.moveTo(bp.X(x),bp.Y(0)-9); c.lineTo(bp.X(x),bp.Y(0)+6); c.stroke(); });
+    info.push('<span style="color:#E65100">Extremstellen: x = −1 ; x = 1</span>');
+  }
+  if(show.null){ bp.dot(-2,0,'#2E7D32',6); bp.dot(1,0,'#2E7D32',6); info.push('<span style="color:#2E7D32">Nullstellen: x₁ = −2 ; x₂ = 1</span>'); }
+  if(show.pkt){ bp.dot(-1,4,'#000',7); bp.dot(1,0,'#000',show.null?4:7);
+    bp.text('H(−1 | 4)',bp.X(-1),bp.Y(4)-26,{align:'center',font:'bold 20px Arial'});
+    bp.text('T(1 | 0)',bp.X(1)+14,bp.Y(0)+42,{font:'bold 20px Arial'});
+    info.push('Extrempunkte: <b>H(−1 | 4)</b> ; <b>T(1 | 0)</b>'); }
+  if(show.pkt){ bp.dot(-1,4,'#000',7); bp.dot(1,0,'#000',show.null?4:7); }
+  document.getElementById('info1').innerHTML=info.join('<br>')||'<span style="color:#888">Antippen, was eingezeichnet werden soll.</span>';
+}
+
+/* =========== CAS =========== */
+const cp=new Plot(document.getElementById('cs'));
+const sbar=document.getElementById('sbar'), mbar=document.getElementById('mbar'), screenEl=document.getElementById('screen');
+const cas={mode:'graph',view:'f1',tanMode:false,k:0,tangents:[],lastEq:'',slope:false,dialog:false,regDone:false,reg:null,checkMode:false,m2:null};
+
+/* Menüs */
+const MENUS={
+  graph:[{label:'✔',items:[]},{label:'Bearb',items:[{label:'Rückgängig',dis:1},{label:'Alles löschen',dis:1}]},{label:'Zoom',items:[{label:'Schnell-Initialisierung',act:()=>{cas.view=cas.view==='f2'?'f2':'f1';drawCas();}}]},
+         {label:'Analyse',items:[{label:'Trace',dis:1},{label:'Skizze ▸',sub:[{label:'Löschen',act:clearTangents},{label:'Plotten',dis:1},{label:'Linie',dis:1},{label:'Text',dis:1},{label:'Tangente',act:startTangent},{label:'Normale',dis:1},{label:'Inverse',dis:1},{label:'Kreis',dis:1},{label:'Vertikal',dis:1},{label:'Horizontal',dis:1}]},{label:'G-Solve ▸',dis:1}]}],
+  sheet:[{label:'✔',items:[]},{label:'Datei',items:[{label:'Öffnen',dis:1}]},{label:'Bearb',items:[{label:'Kopieren',dis:1}]},
+         {label:'Grafik',items:[{label:'Linie',dis:1},{label:'Streudiagramm',act:doScatter},{label:'Säule',dis:1}]},
+         {label:'Calc',items:[{label:'Regression ▸',sub:[{label:'Lineare Reg.',act:()=>doRegression(1)},{label:'Quadratische Reg.',act:()=>doRegression(2)},{label:'Kubische Reg.',act:()=>doRegression(3)},{label:'Exponentielle Reg.',act:expReg}]}]}]
+};
+function buildMenu(){ const key=cas.mode==='sheet'?'sheet':'graph'; mbar.innerHTML='';
+  MENUS[key].forEach(m=>{ const d=document.createElement('div'); d.className='mi'; d.textContent=m.label; d.onclick=e=>{e.stopPropagation(); openDrop(m.items,d.offsetLeft,26,d);}; mbar.appendChild(d); }); }
+function closeMenus(){ screenEl.querySelectorAll('.drop').forEach(x=>x.remove()); mbar.querySelectorAll('.mi').forEach(x=>x.classList.remove('open')); }
+function openDrop(items,left,top,mi,keep){ if(!keep) closeMenus(); if(!items.length) return; if(mi) mi.classList.add('open');
+  const dd=document.createElement('div'); dd.className='drop'; dd.style.left=Math.min(left,334-130)+'px'; dd.style.top=top+'px';
+  items.forEach((it,i)=>{ const r=document.createElement('div'); r.textContent=it.label; if(it.dis) r.className='dis';
+    r.onclick=e=>{ e.stopPropagation(); if(it.dis) return; if(it.sub){ screenEl.querySelectorAll('.drop').forEach((x,j)=>{ if(j>0) x.remove(); }); openDrop(it.sub,Math.min(left+110,334-120),top+22*i+4,null,true); return; } closeMenus(); it.act(); };
+    dd.appendChild(r); });
+  screenEl.appendChild(dd); }
+document.addEventListener('click',closeMenus);
+
+function setWin(){
+  if(cas.view==='f1'||cas.view==='check') cp.win(-3.5,3.5,-4,8,0);
+  else if(cas.view==='f2') cp.win(-1,3,-1.5,2.5,0);
+  else if(cas.view==='scatter'){ const pts=tablePoints(); let xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]); if(!pts.length){xs=[-3,3];ys=[-3,24];}
+    const xa=Math.min(...xs),xb=Math.max(...xs),ya=Math.min(...ys),yb=Math.max(...ys); const px=(xb-xa)*0.15||1, py=(yb-ya)*0.12||1;
+    cp.win(xa-px,xb+px,Math.min(ya-py,-py),Math.max(yb+py,py),0); }
+}
+function niceStep(range){ const s=range/8; const p=10**Math.floor(Math.log10(s)); return [1,2,5,10].map(k=>k*p).find(v=>v>=s); }
+
+function drawCas(){
+  buildMenu(); screenEl.querySelectorAll('.dialog').forEach(x=>x.remove());
+  if(cas.mode==='sheet'){ drawSheet(); return; }
+  setWin(); cp.clear();
+  const sx=niceStep(cp.x1-cp.x0), sy=niceStep(cp.y1-cp.y0);
+  cp.axes(sx,sy,{labels:false,tick:3,lw:1});
+  // kleine Achsbeschriftung wie im CAS-Fenster
+  if(cas.view==='f1'||cas.view==='check'){
+    cp.fn(f1,'#1565C0',2);
+    if(cas.view==='f1'){
+      cas.tangents.forEach(x0=>cp.tangent(f1,d1,x0,'#f3b48a',1.4));
+      if(cas.tanMode) cp.tangent(f1,d1,cas.k/10,'#E65100',2.4);
+      if(cas.slope) cp.fn(d1,'#C62828',2);
+      if(cas.tanMode){ const x=cas.k/10, y=f1(x); cp.seg(x,cp.y0,x,cp.y1,'#999',1,[3,3]); cp.c.strokeStyle='#000'; cp.c.lineWidth=1.5; const X=cp.X(x),Y=cp.Y(y); cp.c.beginPath(); cp.c.moveTo(X-8,Y);cp.c.lineTo(X+8,Y);cp.c.moveTo(X,Y-8);cp.c.lineTo(X,Y+8);cp.c.stroke(); cp.dot(x,y,'#000',3); }
+      sbar.textContent = cas.lastEq ? cas.lastEq : (cas.tanMode ? `xc=${casNum(cas.k/10)}  yc=${casNum(f1(cas.k/10))}` : (cas.slope?'y1=x^3-3x+2  y2=3x^2-3':'y1=x^3-3x+2'));
+    } else { // check
+      const g=cas.reg?cas.reg.g:d1; cp.fn(g,'#C62828',2);
+      const z=zeros(g,cp.x0,cp.x1);
+      z.forEach(x=>{ cp.seg(x,0,x,f1(x),'#555',1.2,[4,3]); cp.dot(x,0,'#C62828',4); cp.dot(x,f1(x),'#000',4); });
+      sbar.textContent = z.length? 'Nullstellen: x='+z.map(casNum).join(' ; x=') : 'keine Nullstellen';
+    }
+  } else if(cas.view==='f2'){
+    cp.fn(f2,'#1565C0',2);
+    if(cas.m2){ cp.fn(cas.m2,'#C62828',2); const z=zeros(cas.m2,cp.x0,cp.x1); z.forEach(x=>{ cp.seg(x,0,x,f2(x),'#555',1.2,[4,3]); cp.dot(x,0,'#C62828',4); }); }
+    [0,1,2].forEach(x=>cp.dot(x,f2(x),'#000',4));
+    sbar.textContent = cas.m2 ? 'y2='+cas.m2txt : 'y1=x^4-4x^3+4x^2';
+  } else if(cas.view==='scatter'){
+    tablePoints().forEach(([x,y])=>cp.dot(x,y,'#000',3,true));
+    if(cas.regDone&&cas.reg){ cp.fn(cas.reg.g,'#C62828',2); sbar.textContent='y='+polyStrN(cas.reg.co); }
+    else sbar.textContent='Streudiagramm';
+  }
+}
+function polyStrN(co){ const deg=co.length-1; let s=''; co.forEach((c,k)=>{ c=num(c); if(c===0) return; const p=deg-k, pw=p===0?'':p===1?'x':'x^'+p; const sg=c<0?'-':(s?'+':''); const a=Math.abs(c); s+=sg+((a===1&&pw)?'':casNum(a))+pw; }); return s||'0'; }
+function polyStr(r){ let s=''; const t=[[r.a,'x^2'],[r.b,'x'],[r.c,'']];
+  t.forEach(([c,p])=>{ c=num(c); if(c===0) return; const sg=c<0?'-':(s?'+':''); const a=Math.abs(c); s+=sg+((a===1&&p)?'':casNum(a))+p; }); return s||'0'; }
+function quadZeros(a,b,c){ if(Math.abs(a)<1e-12){ return Math.abs(b)<1e-12?[]:[-c/b]; } const D=b*b-4*a*c; if(D<-1e-9) return []; if(Math.abs(D)<1e-9) return [-b/(2*a)]; const s=Math.sqrt(D); return [(-b-s)/(2*a),(-b+s)/(2*a)].sort((p,q)=>p-q); }
+function zeros(g,a,b){ const out=[]; const n=2000; let px=a,py=g(a); if(Math.abs(py)<1e-9) out.push(a);
+  for(let i=1;i<=n;i++){ const x=a+(b-a)*i/n, y=g(x); if(!isFinite(y)||!isFinite(py)){px=x;py=y;continue;}
+    if(Math.abs(y)<1e-9){ out.push(x); } else if(py*y<0){ let l=px,r=x; for(let k=0;k<60;k++){ const m=(l+r)/2; if(g(l)*g(m)<=0) r=m; else l=m; } out.push((l+r)/2); }
+    px=x;py=y; }
+  // Doppelte Nullstellen (Berührpunkte) über Minimum von |g| finden
+  for(let i=1;i<n;i++){ const x=a+(b-a)*i/n, h=(b-a)/n; const y0=Math.abs(g(x-h)),y1=Math.abs(g(x)),y2=Math.abs(g(x+h)); if(y1<y0&&y1<y2&&y1<1e-4) out.push(x); }
+  const r=[]; out.sort((p,q)=>p-q).forEach(x=>{ if(!r.length||Math.abs(x-r[r.length-1])>1e-3) r.push(Math.round(x*1e4)/1e4); }); return r; }
+
+/* Tangenten (Tab 2) */
+function startTangent(){ if(tab!==2) return; if(!cas.tanMode) cas.k=5; cas.tanMode=true; cas.lastEq=''; drawCas(); }
+function moveTan(d){ if(!cas.tanMode){ startTangent(); return; } cas.k=Math.max(-35,Math.min(35,cas.k+d)); cas.lastEq=''; drawCas(); }
+function exeTan(){ if(tab!==2) return; if(!cas.tanMode){ startTangent(); return; }
+  const x=cas.k/10, m=d1(x), b=f1(x)-m*x; if(!cas.tangents.includes(x)) cas.tangents.push(x);
+  const ms=num(m), bs=num(b); let s='y=';
+  if(ms!==0) s+=(ms===1?'':ms===-1?'-':casNum(ms))+'x';
+  if(bs!==0||ms===0) s+=(bs<0?'-':(ms!==0?'+':''))+casNum(Math.abs(bs));
+  cas.lastEq=s; drawCas(); }
+function clearTangents(){ cas.tangents=[]; cas.lastEq=''; drawCas(); }
+document.getElementById('cs').addEventListener('click',e=>{ if(tab!==2) return; const r=e.target.getBoundingClientRect(); const px=e.clientX-r.left;
+  const x=cp.x0+(px)/(cp.w)*(cp.x1-cp.x0); cas.k=Math.round(x*10); cas.tanMode=true; cas.lastEq=''; drawCas(); });
+document.getElementById('kL').onclick=()=>moveTan(-1); document.getElementById('kR').onclick=()=>moveTan(1);
+document.getElementById('kEXE').onclick=()=>{ if(tab===2) exeTan(); };
+document.getElementById('b2tan').onclick=e=>{e.stopPropagation();startTangent();};
+document.getElementById('b2l').onclick=()=>moveTan(-1); document.getElementById('b2r').onclick=()=>moveTan(1);
+document.getElementById('b2exe').onclick=exeTan; document.getElementById('b2clr').onclick=clearTangents;
+document.addEventListener('keydown',e=>{ if(e.target.tagName==='INPUT') return; if(tab!==2) return;
+  if(e.key==='ArrowLeft'){ e.preventDefault(); moveTan(-1);} if(e.key==='ArrowRight'){ e.preventDefault(); moveTan(1);} if(e.key==='Enter'){ e.preventDefault(); exeTan(); } });
+const bSlope=document.getElementById('bSlope');
+bSlope.onclick=()=>{ cas.slope=!cas.slope; bSlope.classList.toggle('on',cas.slope);
+  if(tab===3){ cas.mode='graph'; cas.view='scatter'; }
+  if(tab===2||tab===3){ if(tab===3 && cas.slope){ cas.regDone=true; cas.reg={deg:2,co:[3,0,-3],g:d1}; } drawCas(); } };
+
+/* Wertetabelle */
+const wt=document.getElementById('wt');
+for(let r=0;r<2;r++){ const tr=document.createElement('tr'); for(let c=0;c<8;c++){ const td=document.createElement('td'); const inp=document.createElement('input'); inp.dataset.r=r; inp.dataset.c=c; td.appendChild(inp); tr.appendChild(td);} wt.appendChild(tr); }
+const wtInputs=[...wt.querySelectorAll('input')];
+wtInputs.forEach((inp,i)=>{ inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); (wtInputs[i+1]||wtInputs[0]).focus(); } });
+  inp.addEventListener('input',()=>{ inp.value=inp.value.replace(/\*/g,'·'); if(tab===3) drawCas(); }); });
+function pnum(s){ s=(s||'').trim().replace(',', '.').replace('−','-'); if(s===''||isNaN(+s)) return null; return +s; }
+function tablePoints(){ const pts=[]; for(let c=1;c<8;c++){ const x=pnum(wtInputs[c].value), y=pnum(wtInputs[8+c].value); if(x!==null&&y!==null) pts.push([x,y]); } return pts; }
+
+/* Tabellenkalkulation (Tab 3) */
+function drawSheet(){ const c=cp.c; cp.clear(); const W=cp.w; const cw=[34,100,100,100], rh=26;
+  c.font='bold 13px Arial'; c.textBaseline='middle';
+  c.fillStyle='#e8ecf2'; c.fillRect(0,0,W,rh); c.fillRect(0,0,cw[0],cp.h);
+  c.strokeStyle='#b0b6c0'; c.lineWidth=1;
+  let x=cw[0]; ['A','B','C'].forEach((h,i)=>{ c.fillStyle='#000'; c.textAlign='center'; c.fillText(h,x+cw[i+1]/2,rh/2); x+=cw[i+1]; });
+  for(let r=1;r<=10;r++){ c.fillStyle='#000'; c.textAlign='center'; c.fillText(r,cw[0]/2,r*rh+rh/2); }
+  for(let r=0;r<=11;r++){ c.beginPath(); c.moveTo(0,r*rh); c.lineTo(W,r*rh); c.stroke(); }
+  x=0; for(let i=0;i<4;i++){ x+=cw[i]; c.beginPath(); c.moveTo(x,0); c.lineTo(x,cp.h); c.stroke(); }
+  c.font='14px "Courier New"'; c.textAlign='right';
+  tablePoints().forEach(([px,py],i)=>{ c.fillStyle='#000'; c.fillText(casNum(px),cw[0]+cw[1]-6,(i+1)*rh+rh/2); c.fillText(casNum(py),cw[0]+cw[1]+cw[2]-6,(i+1)*rh+rh/2); });
+  c.fillStyle='#2f5fb3'; c.globalAlpha=.15; c.fillRect(cw[0],rh,cw[1]+cw[2],Math.max(1,tablePoints().length)*rh); c.globalAlpha=1; c.textBaseline='alphabetic';
+  sbar.textContent = tablePoints().length ? 'A1:B'+tablePoints().length : 'A1';
+}
+function doScatter(){ if(tablePoints().length<1){ sbar.textContent='Keine Daten!'; return; } cas.mode='graph'; cas.view='scatter'; drawCas(); }
+function doRegression(deg){ const pts=tablePoints(); if(pts.length<deg+1){ sbar.textContent='Zu wenige Daten!'; return; }
+  const n=deg+1; const S=Array.from({length:n},()=>Array(n).fill(0)), T=Array(n).fill(0);
+  pts.forEach(([x,y])=>{ const v=[]; for(let k=deg;k>=0;k--) v.push(x**k); for(let a=0;a<n;a++){ T[a]+=v[a]*y; for(let b=0;b<n;b++) S[a][b]+=v[a]*v[b]; } });
+  const co=solveN(S,T); if(!co){ sbar.textContent='Fehler'; return; }
+  const g=x=>co.reduce((acc,c,k)=>acc+c*x**(deg-k),0);
+  const mean=pts.reduce((t,p)=>t+p[1],0)/pts.length; let ssr=0,sst=0; pts.forEach(([x,y])=>{ ssr+=(y-g(x))**2; sst+=(y-mean)**2; });
+  const r2=sst?1-ssr/sst:1; const names={1:'Lineare Reg.',2:'Quadratische Reg.',3:'Kubische Reg.'}, forms={1:'y=a·x+b',2:'y=a·x^2+b·x+c',3:'y=a·x^3+b·x^2+c·x+d'};
+  cas.reg={deg,co,g}; cas.mode='sheet'; drawCas();
+  const lines=co.map((c,k)=>'abcd'[k]+' ='+casNum(c)).join('<br>');
+  const d=document.createElement('div'); d.className='dialog';
+  d.innerHTML=`<div class="t">Ergebnis Regression</div><div class="c">${names[deg]}<br>${forms[deg]}<br>${lines}<br>r²=${casNum(r2)}</div><button class="ok">OK</button>`;
+  d.querySelector('.ok').onclick=e=>{ e.stopPropagation(); cas.regDone=true; cas.mode='graph'; cas.view='scatter'; drawCas(); };
+  screenEl.appendChild(d); }
+function expReg(){ const pts=tablePoints(); cas.mode='sheet'; drawCas(); const d=document.createElement('div'); d.className='dialog';
+  d.innerHTML=`<div class="t">Fehler</div><div class="c">${pts.some(p=>p[1]<=0)?'Ungültiger Bereich<br>(y-Werte ≤ 0)':'Nicht möglich'}</div><button class="ok">OK</button>`;
+  d.querySelector('.ok').onclick=e=>{ e.stopPropagation(); d.remove(); }; screenEl.appendChild(d); }
+function solveN(A,b){ const n=b.length, M=A.map((r,i)=>[...r,b[i]]); for(let i=0;i<n;i++){ let p=i; for(let k=i+1;k<n;k++) if(Math.abs(M[k][i])>Math.abs(M[p][i])) p=k; [M[i],M[p]]=[M[p],M[i]]; if(Math.abs(M[i][i])<1e-12) return null;
+  for(let k=0;k<n;k++) if(k!==i){ const f=M[k][i]/M[i][i]; for(let j=i;j<=n;j++) M[k][j]-=f*M[i][j]; } } return M.map((r,i)=>r[n]/r[i]); }
+function solve3(A,b){ const M=A.map((r,i)=>[...r,b[i]]); for(let i=0;i<3;i++){ let p=i; for(let k=i+1;k<3;k++) if(Math.abs(M[k][i])>Math.abs(M[p][i])) p=k; [M[i],M[p]]=[M[p],M[i]]; if(Math.abs(M[i][i])<1e-12) return null;
+  for(let k=0;k<3;k++) if(k!==i){ const f=M[k][i]/M[i][i]; for(let j=i;j<4;j++) M[k][j]-=f*M[i][j]; } } return M.map((r,i)=>r[3]/r[i]); }
+document.getElementById('b3sheet').onclick=()=>{ cas.mode='sheet'; drawCas(); };
+document.getElementById('b3scatter').onclick=doScatter;
+document.getElementById('b3reg').onclick=e=>{ e.stopPropagation(); cas.mode='sheet'; drawCas(); const calc=[...mbar.querySelectorAll('.mi')].find(m=>m.textContent==='Calc'); openDrop(MENUS.sheet[4].items[0].sub,calc.offsetLeft,48,calc); };
+document.getElementById('b3check').onclick=()=>{ cas.mode='graph'; cas.view='check'; drawCas(); };
+
+/* Tab 4: eigene Gleichung prüfen */
+function parseExpr(src){
+  let s=src.replace(/^.*=/,'').replace(/\s+/g,'').replace(/[·*×]/g,'*').replace(/,/g,'.').replace(/[−–]/g,'-')
+    .replace(/²/g,'^2').replace(/³/g,'^3').replace(/⁴/g,'^4').replace(/⁵/g,'^5').replace(/X/g,'x');
+  let i=0; const pk=()=>s[i];
+  function expr(){ let v=term(); while(pk()==='+'||pk()==='-'){ const op=s[i++]; const r=term(), l=v; v=op==='+'?x=>l(x)+r(x):x=>l(x)-r(x); } return v; }
+  function term(){ let v=factor(); for(;;){ const c=pk(); if(c==='*'||c==='/'){ i++; const r=factor(), l=v; v=c==='*'?x=>l(x)*r(x):x=>l(x)/r(x); } else if(c&&/[0-9.x(]/.test(c)){ const r=factor(), l=v; v=x=>l(x)*r(x); } else break; } return v; }
+  function factor(){ if(pk()==='-'){ i++; const f=factor(); return x=>-f(x); } if(pk()==='+'){ i++; return factor(); }
+    const b=base(); if(pk()==='^'){ i++; const e=factor(); return x=>Math.pow(b(x),e(x)); } return b; }
+  function base(){ const c=pk(); if(c==='('){ i++; const v=expr(); if(pk()!==')') throw 0; i++; return v; } if(c==='x'){ i++; return x=>x; }
+    const m=s.slice(i).match(/^(\d+\.?\d*|\.\d+)/); if(m){ i+=m[0].length; const n=+m[0]; return ()=>n; } throw 0; }
+  if(!s) throw 0; const f=expr(); if(i<s.length) throw 0; return f; }
+const mIn=document.getElementById('mIn');
+mIn.addEventListener('input',()=>{ const p=mIn.selectionStart; mIn.value=mIn.value.replace(/\*/g,'·'); mIn.setSelectionRange(p,p); });
+mIn.addEventListener('keydown',e=>{ if(e.key==='Enter') document.getElementById('b4draw').click(); });
+document.getElementById('b4draw').onclick=()=>{ const res=document.getElementById('res4');
+  try{ const g=parseExpr(mIn.value); g(1); cas.m2=g; cas.m2txt=mIn.value.replace(/\s+/g,'').replace(/·/g,'·').replace(/²/g,'^2').replace(/³/g,'^3').replace(/−/g,'-'); cas.mode='graph'; cas.view='f2'; drawCas();
+    const z=zeros(g,-1,3); const ok=z.length===3&&[0,1,2].every((v,j)=>Math.abs(z[j]-v)<1e-3);
+    res.innerHTML='Nullstellen der Funktion des Anstiegs: '+(z.length?z.map(de).join(' ; '):'keine')+'<br>Extremstellen von f: 0 ; 1 ; 2<br>'+(ok?'<span class="ok">✔ Sie stimmen überein – die Regel funktioniert!</span>':'<span class="no">✘ Das passt noch nicht – noch einmal überlegen.</span>');
+  }catch(err){ res.innerHTML='<span class="no">Diese Eingabe kann ich nicht lesen. Beispiel: 4x^3 − 12x^2 + 8x</span>'; } };
+
+/* Alles löschen (mit Sicherheitsklick) */
+const rb=document.getElementById('resetBtn'); let rbT=null;
+rb.onclick=()=>{ if(!rb.classList.contains('confirm')){ rb.classList.add('confirm'); rb.textContent='Wirklich alles löschen?'; rbT=setTimeout(()=>{rb.classList.remove('confirm');rb.textContent='Alles löschen';},3000); return; }
+  clearTimeout(rbT); rb.classList.remove('confirm'); rb.textContent='Alles löschen';
+  wtInputs.forEach(i=>i.value=''); mIn.value=''; document.getElementById('res4').innerHTML='';
+  Object.keys(show).forEach(k=>show[k]=false); document.querySelectorAll('[data-show]').forEach(b=>b.classList.remove('on'));
+  Object.assign(cas,{tanMode:false,k:0,tangents:[],lastEq:'',slope:false,regDone:false,reg:null,m2:null}); bSlope.classList.remove('on');
+  drawBoard(); setTab(1); };
+
+drawBoard(); setTab(1);
+</script>
+</body>
+</html>
