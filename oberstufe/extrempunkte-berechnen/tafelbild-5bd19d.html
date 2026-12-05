@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tafelbild · Wann ist es wirklich ein Hoch- oder Tiefpunkt?</title>
+<style>
+:root{--tuerkis:#00838F;--f:#1565C0;--d:#C62828;--tan:#E65100;--ht:#2E7D32;--fw:#6A1B9A;--up:#2E7D32;--down:#AD1457}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff;color:#000}
+header{display:flex;align-items:center;gap:16px;padding:10px 20px;border-bottom:3px solid var(--tuerkis)}
+header h1{font-size:26px;margin:0;flex:1}
+header small{display:block;font-size:13px;color:#555;font-weight:normal;letter-spacing:.5px;text-transform:uppercase}
+nav{display:flex;gap:6px;padding:10px 20px 0;flex-wrap:wrap}
+nav button{font:bold 16px Arial;padding:10px 18px;border:2px solid var(--tuerkis);border-bottom:none;border-radius:10px 10px 0 0;background:#fff;color:var(--tuerkis);cursor:pointer}
+nav button.active{background:var(--tuerkis);color:#fff}
+main{border-top:2px solid var(--tuerkis);padding:16px 20px;min-height:640px}
+.btn{font:bold 15px Arial;padding:9px 14px;border:2px solid #333;border-radius:8px;background:#fff;cursor:pointer;margin:3px 4px 3px 0}
+.btn:hover{background:#f2f2f2}
+.btn.on{background:#333;color:#fff}
+.btn.warn{border-color:#b71c1c;color:#b71c1c}
+.btn.warn.confirm{background:#b71c1c;color:#fff}
+.btn.sol{border-color:#C62828;color:#C62828;padding:5px 10px;font-size:14px;margin:0}
+.btn.sol.on{background:#C62828;color:#fff}
+.row{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}
+.panel{flex:1;min-width:340px;max-width:520px}
+.box{border:2px solid #333;border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.box h3{margin:0 0 8px;font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fx{font-size:22px;font-weight:bold;margin:6px 0}
+.info{font-size:19px;line-height:1.6;min-height:60px}
+.cards{display:flex;flex-wrap:wrap;gap:8px}
+.card{border:2px dashed var(--tuerkis);border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:bold;color:var(--tuerkis);background:#fff;min-width:140px}
+.card:hover{background:#eef7f8}
+#popup{position:fixed;inset:0;background:rgba(255,255,255,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:50;cursor:pointer}
+#popup .inner{background:#fff;border:3px solid var(--tuerkis);border-radius:16px;padding:30px 40px;max-width:800px;font-size:28px;line-height:1.45;box-shadow:0 10px 40px rgba(0,0,0,.2);animation:pop .25s ease}
+#popup .inner b.t{display:block;font-size:18px;color:var(--tuerkis);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.stack{display:flex;flex-direction:column;gap:0}
+.cvlabel{font:bold 15px Arial;color:#555;margin:2px 0}
+/* Schema */
+.mode{margin-bottom:10px}
+.step{border:2px solid #333;border-radius:10px;margin-bottom:8px;overflow:hidden}
+.step .hd{display:flex;align-items:center;gap:10px;padding:7px 12px;background:#f3f3f3;font-weight:bold;font-size:17px;cursor:pointer}
+.step .hd .n{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--tuerkis);color:#fff;flex:none}
+.step .hd u{text-decoration-thickness:2px;text-underline-offset:4px}
+.step .hd .cond{font-weight:normal;color:#333;margin-left:auto;font-size:15px}
+.step .bd{padding:8px 14px 10px 50px;font-size:20px;line-height:1.7;min-height:40px}
+.step.closed .bd>*{visibility:hidden}
+.step.blank .bd{background:repeating-linear-gradient(#fff 0 33px,#e4e4e4 33px 34px)}
+.l{display:grid;grid-template-columns:auto 1fr;column-gap:22px;align-items:baseline}
+.l .h{color:#555;font-size:17px}
+.red{color:#C62828}
+.res{font-weight:bold}
+.hp{color:var(--ht);font-weight:bold}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.85em;line-height:1.1}
+.frac span:first-child{border-bottom:2px solid currentColor;padding:0 2px}
+/* CAS-Kärtchen */
+.cas{font:17px "Courier New",monospace;background:#f6f7f9;border:1px solid #9aa;border-radius:6px;padding:6px 10px;margin:4px 0;line-height:1.5}
+.cas .o{text-align:right;display:block}
+.note{color:#C62828;font-weight:bold}
+footer{text-align:right;font-size:13px;color:#333;padding:10px 20px;border-top:1px solid #ccc}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1><small>Analysis · Woche 3 · Tafelbild</small>Wann ist es wirklich ein Hoch- oder Tiefpunkt?</h1>
+  <button class="btn warn" id="resetBtn">Alles löschen</button>
+</header>
+<nav id="tabs">
+  <button data-tab="1" class="active">① f′(x) = 0</button>
+  <button data-tab="2">② Warum f″?</button>
+  <button data-tab="3">③ Schritt für Schritt</button>
+  <button data-tab="4">④ Mit CAS und im Sachzusammenhang</button>
+</nav>
+<main>
+
+<!-- ================= TAB 1 ================= -->
+<section id="t1" class="row">
+  <canvas id="c1" width="760" height="560" style="width:760px;height:560px"></canvas>
+  <div class="panel">
+    <div class="fx" id="fx1" style="color:var(--f)">f(x) = x³ − 3x + 2</div>
+    <div class="box">
+      <h3>Einzeichnen</h3>
+      <button class="btn" data-t1="tan">Waagerechte Tangenten</button>
+      <button class="btn" data-t1="calc">f′(x) = 0 rechnen</button>
+      <button class="btn" data-t1="gegen">Gegenbild: f(x) = x³</button>
+    </div>
+    <div class="box info" id="info1"></div>
+    <div class="cards">
+      <div class="card" data-pop="Notwendige Bedingung|An einer Extremstelle ist die Tangente waagerecht:<br><b>f′(x) = 0</b><br>Die Lösungen sind nur <b>mögliche</b> Extremstellen x<sub>E</sub>.">Notwendige Bedingung</div>
+      <div class="card" data-pop="Aber …|Bei f(x) = x³ ist f′(0) = 0,<br>aber bei x = 0 liegt <b>kein</b> Extrempunkt.<br>f′(x) = 0 allein reicht also nicht.">Aber …</div>
+      <div class="card" data-pop="Unsere Frage|Woran erkennen wir, ob an der Stelle x<sub>E</sub> <b>wirklich</b> ein Extrempunkt liegt –<br>und ob es ein <b>Hochpunkt</b> oder ein <b>Tiefpunkt</b> ist?">Unsere Frage</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TAB 2 ================= -->
+<section id="t2" class="row hidden">
+  <div class="stack">
+    <div class="cvlabel" style="color:var(--f)">Graph von f</div>
+    <canvas id="c2a" width="700" height="300" style="width:700px;height:300px"></canvas>
+    <div class="cvlabel" style="color:var(--d)">Graph von f′ (der Anstieg von f)</div>
+    <canvas id="c2b" width="700" height="300" style="width:700px;height:300px"></canvas>
+  </div>
+  <div class="panel">
+    <div class="box">
+      <h3>Funktion</h3>
+      <div id="fsel"></div>
+      <div class="fx" id="fx2"></div>
+    </div>
+    <div class="box">
+      <h3><span>Mögliche Extremstelle (f′(x<sub>E</sub>) = 0)</span></h3>
+      <div id="xsel"></div>
+    </div>
+    <div class="box">
+      <h3>Aufdecken</h3>
+      <button class="btn" data-t2="vn">Vorher und nachher</button>
+      <button class="btn" data-t2="tg">Tangente an f′</button>
+      <button class="btn" data-t2="er">Ergebnis</button>
+    </div>
+    <div class="box info" id="info2"></div>
+    <div class="cards">
+      <div class="card" data-pop="Merke|<b>f″ ist der Anstieg von f′.</b><br>f″(x<sub>E</sub>) &lt; 0 → f′ fällt durch 0 → <span style='color:#2E7D32'>f steigt</span>, dann <span style='color:#AD1457'>f fällt</span> → <b>Hochpunkt</b><br>f″(x<sub>E</sub>) &gt; 0 → f′ steigt durch 0 → <span style='color:#AD1457'>f fällt</span>, dann <span style='color:#2E7D32'>f steigt</span> → <b>Tiefpunkt</b>">Merke</div>
+      <div class="card" data-pop="Hinreichende Bedingung|Ein Extrempunkt liegt sicher vor, wenn<br><b>f′(x<sub>E</sub>) = 0 und f″(x<sub>E</sub>) ≠ 0</b>.<br>f″(x<sub>E</sub>) &lt; 0 → Hochpunkt<br>f″(x<sub>E</sub>) &gt; 0 → Tiefpunkt">Hinreichende Bedingung</div>
+      <div class="card" data-pop="Achtung, Falle|f″(x<sub>E</sub>) = 0 → <b>keine Aussage</b>!<br>f(x) = x³: kein Extrempunkt<br>f(x) = x⁴: Tiefpunkt<br>Wie man das prüft, lernen wir in Woche 4.">Achtung, Falle</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TAB 3 ================= -->
+<section id="t3" class="row hidden">
+  <div class="panel" style="max-width:740px;flex:1.4">
+    <div class="mode" id="msel"></div>
+    <div class="fx" id="fx3"></div>
+    <div id="schema"></div>
+    <div id="ctrl3"></div>
+  </div>
+  <div>
+    <canvas id="c3" width="460" height="460" style="width:460px;height:460px"></canvas>
+    <div class="box" style="margin-top:10px;max-width:460px">
+      <h3>Schema</h3>
+      <div style="font-size:16px;line-height:1.7">
+        1. Ableitungen bilden<br>
+        2. Notwendige Bedingung: f′(x) = 0<br>
+        3. Hinreichende Bedingung: f″(x<sub>E</sub>) ≠ 0<br>
+        &nbsp;&nbsp;&nbsp;&nbsp;&lt; 0 → Hochpunkt ; &gt; 0 → Tiefpunkt<br>
+        4. Funktionswerte berechnen<br>
+        5. Extrempunkte angeben
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TAB 4 ================= -->
+<section id="t4" class="row hidden">
+  <div>
+    <canvas id="c4" width="700" height="420" style="width:700px;height:420px"></canvas>
+    <div class="box" style="max-width:700px;margin-top:10px">
+      <h3>Kontrolle am Graphen</h3>
+      <button class="btn" id="gsol">Grafik ▸ Analyse ▸ Grafische Lösung ▸ Maximum</button>
+      <div class="note" style="margin-top:6px">Ablesen am Graphen ist nur Kontrolle – berechnet wird mit f′ und f″!</div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="box" id="aufg4"></div>
+    <div id="casSteps"></div>
+  </div>
+</section>
+
+</main>
+<div id="popup"><div class="inner" id="popInner"></div></div>
+<footer>Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</footer>
+
+<script>
+/* ---------- Zahlformat ---------- */
+function num(v,dec=2){ v=Math.round(v*10**dec)/10**dec; if(Math.abs(v)<1e-9) v=0; return v; }
+function de(v,dec=2){ return String(num(v,dec)).replace('.',',').replace('-','−'); }
+
+/* ---------- Zeichenhilfe ---------- */
+class Plot{
+  constructor(cv){ this.cv=cv; const r=window.devicePixelRatio||1; this.w=cv.width; this.h=cv.height;
+    cv.width=this.w*r; cv.height=this.h*r; this.c=cv.getContext('2d'); this.c.scale(r,r); }
+  win(x0,x1,y0,y1,pad=28){ Object.assign(this,{x0,x1,y0,y1,pad}); }
+  X(x){ return this.pad+(x-this.x0)/(this.x1-this.x0)*(this.w-2*this.pad); }
+  Y(y){ return this.h-this.pad-(y-this.y0)/(this.y1-this.y0)*(this.h-2*this.pad); }
+  clear(){ const c=this.c; c.fillStyle='#fff'; c.fillRect(0,0,this.w,this.h); }
+  grid(sx,sy,col){ const c=this.c; c.strokeStyle=col; c.lineWidth=1; c.beginPath();
+    for(let x=Math.ceil(this.x0/sx)*sx;x<=this.x1+1e-9;x+=sx){ c.moveTo(this.X(x),this.Y(this.y0)); c.lineTo(this.X(x),this.Y(this.y1)); }
+    for(let y=Math.ceil(this.y0/sy)*sy;y<=this.y1+1e-9;y+=sy){ c.moveTo(this.X(this.x0),this.Y(y)); c.lineTo(this.X(this.x1),this.Y(y)); }
+    c.stroke(); }
+  axes(sx,sy,{font='14px Arial',xl='x',yl='y',lsx=sx,lsy=sy}={}){ const c=this.c; c.strokeStyle='#000'; c.fillStyle='#000'; c.lineWidth=1.5;
+    c.beginPath(); c.moveTo(this.X(this.x0),this.Y(0)); c.lineTo(this.X(this.x1),this.Y(0)); c.moveTo(this.X(0),this.Y(this.y0)); c.lineTo(this.X(0),this.Y(this.y1)); c.stroke();
+    this.arrow(this.X(this.x1),this.Y(0),0); this.arrow(this.X(0),this.Y(this.y1),-Math.PI/2);
+    c.font='bold 16px Arial'; c.textAlign='right'; c.fillText(xl,this.X(this.x1)-4,this.Y(0)+22); c.textAlign='left'; c.fillText(yl,this.X(0)+10,this.Y(this.y1)+14);
+    c.lineWidth=1; c.font=font;
+    for(let x=Math.ceil(this.x0/lsx)*lsx;x<=this.x1-lsx/2;x+=lsx){ if(Math.abs(x)<1e-9) continue; c.beginPath(); c.moveTo(this.X(x),this.Y(0)-4); c.lineTo(this.X(x),this.Y(0)+4); c.stroke();
+      c.textAlign='center'; c.fillText(de(x),this.X(x),this.Y(0)+20); }
+    for(let y=Math.ceil(this.y0/lsy)*lsy;y<=this.y1-lsy/2;y+=lsy){ if(Math.abs(y)<1e-9) continue; c.beginPath(); c.moveTo(this.X(0)-4,this.Y(y)); c.lineTo(this.X(0)+4,this.Y(y)); c.stroke();
+      c.textAlign='right'; c.fillText(de(y),this.X(0)-8,this.Y(y)+5); } }
+  arrow(x,y,a){ const c=this.c; c.save(); c.translate(x,y); c.rotate(a); c.beginPath(); c.moveTo(0,0); c.lineTo(-10,-5); c.lineTo(-10,5); c.closePath(); c.fill(); c.restore(); }
+  clip(){ const c=this.c; c.save(); c.beginPath(); c.rect(this.X(this.x0),this.Y(this.y1),this.X(this.x1)-this.X(this.x0),this.Y(this.y0)-this.Y(this.y1)); c.clip(); }
+  fn(f,col,lw=3,a=this.x0,b=this.x1,dash=[]){ const c=this.c; this.clip(); c.strokeStyle=col; c.lineWidth=lw; c.setLineDash(dash); c.lineCap='round'; c.beginPath();
+    const n=500; for(let i=0;i<=n;i++){ const x=a+(b-a)*i/n, y=f(x); const px=this.X(x), py=this.Y(y); if(i===0) c.moveTo(px,py); else c.lineTo(px,py); }
+    c.stroke(); c.restore(); }
+  seg(x1,y1,x2,y2,col,lw=2,dash=[]){ const c=this.c; this.clip(); c.strokeStyle=col; c.lineWidth=lw; c.setLineDash(dash); c.beginPath(); c.moveTo(this.X(x1),this.Y(y1)); c.lineTo(this.X(x2),this.Y(y2)); c.stroke(); c.restore(); }
+  vline(x,col,dash=[6,5]){ const c=this.c; c.save(); c.strokeStyle=col; c.lineWidth=1.5; c.setLineDash(dash); c.beginPath(); c.moveTo(this.X(x),this.Y(this.y1)); c.lineTo(this.X(x),this.Y(this.y0)); c.stroke(); c.restore(); }
+  dot(x,y,col,r=6){ const c=this.c; c.fillStyle=col; c.beginPath(); c.arc(this.X(x),this.Y(y),r,0,7); c.fill(); }
+  text(t,px,py,{col='#000',font='bold 18px Arial',align='left',bg=true}={}){ const c=this.c; c.font=font; c.textAlign=align; c.textBaseline='middle';
+    const w=c.measureText(t).width; let x0=align==='center'?px-w/2:align==='right'?px-w:px;
+    // im Bild halten
+    if(x0<2){ px+=2-x0; x0=2; } if(x0+w>this.w-2){ px-= x0+w-(this.w-2); x0=this.w-2-w; }
+    py=Math.max(13,Math.min(this.h-13,py));
+    if(bg){ c.fillStyle='rgba(255,255,255,.92)'; c.fillRect(x0-3,py-12,w+6,24); }
+    c.fillStyle=col; c.fillText(t,px,py); c.textBaseline='alphabetic'; }
+}
+
+/* ---------- Popup ---------- */
+const popup=document.getElementById('popup');
+document.querySelectorAll('.card').forEach(k=>k.onclick=()=>{ const [t,b]=k.dataset.pop.split('|'); document.getElementById('popInner').innerHTML='<b class="t">'+t+'</b>'+b; popup.style.display='flex'; });
+popup.onclick=()=>popup.style.display='none';
+
+/* ---------- Tabs ---------- */
+let tab=1;
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(+b.dataset.tab));
+function setTab(t){ tab=t; document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',+b.dataset.tab===t));
+  [1,2,3,4].forEach(i=>document.getElementById('t'+i).classList.toggle('hidden',i!==t));
+  ({1:draw1,2:draw2,3:render3,4:render4})[t](); }
+
+/* ================= TAB 1 ================= */
+const p1=new Plot(document.getElementById('c1'));
+const s1={tan:false,calc:false,gegen:false};
+document.querySelectorAll('[data-t1]').forEach(b=>b.onclick=()=>{ s1[b.dataset.t1]=!s1[b.dataset.t1]; b.classList.toggle('on',s1[b.dataset.t1]); draw1(); });
+function draw1(){
+  const g=s1.gegen;
+  const f = g ? (x=>x**3) : (x=>x**3-3*x+2);
+  document.getElementById('fx1').textContent = g ? 'f(x) = x³' : 'f(x) = x³ − 3x + 2';
+  if(g) p1.win(-2.5,2.5,-4.5,4.5); else p1.win(-3,3,-2.5,6.5);
+  p1.clear(); p1.grid(0.5,0.5,'#f2f2f2'); p1.grid(1,1,'#dcdcdc'); p1.axes(1,1,{font:'15px Arial'});
+  p1.fn(f,'#1565C0',3.5);
+  p1.text('f', g?p1.X(1.55):p1.X(2.05), g?p1.Y(1.55**3):p1.Y(2.05**3-3*2.05+2), {col:'#1565C0',font:'bold 24px Arial',align:'right',bg:false});
+  const info=[];
+  if(s1.tan){
+    if(g){ p1.seg(-0.9,0,0.9,0,'#E65100',4); p1.dot(0,0,'#000',6); info.push('<span style="color:#E65100">Waagerechte Tangente bei x = 0 …</span><br><b>… aber kein Hoch- und kein Tiefpunkt!</b> Der Graph steigt vorher und steigt nachher.'); }
+    else { p1.seg(-1.8,4,-0.2,4,'#E65100',4); p1.seg(0.2,0,1.8,0,'#E65100',4); p1.dot(-1,4,'#000',6); p1.dot(1,0,'#000',6);
+      p1.text('H(−1 | 4)',p1.X(-1),p1.Y(4)-26,{align:'center'}); p1.text('T(1 | 0)',p1.X(1),p1.Y(0)+30,{align:'center'});
+      info.push('<span style="color:#E65100">In H und T ist die Tangente waagerecht: Anstieg 0.</span>'); }
+  }
+  if(s1.calc){
+    if(g) info.push('<span style="color:#C62828">f′(x) = 3x² = 0 → x = 0</span>');
+    else info.push('<span style="color:#C62828">f′(x) = 3x² − 3 = 0 &nbsp;|&nbsp;+ 3<br>3x² = 3 &nbsp;|&nbsp;: 3 → x² = 1 &nbsp;|&nbsp;√<br>x₁ = −1 ; x₂ = 1</span>');
+  }
+  document.getElementById('info1').innerHTML=info.join('<br><br>')||'<span style="color:#888">Antippen, was gezeigt werden soll.</span>';
+}
+
+/* ================= TAB 2 ================= */
+const S2=Math.SQRT2;
+const F2=[
+ {name:'x³ − 3x + 2', f:x=>x**3-3*x+2, d:x=>3*x*x-3, dd:x=>6*x, ds:'f′(x) = 3x² − 3', dds:'f″(x) = 6x',
+  xe:[{v:-1,l:'−1',dd:'−6'},{v:1,l:'1',dd:'6'}], w:[-3,3,-2.5,6.5], wd:[-3,3,-4,9], st:[1,1,1,2], vn:0.8},
+ {name:'x³ − 6x', f:x=>x**3-6*x, d:x=>3*x*x-6, dd:x=>6*x, ds:'f′(x) = 3x² − 6', dds:'f″(x) = 6x',
+  xe:[{v:-S2,l:'−√2',dd:'−6√2 ≈ −8,49'},{v:S2,l:'√2',dd:'6√2 ≈ 8,49'}], w:[-3.3,3.3,-8,8], wd:[-3.3,3.3,-8,14], st:[1,2,1,2], vn:1},
+ {name:'x³ (Falle)', f:x=>x**3, d:x=>3*x*x, dd:x=>6*x, ds:'f′(x) = 3x²', dds:'f″(x) = 6x',
+  xe:[{v:0,l:'0',dd:'0'}], w:[-2,2,-4,4], wd:[-2,2,-2,8], st:[0.5,1,0.5,2], vn:0.9},
+ {name:'x⁴ (Falle)', f:x=>x**4, d:x=>4*x**3, dd:x=>12*x*x, ds:'f′(x) = 4x³', dds:'f″(x) = 12x²',
+  xe:[{v:0,l:'0',dd:'0'}], w:[-2,2,-1,6], wd:[-2,2,-6,6], st:[0.5,1,0.5,2], vn:0.9}
+];
+const s2={fi:0,xi:0,vn:false,tg:false,er:false};
+const pa=new Plot(document.getElementById('c2a')), pb=new Plot(document.getElementById('c2b'));
+function build2(){
+  document.getElementById('fsel').innerHTML=F2.map((o,i)=>`<button class="btn${i===s2.fi?' on':''}" data-fi="${i}">${o.name}</button>`).join('');
+  document.querySelectorAll('[data-fi]').forEach(b=>b.onclick=()=>{ s2.fi=+b.dataset.fi; s2.xi=0; resetSteps2(); build2(); draw2(); });
+  const o=F2[s2.fi];
+  document.getElementById('xsel').innerHTML=o.xe.map((e,i)=>`<button class="btn${i===s2.xi?' on':''}" data-xi="${i}">x<sub>E</sub> = ${e.l}</button>`).join('');
+  document.querySelectorAll('[data-xi]').forEach(b=>b.onclick=()=>{ s2.xi=+b.dataset.xi; resetSteps2(); build2(); draw2(); });
+  document.getElementById('fx2').innerHTML=`<span style="color:#1565C0">f(x) = ${o.name.replace(' (Falle)','')}</span><br><span style="color:#C62828;font-size:18px">${o.ds}</span> &nbsp; <span style="color:#E65100;font-size:18px">${o.dds}</span>`;
+}
+function resetSteps2(){ s2.vn=s2.tg=s2.er=false; document.querySelectorAll('[data-t2]').forEach(b=>b.classList.remove('on')); }
+document.querySelectorAll('[data-t2]').forEach(b=>b.onclick=()=>{ s2[b.dataset.t2]=!s2[b.dataset.t2]; b.classList.toggle('on',s2[b.dataset.t2]); draw2(); });
+function draw2(){
+  const o=F2[s2.fi], e=o.xe[s2.xi], x=e.v;
+  pa.win(o.w[0],o.w[1],o.w[2],o.w[3]); pb.win(o.wd[0],o.wd[1],o.wd[2],o.wd[3]);
+  for(const [p,st] of [[pa,[o.st[0],o.st[1]]],[pb,[o.st[2],o.st[3]]]]){ p.clear(); p.grid(st[0],st[1],'#e6e6e6'); p.axes(1,1,{font:'13px Arial',lsx:1,lsy:st[1]*2}); }
+  pa.fn(o.f,'#1565C0',3.5); pb.fn(o.d,'#C62828',3.5);
+  pa.vline(x,'#555'); pb.vline(x,'#555');
+  pb.dot(x,0,'#000',6); pa.dot(x,o.f(x),'#000',6);
+  pb.text('f′ = 0',pb.X(x)+10,pb.Y(0)-18,{font:'bold 15px Arial'});
+  const ddv=o.dd(x), info=[];
+  info.push(`An der Stelle x<sub>E</sub> = ${e.l} ist f′(x<sub>E</sub>) = 0.`);
+  const h=o.vn, xl=x-h, xr=x+h, dl=o.d(xl), dr=o.d(xr);
+  if(s2.vn){
+    // f′ links und rechts markieren
+    pb.dot(xl,dl,dl>0?'#2E7D32':'#AD1457',7); pb.dot(xr,dr,dr>0?'#2E7D32':'#AD1457',7);
+    pb.text(dl>0?'f′ > 0':'f′ < 0',pb.X(xl)-14,pb.Y(dl),{col:dl>0?'#2E7D32':'#AD1457',align:'right',font:'bold 16px Arial'});
+    pb.text(dr>0?'f′ > 0':'f′ < 0',pb.X(xr)+14,pb.Y(dr),{col:dr>0?'#2E7D32':'#AD1457',align:'left',font:'bold 16px Arial'});
+    // f einfärben
+    pa.fn(o.f,dl>0?'#2E7D32':'#AD1457',7,xl,x); pa.fn(o.f,dr>0?'#2E7D32':'#AD1457',7,x,xr);
+    pa.dot(x,o.f(x),'#000',6);
+    const yl=o.f(x-h*0.55), yr=o.f(x+h*0.55);
+    pa.text(dl>0?'steigt':'fällt',pa.X(x-h*0.55),pa.Y(yl)+(dl>0?24:-24),{col:dl>0?'#2E7D32':'#AD1457',align:'center',font:'bold 17px Arial'});
+    pa.text(dr>0?'steigt':'fällt',pa.X(x+h*0.55),pa.Y(yr)+(dr>0?24:-24),{col:dr>0?'#2E7D32':'#AD1457',align:'center',font:'bold 17px Arial'});
+    const w=v=>v>0?'<span style="color:#2E7D32">f′ &gt; 0 → f steigt</span>':'<span style="color:#AD1457">f′ &lt; 0 → f fällt</span>';
+    info.push(`Kurz davor: ${w(dl)}<br>Kurz danach: ${w(dr)}`);
+  }
+  if(s2.tg){
+    const span=(o.wd[1]-o.wd[0])*0.18;
+    pb.seg(x-span,-ddv*span,x+span,ddv*span,'#E65100',4);
+    pb.dot(x,0,'#000',6);
+    const txt=ddv<-1e-9?'f′ fällt durch 0':ddv>1e-9?'f′ steigt durch 0':'die Tangente an f′ ist waagerecht – daraus kann man nichts ablesen';
+    info.push(`<span style="color:#E65100">Anstieg der Tangente an f′: <b>f″(${e.l}) = ${e.dd}</b></span><br>${ddv<-1e-9?'&lt; 0':ddv>1e-9?'&gt; 0':'= 0'} → ${txt}`);
+  }
+  if(s2.er){
+    let r;
+    if(ddv<-1e-9) r='f″(x<sub>E</sub>) &lt; 0 → <b class="hp">Hochpunkt</b>';
+    else if(ddv>1e-9) r='f″(x<sub>E</sub>) &gt; 0 → <b class="hp">Tiefpunkt</b>';
+    else r='f″(x<sub>E</sub>) = 0 → <b style="color:#C62828">keine Aussage!</b><br>'+(s2.fi===2?'Hier: <b>kein</b> Extrempunkt (f steigt vorher und nachher).':'Hier: <b>Tiefpunkt</b> (f fällt vorher und steigt nachher).')+'<br><span style="color:#555">Wie man das sicher prüft → Woche 4.</span>';
+    info.push(r);
+    if(Math.abs(ddv)>1e-9||s2.fi===3){ const typ=ddv<-1e-9?'H':'T'; pa.text(typ,pa.X(x)+(s2.fi===3?18:0),pa.Y(o.f(x))+(typ==='H'?-24:24),{col:'#2E7D32',align:'center',font:'bold 22px Arial'}); }
+  }
+  document.getElementById('info2').innerHTML=info.join('<hr style="border:none;border-top:1px solid #ddd">');
+}
+
+/* ================= TAB 3 ================= */
+const p3=new Plot(document.getElementById('c3'));
+const M3=[
+ {lab:'Musterbeispiel', name:'f(x) = x³ − 6x', jetzt:false, f:x=>x**3-6*x, w:[-3.5,3.5,-8,8], st:[1,2], lst:[1,4], pts:[[-S2,4*S2,'H(−√2 | 4√2)'],[S2,-4*S2,'T(√2 | −4√2)']],
+  steps:[
+   `<div class="l"><span>f′(x) = 3x² − 6</span><span></span><span>f″(x) = 6x</span><span></span></div>`,
+   `<div class="l"><span>3x² − 6 = 0</span><span class="h">| + 6</span><span>3x² = 6</span><span class="h">| : 3</span><span>x² = 2</span><span class="h">| √</span><span class="res">x₁ = −√2 ; x₂ = √2</span><span></span></div>`,
+   `<div class="l"><span>f″(−√2) = 6 · (−√2) = −6√2 &lt; 0</span><span>→ <b class="hp">Hochpunkt</b></span><span>f″(√2) = 6 · √2 = 6√2 &gt; 0</span><span>→ <b class="hp">Tiefpunkt</b></span></div>`,
+   `<div>f(−√2) = (−√2)³ − 6 · (−√2) = −2√2 + 6√2 = 4√2 ≈ 5,66<br>f(√2) = (√2)³ − 6 · √2 = 2√2 − 6√2 = −4√2 ≈ −5,66</div>`,
+   `<div class="res">H(−√2 | 4√2) &nbsp;&nbsp; T(√2 | −4√2)</div>`]},
+ {lab:'Jetzt ihr', name:'f(x) = −x³ + 3x² + 9x − 2', jetzt:true, f:x=>-(x**3)+3*x*x+9*x-2, w:[-3.2,5.6,-9.5,30], st:[1,5], lst:[1,10], pts:[[-1,-7,'T(−1 | −7)'],[3,25,'H(3 | 25)']],
+  steps:[
+   `<div class="l"><span>f′(x) = −3x² + 6x + 9</span><span></span><span>f″(x) = −6x + 6</span><span></span></div>`,
+   `<div class="l"><span>−3x² + 6x + 9 = 0</span><span class="h">| : (−3)</span><span>x² − 2x − 3 = 0</span><span class="h">p = −2 ; q = −3</span><span>x₁,₂ = 1 ± √(1 + 3) = 1 ± 2</span><span></span><span class="res">x₁ = −1 ; x₂ = 3</span><span></span></div>`,
+   `<div class="l"><span>f″(−1) = −6 · (−1) + 6 = 12 &gt; 0</span><span>→ <b class="hp">Tiefpunkt</b></span><span>f″(3) = −6 · 3 + 6 = −12 &lt; 0</span><span>→ <b class="hp">Hochpunkt</b></span></div>`,
+   `<div>f(−1) = 1 + 3 − 9 − 2 = −7<br>f(3) = −27 + 27 + 27 − 2 = 25</div>`,
+   `<div class="res">T(−1 | −7) &nbsp;&nbsp; H(3 | 25)</div>`]},
+ {lab:'Jetzt ihr ★', name:'f(x) = x⁴ − 4x³ + 4x²', jetzt:true, f:x=>x**4-4*x**3+4*x*x, w:[-1,3,-0.5,2], st:[0.5,0.5], lst:[1,0.5], pts:[[0,0,'T₁(0 | 0)'],[1,1,'H(1 | 1)'],[2,0,'T₂(2 | 0)']],
+  steps:[
+   `<div class="l"><span>f′(x) = 4x³ − 12x² + 8x</span><span></span><span>f″(x) = 12x² − 24x + 8</span><span></span></div>`,
+   `<div class="l"><span>4x³ − 12x² + 8x = 0</span><span class="h">| 4x ausklammern</span><span>4x · (x² − 3x + 2) = 0</span><span class="h">Satz vom Nullprodukt</span><span>x₁ = 0 &nbsp;oder&nbsp; x² − 3x + 2 = 0</span><span class="h">p = −3 ; q = 2</span><span>x = 1,5 ± √(2,25 − 2) = 1,5 ± 0,5</span><span></span><span class="res">x₁ = 0 ; x₂ = 1 ; x₃ = 2</span><span></span></div>`,
+   `<div class="l"><span>f″(0) = 8 &gt; 0</span><span>→ <b class="hp">Tiefpunkt</b></span><span>f″(1) = 12 − 24 + 8 = −4 &lt; 0</span><span>→ <b class="hp">Hochpunkt</b></span><span>f″(2) = 48 − 48 + 8 = 8 &gt; 0</span><span>→ <b class="hp">Tiefpunkt</b></span></div>`,
+   `<div>f(0) = 0 &nbsp;&nbsp; f(1) = 1 − 4 + 4 = 1 &nbsp;&nbsp; f(2) = 16 − 32 + 16 = 0</div>`,
+   `<div class="res">T₁(0 | 0) &nbsp;&nbsp; H(1 | 1) &nbsp;&nbsp; T₂(2 | 0)</div>`]}
+];
+const HEADS=[['Ableitungen bilden',''],['Notwendige Bedingung','f′(x) = 0'],['Hinreichende Bedingung','f″(x<sub>E</sub>) ≠ 0'],['Funktionswerte berechnen',''],['Extrempunkte angeben','']];
+const s3={mi:0,open:[0,0,0],sol:[false,false,false]};
+function render3(){
+  document.getElementById('msel').innerHTML=M3.map((m,i)=>`<button class="btn${i===s3.mi?' on':''}" data-mi="${i}">${m.lab}</button>`).join('');
+  document.querySelectorAll('[data-mi]').forEach(b=>b.onclick=()=>{ s3.mi=+b.dataset.mi; render3(); });
+  const m=M3[s3.mi];
+  document.getElementById('fx3').innerHTML=`<span style="color:#1565C0">${m.name}</span>`;
+  let h='';
+  if(m.jetzt) h+=`<div class="box" style="padding:8px 12px"><h3>Jetzt ihr: Berechnet die Extrempunkte! <button class="btn sol${s3.sol[s3.mi]?' on':''}" id="solBtn">${s3.sol[s3.mi]?'Lösung ausblenden':'Lösung zeigen'}</button></h3></div>`;
+  m.steps.forEach((st,i)=>{
+    const shown = m.jetzt ? s3.sol[s3.mi] : i<s3.open[s3.mi];
+    h+=`<div class="step${shown?'':(m.jetzt?' blank closed':' closed')}" data-st="${i}"><div class="hd"><span class="n">${i+1}</span><u>${HEADS[i][0]}</u>${HEADS[i][1]?`<span class="cond">${HEADS[i][1]}</span>`:''}</div><div class="bd${m.jetzt?' red':''}">${st}</div></div>`;
+  });
+  document.getElementById('schema').innerHTML=h;
+  document.getElementById('ctrl3').innerHTML = m.jetzt ? '' : `<button class="btn" id="nx">Nächster Schritt</button><button class="btn" id="al">Alle Schritte</button><button class="btn" id="zu">Zudecken</button>`;
+  if(m.jetzt){ document.getElementById('solBtn').onclick=()=>{ s3.sol[s3.mi]=!s3.sol[s3.mi]; render3(); }; }
+  else {
+    document.getElementById('nx').onclick=()=>{ s3.open[s3.mi]=Math.min(5,s3.open[s3.mi]+1); render3(); };
+    document.getElementById('al').onclick=()=>{ s3.open[s3.mi]=5; render3(); };
+    document.getElementById('zu').onclick=()=>{ s3.open[s3.mi]=0; render3(); };
+    document.querySelectorAll('[data-st]').forEach(d=>d.querySelector('.hd').onclick=()=>{ const i=+d.dataset.st; s3.open[s3.mi]=Math.max(s3.open[s3.mi],i+1); render3(); });
+  }
+  draw3();
+}
+function draw3(){
+  const m=M3[s3.mi]; p3.win(...m.w,34); p3.clear(); p3.grid(m.st[0],m.st[1],'#e6e6e6');
+  const ls=m.lst;
+  p3.axes(m.st[0],m.st[1],{font:'13px Arial',lsx:ls[0],lsy:ls[1]});
+  p3.fn(m.f,'#1565C0',3.5);
+  const done = m.jetzt ? s3.sol[s3.mi] : s3.open[s3.mi]>=5;
+  if(done) m.pts.forEach(([x,y,t])=>{ p3.dot(x,y,'#2E7D32',7); const up=t.startsWith('H'); const near=Math.abs(p3.Y(y)-p3.Y(0))<30; p3.text(t,p3.X(x),p3.Y(y)+(up?-24:(near?44:24)),{align:'center',col:'#2E7D32',font:'bold 16px Arial'}); });
+}
+
+/* ================= TAB 4 ================= */
+const p4=new Plot(document.getElementById('c4'));
+const h4=x=>-0.25*x**3+1.5*x*x+2;
+const s4={k:0,g:false,sol:false};
+const CAS4=[
+ ['Funktion definieren','Main ▸ Interaktiv ▸ Definieren','Define h(x)=-0.25x^3+1.5x^2+2','done'],
+ ['1. Ableitungen','Interaktiv ▸ Analysis ▸ diff','diff(h(x),x)','-0.75·x^2+3·x','diff(h(x),x,2)','-1.5·x+3'],
+ ['2. Notwendige Bedingung','Interaktiv ▸ Weiterführend ▸ solve','solve(-0.75x^2+3x=0,x)','{x=0,x=4}'],
+ ['3. Hinreichende Bedingung','x-Werte einsetzen','diff(h(x),x,2)|x=0','3','diff(h(x),x,2)|x=4','-3'],
+ ['4. Funktionswerte','','h(0)','2','h(4)','10']
+];
+const DEUT4=['','','','h″(0) = 3 &gt; 0 → Tiefpunkt (Start im Tal)<br>h″(4) = −3 &lt; 0 → <b class="hp">Hochpunkt</b>','T(0 | 2) &nbsp;&nbsp; <b class="hp">H(4 | 10)</b>'];
+function render4(){
+  document.getElementById('aufg4').innerHTML=`<h3>Bergetappe</h3><div style="font-size:18px;line-height:1.5">Das Höhenprofil einer Bergetappe wird beschrieben durch<br><b style="color:#1565C0">h(x) = −0,25x³ + 1,5x² + 2</b> &nbsp;(0 ≤ x ≤ 6)<br>x: Strecke in km ; h(x): Höhe in 100 m<br><b>Wo liegt der höchste Punkt der Etappe, und wie hoch ist er?</b></div>`;
+  let h='';
+  CAS4.forEach((c,i)=>{
+    const open=i<s4.k;
+    let body='';
+    for(let j=2;j<c.length;j+=2) body+=`<div class="cas">${c[j]}<span class="o">${c[j+1]}</span></div>`;
+    h+=`<div class="step${open?'':' closed'}" data-c4="${i}"><div class="hd"><u>${c[0]}</u><span class="cond">${c[1]}</span></div><div class="bd" style="padding-left:14px">${body}${DEUT4[i]?`<div style="font-size:18px;margin-top:4px">${DEUT4[i]}</div>`:''}</div></div>`;
+  });
+  const ansOpen=s4.k>=6;
+  h+=`<div class="step${ansOpen?'':' closed'}" data-c4="5"><div class="hd"><u>Antwortsatz</u></div><div class="bd" style="padding-left:14px;font-size:19px">Der höchste Punkt der Etappe liegt <b>4 km</b> nach dem Start in <b>1000 m</b> Höhe.</div></div>`;
+  h+=`<button class="btn" id="nx4">Nächster Schritt</button><button class="btn" id="zu4">Zudecken</button>`;
+  h+=`<div class="box" style="margin-top:12px"><h3>Jetzt ihr: Die Drohne <button class="btn sol${s4.sol?' on':''}" id="sol4">${s4.sol?'Lösung ausblenden':'Lösung zeigen'}</button></h3>
+   <div style="font-size:18px;line-height:1.5">Die Flughöhe einer Drohne: <b style="color:#1565C0">h(t) = −0,1t³ + 0,8t² + 2</b><br>t: Zeit in s ; h(t): Höhe in m. Wann fliegt die Drohne am höchsten? Wie hoch?</div>
+   <div class="red" style="font-size:18px;line-height:1.6;margin-top:6px;${s4.sol?'':'visibility:hidden'}">
+   h′(t) = −0,3t² + 1,6t<br>h″(t) = −0,6t + 1,6<br>
+   solve(-0.3t^2+1.6t=0,t) → t₁ = 0 ; t₂ ≈ 5,33<br>
+   h″(0) = 1,6 &gt; 0 → Tiefpunkt (Start)<br>h″(5,33) ≈ −1,6 &lt; 0 → Hochpunkt<br>
+   h(5,33) ≈ 9,59 → Nach ca. 5,33 s fliegt die Drohne am höchsten, ca. 9,59 m hoch.</div></div>`;
+  document.getElementById('casSteps').innerHTML=h;
+  document.getElementById('nx4').onclick=()=>{ s4.k=Math.min(6,s4.k+1); render4(); };
+  document.getElementById('zu4').onclick=()=>{ s4.k=0; render4(); };
+  document.getElementById('sol4').onclick=()=>{ s4.sol=!s4.sol; render4(); };
+  document.querySelectorAll('[data-c4]').forEach(d=>d.querySelector('.hd').onclick=()=>{ s4.k=Math.max(s4.k,+d.dataset.c4+1); render4(); });
+  draw4();
+}
+document.getElementById('gsol').onclick=()=>{ s4.g=!s4.g; document.getElementById('gsol').classList.toggle('on',s4.g); draw4(); };
+function draw4(){
+  p4.win(-0.4,7.3,-0.8,12,40); p4.clear(); p4.grid(0.5,1,'#eeeeee'); p4.grid(1,2,'#dcdcdc');
+  // Bergfläche
+  const c=p4.c; c.save(); c.beginPath(); c.moveTo(p4.X(0),p4.Y(0));
+  for(let i=0;i<=300;i++){ const x=6*i/300; c.lineTo(p4.X(x),p4.Y(h4(x))); } c.lineTo(p4.X(6),p4.Y(0)); c.closePath();
+  const gr=c.createLinearGradient(0,p4.Y(10),0,p4.Y(0)); gr.addColorStop(0,'rgba(21,101,192,.18)'); gr.addColorStop(1,'rgba(21,101,192,.04)'); c.fillStyle=gr; c.fill(); c.restore();
+  p4.axes(1,2,{font:'14px Arial',xl:'x in km',yl:'h in 100 m'});
+  p4.fn(h4,'#1565C0',3.5,0,6);
+  p4.text('h',p4.X(5.6),p4.Y(h4(5.6))-14,{col:'#1565C0',font:'bold 22px Arial',bg:false});
+  if(s4.k>=5){ p4.dot(0,2,'#2E7D32',7); p4.dot(4,10,'#2E7D32',7); p4.text('H(4 | 10)',p4.X(4),p4.Y(10)-24,{align:'center',col:'#2E7D32'}); p4.text('T(0 | 2)',p4.X(0)+12,p4.Y(2)+26,{col:'#2E7D32'}); }
+  if(s4.g){ p4.seg(4,0,4,10,'#6A1B9A',2,[6,5]); p4.seg(0,10,4,10,'#6A1B9A',2,[6,5]);
+    const bx=p4.X(0.5), by=p4.Y(9.6); c.save(); c.font='14px "Courier New"'; c.fillStyle='#fff'; c.strokeStyle='#333'; c.fillRect(bx,by,150,44); c.strokeRect(bx,by,150,44);
+    c.fillStyle='#000'; c.textAlign='left'; c.fillText('Maximum',bx+8,by+16); c.fillText('xc=4    yc=10',bx+8,by+35); c.restore(); }
+}
+
+/* ---------- Alles löschen ---------- */
+const rb=document.getElementById('resetBtn'); let rbT;
+rb.onclick=()=>{ if(!rb.classList.contains('confirm')){ rb.classList.add('confirm'); rb.textContent='Wirklich löschen?'; rbT=setTimeout(()=>{rb.classList.remove('confirm'); rb.textContent='Alles löschen';},3000); return; }
+  clearTimeout(rbT); rb.classList.remove('confirm'); rb.textContent='Alles löschen';
+  Object.keys(s1).forEach(k=>s1[k]=false); document.querySelectorAll('[data-t1]').forEach(b=>b.classList.remove('on'));
+  s2.fi=0; s2.xi=0; resetSteps2(); build2();
+  s3.mi=0; s3.open=[0,0,0]; s3.sol=[false,false,false];
+  s4.k=0; s4.g=false; s4.sol=false; document.getElementById('gsol').classList.remove('on');
+  setTab(1); };
+
+build2(); setTab(1);
+</script>
+</body>
+</html>
