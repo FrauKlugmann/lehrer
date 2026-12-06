@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tafelbild · Wo wechselt die Kurve?</title>
+<style>
+:root{--tuerkis:#00838F;--f:#1565C0;--d:#C62828;--tan:#E65100;--ht:#2E7D32;--fw:#6A1B9A;--up:#2E7D32;--down:#AD1457}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff;color:#000}
+header{display:flex;align-items:center;gap:16px;padding:10px 20px;border-bottom:3px solid var(--tuerkis)}
+header h1{font-size:26px;margin:0;flex:1}
+header small{display:block;font-size:13px;color:#555;font-weight:normal;letter-spacing:.5px;text-transform:uppercase}
+nav{display:flex;gap:6px;padding:10px 20px 0;flex-wrap:wrap}
+nav button{font:bold 16px Arial;padding:10px 18px;border:2px solid var(--tuerkis);border-bottom:none;border-radius:10px 10px 0 0;background:#fff;color:var(--tuerkis);cursor:pointer}
+nav button.active{background:var(--tuerkis);color:#fff}
+main{border-top:2px solid var(--tuerkis);padding:16px 20px;min-height:640px}
+.btn{font:bold 15px Arial;padding:9px 14px;border:2px solid #333;border-radius:8px;background:#fff;cursor:pointer;margin:3px 4px 3px 0}
+.btn:hover{background:#f2f2f2}
+.btn.on{background:#333;color:#fff}
+.btn.warn{border-color:#b71c1c;color:#b71c1c}
+.btn.warn.confirm{background:#b71c1c;color:#fff}
+.btn.sol{border-color:#C62828;color:#C62828;padding:5px 10px;font-size:14px;margin:0}
+.btn.sol.on{background:#C62828;color:#fff}
+.btn.ok{border-color:#2E7D32;background:#2E7D32;color:#fff}
+.btn.no{border-color:#AD1457;background:#AD1457;color:#fff}
+.row{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}
+.panel{flex:1;min-width:340px;max-width:540px}
+.box{border:2px solid #333;border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.box h3{margin:0 0 8px;font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fx{font-size:22px;font-weight:bold;margin:6px 0}
+.info{font-size:19px;line-height:1.6;min-height:60px}
+.cards{display:flex;flex-wrap:wrap;gap:8px}
+.card{border:2px dashed var(--tuerkis);border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:bold;color:var(--tuerkis);background:#fff;min-width:140px}
+.card:hover{background:#eef7f8}
+#popup{position:fixed;inset:0;background:rgba(255,255,255,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:50;cursor:pointer}
+#popup .inner{background:#fff;border:3px solid var(--tuerkis);border-radius:16px;padding:30px 40px;max-width:860px;font-size:27px;line-height:1.45;box-shadow:0 10px 40px rgba(0,0,0,.2);animation:pop .25s ease}
+#popup .inner b.t{display:block;font-size:18px;color:var(--tuerkis);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.stack{display:flex;flex-direction:column}
+.cvlabel{font:bold 15px Arial;color:#555;margin:2px 0}
+.mode{margin-bottom:10px}
+.step{border:2px solid #333;border-radius:10px;margin-bottom:8px;overflow:hidden}
+.step .hd{display:flex;align-items:center;gap:10px;padding:7px 12px;background:#f3f3f3;font-weight:bold;font-size:17px;cursor:pointer}
+.step .hd .n{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--tuerkis);color:#fff;flex:none}
+.step .hd u{text-decoration-thickness:2px;text-underline-offset:4px}
+.step .hd .bed{color:#C62828;font-weight:bold;font-size:19px}
+.step .bd{padding:8px 14px 10px 50px;font-size:19px;line-height:1.7;min-height:40px}
+.step.closed .bd>*{visibility:hidden}
+.step.blank .bd{background:repeating-linear-gradient(#fff 0 33px,#e4e4e4 33px 34px)}
+.l{display:grid;grid-template-columns:auto 1fr;column-gap:22px;align-items:baseline}
+.l .h{color:#555;font-size:16px}
+.red{color:#C62828}
+.res{font-weight:bold}
+.hp{color:var(--ht);font-weight:bold}
+.sms{color:var(--up);font-weight:bold}
+.smf{color:var(--down);font-weight:bold}
+table.vzt{border-collapse:collapse;font-size:18px;margin:4px 0}
+table.vzt td,table.vzt th{border:2px solid #333;padding:4px 12px;text-align:center;white-space:nowrap}
+table.vzt th{background:#f3f3f3;text-align:left}
+.choice{display:flex;gap:12px;flex-wrap:wrap}
+.choice .opt{border:3px solid #ccc;border-radius:12px;padding:6px;cursor:pointer;text-align:center;font:bold 18px Arial;background:#fff}
+.choice .opt.ok{border-color:#2E7D32;background:#eef7ee}
+.choice .opt.no{border-color:#AD1457;background:#fbeef3}
+input[type=range]{width:100%;accent-color:#E65100;height:28px}
+footer{text-align:right;font-size:13px;color:#333;padding:10px 20px;border-top:1px solid #ccc}
+.hidden{display:none!important}
+
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 2px}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
+.fr.s{font-size:.75em}.fr.s>span:first-child{border-bottom-width:1.5px}
+</style>
+<style>
+.kl{background:#E3F2FD;color:#0D47A1;font-weight:bold;padding:0 6px;border-radius:5px}
+.kr{background:#FFE7CC;color:#BF360C;font-weight:bold;padding:0 6px;border-radius:5px}
+.wp{color:#6A1B9A;font-weight:bold}
+table.gg{border-collapse:collapse;font-size:22px;margin:6px auto}
+table.gg td,table.gg th{border:2px solid #333;padding:6px 16px}
+table.gg th{background:#f3f3f3}
+.vzt .kl,.vzt .kr{font-size:16px}
+table.vzt td{padding:4px 8px}
+.wheel{display:flex;align-items:center;gap:14px;font:bold 20px Arial}
+</style>
+</head>
+<body>
+<header>
+  <h1><small>Analysis · Woche 6 · Tafelbild</small>Wo wechselt die Kurve?</h1>
+  <button class="btn warn" id="resetBtn">Alles löschen</button>
+</header>
+<nav id="tabs">
+  <button data-tab="1" class="active">① Wendepunkte berechnen</button>
+  <button data-tab="2">② Linkskurve oder Rechtskurve?</button>
+  <button data-tab="3">③ Steilste Stelle</button>
+  <button data-tab="4">④ Im Sachzusammenhang</button>
+</nav>
+<main>
+
+<!-- ================= TAB 1 ================= -->
+<section id="t1" class="row">
+  <div class="stack">
+    <div style="display:flex;justify-content:space-between;align-items:center;width:640px"><div class="cvlabel" style="color:var(--f)">Graph von f – schick den Radfahrer los!</div>
+    <div class="wheel"><svg id="wh1" viewBox="-32 -32 64 64" width="54" height="54" style="transition:transform .25s"><circle r="26" fill="none" stroke="#333" stroke-width="5"/><path d="M-26 0H26M0 0V26" stroke="#333" stroke-width="4"/><circle r="6" fill="#333"/></svg><span><span id="wht1"></span><br><span id="whs1" style="font:15px Arial;color:#333"></span></span></div></div>
+    <canvas id="c1" width="640" height="440" style="width:640px;height:440px;cursor:ew-resize;touch-action:none"></canvas>
+    <input type="range" id="x1r" min="0" max="1000" value="80">
+    <div style="margin-top:4px">
+      <button class="btn" data-t1="kr">Krümmung färben</button>
+      <button class="btn" data-t1="wt">Wendetangente</button>
+    </div>
+    <div class="box info" id="info1" style="margin-top:8px;max-width:640px"></div>
+  </div>
+  <div class="panel" style="max-width:620px">
+    <div class="mode" id="msel1"></div>
+    <div class="fx" id="fx1"></div>
+    <div id="schema1"></div>
+    <div id="ctrl1"></div>
+    <div class="cards" style="margin-top:8px">
+      <div class="card" data-pop="Unsere Frage|Wo <b>lenkt der Radfahrer um</b> –<br>von der Rechtskurve in die Linkskurve oder umgekehrt?<br>Wie können wir diese Punkte <b>berechnen</b>?">Unsere Frage</div>
+      <div class="card" data-pop="Linkskurve – Rechtskurve|Fahrt auf dem Graphen in x-Richtung:<br><span class='kl'>linksgekrümmt</span> (Linkskurve): <b>f″(x) &gt; 0</b><br><span class='kr'>rechtsgekrümmt</span> (Rechtskurve): <b>f″(x) &lt; 0</b><br><span style='font-size:21px;color:#555'>Woche 3: f″ ist der Anstieg von f′. f″ &gt; 0 → f′ steigt → die Tangente dreht sich nach links.</span>">Linkskurve – Rechtskurve</div>
+      <div class="card" data-pop="Merke|<span style='font-size:32px;color:#6A1B9A'><b>An den Wendestellen ändert sich<br>das Krümmungsverhalten.</b></span>">Merke</div>
+      <div class="card" data-pop="Extrempunkte – Wendepunkte|<table class='gg'><tr><th></th><th>Extrempunkte</th><th>Wendepunkte</th></tr><tr><td>notwendig</td><td>f′(x) = 0</td><td><b>f″(x) = 0</b></td></tr><tr><td>hinreichend</td><td>f″(x<sub>E</sub>) ≠ 0</td><td><b>f‴(x<sub>W</sub>) ≠ 0</b></td></tr></table>Alles <b>eine Ableitung höher</b>!">Extrem- und Wendepunkte</div>
+      <div class="card" data-pop="Sattelpunkt|Ein <b>Sattelpunkt</b> ist ein Wendepunkt<br>mit <b>waagerechter Tangente</b>: f′(x<sub>W</sub>) = 0<br>Beispiel: P<sub>Sattel</sub>(0 | 0) bei f(x) = x⁴ − 4x³">Sattelpunkt</div>
+      <div class="card" data-pop="Achtung, Falle|Ist <b>f‴(x<sub>W</sub>) = 0</b>, dann gilt: <b>keine Aussage!</b><br>Prüfung mit dem Vorzeichenwechsel von f″ → Reiter ②">Falle</div>
+      <div class="card" data-pop="Kontrolle mit dem CAS|<b>Main:</b> solve(f″(x) = 0, x)<br><b>Grafik &amp; Tabelle:</b> Graph zeichnen → Analyse ▸ Grafische Lösung ▸ Wendepunkt<br><b style='color:#C62828'>Das ist nur eine Kontrolle, kein Rechenweg!</b>">CAS-Kontrolle</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TAB 2 ================= -->
+<section id="t2" class="row hidden">
+  <div class="stack">
+    <div class="cvlabel" style="color:var(--f)">Graph von f</div>
+    <canvas id="c2a" width="600" height="210" style="width:600px;height:210px"></canvas>
+    <div class="cvlabel" style="color:var(--d)">Graph von f′</div>
+    <canvas id="c2b" width="600" height="170" style="width:600px;height:170px"></canvas>
+    <div class="cvlabel" style="color:#2E7D32">Graph von f″</div>
+    <canvas id="c2c" width="600" height="170" style="width:600px;height:170px"></canvas>
+    <div><button class="btn" id="kr2">Krümmung färben</button></div>
+  </div>
+  <div class="panel" style="max-width:640px">
+    <div class="mode" id="msel2"></div>
+    <div class="fx" id="fx2"></div>
+    <div id="schema2"></div>
+    <div id="ctrl2"></div>
+    <div class="cards" style="margin-top:8px">
+      <div class="card" data-pop="f′ und f″|Wo <b>f′ steigt</b>, ist <b>f″ &gt; 0</b> → <span class='kl'>linksgekrümmt</span><br>Wo <b>f′ fällt</b>, ist <b>f″ &lt; 0</b> → <span class='kr'>rechtsgekrümmt</span>">f′ und f″</div>
+      <div class="card" data-pop="Vorzeichenwechsel von f″|f″ wechselt das Vorzeichen → <b>Wendepunkt</b><br>f″ wechselt das Vorzeichen nicht → <b>kein Wendepunkt</b><br><span style='font-size:22px'>So lösen wir die Falle f‴(x<sub>W</sub>) = 0.</span>">VZW von f″</div>
+      <div class="card" data-pop="Sonderfall x²|f(x) = x² → f″(x) = 2 &gt; 0 überall<br>→ <span class='kl'>linksgekrümmt</span> auf ganz ℝ, <b>kein Wendepunkt</b>">Sonderfall x²</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TAB 3 ================= -->
+<section id="t3" class="row hidden">
+  <div class="stack">
+    <div id="sel3" style="margin-bottom:6px"></div>
+    <div class="cvlabel" id="lab3a" style="color:var(--f)"></div>
+    <canvas id="c3a" width="660" height="290" style="width:660px;height:290px;cursor:ew-resize;touch-action:none"></canvas>
+    <input type="range" id="x3r" min="0" max="1000" value="100">
+    <div class="cvlabel" id="lab3b" style="color:var(--d)"></div>
+    <canvas id="c3b" width="660" height="230" style="width:660px;height:230px"></canvas>
+  </div>
+  <div class="panel" style="max-width:560px">
+    <div class="box"><h3>Aufdecken</h3>
+      <button class="btn" data-t3="spur">Spur von f′</button>
+      <button class="btn" data-t3="ws">Wendestelle zeigen</button>
+    </div>
+    <div class="box info" id="info3"></div>
+    <div class="cards">
+      <div class="card" data-pop="Brücke f ↔ f′|<table class='gg'><tr><th>Graph von f</th><th>Graph von f′</th></tr><tr><td>Wendestelle</td><td>Extremstelle</td></tr><tr><td>steigt am stärksten</td><td>Hochpunkt</td></tr><tr><td>fällt am stärksten</td><td>Tiefpunkt</td></tr></table>">Brücke f ↔ f′</div>
+      <div class="card" data-pop="Achtung, Rand!|Die Wendestelle ist die steilste Stelle <b>in ihrer Umgebung</b>.<br>Am Rand kann es noch steiler sein:<br>Bergetappe: h′(6) = −9 → am Ende fällt die Straße mit <b>90 %</b> ab.<br><span style='font-size:22px;color:#555'>Ränder untersuchen wir später genauer.</span>">Achtung, Rand!</div>
+      <div class="card" data-pop="Steilste Stelle|An der Wendestelle ist der Graph <b>am steilsten</b>.<br>Dort ist die Änderung am größten bzw. am kleinsten:<br><span style='font-size:32px;color:#E65100'><b>m = f′(x<sub>W</sub>)</b></span>">Steilste Stelle</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TAB 4 ================= -->
+<section id="t4" class="row hidden">
+  <div class="stack">
+    <div id="sel4" style="margin-bottom:6px"></div>
+    <div class="cvlabel" id="lab4"></div>
+    <canvas id="c4" width="680" height="420" style="width:680px;height:420px"></canvas>
+    <div id="sl4" style="display:flex;align-items:center;gap:12px;font:bold 18px Arial"></div>
+    <div id="st4" style="font-size:19px;margin-top:6px;max-width:680px"></div>
+  </div>
+  <div class="panel" style="max-width:620px">
+    <div class="box" id="task4" style="font-size:19px;line-height:1.5"></div>
+    <div id="schema4"></div>
+    <div id="ctrl4"></div>
+    <div id="jetzt4"></div>
+    <div class="cards" style="margin-top:8px">
+      <div class="card" data-pop="Antwortsatz|Immer mit der <b>Einheit der Änderung</b>:<br>Follower <b>pro Woche</b> · cm <b>pro Stunde</b> ·<br>Prozentpunkte <b>pro Stunde</b> · Steigung in <b>%</b>">Antwortsatz</div>
+      <div class="card" data-pop="Größte oder kleinste Änderung?|f′(x<sub>W</sub>) &gt; 0 → hier <b>steigt</b> es am schnellsten<br>f′(x<sub>W</sub>) &lt; 0 → hier <b>sinkt</b> es am schnellsten">Größte oder kleinste?</div>
+    </div>
+  </div>
+</section>
+
+</main>
+<div id="popup"><div class="inner" id="popInner"></div></div>
+<footer>Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</footer>
+
+<script>
+/* ---------- Zahlformat ---------- */
+function num(v,dec=2){ v=Math.round(v*10**dec)/10**dec; if(Math.abs(v)<1e-9) v=0; return v; }
+function de(v,dec=2){ return String(num(v,dec)).replace('.',',').replace('-','−'); }
+const GR='#2E7D32', PK='#AD1457', BL='#1565C0', RD='#C62828', OR='#E65100';
+
+/* ---------- Zeichenhilfe ---------- */
+class Plot{
+  constructor(cv){ this.cv=cv; const r=window.devicePixelRatio||1; this.w=cv.width; this.h=cv.height;
+    cv.width=this.w*r; cv.height=this.h*r; this.c=cv.getContext('2d'); this.c.scale(r,r); }
+  win(x0,x1,y0,y1,pad=28){ Object.assign(this,{x0,x1,y0,y1,pad}); }
+  X(x){ return this.pad+(x-this.x0)/(this.x1-this.x0)*(this.w-2*this.pad); }
+  Y(y){ return this.h-this.pad-(y-this.y0)/(this.y1-this.y0)*(this.h-2*this.pad); }
+  iX(px){ return this.x0+(px-this.pad)/(this.w-2*this.pad)*(this.x1-this.x0); }
+  clear(){ const c=this.c; c.fillStyle='#fff'; c.fillRect(0,0,this.w,this.h); }
+  grid(sx,sy,col){ const c=this.c; c.strokeStyle=col; c.lineWidth=1; c.beginPath();
+    for(let x=Math.ceil(this.x0/sx)*sx;x<=this.x1+1e-9;x+=sx){ c.moveTo(this.X(x),this.Y(this.y0)); c.lineTo(this.X(x),this.Y(this.y1)); }
+    for(let y=Math.ceil(this.y0/sy)*sy;y<=this.y1+1e-9;y+=sy){ c.moveTo(this.X(this.x0),this.Y(y)); c.lineTo(this.X(this.x1),this.Y(y)); }
+    c.stroke(); }
+  axes({font='13px Arial',xl='x',yl='y',lsx=1,lsy=1}={}){ const c=this.c; c.strokeStyle='#000'; c.fillStyle='#000'; c.lineWidth=1.5;
+    c.beginPath(); c.moveTo(this.X(this.x0),this.Y(0)); c.lineTo(this.X(this.x1),this.Y(0)); c.moveTo(this.X(0),this.Y(this.y0)); c.lineTo(this.X(0),this.Y(this.y1)); c.stroke();
+    this.arrow(this.X(this.x1),this.Y(0),0); this.arrow(this.X(0),this.Y(this.y1),-Math.PI/2);
+    c.font='bold 16px Arial'; c.textAlign='right'; c.fillText(xl,this.X(this.x1)-4,this.Y(0)+22); c.textAlign='left'; c.fillText(yl,this.X(0)+10,this.Y(this.y1)+14);
+    c.lineWidth=1; c.font=font;
+    for(let x=Math.ceil(this.x0/lsx)*lsx;x<=this.x1-lsx/2;x+=lsx){ if(Math.abs(x)<1e-9) continue; c.beginPath(); c.moveTo(this.X(x),this.Y(0)-4); c.lineTo(this.X(x),this.Y(0)+4); c.stroke();
+      c.textAlign='center'; c.fillText(de(x),this.X(x),this.Y(0)+18); }
+    for(let y=Math.ceil(this.y0/lsy)*lsy;y<=this.y1-lsy/2;y+=lsy){ if(Math.abs(y)<1e-9) continue; c.beginPath(); c.moveTo(this.X(0)-4,this.Y(y)); c.lineTo(this.X(0)+4,this.Y(y)); c.stroke();
+      c.textAlign='right'; c.fillText(de(y),this.X(0)-7,this.Y(y)+5); } }
+  arrow(x,y,a){ const c=this.c; c.save(); c.translate(x,y); c.rotate(a); c.beginPath(); c.moveTo(0,0); c.lineTo(-10,-5); c.lineTo(-10,5); c.closePath(); c.fill(); c.restore(); }
+  clip(){ const c=this.c; c.save(); c.beginPath(); c.rect(this.X(this.x0),this.Y(this.y1),this.X(this.x1)-this.X(this.x0),this.Y(this.y0)-this.Y(this.y1)); c.clip(); }
+  fn(f,col,lw=3,a=this.x0,b=this.x1,dash=[]){ const c=this.c; this.clip(); c.strokeStyle=col; c.lineWidth=lw; c.setLineDash(dash); c.lineCap='round'; c.beginPath();
+    const n=500; for(let i=0;i<=n;i++){ const x=a+(b-a)*i/n, y=f(x); const px=this.X(x), py=Math.max(-2000,Math.min(2000,this.Y(y))); if(i===0) c.moveTo(px,py); else c.lineTo(px,py); }
+    c.stroke(); c.restore(); }
+  fill(f,a,b,sgn,col){ // Fläche zwischen f und x-Achse, nur wo sign(f)=sgn
+    const c=this.c; this.clip(); c.fillStyle=col; c.beginPath(); c.moveTo(this.X(a),this.Y(0));
+    const n=400; for(let i=0;i<=n;i++){ const x=a+(b-a)*i/n; let y=f(x); y = sgn>0?Math.max(0,y):Math.min(0,y); c.lineTo(this.X(x),Math.max(-2000,Math.min(2000,this.Y(y)))); }
+    c.lineTo(this.X(b),this.Y(0)); c.closePath(); c.fill(); c.restore(); }
+  seg(x1,y1,x2,y2,col,lw=2,dash=[]){ const c=this.c; this.clip(); c.strokeStyle=col; c.lineWidth=lw; c.setLineDash(dash); c.beginPath(); c.moveTo(this.X(x1),this.Y(y1)); c.lineTo(this.X(x2),this.Y(y2)); c.stroke(); c.restore(); }
+  vline(x,col,dash=[6,5]){ const c=this.c; c.save(); c.strokeStyle=col; c.lineWidth=1.5; c.setLineDash(dash); c.beginPath(); c.moveTo(this.X(x),this.Y(this.y1)); c.lineTo(this.X(x),this.Y(this.y0)); c.stroke(); c.restore(); }
+  dot(x,y,col,r=6){ const c=this.c; c.fillStyle=col; c.beginPath(); c.arc(this.X(x),this.Y(y),r,0,7); c.fill(); }
+  ptext(px,py,col,size=17){ /* P mit tiefgestelltem 'Sattel' */ const c=this.c,t1='P',t2='Sattel',t3='(0 | 0)';
+    c.font='bold '+size+'px Arial'; const w1=c.measureText(t1).width; c.font='bold '+Math.round(size*.62)+'px Arial'; const w2=c.measureText(t2).width; c.font='bold '+size+'px Arial'; const w3=c.measureText(t3).width;
+    const w=w1+w2+w3; let x0=px-w/2; c.fillStyle='rgba(255,255,255,.92)'; c.fillRect(x0-3,py-13,w+6,28); c.fillStyle=col; c.textBaseline='middle';
+    c.font='bold '+size+'px Arial'; c.textAlign='left'; c.fillText(t1,x0,py); c.font='bold '+Math.round(size*.62)+'px Arial'; c.fillText(t2,x0+w1,py+6); c.font='bold '+size+'px Arial'; c.fillText(t3,x0+w1+w2,py); c.textBaseline='alphabetic'; }
+  text(t,px,py,{col='#000',font='bold 18px Arial',align='left',bg=true}={}){ const c=this.c; c.font=font; c.textAlign=align; c.textBaseline='middle';
+    const w=c.measureText(t).width; let x0=align==='center'?px-w/2:align==='right'?px-w:px;
+    if(x0<2){ px+=2-x0; x0=2; } if(x0+w>this.w-2){ px-= x0+w-(this.w-2); x0=this.w-2-w; }
+    py=Math.max(13,Math.min(this.h-13,py));
+    if(bg){ c.fillStyle='rgba(255,255,255,.92)'; c.fillRect(x0-3,py-12,w+6,24); }
+    c.fillStyle=col; c.fillText(t,px,py); c.textBaseline='alphabetic'; }
+}
+
+const VI='#6A1B9A';
+function fr(a,b,cls=''){ return `<span class="fr ${cls}"><span>${a}</span><span>${b}</span></span>`; }
+function lin(m,n,v='x'){ // m·x + n als Text
+  let s=''; const mm=num(m,3), nn=num(n,3);
+  if(mm===0) return de(nn,3);
+  s = mm===1?v: mm===-1?'−'+v : de(mm,3)+v;
+  if(nn!==0) s += (nn>0?' + ':' − ')+de(Math.abs(nn),3);
+  return s;
+}
+function niceStep(r){ const raw=r/8, p=10**Math.floor(Math.log10(raw)), q=raw/p; return (q<1.5?1:q<3.5?2:q<7.5?5:10)*p; }
+
+/* ---------- Popup ---------- */
+const popup=document.getElementById('popup');
+document.querySelectorAll('.card').forEach(k=>k.onclick=()=>{ const [t,b]=k.dataset.pop.split('|'); document.getElementById('popInner').innerHTML='<b class="t">'+t+'</b>'+b; popup.style.display='flex'; });
+popup.onclick=()=>popup.style.display='none';
+
+/* ---------- Tabs ---------- */
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(+b.dataset.tab));
+function setTab(t){ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',+b.dataset.tab===t));
+  [1,2,3,4].forEach(i=>document.getElementById('t'+i).classList.toggle('hidden',i!==t));
+  ({1:render1,2:render2,3:render3,4:render4})[t](); }
+
+/* Schritt-Schema (gemeinsam für Tab 2, 3, 4) */
+function schemaHTML(heads,m,st,key){
+  let h='';
+  if(m.jetzt) h+=`<div class="box" style="padding:8px 12px"><h3>${m.jetztTxt||'Jetzt ihr!'} <button class="btn sol${st.sol[st.mi]?' on':''}" id="sol${key}">${st.sol[st.mi]?'Lösung ausblenden':'Lösung zeigen'}</button></h3></div>`;
+  m.steps.forEach((s,i)=>{
+    const shown = m.jetzt ? st.sol[st.mi] : i<st.open[st.mi];
+    const hd=(m.heads||heads)[i];
+    h+=`<div class="step${shown?'':(m.jetzt?' blank closed':' closed')}" data-st${key}="${i}"><div class="hd"><span class="n">${i+1}</span><span><u>${hd[0]}</u>${hd[1]?`:&nbsp; <span class="bed">${hd[1]}</span>`:''}</span></div><div class="bd${m.jetzt?' red':''}">${s}</div></div>`;
+  });
+  return h;
+}
+function wireSchema(m,st,key,rer){
+  const ctrl=document.getElementById('ctrl'+key), n=m.steps.length;
+  ctrl.innerHTML = m.jetzt ? '' : `<button class="btn" id="nx${key}">Nächster Schritt</button><button class="btn" id="al${key}">Alle Schritte</button><button class="btn" id="zu${key}">Zudecken</button>`;
+  if(m.jetzt){ document.getElementById('sol'+key).onclick=()=>{ st.sol[st.mi]=!st.sol[st.mi]; rer(); }; }
+  else {
+    document.getElementById('nx'+key).onclick=()=>{ st.open[st.mi]=Math.min(n,st.open[st.mi]+1); rer(); };
+    document.getElementById('al'+key).onclick=()=>{ st.open[st.mi]=n; rer(); };
+    document.getElementById('zu'+key).onclick=()=>{ st.open[st.mi]=0; rer(); };
+    document.querySelectorAll(`[data-st${key}]`).forEach(d=>d.querySelector('.hd').onclick=()=>{ const i=+d.getAttribute('data-st'+key); st.open[st.mi]=Math.max(st.open[st.mi],i+1); rer(); });
+  }
+}
+
+
+const LB='#E3F2FD', LO='#FFE7CC';
+function sub(t,s){ return `${t}<sub>${s}</sub>`; }
+const KL='<span class="kl">linksgekrümmt</span>', KR='<span class="kr">rechtsgekrümmt</span>';
+
+/* Krümmungsstreifen hinter dem Graphen */
+function shade(p,d2,a=p.x0,b=p.x1){ const c=p.c; p.clip();
+  for(let px=Math.max(p.X(a),p.X(p.x0));px<Math.min(p.X(b),p.X(p.x1));px+=1){ const v=d2(p.iX(px+0.5)); if(Math.abs(v)<1e-9) continue;
+    c.fillStyle=v>0?LB:LO; c.fillRect(px,p.Y(p.y1),1.2,p.Y(p.y0)-p.Y(p.y1)); }
+  c.restore(); }
+/* automatischer y-Bereich */
+function autoWin(p,f,a,b,pad=34){ let lo=0,hi=0; for(let i=0;i<=300;i++){ const v=f(a+(b-a)*i/300); if(isFinite(v)){ lo=Math.min(lo,v); hi=Math.max(hi,v);} }
+  const r=(hi-lo)||1, st=niceStep(r*2.4); p.win(a,b,Math.floor((lo-r*0.08)/st)*st-0.0001,Math.ceil((hi+r*0.08)/st)*st+0.0001,pad); return st; }
+/* Lenkrad */
+function wheel(p,v){ const c=p.c, cx=46, cy=48, R=27, ang=Math.abs(v)<1e-6?0:(v>0?-0.6:0.6);
+  c.save(); c.fillStyle='rgba(255,255,255,.95)'; c.fillRect(6,6,182,86); c.strokeStyle='#999'; c.lineWidth=1; c.strokeRect(6,6,182,86);
+  c.translate(cx,cy); c.rotate(ang); c.strokeStyle='#333'; c.lineWidth=5; c.beginPath(); c.arc(0,0,R,0,7); c.stroke();
+  c.lineWidth=4; c.beginPath(); c.moveTo(-R,0); c.lineTo(R,0); c.moveTo(0,0); c.lineTo(0,R); c.stroke(); c.fillStyle='#333'; c.beginPath(); c.arc(0,0,6,0,7); c.fill(); c.restore();
+  c.save(); c.font='bold 17px Arial'; c.textBaseline='middle'; c.textAlign='left';
+  const t=Math.abs(v)<1e-6?['geradeaus','#333']:v>0?['Linkskurve','#0D47A1']:['Rechtskurve','#BF360C'];
+  c.fillStyle=t[1]; c.fillText(t[0],84,38); c.font='15px Arial'; c.fillStyle='#333'; c.fillText(Math.abs(v)<1e-6?'f″ = 0':(v>0?'f″ > 0':'f″ < 0'),84,62); c.restore(); }
+function wheelHTML(v){ const el=document.getElementById('wh1'); el.style.transform=`rotate(${v===0?0:(v>0?-35:35)}deg)`;
+  const t=v===0?['geradeaus','#333','f″ = 0']:v>0?['Linkskurve','#0D47A1','f″ > 0']:['Rechtskurve','#BF360C','f″ < 0'];
+  const w=document.getElementById('wht1'); w.textContent=t[0]; w.style.color=t[1]; document.getElementById('whs1').textContent=t[2]; }
+/* Radfahrer */
+function rider(p,f,d1,x){ const c=p.c, y=f(x), m=d1(x), px=p.X(x), py=p.Y(y);
+  const dx=p.X(x+0.01)-px, dy=p.Y(y+m*0.01)-py, a=Math.atan2(dy,dx);
+  c.save(); c.translate(px,py); c.rotate(a);
+  c.strokeStyle='#E65100'; c.lineWidth=3; c.beginPath(); c.moveTo(0,0); c.lineTo(34,0); c.stroke();
+  c.fillStyle='#E65100'; c.beginPath(); c.moveTo(42,0); c.lineTo(32,-6); c.lineTo(32,6); c.closePath(); c.fill();
+  c.fillStyle='#212121'; c.beginPath(); c.arc(0,0,9,0,7); c.fill(); c.fillStyle='#FFC107'; c.beginPath(); c.arc(0,0,4,0,7); c.fill(); c.restore(); }
+
+/* ================= TAB 1 ================= */
+const H1=[['Ableitungen',''],['Notwendige Bedingung','f″(x) = 0'],['Hinreichende Bedingung','f‴(x<sub>W</sub>) ≠ 0'],['Funktionswerte','f(x<sub>W</sub>)'],['Punkte angeben','']];
+const L3=(a,b)=>`<div class="l">${a.map((s,i)=>`<span>${s}</span><span class="h">${b[i]||''}</span>`).join('')}</div>`;
+const E1=[
+ {lab:'Einstieg', name:'f(x) = x³ − 3x + 2', f:x=>x**3-3*x+2, d1:x=>3*x*x-3, d2:x=>6*x, a:-2.3,b:2.3, w:[-2.5,2.5,-4,8], ls:[1,2], W:[[0,2,'W(0 | 2)']],
+  steps:[`<div>f′(x) = 3x² − 3 &nbsp;·&nbsp; f″(x) = 6x &nbsp;·&nbsp; f‴(x) = 6</div>`,
+   L3(['6x = 0','<span class="res">x<sub>W</sub> = 0</span>'],['| : 6','']),
+   `<div>f‴(0) = 6 ≠ 0 &nbsp;✔ &nbsp;→ Wendestelle</div>`,
+   `<div>f(0) = 0 − 0 + 2 = 2</div>`,
+   `<div class="res wp" style="font-size:23px">W(0 | 2)</div>`]},
+ {lab:'Musterbeispiel 1', name:'f(x) = x³ − 6x² + 9x + 1', f:x=>x**3-6*x*x+9*x+1, d1:x=>3*x*x-12*x+9, d2:x=>6*x-12, a:-0.4,b:4.4, w:[-0.6,4.6,-4,10], ls:[1,2], W:[[2,3,'W(2 | 3)']],
+  steps:[`<div>f′(x) = 3x² − 12x + 9 &nbsp;·&nbsp; f″(x) = 6x − 12 &nbsp;·&nbsp; f‴(x) = 6</div>`,
+   L3(['6x − 12 = 0','6x = 12','<span class="res">x<sub>W</sub> = 2</span>'],['| + 12','| : 6','']),
+   `<div>f‴(2) = 6 ≠ 0 &nbsp;✔</div>`,
+   `<div>f(2) = 8 − 24 + 18 + 1 = 3</div>`,
+   `<div class="res wp" style="font-size:23px">W(2 | 3)</div>`]},
+ {lab:'Musterbeispiel 2', name:'f(x) = x⁴ − 6x²', f:x=>x**4-6*x*x, d1:x=>4*x**3-12*x, d2:x=>12*x*x-12, a:-2.6,b:2.6, w:[-2.8,2.8,-10,6], ls:[1,2], W:[[-1,-5,'W₁(−1 | −5)'],[1,-5,'W₂(1 | −5)']],
+  steps:[`<div>f′(x) = 4x³ − 12x &nbsp;·&nbsp; f″(x) = 12x² − 12 &nbsp;·&nbsp; f‴(x) = 24x</div>`,
+   L3(['12x² − 12 = 0','12x² = 12','x² = 1','<span class="res">x₁ = −1 ; x₂ = 1</span>'],['| + 12','| : 12','| √','']),
+   `<div>f‴(−1) = −24 ≠ 0 &nbsp;✔<br>f‴(1) = 24 ≠ 0 &nbsp;✔</div>`,
+   `<div>f(−1) = 1 − 6 = −5<br>f(1) = 1 − 6 = −5</div>`,
+   `<div class="res wp" style="font-size:23px">W₁(−1 | −5) &nbsp;&nbsp; W₂(1 | −5)</div>`]},
+ {lab:'Musterbeispiel 3', name:'f(x) = x⁴ − 4x³', f:x=>x**4-4*x**3, d1:x=>4*x**3-12*x*x, d2:x=>12*x*x-24*x, a:-1.2,b:4.15, w:[-1.4,4.4,-30,12], ls:[1,5], W:[[0,0,'SAT'],[2,-16,'W₂(2 | −16)']],
+  steps:[`<div>f′(x) = 4x³ − 12x² &nbsp;·&nbsp; f″(x) = 12x² − 24x &nbsp;·&nbsp; f‴(x) = 24x − 24</div>`,
+   L3(['12x² − 24x = 0','12x · (x − 2) = 0','<span class="res">x₁ = 0 ; x₂ = 2</span>'],['| 12x ausklammern','Satz vom Nullprodukt','']),
+   `<div>f‴(0) = −24 ≠ 0 &nbsp;✔<br>f‴(2) = 24 ≠ 0 &nbsp;✔</div>`,
+   `<div>f(0) = 0<br>f(2) = 16 − 32 = −16</div>`,
+   `<div class="res wp" style="font-size:23px">W₁(0 | 0) &nbsp;&nbsp; W₂(2 | −16)</div><div style="margin-top:4px">f′(0) = 0 → waagerechte Tangente<br>→ W₁ ist der Sattelpunkt <b class="wp">P<sub>Sattel</sub>(0 | 0)</b></div>`]},
+ {lab:'Falle', name:'f(x) = x⁴', f:x=>x**4, d1:x=>4*x**3, d2:x=>12*x*x, a:-1.7,b:1.7, w:[-2,2,-1,9], ls:[1,1], W:[],
+  steps:[`<div>f′(x) = 4x³ &nbsp;·&nbsp; f″(x) = 12x² &nbsp;·&nbsp; f‴(x) = 24x</div>`,
+   L3(['12x² = 0','<span class="res">x = 0</span>'],['| : 12 &nbsp;| √','']),
+   `<div class="red"><b>f‴(0) = 0 → keine Aussage!</b></div>`,
+   `<div>?</div>`,
+   `<div>Prüfung mit dem <b>Vorzeichenwechsel von f″</b> → Reiter ②</div>`]},
+ {lab:'Jetzt ihr', jetzt:true, jetztTxt:'Jetzt ihr: Berechnet den Wendepunkt!', name:'f(x) = x³ − 3x²', f:x=>x**3-3*x*x, d1:x=>3*x*x-6*x, d2:x=>6*x-6, a:-1.1,b:3.2, w:[-1.4,3.4,-6,3], ls:[1,1], W:[[1,-2,'W(1 | −2)']],
+  steps:[`<div>f′(x) = 3x² − 6x · f″(x) = 6x − 6 · f‴(x) = 6</div>`,`<div>6x − 6 = 0 &nbsp;| + 6<br>6x = 6 &nbsp;| : 6<br>x<sub>W</sub> = 1</div>`,`<div>f‴(1) = 6 ≠ 0 ✔</div>`,`<div>f(1) = 1 − 3 = −2</div>`,`<div style="font-size:23px"><b>W(1 | −2)</b></div>`]},
+ {lab:'Jetzt ihr ★', jetzt:true, jetztTxt:'Jetzt ihr ★: Berechnet die Wendepunkte!', name:`f(x) = ${fr(1,2)}x⁴ − 3x² + 1`, f:x=>0.5*x**4-3*x*x+1, d1:x=>2*x**3-6*x, d2:x=>6*x*x-6, a:-2.6,b:2.6, w:[-2.8,2.8,-4,5], ls:[1,1], W:[[-1,-1.5,'W₁(−1 | −1,5)'],[1,-1.5,'W₂(1 | −1,5)']],
+  steps:[`<div>f′(x) = 2x³ − 6x · f″(x) = 6x² − 6 · f‴(x) = 12x</div>`,`<div>6x² − 6 = 0 &nbsp;| + 6<br>6x² = 6 &nbsp;| : 6<br>x² = 1 &nbsp;| √<br>x₁ = −1 ; x₂ = 1</div>`,`<div>f‴(−1) = −12 ≠ 0 ✔ · f‴(1) = 12 ≠ 0 ✔</div>`,`<div>f(−1) = 0,5 − 3 + 1 = −1,5 · f(1) = −1,5</div>`,`<div style="font-size:23px"><b>W₁(−1 | −1,5) &nbsp; W₂(1 | −1,5)</b></div>`]}
+];
+const s1={mi:0,t:0.08,kr:false,wt:false,open:E1.map(()=>0),sol:E1.map(()=>false)};
+const p1=new Plot(document.getElementById('c1')), x1r=document.getElementById('x1r');
+x1r.oninput=()=>{ s1.t=x1r.value/1000; draw1(); };
+document.querySelectorAll('[data-t1]').forEach(b=>b.onclick=()=>{ s1[b.dataset.t1]=!s1[b.dataset.t1]; b.classList.toggle('on',s1[b.dataset.t1]); draw1(); });
+(function(){ const cv=document.getElementById('c1'); let drag=false;
+  const mv=e=>{ const r=cv.getBoundingClientRect(), o=E1[s1.mi]; let x=p1.iX((e.clientX-r.left)*cv.clientWidth/r.width); x=Math.max(o.a,Math.min(o.b,x)); s1.t=(x-o.a)/(o.b-o.a); x1r.value=Math.round(s1.t*1000); draw1(); };
+  cv.addEventListener('pointerdown',e=>{ drag=true; cv.setPointerCapture(e.pointerId); mv(e); });
+  cv.addEventListener('pointermove',e=>{ if(drag) mv(e); });
+  cv.addEventListener('pointerup',()=>drag=false); })();
+function render1(){
+  document.getElementById('msel1').innerHTML=E1.map((m,i)=>`<button class="btn${i===s1.mi?' on':''}" data-m1="${i}">${m.lab}</button>`).join('');
+  document.querySelectorAll('[data-m1]').forEach(b=>b.onclick=()=>{ s1.mi=+b.dataset.m1; render1(); });
+  const m=E1[s1.mi];
+  document.getElementById('fx1').innerHTML=`<span style="color:${BL}">${m.name}</span>`;
+  document.getElementById('schema1').innerHTML=schemaHTML(H1,m,s1,'1');
+  wireSchema(m,s1,'1',render1);
+  draw1();
+}
+function wLabel(p,x,y,t,dy){ if(t==='SAT'){ p.ptext(p.X(x),p.Y(y)+dy,VI,17); } else p.text(t,p.X(x),p.Y(y)+dy,{col:VI,font:'bold 17px Arial',align:'center'}); }
+function draw1(){
+  const o=E1[s1.mi], k=o.jetzt?(s1.sol[s1.mi]?5:0):s1.open[s1.mi];
+  p1.win(...o.w,30);
+  p1.clear(); if(s1.kr) shade(p1,o.d2); p1.grid(o.ls[0]/2,o.ls[1]/2,'#e2e2e2'); p1.axes({lsx:o.ls[0],lsy:o.ls[1]});
+  p1.fn(o.f,BL,3.5);
+  if(k>=5||s1.wt){ o.W.forEach(([x,y,t])=>{ if(s1.wt){ const m=o.d1(x); p1.fn(u=>m*(u-x)+y,OR,2.5,p1.x0,p1.x1,[10,7]); }
+      p1.dot(x,y,VI,8); const below=o.f(x+0.3)>y&&o.f(x-0.3)>y; wLabel(p1,x,y,t,(o.d1(x)>0?28:-28)*(x===0&&s1.mi===3?-1:1)); }); }
+  const x=Math.round((o.a+(o.b-o.a)*s1.t)*10)/10; rider(p1,o.f,o.d1,x); const v=o.d2(x); wheelHTML(Math.abs(v)<0.02?0:v);
+  document.getElementById('info1').innerHTML=`Radfahrer bei x = <b>${de(x,1)}</b> &nbsp;·&nbsp; f″(${de(x,1)}) = <b style="color:#2E7D32">${de(v,1)}</b> &nbsp;→&nbsp; ${Math.abs(v)<0.02?'<b>Hier lenkt er um!</b>':v>0?KL+' (Linkskurve)':KR+' (Rechtskurve)'}`;
+}
+
+/* ================= TAB 2 ================= */
+const p2a=new Plot(document.getElementById('c2a')), p2b=new Plot(document.getElementById('c2b')), p2c=new Plot(document.getElementById('c2c'));
+const H2=[['Zweite Ableitung bilden','f″(x)'],['Mögliche Wendestellen','f″(x) = 0'],['Intervalle festlegen',''],['Testwerte wählen',''],['f″(Testwert) berechnen',''],['Ergebnis angeben','Krümmungsintervalle']];
+function vzt(iv,tw,vals){ return `<table class="vzt"><tr><th>x</th>${iv.map(s=>`<td>${s}</td>`).join('')}</tr><tr><th>Testwert</th>${tw.map(s=>`<td>${s}</td>`).join('')}</tr><tr><th>f″(Testwert)</th>${vals.map(v=>`<td>${v}</td>`).join('')}</tr><tr><th>Graph von f</th>${vals.map(v=>`<td>${/^−/.test(v)?KR:KL}</td>`).join('')}</tr></table>`; }
+const E2=[
+ {lab:'Musterbeispiel 1', name:'f(x) = x³ − 6x² + 9x + 1', f:x=>x**3-6*x*x+9*x+1, d1:x=>3*x*x-12*x+9, d2:x=>6*x-12, a:-0.6,b:4.6, ws:[2],
+  steps:[`<div>f′(x) = 3x² − 12x + 9 &nbsp;→&nbsp; f″(x) = 6x − 12</div>`, L3(['6x − 12 = 0','6x = 12','<span class="res">x = 2</span>'],['| + 12','| : 6','']),
+   `<div>(−∞; 2) &nbsp;·&nbsp; (2; ∞)</div>`, `<div>Testwerte: 0 und 3</div>`,
+   `<div>f″(0) = −12 &lt; 0 &nbsp;·&nbsp; f″(3) = 6 &gt; 0</div>`+vzt(['(−∞; 2)','(2; ∞)'],['0','3'],['−12','6']),
+   `<div><b><u>Krümmungsintervalle</u></b><br>(−∞; 2): ${KR} &nbsp;·&nbsp; (2; ∞): ${KL}<br>VZW bei 2 → Wendepunkt W(2 | 3)</div>`]},
+ {lab:'Musterbeispiel 2', name:'f(x) = x⁴ − 6x²', f:x=>x**4-6*x*x, d1:x=>4*x**3-12*x, d2:x=>12*x*x-12, a:-2.7,b:2.7, ws:[-1,1],
+  steps:[`<div>f′(x) = 4x³ − 12x &nbsp;→&nbsp; f″(x) = 12x² − 12</div>`, L3(['12x² − 12 = 0','x² = 1','<span class="res">x₁ = −1 ; x₂ = 1</span>'],['| + 12 &nbsp;| : 12','| √','']),
+   `<div>(−∞; −1) &nbsp;·&nbsp; (−1; 1) &nbsp;·&nbsp; (1; ∞)</div>`, `<div>Testwerte: −2, 0 und 2</div>`,
+   `<div>f″(−2) = 36 · f″(0) = −12 · f″(2) = 36</div>`+vzt(['(−∞; −1)','(−1; 1)','(1; ∞)'],['−2','0','2'],['36','−12','36']),
+   `<div><b><u>Krümmungsintervalle</u></b><br>(−∞; −1): ${KL}<br>(−1; 1): ${KR}<br>(1; ∞): ${KL}</div>`]},
+ {lab:'Falle gelöst', name:'f(x) = x⁴', f:x=>x**4, d1:x=>4*x**3, d2:x=>12*x*x, a:-1.9,b:1.9, ws:[0],
+  steps:[`<div>f′(x) = 4x³ &nbsp;→&nbsp; f″(x) = 12x²</div>`, L3(['12x² = 0','<span class="res">x = 0</span>'],['| : 12 &nbsp;| √','']),
+   `<div>(−∞; 0) &nbsp;·&nbsp; (0; ∞)</div>`, `<div>Testwerte: −1 und 1</div>`,
+   `<div>f″(−1) = 12 &gt; 0 &nbsp;·&nbsp; f″(1) = 12 &gt; 0</div>`+vzt(['(−∞; 0)','(0; ∞)'],['−1','1'],['12','12']),
+   `<div><b>Kein Vorzeichenwechsel → kein Wendepunkt!</b><br>${KL} auf ganz ℝ (bei 0 liegt der Tiefpunkt T(0 | 0))</div>`]},
+ {lab:'Jetzt ihr', jetzt:true, jetztTxt:'Jetzt ihr: Gebt die Krümmungsintervalle an!', name:'f(x) = x³ − 3x²', f:x=>x**3-3*x*x, d1:x=>3*x*x-6*x, d2:x=>6*x-6, a:-1.3,b:3.3, ws:[1],
+  steps:[`<div>f″(x) = 6x − 6</div>`,`<div>6x − 6 = 0 → x = 1</div>`,`<div>(−∞; 1) · (1; ∞)</div>`,`<div>Testwerte: 0 und 2</div>`,`<div>f″(0) = −6 &lt; 0 · f″(2) = 6 &gt; 0</div>`,`<div>(−∞; 1): rechtsgekrümmt · (1; ∞): linksgekrümmt</div>`]},
+ {lab:'Jetzt ihr ★', jetzt:true, jetztTxt:'Jetzt ihr ★: Gebt die Krümmungsintervalle an!', name:'f(x) = x⁴ − 4x³', f:x=>x**4-4*x**3, d1:x=>4*x**3-12*x*x, d2:x=>12*x*x-24*x, a:-1.3,b:4.25, ws:[0,2],
+  steps:[`<div>f″(x) = 12x² − 24x</div>`,`<div>12x · (x − 2) = 0 → x₁ = 0 ; x₂ = 2</div>`,`<div>(−∞; 0) · (0; 2) · (2; ∞)</div>`,`<div>Testwerte: −1, 1 und 3</div>`,`<div>f″(−1) = 36 · f″(1) = −12 · f″(3) = 36</div>`,`<div>(−∞; 0): linksgekrümmt · (0; 2): rechtsgekrümmt · (2; ∞): linksgekrümmt</div>`]}
+];
+const s2={mi:0,kr:false,open:E2.map(()=>0),sol:E2.map(()=>false)};
+document.getElementById('kr2').onclick=()=>{ s2.kr=!s2.kr; draw2(); };
+function render2(){
+  document.getElementById('msel2').innerHTML=E2.map((m,i)=>`<button class="btn${i===s2.mi?' on':''}" data-m2="${i}">${m.lab}</button>`).join('');
+  document.querySelectorAll('[data-m2]').forEach(b=>b.onclick=()=>{ s2.mi=+b.dataset.m2; render2(); });
+  const m=E2[s2.mi];
+  document.getElementById('fx2').innerHTML=`<span style="color:${BL}">${m.name}</span>`;
+  document.getElementById('schema2').innerHTML=schemaHTML(H2,m,s2,'2');
+  wireSchema(m,s2,'2',render2);
+  draw2();
+}
+function draw2(){
+  const o=E2[s2.mi], k=o.jetzt?(s2.sol[s2.mi]?6:0):s2.open[s2.mi], col=s2.kr||k>=6;
+  document.getElementById('kr2').classList.toggle('on',s2.kr);
+  const lsx=1;
+  [[p2a,o.f,BL],[p2b,o.d1,RD],[p2c,o.d2,'#2E7D32']].forEach(([p,f,cl],i)=>{
+    const st=autoWin(p,f,o.a,o.b,24); p.clear();
+    if(col && i===0) shade(p,o.d2);
+    if(i===2){ p.fill(f,o.a,o.b,1,LB); p.fill(f,o.a,o.b,-1,LO); }
+    p.grid(lsx/2,st/2,'#ececec'); p.axes({lsx,lsy:st,font:'13px Arial'});
+    if(k>=2) o.ws.forEach(x=>p.vline(x,'#6A1B9A'));
+    p.fn(f,cl,3.2);
+  });
+}
+
+/* ================= TAB 3 ================= */
+const p3a=new Plot(document.getElementById('c3a')), p3b=new Plot(document.getElementById('c3b')), x3r=document.getElementById('x3r');
+const hb=x=>-0.25*x**3+1.5*x*x+2, hbd=x=>-0.75*x*x+3*x;
+const F3=[
+ {lab:'f(x) = x³ − 3x + 2', la:'Graph von f – zieh den Punkt!', lb:'Graph von f′ (Anstieg von f)', f:x=>x**3-3*x+2, d1:x=>3*x*x-3, a:-2.4,b:2.4, xw:0,
+  txt:'An der Wendestelle 0 hat f′ seinen <b>Tiefpunkt</b>: m = f′(0) = −3.<br><b>Hier fällt f am stärksten.</b>'},
+ {lab:'Bergetappe', la:'Höhenprofil h (x in km, h in 100 m) – zieh den Punkt!', lb:'Steigungsprofil h′', f:hb, d1:hbd, a:0,b:6, xw:2, ax:['x in km','h'], bx:['x in km','h′'],
+  txt:'An der Wendestelle 2 hat h′ seinen <b>Hochpunkt</b>: m = h′(2) = 3.<br><b>Nach 2 km steigt die Straße am stärksten an: 30 %.</b>'}
+];
+const s3={fi:0,t:0.1,spur:false,ws:false};
+x3r.oninput=()=>{ s3.t=x3r.value/1000; draw3(); };
+document.querySelectorAll('[data-t3]').forEach(b=>b.onclick=()=>{ s3[b.dataset.t3]=!s3[b.dataset.t3]; b.classList.toggle('on',s3[b.dataset.t3]); draw3(); });
+(function(){ const cv=document.getElementById('c3a'); let drag=false;
+  const mv=e=>{ const r=cv.getBoundingClientRect(), o=F3[s3.fi]; let x=p3a.iX((e.clientX-r.left)*cv.clientWidth/r.width); x=Math.max(o.a,Math.min(o.b,x)); s3.t=(x-o.a)/(o.b-o.a); x3r.value=Math.round(s3.t*1000); draw3(); };
+  cv.addEventListener('pointerdown',e=>{ drag=true; cv.setPointerCapture(e.pointerId); mv(e); });
+  cv.addEventListener('pointermove',e=>{ if(drag) mv(e); });
+  cv.addEventListener('pointerup',()=>drag=false); })();
+function render3(){
+  document.getElementById('sel3').innerHTML=F3.map((o,i)=>`<button class="btn${i===s3.fi?' on':''}" data-f3="${i}">${o.lab}</button>`).join('');
+  document.querySelectorAll('[data-f3]').forEach(b=>b.onclick=()=>{ s3.fi=+b.dataset.f3; render3(); });
+  const o=F3[s3.fi]; document.getElementById('lab3a').textContent=o.la; document.getElementById('lab3b').textContent=o.lb;
+  draw3();
+}
+function draw3(){
+  const o=F3[s3.fi], x=Math.round((o.a+(o.b-o.a)*s3.t)*10)/10, y=o.f(x), m=o.d1(x), a=o.a-(o.b-o.a)*0.06, b=o.b+(o.b-o.a)*0.06;
+  let st=autoWin(p3a,o.f,a,b,30); p3a.clear(); p3a.grid(0.5,st/2,'#e6e6e6'); p3a.axes({lsx:1,lsy:st,xl:o.ax?o.ax[0]:'x',yl:o.ax?o.ax[1]:'y'});
+  p3a.fn(o.f,BL,3.5,o.a,o.b);
+  if(s3.ws){ p3a.vline(o.xw,VI); p3a.dot(o.xw,o.f(o.xw),VI,8); p3a.text(`W(${de(o.xw)} | ${de(o.f(o.xw))})`,p3a.X(o.xw)+12,p3a.Y(o.f(o.xw))+24,{col:VI,font:'bold 17px Arial'}); }
+  p3a.fn(u=>m*(u-x)+y,OR,3,x-(o.b-o.a)*0.2,x+(o.b-o.a)*0.2); p3a.dot(x,y,OR,7);
+  st=autoWin(p3b,o.d1,a,b,30); p3b.clear(); p3b.grid(0.5,st/2,'#e6e6e6'); p3b.axes({lsx:1,lsy:st,xl:o.bx?o.bx[0]:'x',yl:o.bx?o.bx[1]:'y'});
+  if(s3.ws){ p3b.fn(o.d1,RD,3.2,o.a,o.b); p3b.vline(o.xw,VI); p3b.dot(o.xw,o.d1(o.xw),RD,8);
+    p3b.text(`${o.d1(o.xw)>0?'Hochpunkt':'Tiefpunkt'} von ${s3.fi?'h′':'f′'}: (${de(o.xw)} | ${de(o.d1(o.xw))})`,p3b.X(o.xw)+12,p3b.Y(o.d1(o.xw))+(o.d1(o.xw)>0?-20:22),{col:RD,font:'bold 16px Arial'}); }
+  else if(s3.spur) p3b.fn(o.d1,RD,3.2,o.a,x);
+  p3b.dot(x,m,RD,7);
+  const fn=s3.fi?'h':'f';
+  document.getElementById('info3').innerHTML=`Stelle x = <b>${de(x,1)}</b><br>Anstieg <b style="color:${OR}">m = ${fn}′(${de(x,1)}) = ${de(m,2)}</b>${s3.fi?` &nbsp;→ Steigung <b>${de(m*10,1)} %</b>`:''}`+(s3.ws?`<hr style="border:none;border-top:1px solid #ddd">${o.txt}`:'');
+}
+
+/* ================= TAB 4 ================= */
+const p4=new Plot(document.getElementById('c4'));
+const H4b=[['Ableitungen',''],['Notwendige Bedingung',''],['Hinreichende Bedingung',''],['Funktionswert und Änderung',''],['Antwort','']];
+const S4=[
+ {lab:'Bergetappe', label:'Höhenprofil der Bergetappe', wl:'stärkster Anstieg', f:hb, d1:hbd, a:0,b:6, w:[-0.4,6.6,-1,12], ls:[1,2], ax:['x in km','h in 100 m'], xw:2, unit:m=>`Steigung ${de(m*10,1)} %`,
+  task:'Höhenprofil einer Bergetappe: <b>h(x) = −0,25x³ + 1,5x² + 2</b> (0 ≤ x ≤ 6; x in km, h(x) in 100 m). <b>Wo steigt die Straße am stärksten an, und wie stark?</b>',
+  heads:[['Ableitungen',''],['Notwendige Bedingung','h″(x) = 0'],['Hinreichende Bedingung','h‴(x<sub>W</sub>) ≠ 0'],['Funktionswert und Änderung','h(x<sub>W</sub>), h′(x<sub>W</sub>)'],['Antwort','']],
+  steps:[`<div>h′(x) = −0,75x² + 3x · h″(x) = −1,5x + 3 · h‴(x) = −1,5</div>`,
+   L3(['−1,5x + 3 = 0','−1,5x = −3','<span class="res">x<sub>W</sub> = 2</span>'],['| − 3','| : (−1,5)','']),
+   `<div>h‴(2) = −1,5 ≠ 0 &nbsp;✔</div>`,
+   `<div>h(2) = −2 + 6 + 2 = 6 → <span class="wp">W(2 | 6)</span><br>h′(2) = −3 + 6 = 3 → 300 m auf 1000 m → <span class="res">Steigung 30 %</span></div>`,
+   `<div><b>Nach 2 km steigt die Straße am stärksten an: Die Steigung beträgt dort 30 % (auf 600 m Höhe).</b></div>`],
+  ji:{q:'Jetzt ihr: Nach einem Gewitter steigt der Pegel der Gera: p(t) = −0,25t³ + 3t² + 120 (t in h, p(t) in cm). Wann steigt der Pegel am schnellsten, und wie schnell?',
+   a:'p′(t) = −0,75t² + 6t · p″(t) = −1,5t + 6 · p‴(t) = −1,5<br>−1,5t + 6 = 0 → t = 4 · p‴(4) = −1,5 ≠ 0<br>p(4) = −16 + 48 + 120 = 152 · p′(4) = −12 + 24 = 12<br><b>4 Stunden nach dem Gewitter steigt der Pegel am schnellsten: um 12 cm pro Stunde (bei 152 cm).</b>'}},
+ {lab:'Follower', label:'Follower eines Kanals (in Hundert)', wl:'stärkstes Wachstum', f:x=>-0.1*x**3+1.2*x*x+5, d1:x=>-0.3*x*x+2.4*x, a:0,b:12, w:[-0.6,13,-3,36], ls:[1,5], ax:['t in Wochen','F in 100'], xw:4, unit:m=>`Zuwachs ${de(m*100,0)} Follower pro Woche`,
+  task:'Follower eines Kanals: <b>F(t) = −0,1t³ + 1,2t² + 5</b> (0 ≤ t ≤ 12; t in Wochen, F(t) in Hundert). <b>Wann wächst der Kanal am schnellsten, und wie schnell?</b>',
+  heads:[['Ableitungen',''],['Notwendige Bedingung','F″(t) = 0'],['Hinreichende Bedingung','F‴(t<sub>W</sub>) ≠ 0'],['Funktionswert und Änderung','F(t<sub>W</sub>), F′(t<sub>W</sub>)'],['Antwort','']],
+  steps:[`<div>F′(t) = −0,3t² + 2,4t · F″(t) = −0,6t + 2,4 · F‴(t) = −0,6</div>`,
+   L3(['−0,6t + 2,4 = 0','−0,6t = −2,4','<span class="res">t<sub>W</sub> = 4</span>'],['| − 2,4','| : (−0,6)','']),
+   `<div>F‴(4) = −0,6 ≠ 0 &nbsp;✔</div>`,
+   `<div>F(4) = −6,4 + 19,2 + 5 = 17,8 → <span class="wp">W(4 | 17,8)</span><br>F′(4) = −4,8 + 9,6 = 4,8 → <span class="res">480 Follower pro Woche</span></div>`,
+   `<div><b>In Woche 4 wächst der Kanal am schnellsten: um 480 Follower pro Woche (auf 1780 Follower).</b></div>`],
+  ji:{q:'Jetzt ihr: Zuschauer eines Livestreams: Z(t) = −2t³ + 18t² + 40 (0 ≤ t ≤ 6; t in h, Z(t) in Hundert). Wann kommen am schnellsten neue Zuschauer dazu?',
+   a:'Z′(t) = −6t² + 36t · Z″(t) = −12t + 36 · Z‴(t) = −12<br>−12t + 36 = 0 → t = 3 · Z‴(3) = −12 ≠ 0<br>Z(3) = −54 + 162 + 40 = 148 · Z′(3) = −54 + 108 = 54<br><b>3 Stunden nach dem Start kommen am schnellsten Zuschauer dazu: 5400 pro Stunde (bei 14 800 Zuschauern).</b>'}},
+ {lab:'Handy-Akku', label:'Akkustand beim Zocken', wl:'stärkstes Sinken', f:x=>0.25*x**3-3*x*x+100, d1:x=>0.75*x*x-6*x, a:0,b:8, w:[-0.5,8.8,-8,112], ls:[1,20], ax:['t in h','A in %'], xw:4, unit:m=>`Änderung ${de(m,2)} Prozentpunkte pro Stunde`,
+  task:'Akkustand beim Zocken: <b>A(t) = 0,25t³ − 3t² + 100</b> (0 ≤ t ≤ 8; t in h, A(t) in %). <b>Wann sinkt der Akkustand am schnellsten, und wie schnell?</b>',
+  heads:[['Ableitungen',''],['Notwendige Bedingung','A″(t) = 0'],['Hinreichende Bedingung','A‴(t<sub>W</sub>) ≠ 0'],['Funktionswert und Änderung','A(t<sub>W</sub>), A′(t<sub>W</sub>)'],['Antwort','']],
+  steps:[`<div>A′(t) = 0,75t² − 6t · A″(t) = 1,5t − 6 · A‴(t) = 1,5</div>`,
+   L3(['1,5t − 6 = 0','1,5t = 6','<span class="res">t<sub>W</sub> = 4</span>'],['| + 6','| : 1,5','']),
+   `<div>A‴(4) = 1,5 ≠ 0 &nbsp;✔</div>`,
+   `<div>A(4) = 16 − 48 + 100 = 68 → <span class="wp">W(4 | 68)</span><br>A′(4) = 12 − 24 = −12 → <span class="res">−12 Prozentpunkte pro Stunde</span></div>`,
+   `<div><b>Nach 4 Stunden sinkt der Akkustand am schnellsten: um 12 Prozentpunkte pro Stunde (bei 68 %).</b></div>`],
+  ji:{q:'Jetzt ihr: Ein anderes Handy: A(t) = 0,5t³ − 4,5t² + 100 (0 ≤ t ≤ 6; t in h, A(t) in %). Wann sinkt der Akkustand am schnellsten, und wie schnell?',
+   a:'A′(t) = 1,5t² − 9t · A″(t) = 3t − 9 · A‴(t) = 3<br>3t − 9 = 0 → t = 3 · A‴(3) = 3 ≠ 0<br>A(3) = 13,5 − 40,5 + 100 = 73 · A′(3) = 13,5 − 27 = −13,5<br><b>Nach 3 Stunden sinkt der Akkustand am schnellsten: um 13,5 Prozentpunkte pro Stunde (bei 73 %).</b>'}}
+];
+const s4={si:0,mi:0,open:[0,0,0],sol:[false,false,false],js:[false,false,false],x:[0.5,1,1]};
+function render4(){
+  s4.mi=s4.si;
+  document.getElementById('sel4').innerHTML=S4.map((o,i)=>`<button class="btn${i===s4.si?' on':''}" data-s4="${i}">${o.lab}</button>`).join('');
+  document.querySelectorAll('[data-s4]').forEach(b=>b.onclick=()=>{ s4.si=+b.dataset.s4; render4(); });
+  const o=S4[s4.si];
+  document.getElementById('lab4').textContent=o.label;
+  document.getElementById('task4').innerHTML=o.task;
+  document.getElementById('schema4').innerHTML=schemaHTML(null,o,s4,'4');
+  wireSchema(o,s4,'4',render4);
+  document.getElementById('jetzt4').innerHTML=`<div class="box" style="margin-top:10px"><h3><span>${o.ji.q}</span><button class="btn sol${s4.js[s4.si]?' on':''}" id="js4">${s4.js[s4.si]?'Lösung ausblenden':'Lösung zeigen'}</button></h3><div class="red" style="font-size:19px;line-height:1.6;${s4.js[s4.si]?'':'visibility:hidden;background:repeating-linear-gradient(#fff 0 31px,#e4e4e4 31px 32px)'};min-height:128px">${o.ji.a}</div></div>`;
+  document.getElementById('js4').onclick=()=>{ s4.js[s4.si]=!s4.js[s4.si]; render4(); };
+  document.getElementById('sl4').innerHTML=`<span style="color:${OR}">Punkt verschieben:</span><input type="range" id="r4" min="${o.a*10}" max="${o.b*10}" value="${Math.round(s4.x[s4.si]*10)}" style="flex:1"><span id="r4v" style="min-width:60px"></span>`;
+  const r=document.getElementById('r4'); r.oninput=()=>{ s4.x[s4.si]=r.value/10; draw4(); };
+  draw4();
+}
+function draw4(){
+  const o=S4[s4.si], k=s4.open[s4.si], x=s4.x[s4.si], y=o.f(x), m=o.d1(x);
+  p4.win(...o.w,34); p4.clear(); p4.grid(o.ls[0]/2,o.ls[1]/2,'#e6e6e6'); p4.axes({lsx:o.ls[0],lsy:o.ls[1],xl:o.ax[0],yl:o.ax[1]});
+  p4.fn(o.f,BL,3.5,o.a,o.b);
+  if(k>=4){ const xw=o.xw, yw=o.f(xw); p4.vline(xw,VI); p4.dot(xw,yw,VI,9); p4.text(`W(${de(xw)} | ${de(yw)}) – ${o.wl}`,p4.X(xw)+14,p4.Y(yw)+(o.d1(xw)>0?28:-28),{col:VI,font:'bold 17px Arial'}); }
+  const L=(o.b-o.a)*0.14; p4.fn(u=>m*(u-x)+y,OR,3,x-L,x+L); p4.dot(x,y,OR,7);
+  document.getElementById('r4v').innerHTML=de(x,1);
+  document.getElementById('st4').innerHTML=`Bei ${o.ax[0].split(' ')[0]} = ${de(x,1)}: <b style="color:${OR}">${o.unit(m)}</b>`;
+}
+
+/* ---------- Alles löschen ---------- */
+const rb=document.getElementById('resetBtn'); let rbT;
+rb.onclick=()=>{ if(!rb.classList.contains('confirm')){ rb.classList.add('confirm'); rb.textContent='Wirklich löschen?'; rbT=setTimeout(()=>{rb.classList.remove('confirm'); rb.textContent='Alles löschen';},3000); return; }
+  clearTimeout(rbT); rb.classList.remove('confirm'); rb.textContent='Alles löschen';
+  Object.assign(s1,{mi:0,t:0.08,kr:false,wt:false,open:E1.map(()=>0),sol:E1.map(()=>false)}); x1r.value=80; document.querySelectorAll('[data-t1],[data-t3]').forEach(b=>b.classList.remove('on'));
+  Object.assign(s2,{mi:0,kr:false,open:E2.map(()=>0),sol:E2.map(()=>false)});
+  Object.assign(s3,{fi:0,t:0.1,spur:false,ws:false}); x3r.value=100;
+  Object.assign(s4,{si:0,mi:0,open:[0,0,0],sol:[false,false,false],js:[false,false,false],x:[0.5,1,1]});
+  setTab(1); };
+
+setTab(1);
+</script>
+</body>
+</html>
