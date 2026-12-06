@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Tafelbild Prozentstreifen</title>
+<style>
+  html, body { margin:0; height:100%; overflow:hidden; background:#fff; font-family:Arial, sans-serif; color:#000;
+    -webkit-user-select:none; user-select:none; touch-action:none; }
+  #karo { position:absolute; inset:0; }
+  #figur { position:absolute; left:0; top:0; }
+  #tinte { position:absolute; inset:0; }
+  body.zeiger #tinte { pointer-events:none; }
+  #leiste { position:absolute; top:10px; right:10px; display:flex; gap:6px; background:#fff; border:1px solid #bbb;
+    border-radius:12px; padding:6px; box-shadow:0 2px 8px rgba(0,0,0,.12); z-index:5; }
+  #leiste button { width:52px; height:52px; border:2px solid #ccc; border-radius:10px; background:#fff; font-size:22px;
+    cursor:pointer; display:flex; align-items:center; justify-content:center; padding:0; }
+  #leiste button.an { border-color:#000; box-shadow:inset 0 0 0 2px #000; }
+  #leiste .stift span { width:26px; height:26px; border-radius:50%; display:block; }
+  #leiste .trenn { width:1px; background:#ccc; margin:0 2px; }
+  #loeschen.warnung { background:#C2410C; color:#fff; border-color:#C2410C; font-size:12px; font-weight:bold; }
+  #fuss { position:absolute; right:12px; bottom:6px; font-size:12px; color:#000; text-align:right; z-index:4; pointer-events:none; }
+  #griff { cursor:ns-resize; }
+  body.nurbild #leiste, body.nurbild #tinte { display:none; }
+</style>
+</head>
+<body class="zeiger">
+<canvas id="karo"></canvas>
+<svg id="figur" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="streifenBlau" patternUnits="userSpaceOnUse" width="20" height="20" patternTransform="rotate(45)">
+      <rect width="20" height="20" fill="#DCE8F7"/>
+      <line x1="0" y1="0" x2="0" y2="20" stroke="#1565C0" stroke-width="1.6"/>
+    </pattern>
+    <pattern id="streifenRot" patternUnits="userSpaceOnUse" width="20" height="20" patternTransform="rotate(-45)">
+      <rect width="20" height="20" fill="#ECE9EA"/>
+      <line x1="0" y1="0" x2="0" y2="20" stroke="#C2410C" stroke-width="1.6"/>
+    </pattern>
+    <pattern id="streifenBlauDurch" patternUnits="userSpaceOnUse" width="20" height="20" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="20" stroke="#1565C0" stroke-opacity=".45" stroke-width="1.4"/>
+    </pattern>
+  </defs>
+  <rect id="saeule" fill="url(#streifenBlau)" stroke="#1565C0" stroke-width="7"/>
+  <rect id="teil" fill="url(#streifenRot)"/>
+  <rect id="teilDurch" fill="url(#streifenBlauDurch)" pointer-events="none"/>
+  <rect id="teilRand" fill="none" stroke="#C2410C" stroke-width="7" pointer-events="none"/>
+  <path id="kG" fill="none" stroke="#1565C0" stroke-width="4.5" stroke-linecap="round"/>
+  <path id="k100" fill="none" stroke="#1565C0" stroke-width="4.5" stroke-linecap="round"/>
+  <path id="kW" fill="none" stroke="#C2410C" stroke-width="4.5" stroke-linecap="round"/>
+  <path id="kP" fill="none" stroke="#2E7D32" stroke-width="4.5" stroke-linecap="round"/>
+  <g id="griff">
+    <circle id="griffKreis" r="20" fill="#C2410C" stroke="#fff" stroke-width="3"/>
+    <path id="griffPfeil" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
+<canvas id="tinte"></canvas>
+
+<div id="leiste">
+  <button id="bZeiger" class="an" title="Nur Rechteck ziehen">✋</button>
+  <div class="trenn"></div>
+  <button class="stift" data-farbe="#1565C0" title="Stift blau"><span style="background:#1565C0"></span></button>
+  <button class="stift" data-farbe="#2E7D32" title="Stift grün"><span style="background:#2E7D32"></span></button>
+  <button class="stift" data-farbe="#C2410C" title="Stift rot"><span style="background:#C2410C"></span></button>
+  <button id="bRadierer" title="Radierer">🧽</button>
+  <div class="trenn"></div>
+  <button id="bZurueck" title="Rückgängig">↶</button>
+  <button id="loeschen" title="Alles löschen (zweimal tippen)">🗑️</button>
+  <button id="bVoll" title="Vollbild">⛶</button>
+</div>
+
+<div id="fuss">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</div>
+
+<script>
+(function(){
+  const nurBild = /[?&](bild|notebook)\b/i.test(location.search);
+  if (nurBild) document.body.classList.add('nurbild');
+
+  const RASTER = 20;          // Säule = 20 Kästchen = 100 %, 1 Kästchen = 5 %
+  let kaestchen = 7;          // Startwert 35 %
+  let s = 40, ox = 0, oy = 0, W = 0, H = 0;
+  const $ = id => document.getElementById(id);
+  const svg = $('figur'), karo = $('karo'), tinte = $('tinte');
+  const ctx = tinte.getContext('2d');
+
+  // Breite der Figur in Kästchen: Platz | G-Klammer | Platz | W-Klammer | Säule | p-Klammer | Platz | 100-%-Klammer | Platz
+  const SP = { links:4, kG:1, platzW:4, kW:1, luecke:0.5, saeule:4, kP:1, platzP:4, k100:1, rechts:4 };
+  const BREITE = 1 + SP.links + SP.kG + SP.platzW + SP.kW + 2*SP.luecke + SP.saeule + SP.kP + SP.platzP + SP.k100 + SP.rechts;
+
+  function klammer(x, y1, y2, spitzeLinks){
+    // x = Seite, die zum Objekt zeigt; Spitze zeigt nach außen
+    const w = s*0.75, d = spitzeLinks ? -1 : 1;
+    const b = x + d*w/2, c = x + d*w, ym = (y1+y2)/2;
+    const r = Math.min(w/2, (y2-y1)/4);
+    return `M${x},${y1} Q${b},${y1} ${b},${y1+r} L${b},${ym-r} Q${b},${ym} ${c},${ym} `+
+           `Q${b},${ym} ${b},${ym+r} L${b},${y2-r} Q${b},${y2} ${x},${y2}`;
+  }
+
+  function layout(){
+    W = window.innerWidth; H = window.innerHeight;
+    const bereichB = nurBild ? W : W/2;
+    s = Math.floor(Math.min((H - 50) / (RASTER + 2), bereichB / BREITE));
+    s = Math.max(s, 14);
+    ox = Math.round((bereichB - BREITE*s)/2 / s) * s; if (ox < 0) ox = 0;
+    oy = Math.round(((H - RASTER*s)/2) / s) * s;
+    // Karo
+    const dpr = window.devicePixelRatio || 1;
+    [karo, tinte].forEach(c => { c.width = W*dpr; c.height = H*dpr; c.style.width = W+'px'; c.style.height = H+'px'; });
+    const k = karo.getContext('2d'); k.setTransform(dpr,0,0,dpr,0,0);
+    k.clearRect(0,0,W,H); k.strokeStyle = '#D6E2F0'; k.lineWidth = 1;
+    for (let x = (ox % s); x <= W; x += s){ k.beginPath(); k.moveTo(Math.round(x)+.5,0); k.lineTo(Math.round(x)+.5,H); k.stroke(); }
+    for (let y = (oy % s); y <= H; y += s){ k.beginPath(); k.moveTo(0,Math.round(y)+.5); k.lineTo(W,Math.round(y)+.5); k.stroke(); }
+    svg.setAttribute('width', W); svg.setAttribute('height', H);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    zeichneFigur(); zeichneTinte();
+  }
+
+  function zeichneFigur(){
+    const xs = ox + s*(1 + SP.links + SP.kG + SP.platzW + SP.kW + SP.luecke);
+    const breit = SP.saeule*s, oben = oy, unten = oy + RASTER*s;
+    const hTeil = kaestchen*s, yTeil = unten - hTeil;
+    const set = (id, a) => { const e = $(id); for (const k in a) e.setAttribute(k, a[k]); };
+    set('saeule', {x:xs, y:oben, width:breit, height:RASTER*s});
+    const innen = 7; // Teil-Rechteck innerhalb des blauen Rands
+    const tAttr = {x:xs+innen, y:yTeil+ (kaestchen===RASTER? innen:0), width:breit-2*innen, height:Math.max(0, hTeil - innen - (kaestchen===RASTER? innen:0))};
+    ['teil','teilDurch','teilRand'].forEach(id => set(id, tAttr));
+    const sicht = kaestchen > 0 ? 'visible' : 'hidden';
+    ['teil','teilDurch','teilRand','kW','kP'].forEach(id => $(id).style.visibility = sicht);
+    // Klammern
+    const xG = ox + s*(1 + SP.links + SP.kG);
+    const xW = xs - s*SP.luecke;
+    const xP = xs + breit + s*SP.luecke;
+    const x100 = xP + s*(SP.kP + SP.platzP);
+    set('kG',   {d: klammer(xG,   oben, unten, true)});
+    set('k100', {d: klammer(x100, oben, unten, false)});
+    if (kaestchen > 0){
+      set('kW', {d: klammer(xW, yTeil, unten, true)});
+      set('kP', {d: klammer(xP, yTeil, unten, false)});
+    }
+    // Griff oben in der Mitte des Teil-Rechtecks
+    const gx = xs + breit/2, gy = yTeil;
+    set('griffKreis', {cx:gx, cy:gy, r: Math.max(16, s*0.45)});
+    const a = Math.max(8, s*0.22);
+    set('griffPfeil', {d:`M${gx-a*0.6},${gy-a*0.35} L${gx},${gy-a} L${gx+a*0.6},${gy-a*0.35} M${gx-a*0.6},${gy+a*0.35} L${gx},${gy+a} L${gx+a*0.6},${gy+a*0.35}`});
+  }
+
+  // ---------- Rechteck ziehen ----------
+  let zieht = false;
+  function startZiehen(e){ zieht = true; e.preventDefault(); e.stopPropagation(); ziehen(e); }
+  function ziehen(e){
+    if (!zieht) return;
+    const unten = oy + RASTER*s;
+    let k = Math.round((unten - e.clientY) / s);
+    k = Math.max(0, Math.min(RASTER, k));
+    if (k !== kaestchen){ kaestchen = k; zeichneFigur(); }
+  }
+  $('griff').addEventListener('pointerdown', startZiehen);
+  $('teil').addEventListener('pointerdown', e => { if (document.body.classList.contains('zeiger')) startZiehen(e); });
+  $('saeule').addEventListener('pointerdown', e => { if (document.body.classList.contains('zeiger')) startZiehen(e); });
+  window.addEventListener('pointermove', ziehen);
+  window.addEventListener('pointerup', () => zieht = false);
+  window.addEventListener('pointercancel', () => zieht = false);
+
+  // ---------- Stifte ----------
+  let modus = 'zeiger', farbe = '#1565C0';
+  const striche = []; let aktuell = null; let verlauf = [];
+  function setModus(m, btn){
+    modus = m;
+    document.body.classList.toggle('zeiger', m === 'zeiger');
+    document.querySelectorAll('#leiste button').forEach(b => b.classList.remove('an'));
+    if (btn) btn.classList.add('an');
+  }
+  $('bZeiger').onclick = e => setModus('zeiger', e.currentTarget);
+  document.querySelectorAll('.stift').forEach(b => b.onclick = () => { farbe = b.dataset.farbe; setModus('stift', b); });
+  $('bRadierer').onclick = e => setModus('radierer', e.currentTarget);
+
+  function zeichneStrich(st){
+    const p = st.p; if (!p.length) return;
+    ctx.strokeStyle = st.f; ctx.lineWidth = st.w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(p[0][0], p[0][1]);
+    if (p.length === 1) ctx.lineTo(p[0][0]+0.1, p[0][1]);
+    for (let i = 1; i < p.length; i++) ctx.lineTo(p[i][0], p[i][1]);
+    ctx.stroke();
+  }
+  function zeichneTinte(){ ctx.clearRect(0,0,W,H); striche.forEach(zeichneStrich); }
+
+  function radiere(x, y){
+    const r = 22; let weg = false;
+    for (let i = striche.length - 1; i >= 0; i--){
+      if (striche[i].p.some(q => (q[0]-x)**2 + (q[1]-y)**2 < r*r)){
+        verlauf.push({typ:'weg', strich:striche[i], index:i}); striche.splice(i,1); weg = true;
+      }
+    }
+    if (weg) zeichneTinte();
+  }
+
+  tinte.addEventListener('pointerdown', e => {
+    e.preventDefault(); tinte.setPointerCapture(e.pointerId);
+    if (modus === 'stift'){
+      aktuell = {f:farbe, w:4, p:[[e.clientX, e.clientY]]}; striche.push(aktuell); zeichneStrich(aktuell);
+    } else if (modus === 'radierer'){ aktuell = 'r'; radiere(e.clientX, e.clientY); }
+  });
+  tinte.addEventListener('pointermove', e => {
+    if (!aktuell) return;
+    if (aktuell === 'r'){ radiere(e.clientX, e.clientY); return; }
+    const p = aktuell.p, l = p[p.length-1];
+    ctx.strokeStyle = aktuell.f; ctx.lineWidth = aktuell.w; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(l[0], l[1]); ctx.lineTo(e.clientX, e.clientY); ctx.stroke();
+    p.push([e.clientX, e.clientY]);
+  });
+  const ende = () => { if (aktuell && aktuell !== 'r') verlauf.push({typ:'neu', strich:aktuell}); aktuell = null; };
+  tinte.addEventListener('pointerup', ende); tinte.addEventListener('pointercancel', ende);
+
+  $('bZurueck').onclick = () => {
+    const v = verlauf.pop(); if (!v) return;
+    if (v.typ === 'neu'){ const i = striche.indexOf(v.strich); if (i >= 0) striche.splice(i,1); }
+    else if (v.typ === 'weg'){ striche.splice(Math.min(v.index, striche.length), 0, v.strich); }
+    else if (v.typ === 'alles'){ striche.push(...v.liste); }
+    zeichneTinte();
+  };
+
+  let bestaetigen = null; const bL = $('loeschen');
+  bL.onclick = () => {
+    if (!bestaetigen){
+      bL.classList.add('warnung'); bL.textContent = 'Sicher?';
+      bestaetigen = setTimeout(() => { bL.classList.remove('warnung'); bL.textContent = '🗑️'; bestaetigen = null; }, 3000);
+      return;
+    }
+    clearTimeout(bestaetigen); bestaetigen = null; bL.classList.remove('warnung'); bL.textContent = '🗑️';
+    if (striche.length){ verlauf.push({typ:'alles', liste: striche.splice(0)}); }
+    zeichneTinte();
+  };
+
+  $('bVoll').onclick = () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+    else document.exitFullscreen && document.exitFullscreen();
+  };
+
+  window.addEventListener('resize', layout);
+  layout();
+})();
+</script>
+</body>
+</html>
