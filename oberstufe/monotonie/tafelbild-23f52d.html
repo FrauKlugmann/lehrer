@@ -227,6 +227,10 @@ class Plot{
   seg(x1,y1,x2,y2,col,lw=2,dash=[]){ const c=this.c; this.clip(); c.strokeStyle=col; c.lineWidth=lw; c.setLineDash(dash); c.beginPath(); c.moveTo(this.X(x1),this.Y(y1)); c.lineTo(this.X(x2),this.Y(y2)); c.stroke(); c.restore(); }
   vline(x,col,dash=[6,5]){ const c=this.c; c.save(); c.strokeStyle=col; c.lineWidth=1.5; c.setLineDash(dash); c.beginPath(); c.moveTo(this.X(x),this.Y(this.y1)); c.lineTo(this.X(x),this.Y(this.y0)); c.stroke(); c.restore(); }
   dot(x,y,col,r=6){ const c=this.c; c.fillStyle=col; c.beginPath(); c.arc(this.X(x),this.Y(y),r,0,7); c.fill(); }
+  ptext(px,py,col,size=17){ /* P mit tiefgestelltem 'Sattel' */ const c=this.c,t1='P',t2='Sattel',t3='(0 | 0)';
+    c.font='bold '+size+'px Arial'; const w1=c.measureText(t1).width; c.font='bold '+Math.round(size*.62)+'px Arial'; const w2=c.measureText(t2).width; c.font='bold '+size+'px Arial'; const w3=c.measureText(t3).width;
+    const w=w1+w2+w3; let x0=px-w/2; c.fillStyle='rgba(255,255,255,.92)'; c.fillRect(x0-3,py-13,w+6,28); c.fillStyle=col; c.textBaseline='middle';
+    c.font='bold '+size+'px Arial'; c.textAlign='left'; c.fillText(t1,x0,py); c.font='bold '+Math.round(size*.62)+'px Arial'; c.fillText(t2,x0+w1,py+6); c.font='bold '+size+'px Arial'; c.fillText(t3,x0+w1+w2,py); c.textBaseline='alphabetic'; }
   text(t,px,py,{col='#000',font='bold 18px Arial',align='left',bg=true}={}){ const c=this.c; c.font=font; c.textAlign=align; c.textBaseline='middle';
     const w=c.measureText(t).width; let x0=align==='center'?px-w/2:align==='right'?px-w:px;
     if(x0<2){ px+=2-x0; x0=2; } if(x0+w>this.w-2){ px-= x0+w-(this.w-2); x0=this.w-2-w; }
@@ -366,16 +370,16 @@ function draw2(){
 const F3=[
  {lab:'x³', fx:'f(x) = x³', ds:'f′(x) = 3x²', dds:'f″(x) = 6x', f:x=>x**3, d:x=>3*x*x, w:[-2,2,-4,4], wd:[-2,2,-2,8], ls:[1,1,1,2],
   xe:[{v:0,l:'0',dd:'f″(0) = 0'}], ints:['(−∞; 0)','(0; ∞)'], tests:['−1','1'], vals:['3 &gt; 0','3 &gt; 0'], sg:['+','+'],
-  res:['bei 0: + → + → <b>kein VZW</b> → kein Extrempunkt, <b>Sattelpunkt P<sub>Sattel</sub>(0 | 0)</b>'], mon:'(−∞; ∞): sms', marks:[[0,0,'Pₛₐₜₜₑₗ(0 | 0)']]},
+  res:['bei 0: + → + → <b>kein VZW</b> → kein Extrempunkt, <b>Sattelpunkt P<sub>Sattel</sub>(0 | 0)</b>'], mon:'(−∞; ∞): sms', marks:[[0,0,'PS',70,30]]},
  {lab:'x⁴', fx:'f(x) = x⁴', ds:'f′(x) = 4x³', dds:'f″(x) = 12x²', f:x=>x**4, d:x=>4*x**3, w:[-2,2,-1,6], wd:[-2,2,-6,6], ls:[1,1,1,2],
   xe:[{v:0,l:'0',dd:'f″(0) = 0'}], ints:['(−∞; 0)','(0; ∞)'], tests:['−1','1'], vals:['−4 &lt; 0','4 &gt; 0'], sg:['−','+'],
-  res:['bei 0: − → + → <b class="hp">Tiefpunkt T(0 | 0)</b>'], mon:'(−∞; 0): smf · (0; ∞): sms', marks:[[0,0,'T(0 | 0)']]},
+  res:['bei 0: − → + → <b class="hp">Tiefpunkt T(0 | 0)</b>'], mon:'(−∞; 0): smf · (0; ∞): sms', marks:[[0,0,'T(0 | 0)',55,30]]},
  {lab:'x⁴ − 4x³', fx:'f(x) = x⁴ − 4x³', ds:'f′(x) = 4x³ − 12x² = 4x² · (x − 3)', dds:'f″(x) = 12x² − 24x', f:x=>x**4-4*x**3, d:x=>4*x**3-12*x*x, w:[-1.6,4.4,-32,25], wd:[-1.6,4.4,-30,60], ls:[1,10,1,20],
   xe:[{v:0,l:'0',dd:'f″(0) = 0'},{v:3,l:'3',dd:'f″(3) = 108 − 72 = 36 &gt; 0'}], ints:['(−∞; 0)','(0; 3)','(3; ∞)'], tests:['−1','1','4'], vals:['−16 &lt; 0','−8 &lt; 0','64 &gt; 0'], sg:['−','−','+'],
-  res:['bei 0: − → − → <b>kein VZW</b> → <b>Sattelpunkt P<sub>Sattel</sub>(0 | 0)</b>','bei 3: − → + → <b class="hp">Tiefpunkt T(3 | −27)</b>'], mon:'(−∞; 3): smf · (3; ∞): sms', marks:[[0,0,'Pₛₐₜₜₑₗ(0 | 0)'],[3,-27,'T(3 | −27)']]},
+  res:['bei 0: − → − → <b>kein VZW</b> → <b>Sattelpunkt P<sub>Sattel</sub>(0 | 0)</b>','bei 3: − → + → <b class="hp">Tiefpunkt T(3 | −27)</b>'], mon:'(−∞; 3): smf · (3; ∞): sms', marks:[[0,0,'PS',80,-22],[3,-27,'T(3 | −27)',0,26]]},
  {lab:'Jetzt ihr ★★: x⁵ − 5x⁴', jetzt:true, fx:'f(x) = x⁵ − 5x⁴', ds:'f′(x) = 5x⁴ − 20x³ = 5x³ · (x − 4)', dds:'f″(x) = 20x³ − 60x²', f:x=>x**5-5*x**4, d:x=>5*x**4-20*x**3, w:[-1.5,5.3,-300,90], wd:[-1.5,5.3,-160,200], ls:[1,100,1,50],
   xe:[{v:0,l:'0',dd:'f″(0) = 0'},{v:4,l:'4',dd:'f″(4) = 1280 − 960 = 320 &gt; 0'}], ints:['(−∞; 0)','(0; 4)','(4; ∞)'], tests:['−1','1','5'], vals:['25 &gt; 0','−15 &lt; 0','625 &gt; 0'], sg:['+','−','+'],
-  res:['bei 0: + → − → <b class="hp">Hochpunkt H(0 | 0)</b> – obwohl f″(0) = 0!','bei 4: − → + → <b class="hp">Tiefpunkt T(4 | −256)</b>'], mon:'(−∞; 0): sms · (0; 4): smf · (4; ∞): sms', marks:[[0,0,'H(0 | 0)'],[4,-256,'T(4 | −256)']]}
+  res:['bei 0: + → − → <b class="hp">Hochpunkt H(0 | 0)</b> – obwohl f″(0) = 0!','bei 4: − → + → <b class="hp">Tiefpunkt T(4 | −256)</b>'], mon:'(−∞; 0): sms · (0; 4): smf · (4; ∞): sms', marks:[[0,0,'H(0 | 0)',0,-24],[4,-256,'T(4 | −256)',0,26]]}
 ];
 const s3={fi:0,dd:false,tab:false,er:false,sol:false};
 const p3a=new Plot(document.getElementById('c3a')), p3b=new Plot(document.getElementById('c3b'));
@@ -403,7 +407,7 @@ function draw3(){
   if(sTab){ colorF(p3a,o.f,o.d,o.xe.map(e=>e.v),o.w[0],o.w[1],5); }
   o.xe.forEach(e=>{ p3a.vline(e.v,'#777'); p3b.vline(e.v,'#777'); p3a.dot(e.v,o.f(e.v),'#000',6); p3b.dot(e.v,0,'#000',6);
     const hw=(o.w[1]-o.w[0])*0.07; p3a.seg(e.v-hw,o.f(e.v),e.v+hw,o.f(e.v),OR,4); });
-  if(sEr) o.marks.forEach(([x,y,t])=>p3a.text(t,p3a.X(x),p3a.Y(y)+(t[0]==='T'?26:-24),{align:'center',col:t[0]==='P'?'#000':GR,font:'bold 17px Arial'}));
+  if(sEr) o.marks.forEach(([x,y,t,dx,dy])=>{ if(t==='PS') p3a.ptext(p3a.X(x)+dx,p3a.Y(y)+dy,'#000'); else p3a.text(t,p3a.X(x)+dx,p3a.Y(y)+dy,{align:'center',col:GR,font:'bold 17px Arial'}); });
   const info=[`Waagerechte Tangente bei x = ${o.xe.map(e=>e.l).join(' und x = ')} (f′(x) = 0).`];
   if(sDD) info.push(`<span style="color:${OR}">${o.dds}</span><br>`+o.xe.map(e=>e.dd+(e.dd.includes('= 0')&&!e.dd.includes('&gt;')?' → <b class="red">keine Aussage!</b>':' → Tiefpunkt')).join('<br>'));
   if(sTab) info.push(vzt('Intervall',o.ints,o.tests,o.vals,o.sg));
@@ -473,7 +477,7 @@ function draw4(){
   p4b.axes({lsx:o.ls[2],lsy:o.ls[3]});
   if(!s4.vz) p4a.fn(o.f,BL,3.5);
   if(s4.nst){ o.ex.forEach(e=>{ p4a.vline(e,'#777'); p4b.vline(e,'#777'); p4b.dot(e,0,'#000',7); p4a.dot(e,o.f(e),'#000',6); }); }
-  if(s4.vz){ const pts=[o.w[0],...o.ex,o.w[1]]; for(let i=0;i<pts.length-1;i++){ const mm=(pts[i]+pts[i+1])/2, up=o.d(mm)>0; p4b.text(up?'f′ > 0':'f′ < 0',p4b.X(mm),up?p4b.Y(o.wd[3])+16:p4b.Y(o.wd[2])-16,{col:up?GR:PK,align:'center',font:'bold 16px Arial'}); p4a.text(up?'steigt':'fällt',p4a.X(mm),16,{col:up?GR:PK,align:'center',font:'bold 16px Arial'}); } }
+  if(s4.vz){ const pts=[o.w[0],...o.ex,o.w[1]]; for(let i=0;i<pts.length-1;i++){ const mm=(pts[i]+pts[i+1])/2, up=o.d(mm)>0; p4b.text(up?'f′ > 0':'f′ < 0',p4b.X(mm)+(pts[i]<0&&pts[i+1]>0?55:0),up?p4b.Y(o.wd[3])+16:p4b.Y(0)+24,{col:up?GR:PK,align:'center',font:'bold 16px Arial'}); p4a.text(up?'steigt':'fällt',p4a.X(mm)+(pts[i]<0&&pts[i+1]>0?45:0),16,{col:up?GR:PK,align:'center',font:'bold 16px Arial'}); } }
   if(s4.ganz) p4b.fn(o.d,RD,3.5);
   // Spur
   s4.spur.forEach(sx=>{ const v=o.d(sx); if(v>=o.wd[2]&&v<=o.wd[3]) p4b.dot(sx,v,'rgba(198,40,40,.55)',3.2); });
