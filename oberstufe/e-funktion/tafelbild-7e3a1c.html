@@ -363,7 +363,7 @@ function draw1(){
     p1.win(-3,2.3,-1,8,30); p1.clear(); p1.grid(0.5,0.5,'#e6e6e6'); p1.axes({lsx:1,lsy:1});
     p1.fn(f,BL,4);
     if(s1.ganz) p1.fn(d,RD,3.5,p1.x0,p1.x1,[12,9]); else if(s1.spur) p1.fn(d,RD,3.5,XA,x,[12,9]);
-    p1.fn(u=>mm*(u-x)+y,OR,3,x-1,x+1); p1.dot(x,y,OR,7); if(s1.spur||s1.ganz) p1.dot(x,mm,RD,7);
+    if(!window.CLEAN){ p1.fn(u=>mm*(u-x)+y,OR,3,x-1,x+1); p1.dot(x,y,OR,7); if(s1.spur||s1.ganz) p1.dot(x,mm,RD,7); }
     p1.text(hit?'f(x) = eˣ':'f(x) = '+de(a,2)+'ˣ',60,60,{col:BL,font:'bold 22px Arial'}); if(s1.spur||s1.ganz) p1.text('Anstiegsfunktion (Spur)',60,92,{col:RD,font:'bold 18px Arial'});
     document.getElementById('a1v').innerHTML=hit?'a = e ≈ 2,718':'a = '+de(a,2);
     info.innerHTML=`Stelle x = <b>${de(x,1)}</b>&emsp;&emsp;Funktionswert <b style="color:${BL}">${de(y,2)}</b>&emsp;&emsp;Anstieg <b style="color:${OR}">${de(mm,2)}</b><br>`+
@@ -474,7 +474,7 @@ function draw3(){
   if(m.cmp) { p3.fn(ex,'#9e9e9e',2.5,p3.x0,p3.x1,[8,6]); p3.text('eˣ',p3.X(1.05),p3.Y(ex(1.05))+4,{col:'#757575',font:'bold 17px Arial',align:'left'}); }
   if(s3.abl||k>=n) p3.fn(m.d1,RD,3,m.fa??p3.x0,p3.x1);
   p3.fn(m.f,BL,3.5,m.fa??p3.x0,p3.x1); p3.text('f',p3.w-36,52,{col:BL,font:'bold 20px Arial'}); if(s3.abl||k>=n) p3.text('f′',p3.w-36,24,{col:RD,font:'bold 20px Arial'});
-  const L=(m.w[1]-m.w[0])*0.12; p3.fn(u=>mm*(u-x)+y,OR,3,x-L,x+L); p3.dot(x,y,OR,7);
+  const L=(m.w[1]-m.w[0])*0.12; if(!window.CLEAN){ p3.fn(u=>mm*(u-x)+y,OR,3,x-L,x+L); p3.dot(x,y,OR,7); }
   if(m.P&&k>=n) m.P.forEach(([px,py,t,dy])=>{ p3.dot(px,py,VI,8); lab(p3,px,py,t,dy); });
   const mach=document.getElementById('mach3');
   if(m.inn){ const z=m.inn(x); mach.innerHTML=`<span class="mv">x = ${de(x,2)}</span><span class="ar">→</span><span class="mb inn">innen: ${m.iT}</span><span class="ar">→</span><span class="mv">□ = ${de(z,2)}</span><span class="ar">→</span><span class="mb aus">außen: ${m.oT}</span><span class="ar">→</span><span class="mv" style="color:${BL}">f(x) = ${de(m.out(z),2)}</span><span class="mv" style="color:${OR};margin-left:auto">Anstieg f′(x) = ${de(mm,2)}</span>`; }
@@ -536,7 +536,7 @@ function draw4(){
   stdAxes(p4,o); if(s4.si===2){ p4.seg(0,20,o.b,20,'#9e9e9e',2,[8,6]); p4.text('Raumtemperatur 20 °C',p4.X(o.b)-4,p4.Y(20)+18,{col:'#757575',font:'bold 15px Arial',align:'right'}); } p4.fn(o.f,BL,3.5,o.a,o.b);
   if(k>=(s4.si===2?2:4)) o.P.forEach(([px,py,t,dy])=>{ p4.dot(px,py,VI,9); p4.text(t,p4.X(px)+14,p4.Y(py)+dy,{col:VI,font:'bold 17px Arial',align:'left'}); });
   if(o.W&&k>=n){ const [wx,wy,t,dy]=o.W; p4.dot(wx,wy,'#9C27B0',7); p4.text(t,p4.X(wx)+10,p4.Y(wy)+dy,{col:'#9C27B0',font:'bold 15px Arial'}); }
-  const L=(o.b-o.a)*0.12; p4.fn(u=>m*(u-x)+y,OR,3,x-L,x+L); p4.dot(x,y,OR,7);
+  const L=(o.b-o.a)*0.12; if(!window.CLEAN){ p4.fn(u=>m*(u-x)+y,OR,3,x-L,x+L); p4.dot(x,y,OR,7); }
   document.getElementById('r4v').innerHTML=de(x,1);
   document.getElementById('st4').innerHTML=`Bei ${o.ax[0].split(' ')[0]} = ${de(x,1)}: <b style="color:${BL}">${o.ax[1].split(' ')[0]} = ${de(y,2)}</b>&emsp;&emsp;<b style="color:${OR}">${o.unit(m)}</b>`;
 }
