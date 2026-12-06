@@ -220,7 +220,7 @@ class Plot{
   axes({font='13px Arial',xl='x',yl='y',lsx=1,lsy=1}={}){ const c=this.c; c.strokeStyle='#000'; c.fillStyle='#000'; c.lineWidth=1.5;
     c.beginPath(); c.moveTo(this.X(this.x0),this.Y(0)); c.lineTo(this.X(this.x1),this.Y(0)); c.moveTo(this.X(0),this.Y(this.y0)); c.lineTo(this.X(0),this.Y(this.y1)); c.stroke();
     this.arrow(this.X(this.x1),this.Y(0),0); this.arrow(this.X(0),this.Y(this.y1),-Math.PI/2);
-    c.font='bold 16px Arial'; c.textAlign='right'; c.fillText(xl,this.X(this.x1)-4,this.Y(0)+22); c.textAlign='left'; c.fillText(yl,this.X(0)+10,this.Y(this.y1)+14);
+    c.font='bold 16px Arial'; c.textAlign='right'; c.fillText(xl,this.X(this.x1)-4,this.Y(0)+(xl.length>2?-10:22)); c.textAlign='left'; c.fillText(yl,this.X(0)+10,this.Y(this.y1)+14);
     c.lineWidth=1; c.font=font;
     for(let x=Math.ceil(this.x0/lsx)*lsx;x<=this.x1-lsx/2;x+=lsx){ if(Math.abs(x)<1e-9) continue; c.beginPath(); c.moveTo(this.X(x),this.Y(0)-4); c.lineTo(this.X(x),this.Y(0)+4); c.stroke();
       c.textAlign='center'; c.fillText(de(x),this.X(x),this.Y(0)+18); }
@@ -384,7 +384,7 @@ function render1(){
   wireSchema(m,s1,'1',render1);
   draw1();
 }
-function wLabel(p,x,y,t,dy){ if(t==='SAT'){ p.ptext(p.X(x),p.Y(y)+dy,VI,17); } else p.text(t,p.X(x),p.Y(y)+dy,{col:VI,font:'bold 17px Arial',align:'center'}); }
+function wLabel(p,x,y,t,dy){ if(t==='SAT'){ p.ptext(p.X(x)-78,p.Y(y)-24,VI,17); } else p.text(t,p.X(x),p.Y(y)+dy,{col:VI,font:'bold 17px Arial',align:'center'}); }
 function draw1(){
   const o=E1[s1.mi], k=o.jetzt?(s1.sol[s1.mi]?5:0):s1.open[s1.mi];
   p1.win(...o.w,30);
@@ -392,7 +392,7 @@ function draw1(){
   p1.fn(o.f,BL,3.5);
   if(k>=5||s1.wt){ o.W.forEach(([x,y,t])=>{ if(s1.wt){ const m=o.d1(x); p1.fn(u=>m*(u-x)+y,OR,2.5,p1.x0,p1.x1,[10,7]); }
       p1.dot(x,y,VI,8); const below=o.f(x+0.3)>y&&o.f(x-0.3)>y; wLabel(p1,x,y,t,(o.d1(x)>0?28:-28)*(x===0&&s1.mi===3?-1:1)); }); }
-  const x=Math.round((o.a+(o.b-o.a)*s1.t)*10)/10; rider(p1,o.f,o.d1,x); const v=o.d2(x); wheelHTML(Math.abs(v)<0.02?0:v);
+  const x=Math.round((o.a+(o.b-o.a)*s1.t)*10)/10; if(!window.NORIDER) rider(p1,o.f,o.d1,x); const v=o.d2(x); wheelHTML(Math.abs(v)<0.02?0:v);
   document.getElementById('info1').innerHTML=`Radfahrer bei x = <b>${de(x,1)}</b> &nbsp;·&nbsp; f″(${de(x,1)}) = <b style="color:#2E7D32">${de(v,1)}</b> &nbsp;→&nbsp; ${Math.abs(v)<0.02?'<b>Hier lenkt er um!</b>':v>0?KL+' (Linkskurve)':KR+' (Rechtskurve)'}`;
 }
 
@@ -442,7 +442,7 @@ function draw2(){
     if(i===2){ p.fill(f,o.a,o.b,1,LB); p.fill(f,o.a,o.b,-1,LO); }
     p.grid(lsx/2,st/2,'#ececec'); p.axes({lsx,lsy:st,font:'13px Arial'});
     if(k>=2) o.ws.forEach(x=>p.vline(x,'#6A1B9A'));
-    p.fn(f,cl,3.2);
+    p.fn(f,cl,3.2); p.text(['f','f′','f″'][i],p.w-30,18,{col:cl,font:'bold 20px Arial'});
   });
 }
 
@@ -498,7 +498,7 @@ const S4=[
    `<div><b>Nach 2 km steigt die Straße am stärksten an: Die Steigung beträgt dort 30 % (auf 600 m Höhe).</b></div>`],
   ji:{q:'Jetzt ihr: Nach einem Gewitter steigt der Pegel der Gera: p(t) = −0,25t³ + 3t² + 120 (t in h, p(t) in cm). Wann steigt der Pegel am schnellsten, und wie schnell?',
    a:'p′(t) = −0,75t² + 6t · p″(t) = −1,5t + 6 · p‴(t) = −1,5<br>−1,5t + 6 = 0 → t = 4 · p‴(4) = −1,5 ≠ 0<br>p(4) = −16 + 48 + 120 = 152 · p′(4) = −12 + 24 = 12<br><b>4 Stunden nach dem Gewitter steigt der Pegel am schnellsten: um 12 cm pro Stunde (bei 152 cm).</b>'}},
- {lab:'Follower', label:'Follower eines Kanals (in Hundert)', wl:'stärkstes Wachstum', f:x=>-0.1*x**3+1.2*x*x+5, d1:x=>-0.3*x*x+2.4*x, a:0,b:12, w:[-0.6,13,-3,36], ls:[1,5], ax:['t in Wochen','F in 100'], xw:4, unit:m=>`Zuwachs ${de(m*100,0)} Follower pro Woche`,
+ {lab:'Follower', label:'Follower eines Kanals (in Hundert)', wl:'stärkstes Wachstum', f:x=>-0.1*x**3+1.2*x*x+5, d1:x=>-0.3*x*x+2.4*x, a:0,b:12, w:[-0.6,14.2,-3,36], ls:[1,5], ax:['t in Wochen','F in 100'], xw:4, unit:m=>`Zuwachs ${de(m*100,0)} Follower pro Woche`,
   task:'Follower eines Kanals: <b>F(t) = −0,1t³ + 1,2t² + 5</b> (0 ≤ t ≤ 12; t in Wochen, F(t) in Hundert). <b>Wann wächst der Kanal am schnellsten, und wie schnell?</b>',
   heads:[['Ableitungen',''],['Notwendige Bedingung','F″(t) = 0'],['Hinreichende Bedingung','F‴(t<sub>W</sub>) ≠ 0'],['Funktionswert und Änderung','F(t<sub>W</sub>), F′(t<sub>W</sub>)'],['Antwort','']],
   steps:[`<div>F′(t) = −0,3t² + 2,4t · F″(t) = −0,6t + 2,4 · F‴(t) = −0,6</div>`,
