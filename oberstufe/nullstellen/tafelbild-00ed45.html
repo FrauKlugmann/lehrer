@@ -334,7 +334,7 @@ class Plot{
 
 /* ---------- Popup ---------- */
 const popup=$('popup');
-document.querySelectorAll('.card').forEach(k=>k.onclick=()=>{ const [t,b]=k.dataset.pop.split('|'); $('popInner').innerHTML='<b class="t">'+t+'</b>'+b; popup.style.display='flex'; });
+document.querySelectorAll('.card').forEach(k=>k.onclick=()=>{ const p=k.dataset.pop, i=p.indexOf('|'), t=p.slice(0,i), b=p.slice(i+1); $('popInner').innerHTML='<b class="t">'+t+'</b>'+b; popup.style.display='flex'; });
 popup.onclick=()=>popup.style.display='none';
 
 /* ---------- Tabs ---------- */

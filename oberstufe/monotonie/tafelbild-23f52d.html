@@ -253,7 +253,7 @@ function vzt(head,ints,tests,vals,res){ // Vorzeichentabelle
 
 /* ---------- Popup ---------- */
 const popup=document.getElementById('popup');
-document.querySelectorAll('.card').forEach(k=>k.onclick=()=>{ const [t,b]=k.dataset.pop.split('|'); document.getElementById('popInner').innerHTML='<b class="t">'+t+'</b>'+b; popup.style.display='flex'; });
+document.querySelectorAll('.card').forEach(k=>k.onclick=()=>{ const p=k.dataset.pop, i=p.indexOf('|'), t=p.slice(0,i), b=p.slice(i+1); document.getElementById('popInner').innerHTML='<b class="t">'+t+'</b>'+b; popup.style.display='flex'; });
 popup.onclick=()=>popup.style.display='none';
 
 /* ---------- Tabs ---------- */

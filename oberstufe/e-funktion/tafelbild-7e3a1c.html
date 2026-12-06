@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tafelbild · Wie leiten wir e-Funktionen ab?</title>
+<style>
+:root{--tuerkis:#00838F;--f:#1565C0;--d:#C62828;--tan:#E65100;--ht:#2E7D32;--fw:#6A1B9A;--up:#2E7D32;--down:#AD1457}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff;color:#000}
+header{display:flex;align-items:center;gap:16px;padding:10px 20px;border-bottom:3px solid var(--tuerkis)}
+header h1{font-size:26px;margin:0;flex:1}
+header small{display:block;font-size:13px;color:#555;font-weight:normal;letter-spacing:.5px;text-transform:uppercase}
+nav{display:flex;gap:6px;padding:10px 20px 0;flex-wrap:wrap}
+nav button{font:bold 16px Arial;padding:10px 18px;border:2px solid var(--tuerkis);border-bottom:none;border-radius:10px 10px 0 0;background:#fff;color:var(--tuerkis);cursor:pointer}
+nav button.active{background:var(--tuerkis);color:#fff}
+main{border-top:2px solid var(--tuerkis);padding:16px 20px;min-height:640px}
+.btn{font:bold 15px Arial;padding:9px 14px;border:2px solid #333;border-radius:8px;background:#fff;cursor:pointer;margin:3px 4px 3px 0}
+.btn:hover{background:#f2f2f2}
+.btn.on{background:#333;color:#fff}
+.btn.warn{border-color:#b71c1c;color:#b71c1c}
+.btn.warn.confirm{background:#b71c1c;color:#fff}
+.btn.sol{border-color:#C62828;color:#C62828;padding:5px 10px;font-size:14px;margin:0}
+.btn.sol.on{background:#C62828;color:#fff}
+.btn.ok{border-color:#2E7D32;background:#2E7D32;color:#fff}
+.btn.no{border-color:#AD1457;background:#AD1457;color:#fff}
+.row{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}
+.panel{flex:1;min-width:340px;max-width:540px}
+.box{border:2px solid #333;border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.box h3{margin:0 0 8px;font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fx{font-size:22px;font-weight:bold;margin:6px 0}
+.info{font-size:19px;line-height:1.6;min-height:60px}
+.cards{display:flex;flex-wrap:wrap;gap:8px}
+.card{border:2px dashed var(--tuerkis);border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:bold;color:var(--tuerkis);background:#fff;min-width:140px}
+.card:hover{background:#eef7f8}
+#popup{position:fixed;inset:0;background:rgba(255,255,255,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:50;cursor:pointer}
+#popup .inner{background:#fff;border:3px solid var(--tuerkis);border-radius:16px;padding:30px 40px;max-width:860px;font-size:27px;line-height:1.45;box-shadow:0 10px 40px rgba(0,0,0,.2);animation:pop .25s ease}
+#popup .inner b.t{display:block;font-size:20px;color:var(--tuerkis);letter-spacing:.5px;margin-bottom:8px}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.stack{display:flex;flex-direction:column}
+.cvlabel{font:bold 15px Arial;color:#555;margin:2px 0}
+.mode{margin-bottom:10px}
+.step{border:2px solid #333;border-radius:10px;margin-bottom:8px;overflow:hidden}
+.step .hd{display:flex;align-items:center;gap:10px;padding:7px 12px;background:#f3f3f3;font-weight:bold;font-size:17px;cursor:pointer}
+.step .hd .n{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--tuerkis);color:#fff;flex:none}
+.step .hd u{text-decoration-thickness:2px;text-underline-offset:4px}
+.step .hd .bed{color:#C62828;font-weight:bold;font-size:19px}
+.step .bd{padding:8px 14px 10px 50px;font-size:19px;line-height:1.7;min-height:40px}
+.step.closed .bd>*{visibility:hidden}
+.step.blank .bd{background:repeating-linear-gradient(#fff 0 33px,#e4e4e4 33px 34px)}
+.l{display:grid;grid-template-columns:auto 1fr;column-gap:22px;align-items:baseline}
+.l .h{color:#555;font-size:16px}
+.red{color:#C62828}
+.res{font-weight:bold}
+.hp{color:var(--ht);font-weight:bold}
+.sms{color:var(--up);font-weight:bold}
+.smf{color:var(--down);font-weight:bold}
+table.vzt{border-collapse:collapse;font-size:18px;margin:4px 0}
+table.vzt td,table.vzt th{border:2px solid #333;padding:4px 12px;text-align:center;white-space:nowrap}
+table.vzt th{background:#f3f3f3;text-align:left}
+.choice{display:flex;gap:12px;flex-wrap:wrap}
+.choice .opt{border:3px solid #ccc;border-radius:12px;padding:6px;cursor:pointer;text-align:center;font:bold 18px Arial;background:#fff}
+.choice .opt.ok{border-color:#2E7D32;background:#eef7ee}
+.choice .opt.no{border-color:#AD1457;background:#fbeef3}
+input[type=range]{width:100%;accent-color:#E65100;height:28px}
+footer{text-align:right;font-size:13px;color:#333;padding:10px 20px;border-top:1px solid #ccc}
+.hidden{display:none!important}
+
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 2px}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
+.fr.s{font-size:.75em}.fr.s>span:first-child{border-bottom-width:1.5px}
+.slrow{display:flex;align-items:center;gap:12px;font:bold 17px Arial;max-width:640px}
+.slrow input{flex:1}
+input.blue{accent-color:#1565C0}
+.u{background:#B2EBF2;color:#006064;font-weight:bold;padding:0 5px;border-radius:5px}
+.v{background:#FFE0B2;color:#BF360C;font-weight:bold;padding:0 5px;border-radius:5px}
+.inn{background:#DCEDC8;color:#33691E;font-weight:bold;padding:0 5px;border-radius:5px}
+.aus{background:#E3F2FD;color:#0D47A1;font-weight:bold;padding:0 5px;border-radius:5px}
+.mach{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:bold 17px Arial;margin:4px 0 8px;max-width:640px;min-height:40px}
+.mach .mb{border:2px solid #333;border-radius:8px;padding:6px 10px}
+.mach .ar{color:#777}
+.mach .mv{white-space:nowrap}
+.box h3 .btn.sol{flex:none}
+</style>
+</head>
+<body>
+<header>
+  <h1><small>Analysis · Woche 7 · Tafelbild</small>Wie leiten wir e-Funktionen ab?</h1>
+  <button class="btn warn" id="resetBtn">Alles löschen</button>
+</header>
+<nav id="tabs">
+  <button data-tab="1" class="active">① Die besondere Basis e</button>
+  <button data-tab="2">② Produktregel</button>
+  <button data-tab="3">③ Kettenregel</button>
+  <button data-tab="4">④ Im Sachzusammenhang</button>
+</nav>
+<main>
+
+<!-- ================= TAB 1 ================= -->
+<section id="t1" class="row">
+  <div class="stack">
+    <div id="msel1" class="mode"></div>
+    <div class="cvlabel" id="lab1" style="color:var(--f)"></div>
+    <canvas id="c1" width="640" height="440" style="width:640px;height:440px;cursor:ew-resize;touch-action:none"></canvas>
+    <div id="ex1">
+      <div class="slrow"><b style="color:var(--f)">Basis a</b><input type="range" id="a1r" min="150" max="350" value="200" class="blue"><b id="a1v" style="min-width:110px"></b></div>
+      <div class="slrow"><b style="color:var(--tan)">Punkt</b><input type="range" id="x1r" min="0" max="1000" value="700"></div>
+      <div>
+        <button class="btn" data-a1="2">a = 2</button><button class="btn" data-a1="3">a = 3</button><button class="btn" data-a1="e">a = e</button>
+        <button class="btn" data-t1="spur">Spur der Anstiegsfunktion</button>
+        <button class="btn" data-t1="ganz">Anstiegsfunktion ganz</button>
+      </div>
+    </div>
+    <div class="box info" id="info1" style="margin-top:8px;max-width:640px"></div>
+  </div>
+  <div class="panel" style="max-width:620px">
+    <div class="fx" id="fx1"></div>
+    <div id="schema1"></div>
+    <div id="ctrl1"></div>
+    <div class="cards" style="margin-top:8px">
+      <div class="card" data-pop="Unsere Frage|Gibt es eine Funktion, die <b>ihre eigene Ableitung</b> ist?<br>Bei der also <b>Anstieg = Funktionswert</b> an jeder Stelle gilt?">Unsere Frage</div>
+      <div class="card" data-pop="Die Eulersche Zahl|<span style='font-size:34px'><b>e ≈ 2,718</b></span><br>Für die Basis e fallen der Graph und seine Anstiegsfunktion zusammen.<br>f(x) = e<sup>x</sup> heißt <b>natürliche Exponentialfunktion</b>.">Eulersche Zahl e</div>
+      <div class="card" data-pop="Kernsatz|<span style='font-size:34px;color:#00838F'><b>(e<sup>x</sup>)′ = e<sup>x</sup></b></span><br>Die e-Funktion ist ihre eigene Ableitung.<br>Faktor- und Summenregel gelten wie immer: (3e<sup>x</sup> + x²)′ = 3e<sup>x</sup> + 2x">Kernsatz</div>
+      <div class="card" data-pop="Eigenschaften von e<sup>x</sup>|S<sub>y</sub>(0 | 1)<br><b>keine Nullstelle</b> (e<sup>x</sup> &gt; 0)<br>f′(x) = e<sup>x</sup> &gt; 0 → <b>steigt überall</b><br>f″(x) = e<sup>x</sup> &gt; 0 → <b>überall linksgekrümmt</b><br>Tangente in S<sub>y</sub>: t(x) = x + 1">Eigenschaften</div>
+      <div class="card" data-pop="Merke|<span style='font-size:32px;color:#6A1B9A'><b>e<sup>x</sup> wird nie 0.</b></span><br>(x + 1) · e<sup>x</sup> = 0 → nur <b>x + 1 = 0</b> lösen (Satz vom Nullprodukt)">Merke</div>
+      <div class="card" data-pop="Achtung, Falle|Die Potenzregel gilt <b>nicht</b> für e<sup>x</sup> – x steht im Exponenten!<br><span class='red'><b>(e<sup>x</sup>)′ ist NICHT x · e<sup>x − 1</sup></b></span>">Falle</div>
+      <div class="card" data-pop="Kontrolle mit dem CAS|e eingeben: Taste <b>e<sup>■</sup></b><br><b>Main:</b> diff(3e<sup>x</sup> + x², x)<br><b>Main:</b> solve(e<sup>x</sup> = 2, x) → 0,693…<br><b style='color:#C62828'>Das ist nur eine Kontrolle, kein Rechenweg!</b>">CAS-Kontrolle</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TAB 2 ================= -->
+<section id="t2" class="row hidden">
+  <div class="stack">
+    <div id="msel2" class="mode"></div>
+    <div class="cvlabel" id="lab2"></div>
+    <canvas id="c2" width="640" height="440" style="width:640px;height:440px"></canvas>
+    <div id="ex2" class="slrow"><b>Zuwachs</b><input type="range" id="d2r" min="0" max="100" value="0"><button class="btn" id="dd2">Streifen beschriften</button></div>
+    <div class="box info" id="info2" style="margin-top:8px;max-width:640px"></div>
+  </div>
+  <div class="panel" style="max-width:620px">
+    <div class="fx" id="fx2"></div>
+    <div id="schema2"></div>
+    <div id="ctrl2"></div>
+    <div class="cards" style="margin-top:8px">
+      <div class="card" data-pop="Produktregel|f(x) = <span class='u'>u(x)</span> · <span class='v'>v(x)</span><br><span style='font-size:32px;color:#00838F'><b>f′(x) = u′(x) · v(x) + u(x) · v′(x)</b></span>">Produktregel</div>
+      <div class="card" data-pop="Achtung, Falle 1|<span class='red'><b>(u · v)′ ist NICHT u′ · v′</b></span><br>x² · x³ = x⁵ → (x⁵)′ = 5x⁴<br>aber 2x · 3x² = 6x³ ✗">Falle 1</div>
+      <div class="card" data-pop="e ausklammern|1 · e<sup>x</sup> + x · e<sup>x</sup> = <b>(1 + x) · e<sup>x</sup></b><br>Nur so können wir f′(x) = 0 mit dem Satz vom Nullprodukt lösen.">e ausklammern</div>
+      <div class="card" data-pop="Merke|<span style='font-size:32px;color:#6A1B9A'><b>e<sup>x</sup> wird nie 0.</b></span>">Merke</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TAB 3 ================= -->
+<section id="t3" class="row hidden">
+  <div class="stack">
+    <div id="msel3" class="mode"></div>
+    <div id="mach3" class="mach"></div>
+    <canvas id="c3" width="640" height="400" style="width:640px;height:400px;cursor:ew-resize;touch-action:none"></canvas>
+    <div class="slrow"><b style="color:var(--tan)">Stelle x</b><input type="range" id="x3r" min="0" max="1000" value="600"></div>
+    <div><button class="btn" data-t3="abl">Graph von f′ zeigen</button></div>
+  </div>
+  <div class="panel" style="max-width:620px">
+    <div class="fx" id="fx3"></div>
+    <div id="schema3"></div>
+    <div id="ctrl3"></div>
+    <div class="cards" style="margin-top:8px">
+      <div class="card" data-pop="Kettenregel|f(x) = u(v(x)) &nbsp; – &nbsp; eine Funktion in einer Funktion<br><span style='font-size:30px;color:#00838F'><b>äußere Ableitung · innere Ableitung</b></span><br>(<span class='inn'>3x − 1</span>)<sup>4</sup> → 4 · (<span class='inn'>3x − 1</span>)<sup>3</sup> · 3">Kettenregel</div>
+      <div class="card" data-pop="Innen und außen|<span class='aus'>außen</span>: □<sup>4</sup> &nbsp;&nbsp; <span class='inn'>innen</span>: □ = 3x − 1<br>Erst außen ableiten – <b>innen bleibt stehen</b> –<br>dann mit der <b>inneren Ableitung</b> malnehmen.">Innen und außen</div>
+      <div class="card" data-pop="Sonderfall|<span style='font-size:34px;color:#00838F'><b>(e<sup>kx</sup>)′ = k · e<sup>kx</sup></b></span><br>(e<sup>2x</sup>)′ = 2e<sup>2x</sup>&emsp;&emsp;(e<sup>−x</sup>)′ = −e<sup>−x</sup>">Sonderfall e<sup>kx</sup></div>
+      <div class="card" data-pop="Achtung, Falle 2|Innere Ableitung vergessen:<br><span class='red'><b>(e<sup>2x</sup>)′ ist NICHT e<sup>2x</sup></b></span>">Falle 2</div>
+      <div class="card" data-pop="Kontrolle mit dem CAS|<b>Main:</b> diff((3x − 1)<sup>4</sup>, x)<br><b>Main:</b> diff(x · e<sup>−x</sup>, x)<br><b style='color:#C62828'>Das ist nur eine Kontrolle, kein Rechenweg!</b>">CAS-Kontrolle</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TAB 4 ================= -->
+<section id="t4" class="row hidden">
+  <div class="stack">
+    <div id="sel4" style="margin-bottom:6px"></div>
+    <div class="cvlabel" id="lab4"></div>
+    <canvas id="c4" width="680" height="420" style="width:680px;height:420px"></canvas>
+    <div id="sl4" style="display:flex;align-items:center;gap:12px;font:bold 18px Arial"></div>
+    <div id="st4" style="font-size:19px;margin-top:6px;max-width:680px"></div>
+  </div>
+  <div class="panel" style="max-width:620px">
+    <div class="box" id="task4" style="font-size:19px;line-height:1.5"></div>
+    <div id="schema4"></div>
+    <div id="ctrl4"></div>
+    <div id="jetzt4"></div>
+    <div class="cards" style="margin-top:8px">
+      <div class="card" data-pop="Welche Regel?|Produkt (z. B. 10t · e<sup>−0,5t</sup>) → <b>Produktregel</b><br>e<sup>kt</sup> oder (…)<sup>n</sup> → <b>Kettenregel</b><br>Oft braucht man <b>beide</b>!">Welche Regel?</div>
+      <div class="card" data-pop="Antwortsatz|Immer mit <b>Einheit</b>:<br>mg/l · mg/l <b>pro Stunde</b> · € · °C <b>pro Minute</b><br>Höchster Wert → Hochpunkt · schnellste Änderung → Wendestelle">Antwortsatz</div>
+    </div>
+  </div>
+</section>
+
+</main>
+<div id="popup"><div class="inner" id="popInner"></div></div>
+<footer>Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</footer>
+
+<script>
+
+/* ---------- Zahlformat ---------- */
+function num(v,dec=2){ v=Math.round(v*10**dec)/10**dec; if(Math.abs(v)<1e-9) v=0; return v; }
+function de(v,dec=2){ return String(num(v,dec)).replace('.',',').replace('-','−'); }
+const GR='#2E7D32', PK='#AD1457', BL='#1565C0', RD='#C62828', OR='#E65100';
+
+/* ---------- Zeichenhilfe ---------- */
+class Plot{
+  constructor(cv){ this.cv=cv; const r=window.devicePixelRatio||1; this.w=cv.width; this.h=cv.height;
+    cv.width=this.w*r; cv.height=this.h*r; this.c=cv.getContext('2d'); this.c.scale(r,r); }
+  win(x0,x1,y0,y1,pad=28){ Object.assign(this,{x0,x1,y0,y1,pad}); }
+  X(x){ return this.pad+(x-this.x0)/(this.x1-this.x0)*(this.w-2*this.pad); }
+  Y(y){ return this.h-this.pad-(y-this.y0)/(this.y1-this.y0)*(this.h-2*this.pad); }
+  iX(px){ return this.x0+(px-this.pad)/(this.w-2*this.pad)*(this.x1-this.x0); }
+  clear(){ const c=this.c; c.fillStyle='#fff'; c.fillRect(0,0,this.w,this.h); }
+  grid(sx,sy,col){ const c=this.c; c.strokeStyle=col; c.lineWidth=1; c.beginPath();
+    for(let x=Math.ceil(this.x0/sx)*sx;x<=this.x1+1e-9;x+=sx){ c.moveTo(this.X(x),this.Y(this.y0)); c.lineTo(this.X(x),this.Y(this.y1)); }
+    for(let y=Math.ceil(this.y0/sy)*sy;y<=this.y1+1e-9;y+=sy){ c.moveTo(this.X(this.x0),this.Y(y)); c.lineTo(this.X(this.x1),this.Y(y)); }
+    c.stroke(); }
+  axes({font='13px Arial',xl='x',yl='y',lsx=1,lsy=1}={}){ const c=this.c; c.strokeStyle='#000'; c.fillStyle='#000'; c.lineWidth=1.5;
+    c.beginPath(); c.moveTo(this.X(this.x0),this.Y(0)); c.lineTo(this.X(this.x1),this.Y(0)); c.moveTo(this.X(0),this.Y(this.y0)); c.lineTo(this.X(0),this.Y(this.y1)); c.stroke();
+    this.arrow(this.X(this.x1),this.Y(0),0); this.arrow(this.X(0),this.Y(this.y1),-Math.PI/2);
+    c.font='bold 16px Arial'; c.textAlign='right'; c.fillText(xl,this.X(this.x1)-4,this.Y(0)+(xl.length>2?-10:22)); c.textAlign='left'; c.fillText(yl,this.X(0)+10,this.Y(this.y1)+14);
+    c.lineWidth=1; c.font=font;
+    for(let x=Math.ceil(this.x0/lsx)*lsx;x<=this.x1-lsx/2;x+=lsx){ if(Math.abs(x)<1e-9) continue; c.beginPath(); c.moveTo(this.X(x),this.Y(0)-4); c.lineTo(this.X(x),this.Y(0)+4); c.stroke();
+      c.textAlign='center'; c.fillText(de(x),this.X(x),this.Y(0)+18); }
+    for(let y=Math.ceil(this.y0/lsy)*lsy;y<=this.y1-lsy/2;y+=lsy){ if(Math.abs(y)<1e-9) continue; c.beginPath(); c.moveTo(this.X(0)-4,this.Y(y)); c.lineTo(this.X(0)+4,this.Y(y)); c.stroke();
+      c.textAlign='right'; c.fillText(de(y),this.X(0)-7,this.Y(y)+5); } }
+  arrow(x,y,a){ const c=this.c; c.save(); c.translate(x,y); c.rotate(a); c.beginPath(); c.moveTo(0,0); c.lineTo(-10,-5); c.lineTo(-10,5); c.closePath(); c.fill(); c.restore(); }
+  clip(){ const c=this.c; c.save(); c.beginPath(); c.rect(this.X(this.x0),this.Y(this.y1),this.X(this.x1)-this.X(this.x0),this.Y(this.y0)-this.Y(this.y1)); c.clip(); }
+  fn(f,col,lw=3,a=this.x0,b=this.x1,dash=[]){ const c=this.c; this.clip(); c.strokeStyle=col; c.lineWidth=lw; c.setLineDash(dash); c.lineCap='round'; c.beginPath();
+    const n=500; for(let i=0;i<=n;i++){ const x=a+(b-a)*i/n, y=f(x); const px=this.X(x), py=Math.max(-2000,Math.min(2000,this.Y(y))); if(i===0) c.moveTo(px,py); else c.lineTo(px,py); }
+    c.stroke(); c.restore(); }
+  fill(f,a,b,sgn,col){ // Fläche zwischen f und x-Achse, nur wo sign(f)=sgn
+    const c=this.c; this.clip(); c.fillStyle=col; c.beginPath(); c.moveTo(this.X(a),this.Y(0));
+    const n=400; for(let i=0;i<=n;i++){ const x=a+(b-a)*i/n; let y=f(x); y = sgn>0?Math.max(0,y):Math.min(0,y); c.lineTo(this.X(x),Math.max(-2000,Math.min(2000,this.Y(y)))); }
+    c.lineTo(this.X(b),this.Y(0)); c.closePath(); c.fill(); c.restore(); }
+  seg(x1,y1,x2,y2,col,lw=2,dash=[]){ const c=this.c; this.clip(); c.strokeStyle=col; c.lineWidth=lw; c.setLineDash(dash); c.beginPath(); c.moveTo(this.X(x1),this.Y(y1)); c.lineTo(this.X(x2),this.Y(y2)); c.stroke(); c.restore(); }
+  vline(x,col,dash=[6,5]){ const c=this.c; c.save(); c.strokeStyle=col; c.lineWidth=1.5; c.setLineDash(dash); c.beginPath(); c.moveTo(this.X(x),this.Y(this.y1)); c.lineTo(this.X(x),this.Y(this.y0)); c.stroke(); c.restore(); }
+  dot(x,y,col,r=6){ const c=this.c; c.fillStyle=col; c.beginPath(); c.arc(this.X(x),this.Y(y),r,0,7); c.fill(); }
+  ptext(px,py,col,size=17){ /* P mit tiefgestelltem 'Sattel' */ const c=this.c,t1='P',t2='Sattel',t3='(0 | 0)';
+    c.font='bold '+size+'px Arial'; const w1=c.measureText(t1).width; c.font='bold '+Math.round(size*.62)+'px Arial'; const w2=c.measureText(t2).width; c.font='bold '+size+'px Arial'; const w3=c.measureText(t3).width;
+    const w=w1+w2+w3; let x0=px-w/2; c.fillStyle='rgba(255,255,255,.92)'; c.fillRect(x0-3,py-13,w+6,28); c.fillStyle=col; c.textBaseline='middle';
+    c.font='bold '+size+'px Arial'; c.textAlign='left'; c.fillText(t1,x0,py); c.font='bold '+Math.round(size*.62)+'px Arial'; c.fillText(t2,x0+w1,py+6); c.font='bold '+size+'px Arial'; c.fillText(t3,x0+w1+w2,py); c.textBaseline='alphabetic'; }
+  text(t,px,py,{col='#000',font='bold 18px Arial',align='left',bg=true}={}){ const c=this.c; c.font=font; c.textAlign=align; c.textBaseline='middle';
+    const w=c.measureText(t).width; let x0=align==='center'?px-w/2:align==='right'?px-w:px;
+    if(x0<2){ px+=2-x0; x0=2; } if(x0+w>this.w-2){ px-= x0+w-(this.w-2); x0=this.w-2-w; }
+    py=Math.max(13,Math.min(this.h-13,py));
+    if(bg){ c.fillStyle='rgba(255,255,255,.92)'; c.fillRect(x0-3,py-12,w+6,24); }
+    c.fillStyle=col; c.fillText(t,px,py); c.textBaseline='alphabetic'; }
+}
+
+const VI='#6A1B9A';
+function fr(a,b,cls=''){ return `<span class="fr ${cls}"><span>${a}</span><span>${b}</span></span>`; }
+function lin(m,n,v='x'){ // m·x + n als Text
+  let s=''; const mm=num(m,3), nn=num(n,3);
+  if(mm===0) return de(nn,3);
+  s = mm===1?v: mm===-1?'−'+v : de(mm,3)+v;
+  if(nn!==0) s += (nn>0?' + ':' − ')+de(Math.abs(nn),3);
+  return s;
+}
+function niceStep(r){ const raw=r/8, p=10**Math.floor(Math.log10(raw)), q=raw/p; return (q<1.5?1:q<3.5?2:q<7.5?5:10)*p; }
+
+/* ---------- Popup ---------- */
+const popup=document.getElementById('popup');
+document.querySelectorAll('.card').forEach(k=>k.onclick=()=>{ const p=k.dataset.pop, i=p.indexOf('|'), t=p.slice(0,i), b=p.slice(i+1); document.getElementById('popInner').innerHTML='<b class="t">'+t+'</b>'+b; popup.style.display='flex'; });
+popup.onclick=()=>popup.style.display='none';
+
+/* ---------- Tabs ---------- */
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(+b.dataset.tab));
+function setTab(t){ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',+b.dataset.tab===t));
+  [1,2,3,4].forEach(i=>document.getElementById('t'+i).classList.toggle('hidden',i!==t));
+  ({1:render1,2:render2,3:render3,4:render4})[t](); }
+
+/* Schritt-Schema (gemeinsam für Tab 2, 3, 4) */
+function schemaHTML(heads,m,st,key){
+  let h='';
+  if(m.jetzt) h+=`<div class="box" style="padding:8px 12px"><h3>${m.jetztTxt||'Jetzt ihr!'} <button class="btn sol${st.sol[st.mi]?' on':''}" id="sol${key}">${st.sol[st.mi]?'Lösung ausblenden':'Lösung zeigen'}</button></h3></div>`;
+  m.steps.forEach((s,i)=>{
+    const shown = m.jetzt ? st.sol[st.mi] : i<st.open[st.mi];
+    const hd=(m.heads||heads)[i];
+    h+=`<div class="step${shown?'':(m.jetzt?' blank closed':' closed')}" data-st${key}="${i}"><div class="hd"><span class="n">${i+1}</span><span><u>${hd[0]}</u>${hd[1]?`:&nbsp; <span class="bed">${hd[1]}</span>`:''}</span></div><div class="bd${m.jetzt?' red':''}">${s}</div></div>`;
+  });
+  return h;
+}
+function wireSchema(m,st,key,rer){
+  const ctrl=document.getElementById('ctrl'+key), n=m.steps.length;
+  ctrl.innerHTML = m.jetzt ? '' : `<button class="btn" id="nx${key}">Nächster Schritt</button><button class="btn" id="al${key}">Alle Schritte</button><button class="btn" id="zu${key}">Zudecken</button>`;
+  if(m.jetzt){ document.getElementById('sol'+key).onclick=()=>{ st.sol[st.mi]=!st.sol[st.mi]; rer(); }; }
+  else {
+    document.getElementById('nx'+key).onclick=()=>{ st.open[st.mi]=Math.min(n,st.open[st.mi]+1); rer(); };
+    document.getElementById('al'+key).onclick=()=>{ st.open[st.mi]=n; rer(); };
+    document.getElementById('zu'+key).onclick=()=>{ st.open[st.mi]=0; rer(); };
+    document.querySelectorAll(`[data-st${key}]`).forEach(d=>d.querySelector('.hd').onclick=()=>{ const i=+d.getAttribute('data-st'+key); st.open[st.mi]=Math.max(st.open[st.mi],i+1); rer(); });
+  }
+}
+
+
+
+
+const E=t=>`e<sup>${t}</sup>`, EX=E('x');
+const INN=t=>`<span class="inn">${t}</span>`, AUS=t=>`<span class="aus">${t}</span>`, U=t=>`<span class="u">${t}</span>`, V=t=>`<span class="v">${t}</span>`;
+const L3=(a,b)=>`<div class="l">${a.map((s,i)=>`<span>${s}</span><span class="h">${b[i]||''}</span>`).join('')}</div>`;
+const RES=t=>`<span class="res">${t}</span>`;
+const HE=[['Ableitungen',''],['Notwendige Bedingung','f′(x) = 0'],['Hinreichende Bedingung','f″(x<sub>E</sub>) ≠ 0'],['Funktionswerte','f(x<sub>E</sub>)'],['Punkte angeben','']];
+const HT=[['Berührpunkt berechnen','f(x<sub>T</sub>)'],['Anstieg berechnen','m = f′(x<sub>T</sub>)'],['n berechnen','y = m · x + n'],['Tangentengleichung angeben','t(x) = m · x + n']];
+const HP=[['u und v festlegen',''],['u′ und v′ bilden',''],['In die Regel einsetzen','u′ · v + u · v′'],['Vereinfachen','e ausklammern']];
+const HK=[['Innere und äußere Funktion festlegen',''],['Äußere Ableitung','innen bleibt stehen'],['Innere Ableitung',''],['Multiplizieren und vereinfachen','']];
+const ex=Math.exp;
+function exploreBox(html){ return `<div class="box" style="font-size:19px;line-height:1.6">${html}</div>`; }
+function sel(id,arr,st,key,rer){ document.getElementById(id).innerHTML=arr.map((m,i)=>`<button class="btn${i===st.mi?' on':''}" data-m${key}="${i}">${m.lab}</button>`).join('');
+  document.querySelectorAll(`[data-m${key}]`).forEach(b=>b.onclick=()=>{ st.mi=+b.getAttribute('data-m'+key); rer(); }); }
+function shown(m,st){ return m.jetzt?(st.sol[st.mi]?99:0):st.open[st.mi]; }
+function dragX(cv,p,get,set){ let drag=false; const mv=e=>{ const r=cv.getBoundingClientRect(); set(p.iX((e.clientX-r.left)*cv.clientWidth/r.width)); };
+  cv.addEventListener('pointerdown',e=>{ drag=true; cv.setPointerCapture(e.pointerId); mv(e); }); cv.addEventListener('pointermove',e=>{ if(drag) mv(e); }); cv.addEventListener('pointerup',()=>drag=false); }
+function lab(p,x,y,t,dy,col=VI){ p.text(t,p.X(x),p.Y(y)+dy,{col,font:'bold 17px Arial',align:'center'}); }
+function stdAxes(p,o){ p.win(...o.w,30); p.clear(); p.grid(o.ls[0]/2,o.ls[1]/2,'#e6e6e6'); p.axes({lsx:o.ls[0],lsy:o.ls[1],xl:o.ax?o.ax[0]:'x',yl:o.ax?o.ax[1]:'y'}); }
+
+/* ================= TAB 1 ================= */
+const E1=[
+ {lab:'Entdecken', explore:true},
+ {lab:'Musterbeispiel 1', name:`f(x) = 3${EX} + x²`, f:x=>3*ex(x)+x*x, d1:x=>3*ex(x)+2*x, w:[-3,1.6,-1,10], ls:[1,2],
+  heads:[['Erste Ableitung','Faktor- und Summenregel'],['Zweite Ableitung','']],
+  steps:[`<div>f′(x) = ${RES(`3${EX} + 2x`)}</div>`,`<div>f″(x) = ${RES(`3${EX} + 2`)}</div>`]},
+ {lab:'Musterbeispiel 2', name:`f(x) = ${EX} &nbsp;– Tangente in S<sub>y</sub>`, f:ex, d1:ex, w:[-3,2,-1,6], ls:[1,1], heads:HT, tan:0,
+  steps:[`<div>f(0) = ${E('0')} = 1 → P(0 | 1)</div>`,`<div>f′(x) = ${EX} → m = f′(0) = ${E('0')} = 1</div>`,L3(['1 = 1 · 0 + n','<span class="res">n = 1</span>'],['P und m einsetzen','']),`<div class="res" style="font-size:23px">t(x) = x + 1</div>`]},
+ {lab:'Musterbeispiel 3', name:`f(x) = 2${EX} − 4x`, f:x=>2*ex(x)-4*x, d1:x=>2*ex(x)-4, w:[-2,2.4,-1,8], ls:[1,1], heads:HE, P:[[Math.LN2,4-4*Math.LN2,'T(0,69 | 1,23)',26]],
+  steps:[`<div>f′(x) = 2${EX} − 4&emsp;&emsp;f″(x) = 2${EX}</div>`,
+   L3([`2${EX} − 4 = 0`,`2${EX} = 4`,`${EX} = 2`,`<span class="res">x<sub>E</sub> ≈ 0,69</span>`],['| + 4','| : 2','CAS: solve(e^x = 2, x)','']),
+   `<div>f″(0,69) ≈ 2 · 2 = 4 &gt; 0 → <b>Tiefpunkt</b></div>`,`<div>f(0,69) ≈ 4 − 2,77 ≈ 1,23</div>`,`<div class="res" style="font-size:23px">T(0,69 | 1,23)</div>`]},
+ {lab:'Jetzt ihr', jetzt:true, jetztTxt:'Jetzt ihr: Ableitungen und Tangente in S<sub>y</sub>!', name:`f(x) = 4${EX} − x³`, f:x=>4*ex(x)-x**3, d1:x=>4*ex(x)-3*x*x, w:[-2.2,2,-3,12], ls:[1,2], tan:0,
+  heads:[['Ableitungen',''],['Berührpunkt berechnen','f(0)'],['Anstieg berechnen','m = f′(0)'],['n berechnen',''],['Tangentengleichung angeben','']],
+  steps:[`<div>f′(x) = 4${EX} − 3x²&emsp;&emsp;f″(x) = 4${EX} − 6x</div>`,`<div>f(0) = 4 → P(0 | 4)</div>`,`<div>m = f′(0) = 4</div>`,`<div>4 = 4 · 0 + n → n = 4</div>`,`<div style="font-size:23px"><b>t(x) = 4x + 4</b></div>`]},
+ {lab:'Jetzt ihr ★', jetzt:true, jetztTxt:'Jetzt ihr ★: Berechnet den Tiefpunkt – ohne CAS!', name:`f(x) = ${EX} − x`, f:x=>ex(x)-x, d1:x=>ex(x)-1, w:[-2.6,2,-1,5], ls:[1,1], heads:HE, P:[[0,1,'T(0 | 1)',-26]],
+  steps:[`<div>f′(x) = ${EX} − 1&emsp;&emsp;f″(x) = ${EX}</div>`,`<div>${EX} − 1 = 0 | + 1 → ${EX} = 1 → x<sub>E</sub> = 0, weil ${E('0')} = 1</div>`,`<div>f″(0) = 1 &gt; 0 → Tiefpunkt</div>`,`<div>f(0) = 1 − 0 = 1</div>`,`<div style="font-size:23px"><b>T(0 | 1)</b></div>`]}
+];
+const s1={mi:0,a:2,t:0.7,spur:false,ganz:false,open:E1.map(()=>0),sol:E1.map(()=>false)};
+const p1=new Plot(document.getElementById('c1')), x1r=document.getElementById('x1r'), a1r=document.getElementById('a1r');
+const XA=-2.8, XB=2;
+x1r.oninput=()=>{ s1.t=x1r.value/1000; draw1(); };
+a1r.oninput=()=>{ s1.a=a1r.value/100; draw1(); };
+document.querySelectorAll('[data-a1]').forEach(b=>b.onclick=()=>{ s1.a=b.dataset.a1==='e'?Math.E:+b.dataset.a1; a1r.value=Math.round(s1.a*100); draw1(); });
+document.querySelectorAll('[data-t1]').forEach(b=>b.onclick=()=>{ s1[b.dataset.t1]=!s1[b.dataset.t1]; b.classList.toggle('on',s1[b.dataset.t1]); draw1(); });
+dragX(document.getElementById('c1'),p1,null,x=>{ if(!E1[s1.mi].explore) return; x=Math.max(XA,Math.min(XB,x)); s1.t=(x-XA)/(XB-XA); x1r.value=Math.round(s1.t*1000); draw1(); });
+function render1(){
+  sel('msel1',E1,s1,'1',render1);
+  const m=E1[s1.mi];
+  document.getElementById('ex1').classList.toggle('hidden',!m.explore);
+  document.getElementById('lab1').textContent=m.explore?'Graph von f(x) = aˣ – zieh den Punkt und verändere die Basis!':'Graph von f';
+  if(m.explore){ document.getElementById('fx1').innerHTML=`<span style="color:${BL}">f(x) = a<sup>x</sup></span>`;
+    document.getElementById('schema1').innerHTML=exploreBox(`<b>So geht's:</b><br>1. Zieht den Punkt über den Graphen. Die Tangente zeigt den Anstieg.<br>2. Schaltet die <b style="color:${RD}">Spur der Anstiegsfunktion</b> ein.<br>3. Verändert die Basis a, bis die <b style="color:${RD}">rote Spur</b> genau auf dem <b style="color:${BL}">blauen Graphen</b> liegt.`);
+    document.getElementById('ctrl1').innerHTML=''; }
+  else { document.getElementById('fx1').innerHTML=`<span style="color:${BL}">${m.name}</span>`;
+    document.getElementById('schema1').innerHTML=schemaHTML(null,m,s1,'1'); wireSchema(m,s1,'1',render1); }
+  draw1();
+}
+function draw1(){
+  const m=E1[s1.mi], info=document.getElementById('info1');
+  if(m.explore){
+    const a=s1.a, la=Math.log(a), f=x=>a**x, d=x=>la*a**x, x=Math.round((XA+(XB-XA)*s1.t)*10)/10, y=f(x), mm=d(x), hit=Math.abs(a-Math.E)<0.006;
+    p1.win(-3,2.3,-1,8,30); p1.clear(); p1.grid(0.5,0.5,'#e6e6e6'); p1.axes({lsx:1,lsy:1});
+    p1.fn(f,BL,4);
+    if(s1.ganz) p1.fn(d,RD,3.5,p1.x0,p1.x1,[12,9]); else if(s1.spur) p1.fn(d,RD,3.5,XA,x,[12,9]);
+    p1.fn(u=>mm*(u-x)+y,OR,3,x-1,x+1); p1.dot(x,y,OR,7); if(s1.spur||s1.ganz) p1.dot(x,mm,RD,7);
+    p1.text(hit?'f(x) = eˣ':'f(x) = '+de(a,2)+'ˣ',60,60,{col:BL,font:'bold 22px Arial'}); if(s1.spur||s1.ganz) p1.text('Anstiegsfunktion (Spur)',60,92,{col:RD,font:'bold 18px Arial'});
+    document.getElementById('a1v').innerHTML=hit?'a = e ≈ 2,718':'a = '+de(a,2);
+    info.innerHTML=`Stelle x = <b>${de(x,1)}</b>&emsp;&emsp;Funktionswert <b style="color:${BL}">${de(y,2)}</b>&emsp;&emsp;Anstieg <b style="color:${OR}">${de(mm,2)}</b><br>`+
+      (hit?`<b style="color:#00838F;font-size:22px">Treffer! Anstieg = Funktionswert an jeder Stelle. Die Basis ist e ≈ 2,718.</b>`
+        :`Der Anstieg ist das <b>${de(la,2)}-Fache</b> des Funktionswerts → ${la<1?'die rote Spur liegt <b>unter</b> dem Graphen':'die rote Spur liegt <b>über</b> dem Graphen'}.`);
+    return; }
+  const k=shown(m,s1), n=m.steps.length; stdAxes(p1,m);
+  p1.fn(m.f,BL,3.5);
+  if(m.tan!==undefined){ const x0=m.tan, y0=m.f(x0), mm=m.d1(x0);
+    if(k>=(m.jetzt?2:1)){ p1.dot(x0,y0,VI,8); lab(p1,x0,y0,`P(0 | ${de(y0)})`,-24); }
+    if(k>=n){ p1.fn(u=>mm*(u-x0)+y0,OR,3); p1.text(`t(x) = ${lin(mm,y0)}`,p1.X(x0)-12,p1.Y(y0)+40,{col:OR,font:'bold 18px Arial',align:'right'}); } }
+  if(m.P&&k>=n) m.P.forEach(([x,y,t,dy])=>{ p1.dot(x,y,VI,8); lab(p1,x,y,t,dy); });
+  info.innerHTML=m.tan!==undefined?'Tangente: Schema aus Woche 5':m.P?'Extrempunkte: Schema aus Woche 3 – jetzt mit e-Funktion':'Ableiten mit Kernsatz, Faktor- und Summenregel';
+}
+
+/* ================= TAB 2 ================= */
+const E2=[
+ {lab:'Rechteck-Modell', explore:true},
+ {lab:'Falle', name:'f(x) = x² · x³', f:x=>x**5, d1:x=>5*x**4, w:[-1.6,1.6,-5,5], ls:[1,1],
+  heads:[['Erst zusammenfassen',''],['Richtig ableiten','Potenzregel'],['Einfach u′ · v′?',''],['Probe mit der Produktregel','u′ · v + u · v′']],
+  steps:[`<div>x² · x³ = x⁵</div>`,`<div>f′(x) = ${RES('5x⁴')}</div>`,`<div class="red"><b>2x · 3x² = 6x³ ✗ &nbsp;– das passt nicht!</b></div>`,`<div>2x · x³ + x² · 3x² = 2x⁴ + 3x⁴ = ${RES('5x⁴ ✔')}</div>`]},
+ {lab:'Musterbeispiel 1', name:`f(x) = ${U('x')} · ${V(EX)}`, f:x=>x*ex(x), d1:x=>(1+x)*ex(x), w:[-4.5,1.6,-1,4], ls:[1,1], heads:HP,
+  steps:[`<div>${U('u = x')} &nbsp;&nbsp; ${V('v = '+EX)}</div>`,`<div>${U('u′ = 1')} &nbsp;&nbsp; ${V('v′ = '+EX)}</div>`,`<div>f′(x) = 1 · ${EX} + x · ${EX}</div>`,`<div class="res" style="font-size:23px">f′(x) = (1 + x) · ${EX}</div>`]},
+ {lab:'Musterbeispiel 2', name:`f(x) = ${U('x²')} · ${V(EX)}`, f:x=>x*x*ex(x), d1:x=>(x*x+2*x)*ex(x), w:[-5,1.2,-1,3.5], ls:[1,1], heads:HP,
+  steps:[`<div>${U('u = x²')} &nbsp;&nbsp; ${V('v = '+EX)}</div>`,`<div>${U('u′ = 2x')} &nbsp;&nbsp; ${V('v′ = '+EX)}</div>`,`<div>f′(x) = 2x · ${EX} + x² · ${EX}</div>`,`<div class="res" style="font-size:23px">f′(x) = (x² + 2x) · ${EX} = x · (x + 2) · ${EX}</div>`]},
+ {lab:'Musterbeispiel 3', name:`f(x) = x · ${EX} &nbsp;– Tiefpunkt`, f:x=>x*ex(x), d1:x=>(1+x)*ex(x), w:[-4.5,1.6,-1,4], ls:[1,1], heads:HE, P:[[-1,-1/Math.E,'T(−1 | −0,37)',28]],
+  steps:[`<div>f′(x) = (1 + x) · ${EX}<br>f″(x) = 1 · ${EX} + (1 + x) · ${EX} = (2 + x) · ${EX}</div>`,
+   L3([`(1 + x) · ${EX} = 0`,'1 + x = 0','<span class="res">x<sub>E</sub> = −1</span>'],[`${EX} wird nie 0`,'| − 1','']),
+   `<div>f″(−1) = 1 · ${E('−1')} = ${fr(1,'e','s')} &gt; 0 → <b>Tiefpunkt</b></div>`,`<div>f(−1) = −1 · ${E('−1')} = −${fr(1,'e','s')} ≈ −0,37</div>`,`<div class="res" style="font-size:23px">T(−1 | −${fr(1,'e','s')}) ≈ T(−1 | −0,37)</div>`]},
+ {lab:'Jetzt ihr', jetzt:true, jetztTxt:'Jetzt ihr: Bildet f′ mit der Produktregel!', name:`f(x) = (x − 2) · ${EX}`, f:x=>(x-2)*ex(x), d1:x=>(x-1)*ex(x), w:[-4,2.6,-3.2,3], ls:[1,1], heads:HP,
+  steps:[`<div>u = x − 2 &nbsp;&nbsp; v = ${EX}</div>`,`<div>u′ = 1 &nbsp;&nbsp; v′ = ${EX}</div>`,`<div>f′(x) = 1 · ${EX} + (x − 2) · ${EX}</div>`,`<div style="font-size:23px"><b>f′(x) = (x − 1) · ${EX}</b></div>`]},
+ {lab:'Jetzt ihr ★', jetzt:true, jetztTxt:'Jetzt ihr ★: Berechnet den Tiefpunkt!', name:`f(x) = (x − 2) · ${EX}`, f:x=>(x-2)*ex(x), d1:x=>(x-1)*ex(x), w:[-4,2.6,-3.2,3], ls:[1,1], heads:HE, P:[[1,-Math.E,'T(1 | −2,72)',-26]],
+  steps:[`<div>f′(x) = (x − 1) · ${EX}&emsp;&emsp;f″(x) = 1 · ${EX} + (x − 1) · ${EX} = x · ${EX}</div>`,`<div>(x − 1) · ${EX} = 0 → x − 1 = 0 → x<sub>E</sub> = 1</div>`,`<div>f″(1) = e &gt; 0 → Tiefpunkt</div>`,`<div>f(1) = −1 · e = −e ≈ −2,72</div>`,`<div style="font-size:23px"><b>T(1 | −e) ≈ T(1 | −2,72)</b></div>`]}
+];
+const s2={mi:0,d:0,dd:false,open:E2.map(()=>0),sol:E2.map(()=>false)};
+const p2=new Plot(document.getElementById('c2')), d2r=document.getElementById('d2r');
+d2r.oninput=()=>{ s2.d=d2r.value/100; draw2(); };
+document.getElementById('dd2').onclick=e=>{ s2.dd=!s2.dd; e.target.classList.toggle('on',s2.dd); draw2(); };
+function render2(){
+  sel('msel2',E2,s2,'2',render2);
+  const m=E2[s2.mi];
+  document.getElementById('ex2').classList.toggle('hidden',!m.explore);
+  document.getElementById('lab2').textContent=m.explore?'Rechteck mit den Seiten u und v – die Seiten wachsen':'Graph von f'+(m.heads===HP||m.lab==='Falle'?' (rot: Graph von f′)':'');
+  document.getElementById('lab2').style.color=m.explore?'#333':BL;
+  if(m.explore){ document.getElementById('fx2').innerHTML=`Fläche A = ${U('u')} · ${V('v')}`;
+    document.getElementById('schema2').innerHTML=exploreBox(`Wenn x ein kleines Stück wächst, wachsen <b>beide</b> Seiten.<br>Dazu kommen ein ${U('Streifen rechts')} und ein ${V('Streifen oben')} – und eine winzige Ecke, die beim Ableiten wegfällt.<br><b>Zuwachs der Fläche:</b> u′ · v + u · v′`);
+    document.getElementById('ctrl2').innerHTML=''; }
+  else { document.getElementById('fx2').innerHTML=`<span style="color:${BL}">${m.name}</span>`;
+    document.getElementById('schema2').innerHTML=schemaHTML(null,m,s2,'2'); wireSchema(m,s2,'2',render2); }
+  draw2();
+}
+function draw2(){
+  const m=E2[s2.mi], info=document.getElementById('info2');
+  if(m.explore){
+    const c=p2.c, S=82, ox=80, oy=390, u=4, v=2.7, du=0.85*s2.d, dv=0.75*s2.d;
+    c.fillStyle='#fff'; c.fillRect(0,0,p2.w,p2.h);
+    const R=(x,y,w,h,f,st)=>{ c.fillStyle=f; c.fillRect(ox+x*S,oy-(y+h)*S,w*S,h*S); c.strokeStyle=st; c.lineWidth=2; c.strokeRect(ox+x*S,oy-(y+h)*S,w*S,h*S); };
+    R(0,0,u,v,'#eeeeee','#333');
+    if(s2.d>0){ R(u,0,du,v,'#B2EBF2','#00838F'); R(0,v,u,dv,'#FFE0B2','#E65100'); R(u,v,du,dv,'#bdbdbd','#757575'); }
+    c.font='bold 24px Arial'; c.textAlign='center'; c.fillStyle='#333'; c.fillText('u · v',ox+u*S/2,oy-v*S/2+8);
+    c.fillStyle='#00838F'; c.fillText('u',ox+u*S/2,oy+30); c.fillStyle='#E65100'; c.fillText('v',ox-24,oy-v*S/2+8);
+    if(s2.d>0.15){ c.font='bold 20px Arial'; c.fillStyle='#00838F'; c.fillText('Δu',ox+(u+du/2)*S,oy+30); c.fillStyle='#E65100'; c.fillText('Δv',ox-30,oy-(v+dv/2)*S+7); }
+    if(s2.dd&&s2.d>0.3){ c.font='bold 19px Arial'; c.font='bold 16px Arial'; c.fillStyle='#006064'; c.fillText('Δu · v',ox+(u+du/2)*S,oy-v*S/2+6); c.font='bold 19px Arial';
+      c.fillStyle='#BF360C'; c.fillText('u · Δv',ox+u*S/2,oy-(v+dv/2)*S+7); c.fillStyle='#424242'; c.font='bold 15px Arial'; c.textAlign='left'; c.fillText('← winzig, fällt weg',ox+(u+du)*S+8,oy-(v+dv/2)*S+5); }
+    info.innerHTML=s2.d===0?'Schiebt den Regler „Zuwachs“ nach rechts.':`Neue Fläche = <b>u · v</b> + ${U('Δu · v')} + ${V('u · Δv')} + winzige Ecke<br>Für die Ableitung: <b style="font-size:21px">(u · v)′ = ${U('u′ · v')} + ${V('u · v′')}</b>`;
+    return; }
+  const k=shown(m,s2), n=m.steps.length; stdAxes(p2,m); p2.fn(m.f,BL,3.5);
+  if((m.heads===HP||m.lab==='Falle')&&k>=n){ p2.fn(m.d1,RD,3); p2.text('f′',p2.w-36,24,{col:RD,font:'bold 20px Arial'}); }
+  if(m.P&&k>=n) m.P.forEach(([x,y,t,dy])=>{ p2.dot(x,y,VI,8); lab(p2,x,y,t,dy); });
+  p2.text('f',p2.w-36,52,{col:BL,font:'bold 20px Arial'});
+  info.innerHTML=m.heads===HE?'Extrempunkte: Schema aus Woche 3 – f″ ebenfalls mit der Produktregel':m.lab==='Falle'?'Die Ableitung eines Produkts ist <b>nicht</b> das Produkt der Ableitungen.':'Produktregel: u′ · v + u · v′ – danach e ausklammern';
+}
+
+/* ================= TAB 3 ================= */
+const E3=[
+ {lab:'Entdecken', name:`f(x) = (${INN('3x − 1')})²`, f:x=>(3*x-1)**2, d1:x=>6*(3*x-1), w:[-0.6,1.3,-1.5,5], ls:[0.5,1], inn:x=>3*x-1, out:z=>z*z, iT:'3x − 1', oT:'□²',
+  heads:[['Ausmultiplizieren','binomische Formel'],['Ableiten',''],['Umschreiben',''],['Entdeckung','']],
+  steps:[`<div>(3x − 1)² = 9x² − 6x + 1</div>`,`<div>f′(x) = 18x − 6</div>`,`<div>18x − 6 = 2 · (3x − 1) · <b class="red">3</b></div>`,`<div>${AUS('2 · (3x − 1)')} ist die äußere Ableitung,<br><b class="red">· 3</b> ist die Ableitung der ${INN('inneren Funktion 3x − 1')}.</div>`]},
+ {lab:'Musterbeispiel 1', name:`f(x) = (${INN('3x − 1')})<sup>4</sup>`, f:x=>(3*x-1)**4, d1:x=>12*(3*x-1)**3, w:[-0.4,1.1,-2,10], ls:[0.5,2], inn:x=>3*x-1, out:z=>z**4, iT:'3x − 1', oT:'□<sup>4</sup>', heads:HK,
+  steps:[`<div>innen: ${INN('□ = 3x − 1')} &nbsp;&nbsp; außen: ${AUS('□<sup>4</sup>')}</div>`,`<div>4 · (3x − 1)<sup>3</sup></div>`,`<div>(3x − 1)′ = 3</div>`,`<div>f′(x) = 4 · (3x − 1)<sup>3</sup> · 3 = ${RES('12 · (3x − 1)<sup>3</sup>')}</div>`]},
+ {lab:'Musterbeispiel 2', name:`f(x) = ${E(INN('2x'))}`, f:x=>ex(2*x), d1:x=>2*ex(2*x), w:[-2.2,1.2,-0.5,8], ls:[1,1], inn:x=>2*x, out:ex, iT:'2x', oT:'e<sup>□</sup>', heads:HK, cmp:true,
+  steps:[`<div>innen: ${INN('□ = 2x')} &nbsp;&nbsp; außen: ${AUS('e<sup>□</sup>')}</div>`,`<div>${E('2x')}</div>`,`<div>(2x)′ = 2</div>`,`<div>f′(x) = ${E('2x')} · 2 = ${RES('2'+E('2x'))}</div><div style="font-size:17px;margin-top:4px">Probe: ${E('2x')} = ${EX} · ${EX} → ${EX} · ${EX} + ${EX} · ${EX} = 2${E('2x')} ✔</div>`]},
+ {lab:'Musterbeispiel 3', name:`f(x) = √(${INN('2x + 1')})`, f:x=>Math.sqrt(2*x+1), d1:x=>1/Math.sqrt(2*x+1), w:[-1,4,-0.5,3.5], ls:[1,1], fa:-0.5, inn:x=>2*x+1, out:Math.sqrt, iT:'2x + 1', oT:'√□', heads:HK,
+  steps:[`<div>innen: ${INN('□ = 2x + 1')} &nbsp;&nbsp; außen: ${AUS('√□ = □<sup>½</sup>')}</div>`,`<div>${fr(1,2,'s')} · (2x + 1)<sup>−½</sup></div>`,`<div>(2x + 1)′ = 2</div>`,`<div>f′(x) = ${fr(1,2,'s')} · (2x + 1)<sup>−½</sup> · 2 = ${RES(fr(1,'√(2x + 1)'))}</div>`]},
+ {lab:'Beide Regeln', name:`f(x) = ${U('x')} · ${V(E('−x'))}`, f:x=>x*ex(-x), d1:x=>(1-x)*ex(-x), w:[-0.8,5,-1.4,0.8], ls:[1,0.5], heads:HP, P:[[1,1/Math.E,'H(1 | 0,37)',-24]],
+  steps:[`<div>${U('u = x')} &nbsp;&nbsp; ${V('v = '+E('−x'))}</div>`,`<div>${U('u′ = 1')} &nbsp;&nbsp; ${V('v′ = −'+E('−x'))} &nbsp;<span class="h">(Kettenregel!)</span></div>`,`<div>f′(x) = 1 · ${E('−x')} + x · (−${E('−x')})</div>`,`<div class="res" style="font-size:23px">f′(x) = (1 − x) · ${E('−x')}</div><div>→ Hochpunkt H(1 | ${fr(1,'e','s')}) ≈ H(1 | 0,37)</div>`]},
+ {lab:'Jetzt ihr', jetzt:true, jetztTxt:'Jetzt ihr: Leitet mit der Kettenregel ab!', name:'f(x) = (2x + 5)³', f:x=>(2*x+5)**3, d1:x=>6*(2*x+5)**2, w:[-4.2,-0.6,-30,60], ls:[1,10], inn:x=>2*x+5, out:z=>z**3, iT:'2x + 5', oT:'□³', heads:HK,
+  steps:[`<div>innen: □ = 2x + 5 &nbsp;&nbsp; außen: □³</div>`,`<div>3 · (2x + 5)²</div>`,`<div>(2x + 5)′ = 2</div>`,`<div style="font-size:23px"><b>f′(x) = 3 · (2x + 5)² · 2 = 6 · (2x + 5)²</b></div>`]},
+ {lab:'Jetzt ihr ★', jetzt:true, jetztTxt:'Jetzt ihr ★: Produkt- und Kettenregel!', name:`f(x) = x · ${E('−2x')}`, f:x=>x*ex(-2*x), d1:x=>(1-2*x)*ex(-2*x), w:[-0.6,3,-1.2,0.5], ls:[0.5,0.5], heads:HP, P:[[0.5,0.5/Math.E,'H(0,5 | 0,18)',-24]],
+  steps:[`<div>u = x &nbsp;&nbsp; v = ${E('−2x')}</div>`,`<div>u′ = 1 &nbsp;&nbsp; v′ = −2${E('−2x')}</div>`,`<div>f′(x) = 1 · ${E('−2x')} + x · (−2${E('−2x')})</div>`,`<div style="font-size:23px"><b>f′(x) = (1 − 2x) · ${E('−2x')}</b></div>`]}
+];
+const s3={mi:0,t:0.6,abl:false,open:E3.map(()=>0),sol:E3.map(()=>false)};
+const p3=new Plot(document.getElementById('c3')), x3r=document.getElementById('x3r');
+const rng3=m=>[Math.max(m.fa??-1e9,m.w[0]+(m.w[1]-m.w[0])*0.05),m.w[1]-(m.w[1]-m.w[0])*0.05];
+x3r.oninput=()=>{ s3.t=x3r.value/1000; draw3(); };
+document.querySelectorAll('[data-t3]').forEach(b=>b.onclick=()=>{ s3[b.dataset.t3]=!s3[b.dataset.t3]; b.classList.toggle('on',s3[b.dataset.t3]); draw3(); });
+dragX(document.getElementById('c3'),p3,null,x=>{ const [a,b]=rng3(E3[s3.mi]); x=Math.max(a,Math.min(b,x)); s3.t=(x-a)/(b-a); x3r.value=Math.round(s3.t*1000); draw3(); });
+function render3(){
+  sel('msel3',E3,s3,'3',render3);
+  const m=E3[s3.mi];
+  document.getElementById('fx3').innerHTML=`<span style="color:${BL}">${m.name}</span>`;
+  document.getElementById('schema3').innerHTML=schemaHTML(null,m,s3,'3'); wireSchema(m,s3,'3',render3);
+  draw3();
+}
+function draw3(){
+  const m=E3[s3.mi], k=shown(m,s3), n=m.steps.length, [a,b]=rng3(m), x=Math.round((a+(b-a)*s3.t)*100)/100, y=m.f(x), mm=m.d1(x);
+  stdAxes(p3,m);
+  if(m.cmp) { p3.fn(ex,'#9e9e9e',2.5,p3.x0,p3.x1,[8,6]); p3.text('eˣ',p3.X(1.05),p3.Y(ex(1.05))+4,{col:'#757575',font:'bold 17px Arial',align:'left'}); }
+  if(s3.abl||k>=n) p3.fn(m.d1,RD,3,m.fa??p3.x0,p3.x1);
+  p3.fn(m.f,BL,3.5,m.fa??p3.x0,p3.x1); p3.text('f',p3.w-36,52,{col:BL,font:'bold 20px Arial'}); if(s3.abl||k>=n) p3.text('f′',p3.w-36,24,{col:RD,font:'bold 20px Arial'});
+  const L=(m.w[1]-m.w[0])*0.12; p3.fn(u=>mm*(u-x)+y,OR,3,x-L,x+L); p3.dot(x,y,OR,7);
+  if(m.P&&k>=n) m.P.forEach(([px,py,t,dy])=>{ p3.dot(px,py,VI,8); lab(p3,px,py,t,dy); });
+  const mach=document.getElementById('mach3');
+  if(m.inn){ const z=m.inn(x); mach.innerHTML=`<span class="mv">x = ${de(x,2)}</span><span class="ar">→</span><span class="mb inn">innen: ${m.iT}</span><span class="ar">→</span><span class="mv">□ = ${de(z,2)}</span><span class="ar">→</span><span class="mb aus">außen: ${m.oT}</span><span class="ar">→</span><span class="mv" style="color:${BL}">f(x) = ${de(m.out(z),2)}</span><span class="mv" style="color:${OR};margin-left:auto">Anstieg f′(x) = ${de(mm,2)}</span>`; }
+  else mach.innerHTML=`<span class="mv">Hier steckt ein <b>Produkt</b> drin: u · v – und in v eine Verkettung.</span><span class="mv" style="color:${OR};margin-left:auto">x = ${de(x,2)}&emsp;&emsp;f′(x) = ${de(mm,2)}</span>`;
+}
+
+/* ================= TAB 4 ================= */
+const p4=new Plot(document.getElementById('c4'));
+const S4=[
+ {lab:'Wirkstoff im Blut', label:'Konzentration des Wirkstoffs', f:t=>10*t*ex(-0.5*t), d1:t=>(10-5*t)*ex(-0.5*t), a:0,b:12, w:[-0.5,13.2,-1,9.8], ls:[1,1], ax:['t in h','c in mg/l'],
+  P:[[2,20/Math.E,'H(2 | 7,36) – höchste Konzentration',-16]], W:[4,40*ex(-2),'W(4 | 5,41) – sinkt am schnellsten',30], unit:m=>`Änderung ${de(m,2)} mg/l pro Stunde`,
+  task:`Wirkstoff im Blut nach der Einnahme einer Tablette: <b>c(t) = 10t · ${E('−0,5t')}</b> (t in h, c(t) in mg/l). <b>Wann ist die Konzentration am höchsten, und wie hoch ist sie dann?</b>`,
+  heads:[['Ableitungen','Produkt- und Kettenregel'],['Notwendige Bedingung','c′(t) = 0'],['Hinreichende Bedingung','c″(t<sub>E</sub>) ≠ 0'],['Funktionswert','c(t<sub>E</sub>)'],['Antwort','']],
+  steps:[`<div>c′(t) = 10 · ${E('−0,5t')} + 10t · (−0,5) · ${E('−0,5t')} = (10 − 5t) · ${E('−0,5t')}<br>c″(t) = −5 · ${E('−0,5t')} + (10 − 5t) · (−0,5) · ${E('−0,5t')} = (2,5t − 10) · ${E('−0,5t')}</div>`,
+   L3([`(10 − 5t) · ${E('−0,5t')} = 0`,'10 − 5t = 0','<span class="res">t<sub>E</sub> = 2</span>'],[`${E('−0,5t')} wird nie 0`,'| − 10 &nbsp;| : (−5)','']),
+   `<div>c″(2) = −5 · ${E('−1')} ≈ −1,84 &lt; 0 → <b>Hochpunkt</b></div>`,`<div>c(2) = 20 · ${E('−1')} = ${fr(20,'e','s')} ≈ 7,36</div>`,
+   `<div><b>Nach 2 Stunden ist die Konzentration am höchsten: etwa 7,36 mg/l.</b></div><div style="font-size:17px;margin-top:4px">★★ Wendestelle: c″(t) = 0 → t = 4&emsp;&emsp;c′(4) ≈ −1,35 → nach 4 h sinkt die Konzentration am schnellsten.</div>`],
+  ji:{q:`Jetzt ihr: Likes pro Stunde für einen neuen Post: L(t) = 200t · ${E('−0,5t')} (t in h). Wann kommen die meisten Likes pro Stunde?`,
+   a:`L′(t) = 200 · ${E('−0,5t')} + 200t · (−0,5) · ${E('−0,5t')} = (200 − 100t) · ${E('−0,5t')}<br>200 − 100t = 0 → t = 2&emsp;&emsp;L″(2) &lt; 0 → Hochpunkt<br>L(2) = 400 · ${E('−1')} ≈ 147,2<br><b>2 Stunden nach dem Posten kommen die meisten Likes: etwa 147 pro Stunde.</b>`}},
+ {lab:'Konzerttickets', label:'Umsatz in Abhängigkeit vom Ticketpreis', f:p=>p*(500-20*p), d1:p=>500-40*p, a:0,b:25, w:[-1,28.5,-300,3700], ls:[5,500], ax:['p in €','U in €'],
+  P:[[12.5,3125,'H(12,5 | 3125) – größter Umsatz',-18]], unit:m=>`Änderung ${de(m,0)} € Umsatz pro 1 € Preiserhöhung`,
+  task:'Bei einem Eintrittspreis von p € kommen <b>N(p) = 500 − 20p</b> Besucher. Umsatz: <b>U(p) = p · (500 − 20p)</b>. <b>Bei welchem Preis ist der Umsatz am größten?</b>',
+  heads:[['Ableitungen','Produktregel'],['Notwendige Bedingung','U′(p) = 0'],['Hinreichende Bedingung','U″(p<sub>E</sub>) ≠ 0'],['Funktionswert','U(p<sub>E</sub>)'],['Antwort','']],
+  steps:[`<div>${U('u = p')} &nbsp; ${V('v = 500 − 20p')} &nbsp;→&nbsp; ${U('u′ = 1')} &nbsp; ${V('v′ = −20')}<br>U′(p) = 1 · (500 − 20p) + p · (−20) = 500 − 40p&emsp;&emsp;U″(p) = −40</div>`,
+   L3(['500 − 40p = 0','−40p = −500','<span class="res">p<sub>E</sub> = 12,5</span>'],['| − 500','| : (−40)','']),
+   `<div>U″(12,5) = −40 &lt; 0 → <b>Hochpunkt</b></div>`,`<div>U(12,5) = 12,5 · (500 − 250) = 12,5 · 250 = 3125</div>`,
+   `<div><b>Bei 12,50 € Eintritt ist der Umsatz am größten: 3125 € (bei 250 Besuchern).</b></div>`],
+  ji:{q:'Jetzt ihr: Freibad: Bei p € Eintritt kommen N(p) = 1200 − 150p Gäste. Bei welchem Preis ist der Umsatz U(p) = p · (1200 − 150p) am größten?',
+   a:'U′(p) = 1 · (1200 − 150p) + p · (−150) = 1200 − 300p&emsp;&emsp;U″(p) = −300<br>1200 − 300p = 0 → p = 4&emsp;&emsp;U″(4) = −300 &lt; 0 → Hochpunkt<br>U(4) = 4 · 600 = 2400<br><b>Bei 4 € Eintritt ist der Umsatz am größten: 2400 € (bei 600 Gästen).</b>'}},
+ {lab:'Tee kühlt ab', label:'Temperatur des Tees', f:t=>20+70*ex(-0.1*t), d1:t=>-7*ex(-0.1*t), a:0,b:40, w:[-1.5,44,-6,100], ls:[5,10], ax:['t in min','T in °C'],
+  P:[[0,90,'T(0) = 90 °C',-2]], unit:m=>`Änderung ${de(m,2)} °C pro Minute`,
+  task:`Ein Tee kühlt ab: <b>T(t) = 20 + 70 · ${E('−0,1t')}</b> (t in min, T(t) in °C). <b>Wie schnell kühlt er am Anfang ab, und wie schnell nach 10 Minuten?</b>`,
+  heads:[['Ableitung','Kettenregel'],['Änderung am Anfang','T′(0)'],['Änderung nach 10 Minuten','T′(10)'],['Deutung',''],['Antwort','']],
+  steps:[`<div>T′(t) = 70 · ${E('−0,1t')} · (−0,1) = −7 · ${E('−0,1t')} &nbsp;<span class="h">(die 20 fällt weg)</span></div>`,`<div>T′(0) = −7 · ${E('0')} = −7</div>`,`<div>T′(10) = −7 · ${E('−1')} ≈ −2,58</div>`,
+   `<div>T′(t) &lt; 0 für alle t → der Tee kühlt <b>immer</b> ab, aber <b>immer langsamer</b>. Er nähert sich der Raumtemperatur 20 °C.</div>`,
+   `<div><b>Am Anfang kühlt der Tee um 7 °C pro Minute ab, nach 10 Minuten nur noch um etwa 2,6 °C pro Minute.</b></div>`],
+  ji:{q:`Jetzt ihr: Kakao: K(t) = 20 + 60 · ${E('−0,05t')} (t in min, K(t) in °C). Wie schnell kühlt er am Anfang ab, und wie schnell nach 20 Minuten?`,
+   a:`K′(t) = 60 · ${E('−0,05t')} · (−0,05) = −3 · ${E('−0,05t')}<br>K′(0) = −3&emsp;&emsp;K′(20) = −3 · ${E('−1')} ≈ −1,10<br><b>Am Anfang kühlt der Kakao um 3 °C pro Minute ab, nach 20 Minuten nur noch um etwa 1,1 °C pro Minute.</b>`}}
+];
+const s4={si:0,mi:0,open:[0,0,0],sol:[false,false,false],js:[false,false,false],x:[1,6,5]};
+function render4(){
+  s4.mi=s4.si;
+  document.getElementById('sel4').innerHTML=S4.map((o,i)=>`<button class="btn${i===s4.si?' on':''}" data-s4="${i}">${o.lab}</button>`).join('');
+  document.querySelectorAll('[data-s4]').forEach(b=>b.onclick=()=>{ s4.si=+b.dataset.s4; render4(); });
+  const o=S4[s4.si];
+  document.getElementById('lab4').textContent=o.label; document.getElementById('lab4').style.color=BL;
+  document.getElementById('task4').innerHTML=o.task;
+  document.getElementById('schema4').innerHTML=schemaHTML(null,o,s4,'4');
+  wireSchema(o,s4,'4',render4);
+  document.getElementById('jetzt4').innerHTML=`<div class="box" style="margin-top:10px"><h3><span>${o.ji.q}</span><button class="btn sol${s4.js[s4.si]?' on':''}" id="js4">${s4.js[s4.si]?'Lösung ausblenden':'Lösung zeigen'}</button></h3><div class="red" style="font-size:19px;line-height:1.6;${s4.js[s4.si]?'':'visibility:hidden;background:repeating-linear-gradient(#fff 0 31px,#e4e4e4 31px 32px)'};min-height:128px">${o.ji.a}</div></div>`;
+  document.getElementById('js4').onclick=()=>{ s4.js[s4.si]=!s4.js[s4.si]; render4(); };
+  const st=o.b>20?5:1;
+  document.getElementById('sl4').innerHTML=`<span style="color:${OR}">Punkt verschieben:</span><input type="range" id="r4" min="${o.a*10}" max="${o.b*10}" step="${st}" value="${Math.round(s4.x[s4.si]*10)}" style="flex:1"><span id="r4v" style="min-width:60px"></span>`;
+  const r=document.getElementById('r4'); r.oninput=()=>{ s4.x[s4.si]=r.value/10; draw4(); };
+  draw4();
+}
+function draw4(){
+  const o=S4[s4.si], k=s4.open[s4.si], n=o.steps.length, x=s4.x[s4.si], y=o.f(x), m=o.d1(x);
+  stdAxes(p4,o); if(s4.si===2){ p4.seg(0,20,o.b,20,'#9e9e9e',2,[8,6]); p4.text('Raumtemperatur 20 °C',p4.X(o.b)-4,p4.Y(20)+18,{col:'#757575',font:'bold 15px Arial',align:'right'}); } p4.fn(o.f,BL,3.5,o.a,o.b);
+  if(k>=(s4.si===2?2:4)) o.P.forEach(([px,py,t,dy])=>{ p4.dot(px,py,VI,9); p4.text(t,p4.X(px)+14,p4.Y(py)+dy,{col:VI,font:'bold 17px Arial',align:'left'}); });
+  if(o.W&&k>=n){ const [wx,wy,t,dy]=o.W; p4.dot(wx,wy,'#9C27B0',7); p4.text(t,p4.X(wx)+10,p4.Y(wy)+dy,{col:'#9C27B0',font:'bold 15px Arial'}); }
+  const L=(o.b-o.a)*0.12; p4.fn(u=>m*(u-x)+y,OR,3,x-L,x+L); p4.dot(x,y,OR,7);
+  document.getElementById('r4v').innerHTML=de(x,1);
+  document.getElementById('st4').innerHTML=`Bei ${o.ax[0].split(' ')[0]} = ${de(x,1)}: <b style="color:${BL}">${o.ax[1].split(' ')[0]} = ${de(y,2)}</b>&emsp;&emsp;<b style="color:${OR}">${o.unit(m)}</b>`;
+}
+
+/* ---------- Alles löschen ---------- */
+const rb=document.getElementById('resetBtn'); let rbT;
+rb.onclick=()=>{ if(!rb.classList.contains('confirm')){ rb.classList.add('confirm'); rb.textContent='Wirklich löschen?'; rbT=setTimeout(()=>{rb.classList.remove('confirm'); rb.textContent='Alles löschen';},3000); return; }
+  clearTimeout(rbT); rb.classList.remove('confirm'); rb.textContent='Alles löschen';
+  Object.assign(s1,{mi:0,a:2,t:0.7,spur:false,ganz:false,open:E1.map(()=>0),sol:E1.map(()=>false)}); x1r.value=700; a1r.value=200;
+  Object.assign(s2,{mi:0,d:0,dd:false,open:E2.map(()=>0),sol:E2.map(()=>false)}); d2r.value=0;
+  Object.assign(s3,{mi:0,t:0.6,abl:false,open:E3.map(()=>0),sol:E3.map(()=>false)}); x3r.value=600;
+  document.querySelectorAll('[data-t1],[data-t3],#dd2').forEach(b=>b.classList.remove('on'));
+  Object.assign(s4,{si:0,mi:0,open:[0,0,0],sol:[false,false,false],js:[false,false,false],x:[1,6,5]});
+  setTab(1); };
+setTab(1);
+
+</script>
+</body>
+</html>
