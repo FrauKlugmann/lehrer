@@ -402,4 +402,5 @@ function rechteckFig(W0,H0,poly,extra){const sc=34,pad=34,X=x=>pad+x*sc,Y=y=>pad
 
 const h0=location.hash.slice(1);show(["z1","z2","z3"].includes(h0)?h0:"z1");
 </script>
+<script>/* Stern-Eingabe wird zum Malpunkt */document.addEventListener('input',function(e){var t=e.target;if(!t||typeof t.value!=='string'||t.value.indexOf('*')<0)return;var p=t.selectionStart;t.value=t.value.replace(/\*/g,'\u00b7');try{t.setSelectionRange(p,p)}catch(x){}},true);</script>
 </body></html>

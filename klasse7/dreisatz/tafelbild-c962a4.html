@@ -105,4 +105,5 @@ button:focus-visible{outline:3px solid var(--smaragd);outline-offset:2px}
   document.querySelectorAll('button.an').forEach(b=>b.classList.remove('an'));modus=null;
   r.classList.remove('warn');r.textContent='Seite leeren';};
 })();
-</script></body></html>
+</script><script>/* Stern-Eingabe wird zum Malpunkt */document.addEventListener('input',function(e){var t=e.target;if(!t||typeof t.value!=='string'||t.value.indexOf('*')<0)return;var p=t.selectionStart;t.value=t.value.replace(/\*/g,'\u00b7');try{t.setSelectionRange(p,p)}catch(x){}},true);</script>
+</body></html>

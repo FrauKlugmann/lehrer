@@ -387,5 +387,6 @@ bestaetigen(document.getElementById('allesweg'),'Alles weg? Nochmal tippen',()=>
 window.addEventListener('load',allesNeuZeichnen);
 })();
 </script>
+<script>/* Stern-Eingabe wird zum Malpunkt */document.addEventListener('input',function(e){var t=e.target;if(!t||typeof t.value!=='string'||t.value.indexOf('*')<0)return;var p=t.selectionStart;t.value=t.value.replace(/\*/g,'\u00b7');try{t.setSelectionRange(p,p)}catch(x){}},true);</script>
 </body>
 </html>

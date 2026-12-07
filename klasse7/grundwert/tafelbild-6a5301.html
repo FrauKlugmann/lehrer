@@ -107,4 +107,5 @@ function armed(btn,action){const l=btn.textContent;btn.onclick=()=>{if(btn.datas
 armed(document.getElementById('clr1'),()=>clearPage(cur()));
 armed(document.getElementById('clrA'),()=>pages.forEach(clearPage));
 const h0=location.hash.slice(1);show(/^z[1-3]$/.test(h0)?h0:'z1');
-</script></body></html>
+</script><script>/* Stern-Eingabe wird zum Malpunkt */document.addEventListener('input',function(e){var t=e.target;if(!t||typeof t.value!=='string'||t.value.indexOf('*')<0)return;var p=t.selectionStart;t.value=t.value.replace(/\*/g,'\u00b7');try{t.setSelectionRange(p,p)}catch(x){}},true);</script>
+</body></html>
