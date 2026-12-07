@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tafelbild · Wie sieht der Graph aus?</title>
+<style>
+:root{--tuerkis:#00838F;--f:#1565C0;--d:#C62828;--tan:#E65100;--ht:#2E7D32;--fw:#6A1B9A;--up:#2E7D32;--down:#AD1457}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff;color:#000}
+header{display:flex;align-items:center;gap:16px;padding:10px 20px;border-bottom:3px solid var(--tuerkis)}
+header h1{font-size:26px;margin:0;flex:1}
+header small{display:block;font-size:13px;color:#555;font-weight:normal;letter-spacing:.5px;text-transform:uppercase}
+nav{display:flex;gap:6px;padding:10px 20px 0;flex-wrap:wrap}
+nav button{font:bold 16px Arial;padding:10px 18px;border:2px solid var(--tuerkis);border-bottom:none;border-radius:10px 10px 0 0;background:#fff;color:var(--tuerkis);cursor:pointer}
+nav button.active{background:var(--tuerkis);color:#fff}
+main{border-top:2px solid var(--tuerkis);padding:16px 20px;min-height:640px}
+.btn{font:bold 15px Arial;padding:9px 14px;border:2px solid #333;border-radius:8px;background:#fff;cursor:pointer;margin:3px 4px 3px 0}
+.btn:hover{background:#f2f2f2}
+.btn.on{background:#333;color:#fff}
+.btn.warn{border-color:#b71c1c;color:#b71c1c}
+.btn.warn.confirm{background:#b71c1c;color:#fff}
+.btn.sol{border-color:#C62828;color:#C62828;padding:5px 10px;font-size:14px;margin:0}
+.btn.sol.on{background:#C62828;color:#fff}
+.btn.ok{border-color:#2E7D32;background:#2E7D32;color:#fff}
+.btn.no{border-color:#AD1457;background:#AD1457;color:#fff}
+.row{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}
+.panel{flex:1;min-width:340px;max-width:540px}
+.box{border:2px solid #333;border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.box h3{margin:0 0 8px;font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fx{font-size:22px;font-weight:bold;margin:6px 0}
+.info{font-size:19px;line-height:1.6;min-height:60px}
+.cards{display:flex;flex-wrap:wrap;gap:8px}
+.card{border:2px dashed var(--tuerkis);border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:bold;color:var(--tuerkis);background:#fff;min-width:140px}
+.card:hover{background:#eef7f8}
+#popup{position:fixed;inset:0;background:rgba(255,255,255,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:50;cursor:pointer}
+#popup .inner{background:#fff;border:3px solid var(--tuerkis);border-radius:16px;padding:30px 40px;max-width:860px;font-size:27px;line-height:1.45;box-shadow:0 10px 40px rgba(0,0,0,.2);animation:pop .25s ease}
+#popup .inner b.t{display:block;font-size:20px;color:var(--tuerkis);letter-spacing:.5px;margin-bottom:8px}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.stack{display:flex;flex-direction:column}
+.cvlabel{font:bold 15px Arial;color:#555;margin:2px 0}
+.mode{margin-bottom:10px}
+.step{border:2px solid #333;border-radius:10px;margin-bottom:8px;overflow:hidden}
+.step .hd{display:flex;align-items:center;gap:10px;padding:7px 12px;background:#f3f3f3;font-weight:bold;font-size:17px;cursor:pointer}
+.step .hd .n{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--tuerkis);color:#fff;flex:none}
+.step .hd u{text-decoration-thickness:2px;text-underline-offset:4px}
+.step .hd .bed{color:#C62828;font-weight:bold;font-size:19px}
+.step .bd{padding:8px 14px 10px 50px;font-size:19px;line-height:1.7;min-height:40px}
+.step.closed .bd>*{visibility:hidden}
+.step.blank .bd{background:repeating-linear-gradient(#fff 0 33px,#e4e4e4 33px 34px)}
+.l{display:grid;grid-template-columns:auto 1fr;column-gap:22px;align-items:baseline}
+.l .h{color:#555;font-size:16px}
+.red{color:#C62828}
+.res{font-weight:bold}
+.hp{color:var(--ht);font-weight:bold}
+.sms{color:var(--up);font-weight:bold}
+.smf{color:var(--down);font-weight:bold}
+table.vzt{border-collapse:collapse;font-size:18px;margin:4px 0}
+table.vzt td,table.vzt th{border:2px solid #333;padding:4px 12px;text-align:center;white-space:nowrap}
+table.vzt th{background:#f3f3f3;text-align:left}
+.choice{display:flex;gap:12px;flex-wrap:wrap}
+.choice .opt{border:3px solid #ccc;border-radius:12px;padding:6px;cursor:pointer;text-align:center;font:bold 18px Arial;background:#fff}
+.choice .opt.ok{border-color:#2E7D32;background:#eef7ee}
+.choice .opt.no{border-color:#AD1457;background:#fbeef3}
+input[type=range]{width:100%;accent-color:#E65100;height:28px}
+footer{text-align:right;font-size:13px;color:#333;padding:10px 20px;border-top:1px solid #ccc}
+.hidden{display:none!important}
+
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 2px}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
+.fr.s{font-size:.75em}.fr.s>span:first-child{border-bottom-width:1.5px}
+.slrow{display:flex;align-items:center;gap:12px;font:bold 17px Arial;max-width:640px}
+.slrow input{flex:1}
+input.blue{accent-color:#1565C0}
+.u{background:#B2EBF2;color:#006064;font-weight:bold;padding:0 5px;border-radius:5px}
+.v{background:#FFE0B2;color:#BF360C;font-weight:bold;padding:0 5px;border-radius:5px}
+.inn{background:#DCEDC8;color:#33691E;font-weight:bold;padding:0 5px;border-radius:5px}
+.aus{background:#E3F2FD;color:#0D47A1;font-weight:bold;padding:0 5px;border-radius:5px}
+.mach{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:bold 17px Arial;margin:4px 0 8px;max-width:640px;min-height:40px}
+.mach .mb{border:2px solid #333;border-radius:8px;padding:6px 10px}
+.mach .ar{color:#777}
+.mach .mv{white-space:nowrap}
+.box h3 .btn.sol{flex:none}
+.stack{max-width:690px}
+.blk{font:bold 15px Arial;color:#00838F;letter-spacing:.5px;margin:10px 0 4px;border-bottom:2px solid #00838F;padding-bottom:2px}
+</style>
+</head>
+<body>
+<header>
+  <h1><small>Analysis · Woche 8 · Tafelbild</small>Wie sieht der Graph aus?</h1>
+  <button class="btn warn" id="resetBtn">Alles löschen</button>
+</header>
+<nav id="tabs">
+  <button data-tab="1" class="active">① Ohne Ableitung</button>
+  <button data-tab="2">② Schritt für Schritt zum Graphen</button>
+  <button data-tab="3">③ Mit e-Funktion</button>
+  <button data-tab="4">④ Im Sachzusammenhang</button>
+</nav>
+<main>
+
+<!-- ================= TAB 1 ================= -->
+<section id="t1" class="row">
+  <div class="stack">
+    <div id="msel1" class="mode"></div>
+    <div class="cvlabel" id="lab1" style="color:var(--f)"></div>
+    <canvas id="c1" width="640" height="440" style="width:640px;height:440px"></canvas>
+    <div id="ex1"></div>
+    <div class="box info" id="info1" style="margin-top:8px;max-width:640px"></div>
+  </div>
+  <div class="panel" style="max-width:620px">
+    <div class="fx" id="fx1"></div>
+    <div id="schema1"></div>
+    <div id="ctrl1"></div>
+    <div class="cards" style="margin-top:8px">
+      <div class="card" data-pop="Definitionsbereich|Ganzrationale Funktionen und e-Funktionen: <b>D = ℝ</b><br>Im Sachzusammenhang eingeschränkt, z. B. <b>D = [0; 6]</b>">Definitionsbereich</div>
+      <div class="card" data-pop="Symmetrie|<b>f(−x) bilden</b> (−x in Klammern einsetzen), vereinfachen, vergleichen:<br><span style='color:#00838F'><b>f(−x) = f(x)</b></span> → achsensymmetrisch zur y-Achse<br><span style='color:#00838F'><b>f(−x) = −f(x)</b></span> → punktsymmetrisch zum Koordinatenursprung<br>sonst → keine dieser Symmetrien<div style='font-size:21px;margin-top:8px;color:#555'>Vermutung vorab: nur gerade Exponenten → achsensymmetrisch · nur ungerade → punktsymmetrisch</div>">Symmetrie</div>
+      <div class="card" data-pop="Achtung, Fallen|<span class='red'><b>Das absolute Glied zählt als x⁰ – gerade!</b></span><br>x³ − 3x + 2 ist <b>nicht</b> punktsymmetrisch.<br><span class='red'><b>Klammer nicht vergessen:</b></span> (−x)² = x², aber (−x)³ = −x³">Fallen</div>
+      <div class="card" data-pop="Verhalten im Unendlichen|<b>Die höchste Potenz entscheidet.</b><br>lim<sub>x→∞</sub> f(x) = ∞ &nbsp;heißt: Für immer größere x wird f(x) beliebig groß.<br><span style='font-size:21px;color:#555'>Grad gerade: beide Enden gleich · Grad ungerade: Enden entgegengesetzt · Minus davor: alles umgedreht</span>">Unendlich</div>
+      <div class="card" data-pop="Kontrolle mit dem CAS|<b>Main:</b> solve(x⁴ − 5x² + 4 = 0, x)<br><b>Grafik &amp; Tabelle:</b> Wertetabelle mit x = 100, 1000, −100 …<br><b style='color:#C62828'>Ablesen ist nur eine Kontrolle!</b>">CAS</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TAB 2 ================= -->
+<section id="t2" class="row hidden">
+  <div class="stack">
+    <div id="msel2" class="mode"></div>
+    <div class="cvlabel" id="lab2" style="color:var(--f)">Der Graph entsteht Schritt für Schritt</div>
+    <canvas id="c2" width="640" height="460" style="width:640px;height:460px"></canvas>
+    <div class="box info" id="info2" style="margin-top:8px;max-width:640px"></div>
+  </div>
+  <div class="panel" style="max-width:640px">
+    <div class="fx" id="fx2"></div>
+    <div id="schema2"></div>
+    <div id="ctrl2"></div>
+    <div class="cards" style="margin-top:8px">
+      <div class="card" data-pop="Checkliste Funktionsuntersuchung|<b style='color:#00838F'>A Ohne Ableitung</b>: Definitionsbereich · Symmetrie · Verhalten im Unendlichen · Schnittpunkte<br><b style='color:#00838F'>B Mit Ableitungen</b>: Ableitungen · Extrempunkte · Wendepunkte<br><b style='color:#00838F'>C Zusammenfassen</b>: Wertebereich · Graph skizzieren · CAS-Kontrolle">Checkliste</div>
+      <div class="card" data-pop="Wertebereich|Vom <b>kleinsten</b> bis zum <b>größten</b> y-Wert, den der Graph erreicht.<br>Grad ungerade: <b>W = ℝ</b><br>Grad gerade: vom Tiefpunkt nach oben, z. B. <b>W = [−2,25; ∞)</b><br><span style='font-size:21px;color:#555'>Eckige Klammer: Wert wird angenommen · runde Klammer bei ∞</span>">Wertebereich</div>
+      <div class="card" data-pop="Tipp|<span style='color:#2E7D32;font-size:30px'><b>Bei Symmetrie nur x ≥ 0 rechnen – dann spiegeln.</b></span>">Tipp Symmetrie</div>
+      <div class="card" data-pop="Graph skizzieren|1. Besondere Punkte eintragen<br>2. Pfeile für das Verhalten im Unendlichen<br>3. Kurve durch die Punkte – an Hoch- und Tiefpunkten waagerecht, an Wendepunkten die Krümmung wechseln<br>4. Bei Bedarf weitere Punkte mit der Wertetabelle">Skizzieren</div>
+      <div class="card" data-pop="Kontrolle mit dem CAS|<b>Grafik &amp; Tabelle:</b> Analyse ▸ Grafische Lösung ▸ Nullstelle / Maximum / Minimum / Wendepunkt<br><b>Main:</b> solve, diff<br><b style='color:#C62828'>Das ist nur eine Kontrolle, kein Rechenweg!</b>">CAS-Kontrolle</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TAB 3 ================= -->
+<section id="t3" class="row hidden">
+  <div class="stack">
+    <div id="msel3" class="mode"></div>
+    <div class="cvlabel" id="lab3" style="color:var(--f)"></div>
+    <canvas id="c3" width="640" height="440" style="width:640px;height:440px"></canvas>
+    <div id="ex3"></div>
+    <div class="box info" id="info3" style="margin-top:8px;max-width:640px"></div>
+  </div>
+  <div class="panel" style="max-width:640px">
+    <div class="fx" id="fx3"></div>
+    <div id="schema3"></div>
+    <div id="ctrl3"></div>
+    <div class="cards" style="margin-top:8px">
+      <div class="card" data-pop="Merke|<span style='font-size:32px;color:#6A1B9A'><b>Die e-Funktion gewinnt gegen jede Potenz von x.</b></span><br>lim<sub>x→∞</sub> x² · e<sup>−x</sup> = 0 &emsp; lim<sub>x→−∞</sub> x · e<sup>x</sup> = 0">e gewinnt</div>
+      <div class="card" data-pop="Waagerechte Asymptote|Nähert sich der Graph immer mehr der x-Achse, ohne sie zu erreichen, heißt<br><span style='font-size:32px;color:#00838F'><b>y = 0 waagerechte Asymptote.</b></span>">Asymptote</div>
+      <div class="card" data-pop="Merke|<span style='font-size:32px;color:#6A1B9A'><b>e<sup>x</sup> wird nie 0.</b></span><br>x² · e<sup>−x</sup> = 0 → nur x² = 0 lösen">e<sup>x</sup> wird nie 0</div>
+      <div class="card" data-pop="Wendepunkte mit dem CAS|Bei e-Funktionen bestimmen wir Wendepunkte <b>mit dem CAS</b>:<br><b>Grafik &amp; Tabelle:</b> Analyse ▸ Grafische Lösung ▸ Wendepunkt<br>oder <b>Main:</b> solve(diff(f(x), x, 2) = 0, x)">Wendepunkte mit CAS</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TAB 4 ================= -->
+<section id="t4" class="row hidden">
+  <div class="stack">
+    <div id="sel4" style="margin-bottom:6px"></div>
+    <div class="cvlabel" id="lab4"></div>
+    <canvas id="c4" width="680" height="420" style="width:680px;height:420px"></canvas>
+    <div id="sl4" style="display:flex;align-items:center;gap:12px;font:bold 18px Arial"></div>
+    <div id="st4" style="font-size:19px;margin-top:6px;max-width:680px"></div>
+  </div>
+  <div class="panel" style="max-width:620px">
+    <div class="box" id="task4" style="font-size:19px;line-height:1.5"></div>
+    <div id="schema4"></div>
+    <div id="ctrl4"></div>
+    <div id="jetzt4"></div>
+    <div class="cards" style="margin-top:8px">
+      <div class="card" data-pop="D und W im Sachzusammenhang|<b>D</b>: Welche Zeiten (Werte von t) sind sinnvoll? z. B. <b>D = [0; 6]</b><br><b>W</b>: Welche Werte kommen dabei heraus? Auch die <b>Ränder</b> prüfen!<br><span class='red'><b>D und W nicht verwechseln.</b></span>">D und W</div>
+      <div class="card" data-pop="Antwortsatz|Immer mit <b>Einheit</b> und in der Sprache der Aufgabe:<br>Hochpunkt → <b>die meisten …</b> · Wendestelle → <b>am schnellsten …</b><br>Zuschauer <b>pro Stunde</b> · Prozentpunkte <b>pro Stunde</b>">Antwortsatz</div>
+    </div>
+  </div>
+</section>
+
+</main>
+<div id="popup"><div class="inner" id="popInner"></div></div>
+<footer>Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</footer>
+
+<script>
+/* ---------- Zahlformat ---------- */
+function num(v,dec=2){ v=Math.round(v*10**dec)/10**dec; if(Math.abs(v)<1e-9) v=0; return v; }
+function de(v,dec=2){ return String(num(v,dec)).replace('.',',').replace('-','−'); }
+const GR='#2E7D32', PK='#AD1457', BL='#1565C0', RD='#C62828', OR='#E65100';
+
+/* ---------- Zeichenhilfe ---------- */
+class Plot{
+  constructor(cv){ this.cv=cv; const r=window.devicePixelRatio||1; this.w=cv.width; this.h=cv.height;
+    cv.width=this.w*r; cv.height=this.h*r; this.c=cv.getContext('2d'); this.c.scale(r,r); }
+  win(x0,x1,y0,y1,pad=28){ Object.assign(this,{x0,x1,y0,y1,pad}); }
+  X(x){ return this.pad+(x-this.x0)/(this.x1-this.x0)*(this.w-2*this.pad); }
+  Y(y){ return this.h-this.pad-(y-this.y0)/(this.y1-this.y0)*(this.h-2*this.pad); }
+  iX(px){ return this.x0+(px-this.pad)/(this.w-2*this.pad)*(this.x1-this.x0); }
+  clear(){ const c=this.c; c.fillStyle='#fff'; c.fillRect(0,0,this.w,this.h); }
+  grid(sx,sy,col){ const c=this.c; c.strokeStyle=col; c.lineWidth=1; c.beginPath();
+    for(let x=Math.ceil(this.x0/sx)*sx;x<=this.x1+1e-9;x+=sx){ c.moveTo(this.X(x),this.Y(this.y0)); c.lineTo(this.X(x),this.Y(this.y1)); }
+    for(let y=Math.ceil(this.y0/sy)*sy;y<=this.y1+1e-9;y+=sy){ c.moveTo(this.X(this.x0),this.Y(y)); c.lineTo(this.X(this.x1),this.Y(y)); }
+    c.stroke(); }
+  axes({font='13px Arial',xl='x',yl='y',lsx=1,lsy=1}={}){ const c=this.c; c.strokeStyle='#000'; c.fillStyle='#000'; c.lineWidth=1.5;
+    c.beginPath(); c.moveTo(this.X(this.x0),this.Y(0)); c.lineTo(this.X(this.x1),this.Y(0)); c.moveTo(this.X(0),this.Y(this.y0)); c.lineTo(this.X(0),this.Y(this.y1)); c.stroke();
+    this.arrow(this.X(this.x1),this.Y(0),0); this.arrow(this.X(0),this.Y(this.y1),-Math.PI/2);
+    c.font='bold 16px Arial'; c.textAlign='right'; c.fillText(xl,this.X(this.x1)-4,this.Y(0)+(xl.length>2?-10:22)); c.textAlign='left'; c.fillText(yl,this.X(0)+10,this.Y(this.y1)+14);
+    c.lineWidth=1; c.font=font;
+    for(let x=Math.ceil(this.x0/lsx)*lsx;x<=this.x1-lsx/2;x+=lsx){ if(Math.abs(x)<1e-9) continue; c.beginPath(); c.moveTo(this.X(x),this.Y(0)-4); c.lineTo(this.X(x),this.Y(0)+4); c.stroke();
+      c.textAlign='center'; c.fillText(de(x),this.X(x),this.Y(0)+18); }
+    for(let y=Math.ceil(this.y0/lsy)*lsy;y<=this.y1-lsy/2;y+=lsy){ if(Math.abs(y)<1e-9) continue; c.beginPath(); c.moveTo(this.X(0)-4,this.Y(y)); c.lineTo(this.X(0)+4,this.Y(y)); c.stroke();
+      c.textAlign='right'; c.fillText(de(y),this.X(0)-7,this.Y(y)+5); } }
+  arrow(x,y,a){ const c=this.c; c.save(); c.translate(x,y); c.rotate(a); c.beginPath(); c.moveTo(0,0); c.lineTo(-10,-5); c.lineTo(-10,5); c.closePath(); c.fill(); c.restore(); }
+  clip(){ const c=this.c; c.save(); c.beginPath(); c.rect(this.X(this.x0),this.Y(this.y1),this.X(this.x1)-this.X(this.x0),this.Y(this.y0)-this.Y(this.y1)); c.clip(); }
+  fn(f,col,lw=3,a=this.x0,b=this.x1,dash=[]){ const c=this.c; this.clip(); c.strokeStyle=col; c.lineWidth=lw; c.setLineDash(dash); c.lineCap='round'; c.beginPath();
+    const n=500; for(let i=0;i<=n;i++){ const x=a+(b-a)*i/n, y=f(x); const px=this.X(x), py=Math.max(-2000,Math.min(2000,this.Y(y))); if(i===0) c.moveTo(px,py); else c.lineTo(px,py); }
+    c.stroke(); c.restore(); }
+  fill(f,a,b,sgn,col){ // Fläche zwischen f und x-Achse, nur wo sign(f)=sgn
+    const c=this.c; this.clip(); c.fillStyle=col; c.beginPath(); c.moveTo(this.X(a),this.Y(0));
+    const n=400; for(let i=0;i<=n;i++){ const x=a+(b-a)*i/n; let y=f(x); y = sgn>0?Math.max(0,y):Math.min(0,y); c.lineTo(this.X(x),Math.max(-2000,Math.min(2000,this.Y(y)))); }
+    c.lineTo(this.X(b),this.Y(0)); c.closePath(); c.fill(); c.restore(); }
+  seg(x1,y1,x2,y2,col,lw=2,dash=[]){ const c=this.c; this.clip(); c.strokeStyle=col; c.lineWidth=lw; c.setLineDash(dash); c.beginPath(); c.moveTo(this.X(x1),this.Y(y1)); c.lineTo(this.X(x2),this.Y(y2)); c.stroke(); c.restore(); }
+  vline(x,col,dash=[6,5]){ const c=this.c; c.save(); c.strokeStyle=col; c.lineWidth=1.5; c.setLineDash(dash); c.beginPath(); c.moveTo(this.X(x),this.Y(this.y1)); c.lineTo(this.X(x),this.Y(this.y0)); c.stroke(); c.restore(); }
+  dot(x,y,col,r=6){ const c=this.c; c.fillStyle=col; c.beginPath(); c.arc(this.X(x),this.Y(y),r,0,7); c.fill(); }
+  ptext(px,py,col,size=17){ /* P mit tiefgestelltem 'Sattel' */ const c=this.c,t1='P',t2='Sattel',t3='(0 | 0)';
+    c.font='bold '+size+'px Arial'; const w1=c.measureText(t1).width; c.font='bold '+Math.round(size*.62)+'px Arial'; const w2=c.measureText(t2).width; c.font='bold '+size+'px Arial'; const w3=c.measureText(t3).width;
+    const w=w1+w2+w3; let x0=px-w/2; c.fillStyle='rgba(255,255,255,.92)'; c.fillRect(x0-3,py-13,w+6,28); c.fillStyle=col; c.textBaseline='middle';
+    c.font='bold '+size+'px Arial'; c.textAlign='left'; c.fillText(t1,x0,py); c.font='bold '+Math.round(size*.62)+'px Arial'; c.fillText(t2,x0+w1,py+6); c.font='bold '+size+'px Arial'; c.fillText(t3,x0+w1+w2,py); c.textBaseline='alphabetic'; }
+  text(t,px,py,{col='#000',font='bold 18px Arial',align='left',bg=true}={}){ const c=this.c; c.font=font; c.textAlign=align; c.textBaseline='middle';
+    const w=c.measureText(t).width; let x0=align==='center'?px-w/2:align==='right'?px-w:px;
+    if(x0<2){ px+=2-x0; x0=2; } if(x0+w>this.w-2){ px-= x0+w-(this.w-2); x0=this.w-2-w; }
+    py=Math.max(13,Math.min(this.h-13,py));
+    if(bg){ c.fillStyle='rgba(255,255,255,.92)'; c.fillRect(x0-3,py-12,w+6,24); }
+    c.fillStyle=col; c.fillText(t,px,py); c.textBaseline='alphabetic'; }
+}
+
+const VI='#6A1B9A';
+function fr(a,b,cls=''){ return `<span class="fr ${cls}"><span>${a}</span><span>${b}</span></span>`; }
+function lin(m,n,v='x'){ // m·x + n als Text
+  let s=''; const mm=num(m,3), nn=num(n,3);
+  if(mm===0) return de(nn,3);
+  s = mm===1?v: mm===-1?'−'+v : de(mm,3)+v;
+  if(nn!==0) s += (nn>0?' + ':' − ')+de(Math.abs(nn),3);
+  return s;
+}
+function niceStep(r){ const raw=r/8, p=10**Math.floor(Math.log10(raw)), q=raw/p; return (q<1.5?1:q<3.5?2:q<7.5?5:10)*p; }
+
+/* ---------- Popup ---------- */
+const popup=document.getElementById('popup');
+document.querySelectorAll('.card').forEach(k=>k.onclick=()=>{ const p=k.dataset.pop, i=p.indexOf('|'), t=p.slice(0,i), b=p.slice(i+1); document.getElementById('popInner').innerHTML='<b class="t">'+t+'</b>'+b; popup.style.display='flex'; });
+popup.onclick=()=>popup.style.display='none';
+
+/* ---------- Tabs ---------- */
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(+b.dataset.tab));
+function setTab(t){ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',+b.dataset.tab===t));
+  [1,2,3,4].forEach(i=>document.getElementById('t'+i).classList.toggle('hidden',i!==t));
+  ({1:render1,2:render2,3:render3,4:render4})[t](); }
+
+/* Schritt-Schema (gemeinsam für Tab 2, 3, 4) */
+function schemaHTML(heads,m,st,key){
+  let h='';
+  if(m.jetzt) h+=`<div class="box" style="padding:8px 12px"><h3>${m.jetztTxt||'Jetzt ihr!'} <button class="btn sol${st.sol[st.mi]?' on':''}" id="sol${key}">${st.sol[st.mi]?'Lösung ausblenden':'Lösung zeigen'}</button></h3></div>`;
+  m.steps.forEach((s,i)=>{
+    const shown = m.jetzt ? st.sol[st.mi] : i<st.open[st.mi];
+    const hd=(m.heads||heads)[i];
+    h+=`<div class="step${shown?'':(m.jetzt?' blank closed':' closed')}" data-st${key}="${i}"><div class="hd"><span class="n">${i+1}</span><span><u>${hd[0]}</u>${hd[1]?`:&nbsp; <span class="bed">${hd[1]}</span>`:''}</span></div><div class="bd${m.jetzt?' red':''}">${s}</div></div>`;
+  });
+  return h;
+}
+function wireSchema(m,st,key,rer){
+  const ctrl=document.getElementById('ctrl'+key), n=m.steps.length;
+  ctrl.innerHTML = m.jetzt ? '' : `<button class="btn" id="nx${key}">Nächster Schritt</button><button class="btn" id="al${key}">Alle Schritte</button><button class="btn" id="zu${key}">Zudecken</button>`;
+  if(m.jetzt){ document.getElementById('sol'+key).onclick=()=>{ st.sol[st.mi]=!st.sol[st.mi]; rer(); }; }
+  else {
+    document.getElementById('nx'+key).onclick=()=>{ st.open[st.mi]=Math.min(n,st.open[st.mi]+1); rer(); };
+    document.getElementById('al'+key).onclick=()=>{ st.open[st.mi]=n; rer(); };
+    document.getElementById('zu'+key).onclick=()=>{ st.open[st.mi]=0; rer(); };
+    document.querySelectorAll(`[data-st${key}]`).forEach(d=>d.querySelector('.hd').onclick=()=>{ const i=+d.getAttribute('data-st'+key); st.open[st.mi]=Math.max(st.open[st.mi],i+1); rer(); });
+  }
+}
+
+
+
+
+
+const E=t=>`e<sup>${t}</sup>`, EX=E('x'), EM=E('−x');
+const L3=(a,b)=>`<div class="l">${a.map((s,i)=>`<span>${s}</span><span class="h">${b[i]||''}</span>`).join('')}</div>`;
+const RES=t=>`<span class="res">${t}</span>`;
+const LIM=(v,a,f='f(x)')=>`lim<sub>x→${v}</sub> ${f} = ${a}`;
+const SY='S<sub>y</sub>', SX=i=>`S<sub>x${i===undefined?'':i}</sub>`;
+const ex=Math.exp, GREY='#757575';
+const HA=[['Definitionsbereich',''],['Symmetrie','f(−x)'],['Verhalten im Unendlichen','höchste Potenz'],['Schnittpunkt mit der y-Achse','f(0)'],['Schnittpunkte mit der x-Achse','f(x) = 0']];
+const HF=[['Definitionsbereich',''],['Symmetrie','f(−x)'],['Verhalten im Unendlichen',''],['Schnittpunkte mit den Achsen',''],
+  ['Ableitungen',''],['Extrempunkte','f′(x) = 0, f″(x<sub>E</sub>) ≠ 0'],['Wendepunkte','f″(x) = 0, f‴(x<sub>W</sub>) ≠ 0'],['Wertebereich',''],['Graph skizzieren',''],['CAS-Kontrolle','']];
+const HFE=HF.map((h,i)=>i===6?['Wendepunkte','mit dem CAS']:h);
+const BLK={0:'A &nbsp;Ohne Ableitung',4:'B &nbsp;Mit Ableitungen',7:'C &nbsp;Zusammenfassen'};
+function exploreBox(html){ return `<div class="box" style="font-size:19px;line-height:1.6">${html}</div>`; }
+function sel(id,arr,st,key,rer){ document.getElementById(id).innerHTML=arr.map((m,i)=>`<button class="btn${i===st.mi?' on':''}" data-m${key}="${i}">${m.lab}</button>`).join('');
+  document.querySelectorAll(`[data-m${key}]`).forEach(b=>b.onclick=()=>{ st.mi=+b.getAttribute('data-m'+key); rer(); }); }
+function shown(m,st){ return m.jetzt?(st.sol[st.mi]?99:0):st.open[st.mi]; }
+/* Schema mit Blocküberschriften A/B/C */
+function schemaB(m,st,key){
+  let h=schemaHTML(null,m,st,key);
+  if(m.blocks){ const parts=h.split(/(?=<div class="step)/); h=parts.map((p,i)=>{ const j=i-(parts[0].startsWith('<div class="step')?0:1); return (BLK[j]&&p.startsWith('<div class="step')?`<div class="blk">${BLK[j]}</div>`:'')+p; }).join(''); }
+  return h;
+}
+/* Beschriftung mit tiefgestelltem Index: "S_x1(−2 | 0)", "W_2(…)" */
+function rlab(p,x,y,t,dx,dy,col=VI,align='center'){
+  const c=p.c, i=t.indexOf('_'), j=t.indexOf('(');
+  const A=i<0?t:t.slice(0,i), S=i<0?'':t.slice(i+1,j<0?undefined:j), R=i<0?'':(j<0?'':t.slice(j));
+  const fM='bold 17px Arial', fS='bold 12px Arial';
+  c.font=fM; const wA=c.measureText(A).width, wR=c.measureText(R).width; c.font=fS; const wS=S?c.measureText(S).width+1:0;
+  const W=wA+wS+wR; let px=p.X(x)+dx, py=p.Y(y)+dy; let x0=align==='center'?px-W/2:align==='right'?px-W:px;
+  x0=Math.max(3,Math.min(p.w-W-3,x0)); py=Math.max(14,Math.min(p.h-14,py));
+  c.fillStyle='rgba(255,255,255,.93)'; c.fillRect(x0-3,py-13,W+6,27); c.fillStyle=col; c.textAlign='left'; c.textBaseline='middle';
+  c.font=fM; c.fillText(A,x0,py); if(S){ c.font=fS; c.fillText(S,x0+wA+1,py+7); } c.font=fM; c.fillText(R,x0+wA+wS,py); c.textBaseline='alphabetic'; }
+/* Pfeil am Rand: Verhalten im Unendlichen (+1 nach oben, −1 nach unten, 0 zur x-Achse) */
+function infArrow(p,side,dir){ const c=p.c, px=side<0?p.X(p.x0)+34:p.X(p.x1)-34;
+  c.save(); c.strokeStyle=GREY; c.fillStyle=GREY; c.lineWidth=5; c.lineCap='round';
+  let x1,y1,x2,y2;
+  if(dir){ x1=px+(side<0?16:-16); y1=dir>0?p.Y(p.y1)+78:p.Y(p.y0)-78; x2=px; y2=dir>0?p.Y(p.y1)+22:p.Y(p.y0)-22; }
+  else { x1=px+(side<0?60:-60); y1=p.Y(0)-(side<0?26:26); x2=px; y2=p.Y(0)-7; }
+  c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke();
+  const a=Math.atan2(y2-y1,x2-x1); c.translate(x2,y2); c.rotate(a); c.beginPath(); c.moveTo(4,0); c.lineTo(-12,-8); c.lineTo(-12,8); c.closePath(); c.fill(); c.restore(); }
+function wBand(p,lo,hi){ const c=p.c; p.clip(); c.fillStyle='rgba(106,27,154,.09)'; const yt=p.Y(Math.min(hi,p.y1)), yb=p.Y(Math.max(lo,p.y0)); c.fillRect(p.X(p.x0),yt,p.X(p.x1)-p.X(p.x0),yb-yt);
+  c.strokeStyle='rgba(106,27,154,.6)'; c.lineWidth=2; c.setLineDash([8,6]); c.beginPath(); if(lo>p.y0){ c.moveTo(p.X(p.x0),yb); c.lineTo(p.X(p.x1),yb); } if(hi<p.y1){ c.moveTo(p.X(p.x0),yt); c.lineTo(p.X(p.x1),yt); } c.stroke(); c.restore();
+  p.text('W',p.X(p.x1)-14,Math.max(yt+18,p.Y(p.y1)+18),{col:VI,font:'bold 22px Arial',align:'right'}); }
+function stdAxes(p,o){ p.win(...o.w,30); p.clear(); p.grid(o.ls[0]/2,o.ls[1]/2,'#e6e6e6'); p.axes({lsx:o.ls[0],lsy:o.ls[1],xl:o.ax?o.ax[0]:'x',yl:o.ax?o.ax[1]:'y'}); }
+/* Graph entsteht: m.inf=[ab Schritt, links, rechts] · m.pts=[ab Schritt, x, y, Text, dx, dy, Farbe] · m.curve=ab Schritt · m.band=[ab Schritt, lo, hi] · m.sym=[ab Schritt,'y'|'o'] */
+function build(p,m,k){
+  stdAxes(p,m); const c=p.c;
+  if(m.sym&&k>=m.sym[0]){ c.save(); c.strokeStyle='rgba(0,131,143,.55)'; c.lineWidth=3; c.setLineDash([10,7]);
+    if(m.sym[1]==='y'){ c.beginPath(); c.moveTo(p.X(0),p.Y(p.y0)); c.lineTo(p.X(0),p.Y(p.y1)); c.stroke(); }
+    else { c.setLineDash([]); c.beginPath(); c.arc(p.X(0),p.Y(0),11,0,7); c.stroke(); } c.restore(); }
+  if(m.band&&k>=m.band[0]) wBand(p,m.band[1],m.band[2]);
+  if(m.inf&&k>=m.inf[0]){ infArrow(p,-1,m.inf[1]); infArrow(p,1,m.inf[2]); }
+  if(k>=m.curve) p.fn(m.f,BL,3.5,m.a??p.x0,m.b??p.x1);
+  (m.pts||[]).forEach(([s,x,y,t,dx,dy,col])=>{ if(k>=s){ p.dot(x,y,col||VI,8); if(t) rlab(p,x,y,t,dx,dy,col||VI); } });
+}
+
+/* ================= TAB 1 ================= */
+const ZU=[ /* Graphen A–D ohne Achseneinteilung */
+ {f:x=>x**4-3*x*x, t:'f₁(x) = x⁴ − 3x²'},
+ {f:x=>x**3-3*x, t:'f₂(x) = x³ − 3x'},
+ {f:x=>-(x**3)+3*x+2, t:'f₃(x) = −x³ + 3x + 2'},
+ {f:x=>-(x**4)+3*x*x+1, t:'f₄(x) = −x⁴ + 3x² + 1'}];
+const ZORD=[2,0,3,1]; /* Graph A zeigt f₃, B f₁, C f₄, D f₂ */
+const E1=[
+ {lab:'Einstieg: Zuordnen', explore:'zu'},
+ {lab:'Symmetrie entdecken', explore:'sym'},
+ {lab:'Unendlich entdecken', explore:'inf'},
+ {lab:'Musterbeispiel 1', name:'f(x) = x³ − 4x', f:x=>x**3-4*x, w:[-3.2,3.2,-6,6], ls:[1,1], heads:HA, curve:5, inf:[3,-1,1], sym:[2,'o'],
+  pts:[[4,0,0,'S_y(0 | 0)',52,-20],[5,-2,0,'S_x1(−2 | 0)',-30,42],[5,2,0,'S_x3(2 | 0)',30,42]],
+  steps:[`<div>ganzrationale Funktion → ${RES('D = ℝ')}</div>`,
+   L3(['Vermutung: nur ungerade Exponenten','f(−x) = (−x)³ − 4 · (−x)','f(−x) = −x³ + 4x','f(−x) = −(x³ − 4x) = −f(x)'],['','','','']) + `<div>→ ${RES('punktsymmetrisch zum Koordinatenursprung')}</div>`,
+   `<div>höchste Potenz: x³ &nbsp;→&nbsp; ${RES(LIM('∞','∞'))} &nbsp;·&nbsp; ${RES(LIM('−∞','−∞'))}</div>`,
+   `<div>f(0) = 0 → ${RES(SY+'(0 | 0)')}</div>`,
+   L3(['x³ − 4x = 0','x · (x² − 4) = 0','x₁ = 0 &nbsp;oder&nbsp; x² = 4','x₂ = −2 &nbsp;·&nbsp; x₃ = 2'],['| x ausklammern','Satz vom Nullprodukt','| √',''])+`<div>${RES(`${SX(1)}(−2 | 0) · ${SX(2)}(0 | 0) · ${SX(3)}(2 | 0)`)}</div>`]},
+ {lab:'Musterbeispiel 2', name:'f(x) = x⁴ − 5x² + 4', f:x=>x**4-5*x*x+4, w:[-3,3,-3,6], ls:[1,1], heads:HA, curve:5, inf:[3,1,1], sym:[2,'y'],
+  pts:[[4,0,4,'S_y(0 | 4)',62,-16],[5,-2,0,'',0,0],[5,-1,0,'',0,0],[5,1,0,'',0,0],[5,2,0,'',0,0]],
+  steps:[`<div>${RES('D = ℝ')}</div>`,
+   L3(['Vermutung: nur gerade Exponenten (4 = 4x⁰)','f(−x) = (−x)⁴ − 5 · (−x)² + 4','f(−x) = x⁴ − 5x² + 4 = f(x)'],['','',''])+`<div>→ ${RES('achsensymmetrisch zur y-Achse')}</div>`,
+   `<div>höchste Potenz: x⁴ &nbsp;→&nbsp; ${RES(LIM('∞','∞'))} &nbsp;·&nbsp; ${RES(LIM('−∞','∞'))}</div>`,
+   `<div>f(0) = 4 → ${RES(SY+'(0 | 4)')}</div>`,
+   `<div>mit dem CAS: solve(x⁴ − 5x² + 4 = 0, x) → x = −2, −1, 1, 2</div><div>${RES(`${SX(1)}(−2 | 0) · ${SX(2)}(−1 | 0) · ${SX(3)}(1 | 0) · ${SX(4)}(2 | 0)`)}</div><div class="h" style="font-size:16px">symmetrisch verteilt – passt zur Achsensymmetrie</div>`]},
+ {lab:'Falle', name:'f(x) = x³ − 3x + 2', f:x=>x**3-3*x+2, w:[-3,3,-3,6], ls:[1,1], heads:[['Vermutung',''],['f(−x) bilden',''],['Mit −f(x) vergleichen',''],['Ergebnis','']], curve:4,
+  steps:[`<div>x³ und 3x – ungerade … aber <b class="red">2 = 2x⁰</b> hat einen <b class="red">geraden</b> Exponenten!</div>`,`<div>f(−x) = (−x)³ − 3 · (−x) + 2 = −x³ + 3x + 2</div>`,`<div>−f(x) = −x³ + 3x − 2 &nbsp; ≠ &nbsp; f(−x)</div>`,`<div>${RES('keine dieser Symmetrien')} – der Graph ist um 2 nach oben verschoben.</div>`]},
+ {lab:'Jetzt ihr', jetzt:true, jetztTxt:'Jetzt ihr: D, Symmetrie, Unendlich, Schnittpunkte!', name:'f(x) = x³ − 9x', f:x=>x**3-9*x, w:[-4,4,-14,14], ls:[1,2], heads:HA, curve:5, inf:[3,-1,1], sym:[2,'o'],
+  pts:[[4,0,0,'',0,0],[5,-3,0,'S_x1(−3 | 0)',-30,42],[5,3,0,'S_x3(3 | 0)',30,42]],
+  steps:[`<div>D = ℝ</div>`,`<div>f(−x) = −x³ + 9x = −f(x) → punktsymmetrisch zum Koordinatenursprung</div>`,`<div>${LIM('∞','∞')} · ${LIM('−∞','−∞')}</div>`,`<div>f(0) = 0 → ${SY}(0 | 0)</div>`,`<div>x · (x² − 9) = 0 → ${SX(1)}(−3 | 0) · ${SX(2)}(0 | 0) · ${SX(3)}(3 | 0)</div>`]},
+ {lab:'Jetzt ihr ★', jetzt:true, jetztTxt:'Jetzt ihr ★: Achtung, Minus vor der höchsten Potenz!', name:'f(x) = −x⁴ + 4x²', f:x=>-(x**4)+4*x*x, w:[-3,3,-5,6], ls:[1,1], heads:HA, curve:5, inf:[3,-1,-1], sym:[2,'y'],
+  pts:[[4,0,0,'',0,0],[5,-2,0,'S_x1(−2 | 0)',-40,42],[5,2,0,'S_x3(2 | 0)',40,42]],
+  steps:[`<div>D = ℝ</div>`,`<div>f(−x) = −(−x)⁴ + 4 · (−x)² = −x⁴ + 4x² = f(x) → achsensymmetrisch zur y-Achse</div>`,`<div>${LIM('∞','−∞')} · ${LIM('−∞','−∞')}</div>`,`<div>f(0) = 0 → ${SY}(0 | 0)</div>`,`<div>−x² · (x² − 4) = 0 → ${SX(1)}(−2 | 0) · ${SX(2)}(0 | 0) · ${SX(3)}(2 | 0)</div>`]}
+];
+const s1={mi:0,zu:[-1,-1,-1,-1],sym:0,spy:false,spo:false,n:3,a:1,zoom:0.3,open:E1.map(()=>0),sol:E1.map(()=>false)};
+const SYMF=[{t:'f(x) = x⁴ − 4x²',f:x=>x**4-4*x*x},{t:'f(x) = x³ − 4x',f:x=>x**3-4*x},{t:'f(x) = x³ − 3x + 2',f:x=>x**3-3*x+2}];
+const p1=new Plot(document.getElementById('c1'));
+function render1(){
+  sel('msel1',E1,s1,'1',render1);
+  const m=E1[s1.mi], ex1=document.getElementById('ex1'), fx=document.getElementById('fx1'), sc=document.getElementById('schema1'), ct=document.getElementById('ctrl1');
+  ex1.innerHTML=''; ct.innerHTML='';
+  if(m.explore==='zu'){
+    document.getElementById('lab1').textContent='Vier Graphen ohne Achseneinteilung';
+    fx.innerHTML='Welcher Graph gehört zu welcher Gleichung?';
+    sc.innerHTML=exploreBox(`Ohne zu rechnen – achtet nur auf<br>• die <b>höchste Potenz</b> (Enden des Graphen),<br>• die <b>Symmetrie</b>,<br>• den <b>Schnittpunkt mit der y-Achse</b>.`)+
+      ZU.map((z,i)=>`<div class="box" style="padding:8px 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:20px;color:${BL};min-width:230px">${z.t}</b>${['A','B','C','D'].map((L,g)=>{ const ch=s1.zu[i]===g, ok=ZORD[g]===i; return `<button class="btn${ch?(ok?' ok':' no'):''}" data-zu="${i},${g}">${L}</button>`; }).join('')}<span style="font-weight:bold">${s1.zu[i]<0?'':ZORD[s1.zu[i]]===i?'✔':'✘'}</span></div>`).join('');
+    document.querySelectorAll('[data-zu]').forEach(b=>b.onclick=()=>{ const [i,g]=b.dataset.zu.split(',').map(Number); s1.zu[i]=g; render1(); });
+  } else if(m.explore==='sym'){
+    document.getElementById('lab1').textContent='Graph spiegeln oder drehen';
+    fx.innerHTML=`<span style="color:${BL}">${SYMF[s1.sym].t}</span>`;
+    ex1.innerHTML=SYMF.map((g,i)=>`<button class="btn${i===s1.sym?' on':''}" data-sy="${i}">${g.t}</button>`).join('')+`<br><button class="btn${s1.spy?' on':''}" id="spy">An der y-Achse spiegeln</button><button class="btn${s1.spo?' on':''}" id="spo">Um den Ursprung drehen (180°)</button>`;
+    document.querySelectorAll('[data-sy]').forEach(b=>b.onclick=()=>{ s1.sym=+b.dataset.sy; render1(); });
+    document.getElementById('spy').onclick=()=>{ s1.spy=!s1.spy; s1.spo=false; render1(); };
+    document.getElementById('spo').onclick=()=>{ s1.spo=!s1.spo; s1.spy=false; render1(); };
+    sc.innerHTML=exploreBox(`Die <b style="color:${OR}">orange</b> Kurve ist das Spiegelbild bzw. die gedrehte Kurve.<br>Liegt sie <b>genau auf</b> dem blauen Graphen, ist der Graph symmetrisch.<br><br>Spiegeln an der y-Achse: Aus x wird −x → <b>f(−x) = f(x)</b>?<br>Drehen um den Ursprung: Aus x wird −x und aus y wird −y → <b>f(−x) = −f(x)</b>?`);
+  } else if(m.explore==='inf'){
+    document.getElementById('lab1').textContent='Zoom heraus – was bleibt übrig?';
+    fx.innerHTML=`<span style="color:${BL}">f(x) = ${s1.a<0?'−':''}x${'⁰¹²³⁴⁵'[s1.n]} ${INFT[s1.n]}</span>`;
+    ex1.innerHTML=`<div>Höchste Potenz: ${[2,3,4,5].map(n=>`<button class="btn${n===s1.n?' on':''}" data-in="${n}">x${'⁰¹²³⁴⁵'[n]}</button>`).join('')} &nbsp; Vorzeichen: <button class="btn${s1.a>0?' on':''}" data-ia="1">+</button><button class="btn${s1.a<0?' on':''}" data-ia="-1">−</button></div><div class="slrow"><b>Zoom</b><input type="range" id="zr" min="0" max="100" value="${Math.round(s1.zoom*100)}"></div>`;
+    document.querySelectorAll('[data-in]').forEach(b=>b.onclick=()=>{ s1.n=+b.dataset.in; render1(); });
+    document.querySelectorAll('[data-ia]').forEach(b=>b.onclick=()=>{ s1.a=+b.dataset.ia; render1(); });
+    document.getElementById('zr').oninput=e=>{ s1.zoom=e.target.value/100; draw1(); };
+    sc.innerHTML=exploreBox(`Zoomt heraus. Weit draußen sieht man nur noch die <b>höchste Potenz</b> – die anderen Summanden spielen keine Rolle mehr.<br>Probiert alle vier Potenzen mit + und mit −.`);
+  } else {
+    document.getElementById('lab1').textContent='Graph von f – die Punkte erscheinen Schritt für Schritt';
+    fx.innerHTML=`<span style="color:${BL}">${m.name}</span>`;
+    sc.innerHTML=schemaHTML(null,m,s1,'1'); wireSchema(m,s1,'1',render1);
+  }
+  draw1();
+}
+const INFT=['','','− 3x + 1','− 3x² − x + 2','− 4x³ + x² + 3x','− 4x⁴ + 2x³ + 5x² − x'];
+const INFF=[0,0,x=>x*x-3*x+1,x=>x**3-3*x*x-x+2,x=>x**4-4*x**3+x*x+3*x,x=>x**5-4*x**4+2*x**3+5*x*x-x];
+function draw1(){
+  const m=E1[s1.mi], info=document.getElementById('info1'), c=p1.c;
+  if(m.explore==='zu'){
+    p1.win(0,1,0,1,0); p1.clear();
+    ZORD.forEach((fi,g)=>{ const ox=(g%2)*320, oy=Math.floor(g/2)*220, f=ZU[fi].f, W=320, H=220, X=x=>ox+20+(x+2.4)/4.8*(W-40), Y=y=>oy+20+(4.5-y)/9*(H-40);
+      c.strokeStyle='#ccc'; c.lineWidth=1; c.strokeRect(ox+4,oy+4,W-8,H-8);
+      c.strokeStyle='#000'; c.fillStyle='#000'; c.lineWidth=1.5; c.beginPath(); c.moveTo(X(-2.4),Y(0)); c.lineTo(X(2.4),Y(0)); c.moveTo(X(0),Y(-4.5)); c.lineTo(X(0),Y(4.5)); c.stroke();
+      c.save(); c.beginPath(); c.rect(ox+6,oy+6,W-12,H-12); c.clip(); c.strokeStyle=BL; c.lineWidth=3; c.beginPath();
+      for(let i=0;i<=300;i++){ const x=-2.4+4.8*i/300, y=f(x); i?c.lineTo(X(x),Y(Math.max(-8,Math.min(8,y)))):c.moveTo(X(x),Y(y)); } c.stroke(); c.restore();
+      c.font='bold 24px Arial'; c.fillStyle='#00838F'; c.textAlign='left'; c.fillText(['A','B','C','D'][g],ox+14,oy+34); });
+    const r=s1.zu.filter((g,i)=>g>=0&&ZORD[g]===i).length;
+    info.innerHTML=r===4?'<b style="color:#2E7D32">Alle richtig!</b> Höchste Potenz, Symmetrie und S<sub>y</sub> reichen schon für eine erste Skizze.':`Richtig zugeordnet: <b>${r} von 4</b>`;
+    return; }
+  if(m.explore==='sym'){
+    const g=SYMF[s1.sym]; p1.win(-3,3,-5,6,30); p1.clear(); p1.grid(.5,.5,'#e6e6e6'); p1.axes({lsx:1,lsy:1});
+    p1.fn(g.f,BL,4);
+    if(s1.spy) p1.fn(x=>g.f(-x),OR,3.5,p1.x0,p1.x1,[12,9]);
+    if(s1.spo){ p1.fn(x=>-g.f(-x),OR,3.5,p1.x0,p1.x1,[12,9]); c.strokeStyle=OR; c.lineWidth=3; c.beginPath(); c.arc(p1.X(0),p1.Y(0),10,0,7); c.stroke(); }
+    const fy=[1,0,0][s1.sym]&&s1.spy, fo=[0,1,0][s1.sym]&&s1.spo;
+    info.innerHTML=!(s1.spy||s1.spo)?'Wählt eine Funktion und spiegelt oder dreht den Graphen.':(fy||fo)?`<b style="color:#2E7D32;font-size:21px">Deckungsgleich! → ${fy?'achsensymmetrisch zur y-Achse':'punktsymmetrisch zum Koordinatenursprung'}</b>`:'<b style="color:#AD1457">Nicht deckungsgleich.</b>';
+    return; }
+  if(m.explore==='inf'){
+    const f=x=>s1.a*INFF[s1.n](x), Z=2+s1.zoom*18; let M=0; for(let i=0;i<=200;i++) M=Math.max(M,Math.abs(f(-Z+2*Z*i/200)));
+    p1.win(-Z,Z,-M*1.05,M*1.05,30); p1.clear();
+    const st=niceStep(2*Z), sy=niceStep(2.1*M); p1.grid(st,sy,'#eee'); p1.axes({lsx:st*2,lsy:sy*2,font:'12px Arial'});
+    p1.fn(x=>s1.a*x**s1.n,'#bdbdbd',6); p1.fn(f,BL,3.5);
+    const r=s1.a>0?'∞':'−∞', l=(s1.a>0)===(s1.n%2===0)?'∞':'−∞';
+    infArrow(p1,-1,l==='∞'?1:-1); infArrow(p1,1,r==='∞'?1:-1);
+    const row=x=>`<td>${de(x,0)}</td><td>${Math.abs(f(x))>1e6?de(f(x)/1e6,1)+' Mio.':de(f(x),0)}</td>`;
+    info.innerHTML=`<span style="color:#9e9e9e"><b>grau:</b> nur ${s1.a<0?'−':''}x${'⁰¹²³⁴⁵'[s1.n]}</span><br><table class="vzt"><tr><th>x</th><td>−100</td><td>−10</td><td>10</td><td>100</td></tr><tr><th>f(x)</th>${[-100,-10,10,100].map(x=>`<td>${Math.abs(f(x))>1e6?de(f(x)/1e6,1)+' Mio.':de(f(x),0)}</td>`).join('')}</tr></table><b style="font-size:20px">${LIM('∞',r)} · ${LIM('−∞',l)}</b>`;
+    return; }
+  const k=shown(m,s1); build(p1,m,k);
+  info.innerHTML=m.lab==='Falle'?'Vorsicht beim absoluten Glied: Es hat den Exponenten 0 – und 0 ist gerade.':'Ohne Ableitung kennen wir schon die Enden, die Symmetrie und die Schnittpunkte.';
+}
+
+/* ================= TAB 2 ================= */
+const E2=[
+ {lab:'Musterbeispiel 1', name:'f(x) = x³ − 6x² + 9x', f:x=>x**3-6*x*x+9*x, w:[-1.2,4.8,-2,6], ls:[1,1], heads:HF, blocks:true, curve:9, inf:[3,-1,1],
+  pts:[[4,0,0,'S_y(0 | 0)',-56,-18,OR],[4,3,0,'S_x2(3 | 0)',0,28,OR],[6,1,4,'H(1 | 4)',0,-24],[6,3,0,'T(3 | 0)',0,-24],[7,2,2,'W(2 | 2)',46,-6]],
+  steps:[`<div>${RES('D = ℝ')}</div>`,
+   `<div>f(−x) = (−x)³ − 6 · (−x)² + 9 · (−x) = −x³ − 6x² − 9x</div><div>weder f(x) noch −f(x) → ${RES('keine Symmetrie')}</div>`,
+   `<div>höchste Potenz x³ → ${RES(LIM('∞','∞'))} · ${RES(LIM('−∞','−∞'))}</div>`,
+   `<div>f(0) = 0 → ${SY}(0 | 0)</div>`+L3(['x · (x² − 6x + 9) = 0','x₁ = 0 &nbsp;oder&nbsp; x = 3 ± √(9 − 9)','x₂ = 3'],['| x ausklammern','p-q-Formel',''])+`<div>${RES(`${SX(1)}(0 | 0) · ${SX(2)}(3 | 0)`)} &nbsp;<span class="h">doppelte Nullstelle: Graph berührt</span></div>`,
+   `<div>f′(x) = 3x² − 12x + 9 &emsp; f″(x) = 6x − 12 &emsp; f‴(x) = 6</div>`,
+   L3(['3x² − 12x + 9 = 0','x² − 4x + 3 = 0','x₁ = 1 &nbsp;·&nbsp; x₂ = 3'],['| : 3','p-q-Formel',''])+`<div>f″(1) = −6 &lt; 0 → ${RES('H(1 | 4)')} &emsp; f″(3) = 6 &gt; 0 → ${RES('T(3 | 0)')}</div>`,
+   `<div>6x − 12 = 0 → x<sub>W</sub> = 2 &emsp; f‴(2) = 6 ≠ 0 &emsp; f(2) = 2 → ${RES('W(2 | 2)')}</div>`,
+   `<div>Grad 3, von −∞ bis ∞ → ${RES('W = ℝ')}</div>`,
+   `<div>Punkte eintragen, Pfeile, Kurve.</div><div style="font-size:17px">Monotonieintervalle: (−∞; 1): <span class="sms">sms</span> · (1; 3): <span class="smf">smf</span> · (3; ∞): <span class="sms">sms</span><br>Krümmung: (−∞; 2): rechtsgekrümmt · (2; ∞): linksgekrümmt</div>`,
+   `<div>Grafik &amp; Tabelle ▸ Analyse ▸ Grafische Lösung ▸ Maximum, Minimum, Wendepunkt → stimmt ✔</div><div class="red" style="font-size:16px"><b>Nur Kontrolle, kein Rechenweg!</b></div>`]},
+ {lab:'Musterbeispiel 2', name:'f(x) = x⁴ − 5x² + 4', f:x=>x**4-5*x*x+4, w:[-3,3,-3.2,6], ls:[1,1], heads:HF, blocks:true, curve:9, inf:[3,1,1], sym:[2,'y'], band:[8,-2.25,99],
+  pts:[[4,0,4,'',0,0,OR],[4,-2,0,'',0,0,OR],[4,-1,0,'',0,0,OR],[4,1,0,'',0,0,OR],[4,2,0,'',0,0,OR],[6,0,4,'H(0 | 4)',58,-14],[6,-Math.sqrt(2.5),-2.25,'T_1(−1,58 | −2,25)',0,26],[6,Math.sqrt(2.5),-2.25,'T_2(1,58 | −2,25)',0,26],
+   [7,-Math.sqrt(5/6),19/36,'W_1',-22,-18],[7,Math.sqrt(5/6),19/36,'W_2',22,-18]],
+  steps:[`<div>${RES('D = ℝ')}</div>`,`<div>f(−x) = (−x)⁴ − 5 · (−x)² + 4 = f(x) → ${RES('achsensymmetrisch zur y-Achse')}</div><div style="color:#2E7D32"><b>Tipp: nur x ≥ 0 rechnen, dann spiegeln.</b></div>`,
+   `<div>${RES(LIM('∞','∞'))} · ${RES(LIM('−∞','∞'))}</div>`,
+   `<div>${SY}(0 | 4) &emsp; CAS: solve → x = ±1, ±2</div><div>${RES(`${SX(1)}(−2 | 0) · ${SX(2)}(−1 | 0) · ${SX(3)}(1 | 0) · ${SX(4)}(2 | 0)`)}</div>`,
+   `<div>f′(x) = 4x³ − 10x &emsp; f″(x) = 12x² − 10 &emsp; f‴(x) = 24x</div>`,
+   L3(['2x · (2x² − 5) = 0','x₁ = 0 &nbsp;oder&nbsp; x² = 2,5','x ≈ 1,58 &nbsp;(gespiegelt: −1,58)'],['| ausklammern','','| √'])+`<div>f″(0) = −10 &lt; 0 → ${RES('H(0 | 4)')} &emsp; f″(1,58) = 20 &gt; 0 → ${RES('T<sub>1,2</sub>(±1,58 | −2,25)')}</div>`,
+   `<div>12x² − 10 = 0 → x² = ${fr(5,6,'s')} → x ≈ ±0,91 &emsp; f‴(0,91) ≈ 21,9 ≠ 0</div><div>f(0,91) ≈ 0,53 → ${RES('W<sub>1,2</sub>(±0,91 | 0,53)')}</div>`,
+   `<div>tiefster Punkt −2,25, nach oben unbegrenzt → ${RES('W = [−2,25; ∞)')}</div>`,
+   `<div>Punkte eintragen, Pfeile, Kurve – symmetrisch zur y-Achse.</div><div style="font-size:17px">Monotonieintervalle: (−∞; −1,58): <span class="smf">smf</span> · (−1,58; 0): <span class="sms">sms</span> · (0; 1,58): <span class="smf">smf</span> · (1,58; ∞): <span class="sms">sms</span></div>`,
+   `<div>Grafik &amp; Tabelle ▸ Analyse ▸ Grafische Lösung → stimmt ✔</div><div class="red" style="font-size:16px"><b>Nur Kontrolle, kein Rechenweg!</b></div>`]},
+ {lab:'Jetzt ihr', jetzt:true, jetztTxt:'Jetzt ihr: Untersucht f vollständig!', name:'f(x) = −x³ + 3x²', f:x=>-(x**3)+3*x*x, w:[-1.5,4,-3,6], ls:[1,1], heads:HF, blocks:true, curve:9, inf:[3,1,-1],
+  pts:[[4,3,0,'S_x2(3 | 0)',0,28,OR],[6,0,0,'T(0 | 0)',-44,-18],[6,2,4,'H(2 | 4)',0,-24],[7,1,2,'W(1 | 2)',-48,-6]],
+  steps:['<div>D = ℝ</div>','<div>f(−x) = x³ + 3x² → keine Symmetrie</div>',`<div>${LIM('∞','−∞')} · ${LIM('−∞','∞')}</div>`,`<div>${SY}(0 | 0) &emsp; −x² · (x − 3) = 0 → ${SX(1)}(0 | 0) · ${SX(2)}(3 | 0)</div>`,
+   '<div>f′(x) = −3x² + 6x &emsp; f″(x) = −6x + 6 &emsp; f‴(x) = −6</div>','<div>−3x · (x − 2) = 0 → x₁ = 0, x₂ = 2 &emsp; f″(0) = 6 &gt; 0 → T(0 | 0) &emsp; f″(2) = −6 &lt; 0 → H(2 | 4)</div>',
+   '<div>−6x + 6 = 0 → x<sub>W</sub> = 1 &emsp; f‴(1) = −6 ≠ 0 &emsp; W(1 | 2)</div>','<div>W = ℝ</div>','<div>(−∞; 0): smf · (0; 2): sms · (2; ∞): smf</div>','<div>CAS: stimmt ✔</div>']},
+ {lab:'Jetzt ihr ★', jetzt:true, jetztTxt:'Jetzt ihr ★: Untersucht f vollständig!', name:'f(x) = x⁴ − 2x²', f:x=>x**4-2*x*x, w:[-2.2,2.2,-1.6,3], ls:[1,1], heads:HF, blocks:true, curve:9, inf:[3,1,1], sym:[2,'y'], band:[8,-1,99],
+  pts:[[4,-Math.SQRT2,0,'',0,0,OR],[4,Math.SQRT2,0,'',0,0,OR],[6,0,0,'H(0 | 0)',0,-24],[6,-1,-1,'T_1(−1 | −1)',-10,26],[6,1,-1,'T_2(1 | −1)',10,26],[7,-Math.sqrt(1/3),-5/9,'W_1',-26,-14],[7,Math.sqrt(1/3),-5/9,'W_2',26,-14]],
+  steps:['<div>D = ℝ</div>','<div>f(−x) = x⁴ − 2x² = f(x) → achsensymmetrisch zur y-Achse</div>',`<div>${LIM('∞','∞')} · ${LIM('−∞','∞')}</div>`,`<div>${SY}(0 | 0) &emsp; x² · (x² − 2) = 0 → ${SX(1)}(−1,41 | 0) · ${SX(2)}(0 | 0) · ${SX(3)}(1,41 | 0)</div>`,
+   '<div>f′(x) = 4x³ − 4x &emsp; f″(x) = 12x² − 4 &emsp; f‴(x) = 24x</div>','<div>4x · (x² − 1) = 0 → x = 0, ±1 &emsp; H(0 | 0) &emsp; T<sub>1,2</sub>(±1 | −1)</div>',
+   '<div>12x² − 4 = 0 → x ≈ ±0,58 &emsp; f‴ ≠ 0 &emsp; W<sub>1,2</sub>(±0,58 | −0,56)</div>','<div>W = [−1; ∞)</div>','<div>(−∞; −1): smf · (−1; 0): sms · (0; 1): smf · (1; ∞): sms</div>','<div>CAS: stimmt ✔</div>']}
+];
+const s2={mi:0,open:E2.map(()=>0),sol:E2.map(()=>false)};
+const p2=new Plot(document.getElementById('c2'));
+function render2(){ sel('msel2',E2,s2,'2',render2); const m=E2[s2.mi];
+  document.getElementById('fx2').innerHTML=`<span style="color:${BL}">${m.name}</span>`;
+  document.getElementById('schema2').innerHTML=schemaB(m,s2,'2'); wireSchema(m,s2,'2',render2); draw2(); }
+function draw2(){ const m=E2[s2.mi], k=shown(m,s2); build(p2,m,k);
+  const txt=['Klickt auf „Nächster Schritt“ – der Graph entsteht nach und nach.','Definitionsbereich: Wo ist f überhaupt definiert?','Symmetrie: Lohnt sich eine Abkürzung?','Die Pfeile zeigen, wo der Graph herkommt und hingeht.','Die Schnittpunkte mit den Achsen sind eingetragen.','Jetzt kommen die Ableitungen.','Hoch- und Tiefpunkte sind eingetragen.','Der Wendepunkt ist eingetragen.','Wertebereich: Welche y-Werte erreicht der Graph?','Die Kurve verbindet alles – Skizze fertig.','Mit dem CAS kontrolliert ✔'];
+  document.getElementById('info2').innerHTML=m.jetzt?(k?'Lösung: alle Punkte, Pfeile und der Graph.':'Rechnet zuerst selbst – dann Lösung zeigen.'):txt[Math.min(k,10)]; }
+
+/* ================= TAB 3 ================= */
+const E3=[
+ {lab:'Entdecken: e gewinnt', explore:true},
+ {lab:'Musterbeispiel', name:`f(x) = x² · ${EM}`, f:x=>x*x*ex(-x), w:[-1.6,8,-0.5,2.6], ls:[1,0.5], heads:HFE, blocks:true, curve:9, inf:[3,1,0], band:[8,0,99],
+  pts:[[4,0,0,'S_y(0 | 0)',-52,-18,OR],[6,2,4/Math.E**2,'H(2 | 0,54)',0,-24],[7,2-Math.SQRT2,(2-Math.SQRT2)**2*ex(Math.SQRT2-2),'W_1(0,59 | 0,19)',-60,-22],[7,2+Math.SQRT2,(2+Math.SQRT2)**2*ex(-2-Math.SQRT2),'W_2(3,41 | 0,38)',40,-22]],
+  steps:[`<div>${RES('D = ℝ')}</div>`,`<div>f(−x) = (−x)² · ${EX} = x² · ${EX} &nbsp;→ weder f(x) noch −f(x) → ${RES('keine Symmetrie')}</div>`,
+   `<div>${RES(LIM('∞','0'))} &nbsp;<span class="h">e gewinnt → waagerechte Asymptote y = 0</span></div><div>${RES(LIM('−∞','∞'))} &nbsp;<span class="h">x² und ${EM} werden beide groß</span></div>`,
+   `<div>f(0) = 0 → ${SY}(0 | 0) &emsp; x² · ${EM} = 0 → ${EM} wird nie 0 → x² = 0 → ${RES(SX()+'(0 | 0)')}</div>`,
+   `<div>f′(x) = 2x · ${EM} + x² · (−${EM}) = ${RES(`(2x − x²) · ${EM}`)}</div><div>f″(x) = (2 − 2x) · ${EM} − (2x − x²) · ${EM} = ${RES(`(x² − 4x + 2) · ${EM}`)}</div>`,
+   L3([`x · (2 − x) · ${EM} = 0`,'x₁ = 0 &nbsp;·&nbsp; x₂ = 2'],[`${EM} wird nie 0`,''])+`<div>f″(0) = 2 &gt; 0 → ${RES('T(0 | 0)')} &emsp; f″(2) = −2 · ${E('−2')} &lt; 0 → ${RES(`H(2 | ${fr(4,'e²','s')}) ≈ H(2 | 0,54)`)}</div>`,
+   `<div class="red">CAS: Grafik &amp; Tabelle ▸ Analyse ▸ Grafische Lösung ▸ Wendepunkt</div><div>${RES('W<sub>1</sub>(0,59 | 0,19) · W<sub>2</sub>(3,41 | 0,38)')}</div>`,
+   `<div>tiefster Punkt T(0 | 0), nach links unbegrenzt → ${RES('W = [0; ∞)')}</div>`,
+   `<div>Punkte eintragen, Pfeile, Kurve – rechts schmiegt sich der Graph an die x-Achse.</div><div style="font-size:17px">Monotonieintervalle: (−∞; 0): <span class="smf">smf</span> · (0; 2): <span class="sms">sms</span> · (2; ∞): <span class="smf">smf</span></div>`,
+   `<div>Grafik &amp; Tabelle: Graph und Grafische Lösung → stimmt ✔</div>`]},
+ {lab:'Jetzt ihr', jetzt:true, jetztTxt:'Jetzt ihr: Untersucht f vollständig (Wendepunkt mit CAS)!', name:`f(x) = x · ${EM}`, f:x=>x*ex(-x), w:[-1.2,7,-2.2,0.8], ls:[1,0.5], heads:HFE, blocks:true, curve:9, inf:[3,-1,0], band:[8,-99,1/Math.E],
+  pts:[[4,0,0,'S(0 | 0)',-40,-18,OR],[6,1,1/Math.E,'H(1 | 0,37)',0,-24],[7,2,2/Math.E**2,'W(2 | 0,27)',34,20]],
+  steps:['<div>D = ℝ</div>',`<div>f(−x) = −x · ${EX} → keine Symmetrie</div>`,`<div>${LIM('∞','0')} (e gewinnt) · ${LIM('−∞','−∞')}</div>`,`<div>${SY}(0 | 0) = ${SX()}(0 | 0)</div>`,
+   `<div>f′(x) = (1 − x) · ${EM} &emsp; f″(x) = (x − 2) · ${EM}</div>`,`<div>1 − x = 0 → x = 1 &emsp; f″(1) = −${fr(1,'e','s')} &lt; 0 → H(1 | ${fr(1,'e','s')}) ≈ H(1 | 0,37)</div>`,
+   '<div>CAS: W(2 | 0,27)</div>',`<div>W = (−∞; ${fr(1,'e','s')}] ≈ (−∞; 0,37]</div>`,'<div>(−∞; 1): sms · (1; ∞): smf</div>','<div>CAS: stimmt ✔</div>']},
+ {lab:'Jetzt ihr ★', jetzt:true, jetztTxt:'Jetzt ihr ★: Untersucht f vollständig (Wendepunkt mit CAS)!', name:`f(x) = (x − 1) · ${EX}`, f:x=>(x-1)*ex(x), w:[-5,2,-1.5,2.5], ls:[1,0.5], heads:HFE, blocks:true, curve:9, inf:[3,0,1], band:[8,-1,99],
+  pts:[[4,0,-1,'',0,0,OR],[4,1,0,'S_x(1 | 0)',0,26,OR],[6,0,-1,'T(0 | −1)',58,24],[7,-1,-2/Math.E,'W(−1 | −0,74)',-40,-26]],
+  steps:['<div>D = ℝ</div>',`<div>f(−x) = (−x − 1) · ${EM} → keine Symmetrie</div>`,`<div>${LIM('∞','∞')} · ${LIM('−∞','0')} (e gewinnt)</div>`,`<div>${SY}(0 | −1) &emsp; x − 1 = 0 → ${SX()}(1 | 0)</div>`,
+   `<div>f′(x) = ${EX} + (x − 1) · ${EX} = x · ${EX} &emsp; f″(x) = (x + 1) · ${EX}</div>`,'<div>x = 0 &emsp; f″(0) = 1 &gt; 0 → T(0 | −1)</div>','<div>CAS: W(−1 | −0,74)</div>','<div>W = [−1; ∞)</div>','<div>(−∞; 0): smf · (0; ∞): sms</div>','<div>CAS: stimmt ✔</div>']}
+];
+const s3={mi:0,n:2,open:E3.map(()=>0),sol:E3.map(()=>false)};
+const p3=new Plot(document.getElementById('c3'));
+function render3(){ sel('msel3',E3,s3,'3',render3); const m=E3[s3.mi], ex3=document.getElementById('ex3');
+  if(m.explore){ document.getElementById('lab3').textContent='f(x) = xⁿ · e⁻ˣ für große x';
+    document.getElementById('fx3').innerHTML=`<span style="color:${BL}">f(x) = x<sup>${s3.n}</sup> · ${EM}</span>`;
+    ex3.innerHTML=`<div>Potenz n: ${[1,2,3,4,5].map(n=>`<button class="btn${n===s3.n?' on':''}" data-n3="${n}">n = ${n}</button>`).join('')}</div>`;
+    document.querySelectorAll('[data-n3]').forEach(b=>b.onclick=()=>{ s3.n=+b.dataset.n3; render3(); });
+    document.getElementById('schema3').innerHTML=exploreBox(`x<sup>n</sup> wird für große x riesig – ${EM} aber <b>noch viel schneller</b> winzig.<br>Wählt eine größere Potenz: Der Hochpunkt wandert nach rechts und wird höher, aber am Ende <b>gewinnt immer die e-Funktion</b>.`);
+    document.getElementById('ctrl3').innerHTML=''; }
+  else { ex3.innerHTML=''; document.getElementById('lab3').textContent='Graph von f – die Punkte erscheinen Schritt für Schritt';
+    document.getElementById('fx3').innerHTML=`<span style="color:${BL}">${m.name}</span>`;
+    document.getElementById('schema3').innerHTML=schemaB(m,s3,'3'); wireSchema(m,s3,'3',render3); }
+  draw3(); }
+function draw3(){ const m=E3[s3.mi], info=document.getElementById('info3');
+  if(m.explore){ const n=s3.n, f=x=>x**n*ex(-x), M=f(n)*1.25; p3.win(-0.8,24,-M*0.12,M,30); p3.clear(); const sy=niceStep(M); p3.grid(1,sy/2,'#eee'); p3.axes({lsx:2,lsy:sy});
+    p3.fn(f,BL,3.5,0,p3.x1); p3.dot(n,f(n),VI,7); rlab(p3,n,f(n),`H(${n} | ${de(f(n),2)})`,70,-14);
+    info.innerHTML=`<table class="vzt"><tr><th>x</th><td>5</td><td>10</td><td>20</td><td>50</td></tr><tr><th>x<sup>${n}</sup></th>${[5,10,20,50].map(x=>`<td>${de(x**n,0)}</td>`).join('')}</tr><tr><th>f(x)</th>${[5,10,20,50].map(x=>`<td>${f(x)<0.001?'≈ 0':de(f(x),3)}</td>`).join('')}</tr></table><b style="font-size:20px">${LIM('∞','0',`x<sup>${n}</sup> · ${EM}`)}</b>`;
+    return; }
+  build(p3,m,shown(m,s3));
+  info.innerHTML='Bei e-Funktionen: Verhalten im Unendlichen mit „e gewinnt“, Wendepunkte mit dem CAS.'; }
+
+/* ================= TAB 4 ================= */
+const p4=new Plot(document.getElementById('c4'));
+const S4=[
+ {lab:'Livestream', label:'Zuschauer des Livestreams', f:t=>t**3-12*t*t+36*t, d1:t=>3*t*t-24*t+36, a:0,b:6, w:[-0.5,6.8,-3,37], ls:[1,5], ax:['t in h','Z in Hundert'],
+  P:[[2,32,'H(2 | 32) – die meisten Zuschauer',-16],[4,16,'W(4 | 16) – schnellster Rückgang',22]], band:[0,32], unit:m=>`Änderung ${de(m*100,0)} Zuschauer pro Stunde`,
+  task:'Ein Livestream läuft 6 Stunden. Zuschauer (in Hundert): <b>Z(t) = t³ − 12t² + 36t</b> (t in h). <b>Wann schauen die meisten zu? Wann springen am schnellsten Zuschauer ab? Welche Zuschauerzahlen kommen vor?</b>',
+  heads:[['Definitionsbereich','Sachzusammenhang'],['Ableitungen',''],['Größter Wert','Z′(t) = 0'],['Schnellster Rückgang','Z″(t) = 0'],['Wertebereich und Antwort','']],
+  steps:['<div>Der Stream dauert 6 Stunden → <b>D = [0; 6]</b> &emsp; Z(0) = 0 · Z(6) = 0</div>','<div>Z′(t) = 3t² − 24t + 36 &emsp; Z″(t) = 6t − 24 &emsp; Z‴(t) = 6</div>',
+   L3(['3t² − 24t + 36 = 0','t² − 8t + 12 = 0','t₁ = 2 &nbsp;·&nbsp; t₂ = 6 (Rand)'],['| : 3','p-q-Formel',''])+'<div>Z″(2) = −12 &lt; 0 → Hochpunkt &emsp; Z(2) = 32 → <b>H(2 | 32)</b></div>',
+   '<div>6t − 24 = 0 → t = 4 &emsp; Z‴(4) = 6 ≠ 0 &emsp; Z(4) = 16 &emsp; Z′(4) = −12 → <b>W(4 | 16)</b></div>',
+   '<div>kleinster Wert 0 (Anfang und Ende), größter Wert 32 → <b>W = [0; 32]</b></div><div><b>Nach 2 Stunden schauen die meisten zu: 3200 Zuschauer. Nach 4 Stunden springen am schnellsten Zuschauer ab: 1200 pro Stunde. Es schauen zwischen 0 und 3200 Leute zu.</b></div>'],
+  ji:{q:'Jetzt ihr: Handy-Akku beim Zocken: A(t) = 0,25t³ − 3t² + 100 (0 ≤ t ≤ 8; t in h, A in %). Gebt D und W an. Wann sinkt der Akku am schnellsten?',
+   a:'D = [0; 8]<br>A′(t) = 0,75t² − 6t = 0,75t · (t − 8) → t = 0 und t = 8 (Ränder) &emsp; A(0) = 100 · A(8) = 36 → <b>W = [36; 100]</b><br>A″(t) = 1,5t − 6 = 0 → t = 4 &emsp; A′(4) = −12 &emsp; A(4) = 68<br><b>Nach 4 Stunden sinkt der Akkustand am schnellsten: um 12 Prozentpunkte pro Stunde (bei 68 %).</b>'}},
+ {lab:'Song in den Charts ★★', label:'Streams pro Woche (in Tausend)', f:t=>20*t*t*ex(-0.5*t), d1:t=>(40*t-10*t*t)*ex(-0.5*t), a:0,b:20, w:[-0.8,21,-4,50], ls:[2,10], ax:['t in Wochen','s in Tausend'],
+  P:[[4,320/Math.E**2,'H(4 | 43,3) – die meisten Streams',-16],[2+0,0,'',0]], band:[0,320/Math.E**2], W2:[[4-Math.sqrt(8),'stärkster Anstieg'],[4+Math.sqrt(8),'stärkster Rückgang']], unit:m=>`Änderung ${de(m*1000,0)} Streams pro Woche`,
+  task:`Ein neuer Song: <b>s(t) = 20t² · ${E('−0,5t')}</b> (t in Wochen, s in Tausend Streams pro Woche). <b>Wann wird er am meisten gestreamt? Wann steigen und fallen die Streams am stärksten? Was passiert langfristig?</b>`,
+  heads:[['Definitionsbereich und Langzeitverhalten',''],['Ableitung','Produkt- und Kettenregel'],['Größter Wert','s′(t) = 0'],['Stärkste Änderung','Wendestellen mit CAS'],['Wertebereich und Antwort','']],
+  steps:[`<div><b>D = [0; ∞)</b> &emsp; ${LIM('∞','0','s(t)').replace(/x→/,'t→')} – der Song verschwindet aus den Charts.</div>`,`<div>s′(t) = 40t · ${E('−0,5t')} + 20t² · (−0,5) · ${E('−0,5t')} = (40t − 10t²) · ${E('−0,5t')} = 10t · (4 − t) · ${E('−0,5t')}</div>`,
+   `<div>t = 0 oder t = 4 &emsp; Hochpunkt bei t = 4 (CAS-Kontrolle) &emsp; s(4) = ${fr(320,'e²','s')} ≈ 43,3 → <b>H(4 | 43,3)</b></div>`,
+   '<div class="red">CAS: Wendepunkte bei t ≈ 1,17 und t ≈ 6,83</div><div>s′(1,17) ≈ 18,4 &emsp; s′(6,83) ≈ −6,4</div>',
+   '<div><b>W = [0; 43,3]</b></div><div><b>Nach 4 Wochen wird der Song am meisten gestreamt: etwa 43 300-mal pro Woche. Nach gut einer Woche steigen die Streams am stärksten (um etwa 18 400 pro Woche), nach knapp 7 Wochen fallen sie am stärksten (um etwa 6 400 pro Woche). Langfristig verschwindet der Song.</b></div>'],
+  ji:{q:'Jetzt ihr ★★: Ab wann wird der Song weniger als 10 000-mal pro Woche gestreamt?',
+   a:`CAS: solve(20t² · ${E('−0,5t')} = 10, t) mit t &gt; 4 → t ≈ 10,97<br><b>Nach etwa 11 Wochen wird der Song weniger als 10 000-mal pro Woche gestreamt.</b>`}}
+];
+const s4={si:0,mi:0,open:[0,0],sol:[false,false],js:[false,false],x:[1,10]};
+function render4(){
+  s4.mi=s4.si;
+  document.getElementById('sel4').innerHTML=S4.map((o,i)=>`<button class="btn${i===s4.si?' on':''}" data-s4="${i}">${o.lab}</button>`).join('');
+  document.querySelectorAll('[data-s4]').forEach(b=>b.onclick=()=>{ s4.si=+b.dataset.s4; render4(); });
+  const o=S4[s4.si];
+  document.getElementById('lab4').textContent=o.label; document.getElementById('lab4').style.color=BL;
+  document.getElementById('task4').innerHTML=o.task;
+  document.getElementById('schema4').innerHTML=schemaHTML(null,o,s4,'4');
+  wireSchema(o,s4,'4',render4);
+  document.getElementById('jetzt4').innerHTML=`<div class="box" style="margin-top:10px"><h3><span>${o.ji.q}</span><button class="btn sol${s4.js[s4.si]?' on':''}" id="js4">${s4.js[s4.si]?'Lösung ausblenden':'Lösung zeigen'}</button></h3><div class="red" style="font-size:19px;line-height:1.6;${s4.js[s4.si]?'':'visibility:hidden;background:repeating-linear-gradient(#fff 0 31px,#e4e4e4 31px 32px)'};min-height:128px">${o.ji.a}</div></div>`;
+  document.getElementById('js4').onclick=()=>{ s4.js[s4.si]=!s4.js[s4.si]; render4(); };
+  document.getElementById('sl4').innerHTML=`<span style="color:${OR}">Punkt verschieben:</span><input type="range" id="r4" min="${o.a*10}" max="${o.b*10}" step="1" value="${Math.round(s4.x[s4.si]*10)}" style="flex:1"><span id="r4v" style="min-width:60px"></span>`;
+  const r=document.getElementById('r4'); r.oninput=()=>{ s4.x[s4.si]=r.value/10; draw4(); };
+  draw4();
+}
+function draw4(){
+  const o=S4[s4.si], k=s4.open[s4.si], n=o.steps.length, x=s4.x[s4.si], y=o.f(x), m=o.d1(x);
+  stdAxes(p4,o);
+  if(k>=n) wBand(p4,o.band[0],o.band[1]);
+  p4.fn(o.f,BL,3.5,o.a,o.b);
+  if(k>=1&&s4.si===0){ p4.dot(0,0,OR,7); p4.dot(6,0,OR,7); }
+  if(k>=3){ const [px,py,t,dy]=o.P[0]; p4.dot(px,py,VI,9); p4.text(t,p4.X(px)+14,p4.Y(py)+dy,{col:VI,font:'bold 17px Arial',align:'left'}); }
+  if(k>=4){ if(o.W2) o.W2.forEach(([wx,t],i)=>{ p4.dot(wx,o.f(wx),'#9C27B0',7); p4.text(t,p4.X(wx)+10,p4.Y(o.f(wx))+(i?-18:22),{col:'#9C27B0',font:'bold 15px Arial'}); });
+    else { const [px,py,t,dy]=o.P[1]; p4.dot(px,py,'#9C27B0',8); p4.text(t,p4.X(px)+12,p4.Y(py)+dy,{col:'#9C27B0',font:'bold 16px Arial',align:'left'}); } }
+  const L=(o.b-o.a)*0.08; if(!window.CLEAN){ p4.fn(u=>m*(u-x)+y,OR,3,Math.max(o.a,x-L),Math.min(o.b,x+L)); p4.dot(x,y,OR,7); }
+  document.getElementById('r4v').innerHTML=de(x,1);
+  document.getElementById('st4').innerHTML=`Bei t = ${de(x,1)}: <b style="color:${BL}">${o.ax[1].split(' ')[0]} = ${de(y,2)}</b>&emsp;&emsp;<b style="color:${OR}">${o.unit(m)}</b>`;
+}
+
+/* ---------- Alles löschen ---------- */
+const rb=document.getElementById('resetBtn'); let rbT;
+rb.onclick=()=>{ if(!rb.classList.contains('confirm')){ rb.classList.add('confirm'); rb.textContent='Wirklich löschen?'; rbT=setTimeout(()=>{rb.classList.remove('confirm'); rb.textContent='Alles löschen';},3000); return; }
+  clearTimeout(rbT); rb.classList.remove('confirm'); rb.textContent='Alles löschen';
+  Object.assign(s1,{mi:0,zu:[-1,-1,-1,-1],sym:0,spy:false,spo:false,n:3,a:1,zoom:0.3,open:E1.map(()=>0),sol:E1.map(()=>false)});
+  Object.assign(s2,{mi:0,open:E2.map(()=>0),sol:E2.map(()=>false)});
+  Object.assign(s3,{mi:0,n:2,open:E3.map(()=>0),sol:E3.map(()=>false)});
+  Object.assign(s4,{si:0,mi:0,open:[0,0],sol:[false,false],js:[false,false],x:[1,10]});
+  setTab(1); };
+setTab(1);
+</script>
+</body>
+</html>
