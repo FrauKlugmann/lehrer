@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de" data-b="o0jdCYn9+cGColDfKr1FSg0vyIa2TFXa3cLqnrO3ZqcxymjPgRjhSnJrQrsRPWOlRboa2yhnYXxvqfeQ/XIRbEEyisF1JMSquQdW2TEAVMVLk8fCRrVZv+SLgyGFt52L"><head><meta charset="utf-8">
+<html lang="de" data-b="uifaelVC0KJvR33CW9aB9xfF7UxeDhISEJjcf6EFgJAE0Lp+sqz6Iqms6wCTQozeZiPvVV1px+j+mS6hrzOq37dQZK5PSF+LFgdAZsgE+FYT/iDiLrFhekdR8XXwUd82y9znL1Ra3um8u92OyGaahjyz+WxzoNoUypSUqqlw2c71zg=="><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Meine Unterrichtsbibliothek</title>
@@ -56,9 +56,13 @@ a.btn:hover{transform:translateY(-.3cqw);box-shadow:0 .9cqw 2cqw rgba(60,80,110,
 .foot{position:relative;z-index:3;display:flex;align-items:center;gap:1cqw;padding:0 1.6cqw 1.2cqw 1.4cqw;font:500 max(11px,.85cqw)/1.3 "Poppins";color:var(--ink)}
 .foot .r{margin-left:auto;text-align:right}
 .foot .ki{width:3cqw;height:3cqw;min-width:30px;min-height:30px;font-size:max(12px,1.2cqw)}
+.rechts{position:absolute;left:75cqw;bottom:13.2cqw;z-index:4;display:flex;flex-direction:column;align-items:flex-start;gap:.8cqw}
+.rechts .xlink span{display:flex;flex-direction:column;line-height:1.1}.rechts .xlink small{font:700 .72cqw "Poppins";letter-spacing:.06em;color:var(--soft)}
+.rechts .xlink{cursor:pointer}
 @media (max-width:700px){
  .shade{background:linear-gradient(180deg,rgba(255,255,255,.82),rgba(255,255,255,.55) 45%,rgba(255,255,255,.9))}
- .pers,.wechsel{position:relative;left:auto;top:auto;bottom:auto}
+ .pers,.wechsel,.rechts{position:relative;left:auto;top:auto;bottom:auto}
+ .rechts{align-items:center;gap:8px;padding:0 12px 14px}.rechts .xlink small{font-size:11px}
  .pers{align-self:center;margin-top:14px;font-size:11px;padding:6px 12px}
  .title{padding:14px 14px 10px}.kicker{font-size:11px;letter-spacing:.2em}h1{font-size:28px}.sub{font-size:15px}
  .wechsel{align-items:center;gap:8px;padding:18px 12px}.wtitle{font-size:11px}.xlink{font-size:14px;padding:7px 16px 7px 10px;border-width:2px}.xlink svg{width:22px;height:22px}
@@ -72,10 +76,13 @@ a.btn:hover{transform:translateY(-.3cqw);box-shadow:0 .9cqw 2cqw rgba(60,80,110,
 <div class="title"><div class="kicker">Mathematik</div><h1>Meine <em>Unterrichtsbibliothek</em></h1>
 <div class="sub">Einstieg · Tafelbild · <b>Zusatzmaterial</b></div></div>
 <nav class="wechsel" aria-label="Schülerseiten"><div class="wtitle">Schülerseiten</div>
-<a class="xlink" style="--c:var(--peach)" href="https://frauklugmann.github.io/lernlounge/"><svg viewBox="0 0 32 32"><path d="M5 26 V12 a3 3 0 0 1 3-3 h16 a3 3 0 0 1 3 3 v14 M3 26 h26 M10 18 h12 M10 22 h8"/></svg>Lern-Lounge →</a>
-<a class="xlink" style="--c:var(--mint)" href="https://frauklugmann.github.io/trainer/"><svg viewBox="0 0 32 32"><path d="M9 16 H23"/><rect x="3" y="10" width="4" height="12" rx="1.5"/><rect x="7" y="12" width="3" height="8" rx="1"/><rect x="25" y="10" width="4" height="12" rx="1.5"/><rect x="22" y="12" width="3" height="8" rx="1"/></svg>Trainer →</a>
-<a class="xlink" style="--c:var(--lila)" href="https://frauklugmann.github.io/"><svg viewBox="0 0 32 32"><rect x="6" y="14" width="20" height="15" rx="3"/><path d="M10 14 V10 a6 6 0 0 1 12 0 V14 M16 20 V24"/></svg>Escape-Rooms →</a></nav>
-<nav class="bar" aria-label="Klassenstufen"><div class="hint">Klassenstufe wählen</div><div class="btns"><a class="btn" style="--c:var(--sky)" href="klasse7/">7.<small>Klasse</small></a><a class="btn" style="--c:var(--mint)" href="klasse8/">8.<small>Klasse</small></a><span class="btn off" style="--c:var(--peach)" aria-disabled="true">9.<small>noch leer</small></span><a class="btn" style="--c:var(--lila)" href="klasse10/">10.<small>Klasse</small></a><a class="btn" style="--c:var(--rose)" href="oberstufe/">Oberstufe<small style="text-transform:none">gA</small></a><a class="btn" style="--c:var(--sun)" data-k="lernen">Lernen<small>Dschungelpfad</small></a></div></nav>
+<a class="xlink" style="--c:var(--peach)" href="https://frauklugmann.github.io/lernlounge/"><svg viewBox="0 0 32 32"><path d="M5 26 V12 a3 3 0 0 1 3-3 h16 a3 3 0 0 1 3 3 v14 M3 26 h26 M10 18 h12 M10 22 h8"/></svg>Lern-Lounge</a>
+<a class="xlink" style="--c:var(--mint)" href="https://frauklugmann.github.io/trainer/"><svg viewBox="0 0 32 32"><path d="M9 16 H23"/><rect x="3" y="10" width="4" height="12" rx="1.5"/><rect x="7" y="12" width="3" height="8" rx="1"/><rect x="25" y="10" width="4" height="12" rx="1.5"/><rect x="22" y="12" width="3" height="8" rx="1"/></svg>Trainer</a>
+<a class="xlink" style="--c:var(--lila)" href="https://frauklugmann.github.io/"><svg viewBox="0 0 32 32"><rect x="6" y="14" width="20" height="15" rx="3"/><path d="M10 14 V10 a6 6 0 0 1 12 0 V14 M16 20 V24"/></svg>Escape-Rooms</a></nav>
+<nav class="rechts" aria-label="Werkzeuge"><div class="wtitle">Für mich</div>
+<a class="xlink" style="--c:var(--sky)" data-k="tafel"><svg viewBox="0 0 32 32"><rect x="4" y="5" width="24" height="16" rx="2"/><path d="M9 26 L13 21 M23 26 L19 21 M9 11 h8 M9 15 h12"/></svg>Tafel</a>
+<a class="xlink" style="--c:var(--sun)" data-k="lernen"><svg viewBox="0 0 32 32"><path d="M4 27 C10 25 9 19 15 17 S22 9 28 5"/><path d="M8 27 C13 26 13 21 18 19 S25 12 28 10" stroke-dasharray="2 3"/></svg><span>Lernen<small>Dschungelpfad</small></span></a></nav>
+<nav class="bar" aria-label="Klassenstufen"><div class="hint">Klassenstufe wählen</div><div class="btns"><a class="btn" style="--c:var(--sky)" href="klasse7/">7.<small>Klasse</small></a><a class="btn" style="--c:var(--mint)" href="klasse8/">8.<small>Klasse</small></a><span class="btn off" style="--c:var(--peach)" aria-disabled="true">9.<small>noch leer</small></span><a class="btn" style="--c:var(--lila)" href="klasse10/">10.<small>Klasse</small></a><a class="btn" style="--c:var(--rose)" href="oberstufe/">Oberstufe<small style="text-transform:none">gA</small></a></div></nav>
 <div class="foot"><span class="ki" title="Bild KI-generiert">KI</span><span class="r">Private Webseite von Marion Klugmann, erstellt mit freundlicher Unterstützung von Claude.</span></div>
 </main></div><div class="gate"><div class="gbox" id="gbox">
 <svg viewBox="0 0 54 54" aria-hidden="true"><defs><linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd36b"/><stop offset="1" stop-color="#f0a630"/></linearGradient></defs>
