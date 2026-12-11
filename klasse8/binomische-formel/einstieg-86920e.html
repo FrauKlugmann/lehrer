@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abstimmung – Wie weit kommt der Fuchs mit dem Taxi?</title>
+<meta name="claude:search" content="Abstimmungs-Einstieg für die Tafel: Der Fuchs fährt nach dem Freizeitbad mit dem Taxi heim. Grundgebühr 3,50 €, 2 € pro Kilometer, er hat 19,50 €. Die Klasse stimmt ab: 9,75 km, 8 km oder 11,5 km. Nächtliche Straßenszene mit Taxi und Fuchs, drei Antwortkarten mit Stimmbalken, Auflösung und Schüleransicht für iPads.">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#0b1430;color:#fff;font-family:"Segoe UI","Trebuchet MS",system-ui,-apple-system,Arial,sans-serif}
+  .wrap{max-width:1500px;margin:0 auto;padding:10px 10px 6px}
+  .scene{position:relative;width:100%;aspect-ratio:1672/941;container-type:inline-size;overflow:hidden;border-radius:14px;background:#0b1430;user-select:none;-webkit-user-select:none}
+  .scene>svg.bg{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .abs{position:absolute}
+  .topband{left:0;right:0;top:0;height:15cqw;background:linear-gradient(180deg,rgba(6,12,32,.9) 0,rgba(6,12,32,.6) 60%,rgba(6,12,32,0) 100%);pointer-events:none}
+  .botband{left:0;right:0;bottom:0;height:24cqw;background:linear-gradient(0deg,rgba(6,12,32,.85) 0,rgba(6,12,32,.55) 70%,rgba(6,12,32,0) 100%);pointer-events:none}
+  .title{left:0;right:0;top:1.6cqw;text-align:center;font-weight:900;font-size:3.5cqw;line-height:1.05;color:#fff;text-shadow:0 .2cqw .6cqw rgba(0,0,0,.7),0 0 1.6cqw #ffd23f}
+  .sub{left:0;right:0;top:6.1cqw;text-align:center;font-size:1.8cqw;color:#fff6d6;font-weight:700;text-shadow:0 .1cqw .4cqw rgba(0,0,0,.8)}
+  .total{right:1.4cqw;top:1cqw;font-size:1.3cqw;color:#ffe9a8;font-weight:700;text-shadow:0 0 .4cqw #000}
+  .note{left:1.2cqw;top:1.1cqw;font-size:1.05cqw;color:#ffe9a8;font-weight:600;text-shadow:0 0 .4cqw #000}
+  .panel{border-radius:1.4cqw;background:rgba(8,16,40,.8);border:.22cqw solid var(--c);box-shadow:0 0 1.2cqw var(--c);pointer-events:none}
+  .vote{border:0;border-radius:1.3cqw;font:inherit;font-weight:900;font-size:1.9cqw;cursor:pointer;color:#0a1430;
+        background:linear-gradient(180deg,var(--c) 0,var(--c2) 100%);box-shadow:0 0 1.4cqw var(--c),inset 0 -.3cqw .5cqw rgba(0,0,0,.25);transition:transform .08s;padding:0 .6cqw}
+  .vote:active,.vote.pop{transform:scale(.94)}
+  .undo{border:.15cqw solid #8a7a4f;border-radius:1.2cqw;background:rgba(8,16,40,.9);color:#ffe9a8;font:inherit;font-size:2.2cqw;font-weight:900;cursor:pointer;line-height:1;padding:0}
+  .undo:hover{color:#fff;border-color:#fff}
+  .tube{border-radius:1.2cqw;border:.2cqw solid var(--c);background:rgba(4,8,24,.7);box-shadow:0 0 .8cqw var(--c),inset 0 0 1cqw rgba(0,0,0,.5)}
+  .fill{position:absolute;left:.22cqw;right:.22cqw;bottom:.22cqw;height:0;border-radius:1cqw;background:linear-gradient(0deg,var(--c2),var(--c));box-shadow:0 0 1cqw var(--c);transition:height .55s cubic-bezier(.2,1.3,.4,1)}
+  .badge{position:absolute;left:50%;transform:translate(-50%,50%);min-width:3.6cqw;padding:.15cqw .6cqw;text-align:center;border-radius:1cqw;background:#08102a;border:.2cqw solid var(--c);color:#fff;font-weight:900;font-size:1.7cqw;transition:bottom .55s cubic-bezier(.2,1.3,.4,1);bottom:0;box-shadow:0 0 .8cqw var(--c)}
+  .crown{font-size:3.2cqw;line-height:1;opacity:0;transition:opacity .5s;text-align:center;pointer-events:none}
+  .frame{border-radius:1.4cqw;border:.4cqw solid transparent;pointer-events:none;transition:border-color .5s,box-shadow .5s}
+  .frame.win{border-color:var(--c);box-shadow:0 0 2cqw var(--c),inset 0 0 1.4cqw var(--c);animation:glow 1.2s ease-in-out infinite alternate}
+  .crown.win{opacity:1}
+  @keyframes glow{from{filter:brightness(1)}to{filter:brightness(1.4)}}
+  .pl{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:900;color:var(--c);white-space:nowrap;pointer-events:none;line-height:1.1}
+  .pl.p1{font-size:3.3cqw;text-shadow:0 0 .8cqw var(--c)}
+  .pl.p3 .q{font-size:1.7cqw;color:#fff6d6}
+  .pl.p3 .a{display:none;flex-direction:column;align-items:center}
+  .pl.p3 .a .l1{font-size:1.35cqw;font-weight:800;color:#fff}
+  .pl.p3 .a .l2{font-size:2cqw;text-shadow:0 0 .6cqw #000,0 0 1cqw #000}
+  .pl.p3.reveal .q{display:none}.pl.p3.reveal .a{display:flex}
+  .tools{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0 4px}
+  .tools button{font:inherit;font-weight:800;font-size:16px;padding:10px 18px;border-radius:12px;border:2px solid #d9a521;background:#1a2550;color:#fff6d6;cursor:pointer}
+  .tools button:hover{background:#24316a;border-color:#fff}
+  .tools button.warn{border-color:#ff7a59;color:#ffd9cf}
+  .hint{text-align:center;color:#c8b98a;font-size:13px;margin:2px 0 6px}
+  .foot{text-align:right;color:#c8c4b0;font-size:13px;margin:6px 4px 4px}
+  .stu .tools,.stu .hint,.stu .tube,.stu .undo,.stu .total,.stu .crown,.stu .frame{display:none!important}
+  .exitprev{display:none;position:fixed;right:10px;bottom:10px;z-index:30;font:inherit;font-weight:800;font-size:14px;padding:8px 14px;border-radius:10px;border:2px solid #d9a521;background:#1a2550;color:#fff6d6;cursor:pointer}
+  .prev .exitprev{display:block}
+  #stuov{position:fixed;inset:0;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:20;text-align:center;padding:10px}
+  #stuov.on{display:flex}
+  #stuN{font-size:min(50vh,40vw);font-weight:900;line-height:1;color:var(--c);text-shadow:0 0 .08em var(--c),0 0 .22em var(--c)}
+  #stuT{font-size:min(5.5vh,5.5vw);font-weight:800;color:var(--c);margin-top:1vh}
+  #stuH{font-size:min(3.4vh,3.4vw);color:#8d97c9;margin-top:2.5vh}
+  .meter text{font-family:"Courier New",monospace}
+  .blink{animation:bl 1.6s steps(2) infinite}@keyframes bl{50%{opacity:.35}}
+  .rain line{animation:rn 1.2s linear infinite}@keyframes rn{from{transform:translateY(-40px)}to{transform:translateY(60px)}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <div class="scene" id="scene">
+    <svg class="bg" viewBox="0 0 1672 941" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Nacht vor dem Freizeitbad: Ein gelbes Taxi mit Taxameter, daneben der Fuchs mit Badetasche und Geldbeutel">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1430"/><stop offset=".6" stop-color="#1d2a5c"/><stop offset="1" stop-color="#3a2d5e"/></linearGradient>
+        <linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2a38"/><stop offset="1" stop-color="#14141c"/></linearGradient>
+        <radialGradient id="lamp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe6a0" stop-opacity=".75"/><stop offset="1" stop-color="#ffe6a0" stop-opacity="0"/></radialGradient>
+        <linearGradient id="taxi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd84a"/><stop offset="1" stop-color="#e0a800"/></linearGradient>
+        <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f08a3c"/><stop offset="1" stop-color="#c85a1e"/></linearGradient>
+      </defs>
+      <rect width="1672" height="941" fill="url(#sky)"/>
+      <g fill="#fff" opacity=".8"><circle cx="120" cy="90" r="2"/><circle cx="380" cy="60" r="1.6"/><circle cx="610" cy="120" r="1.8"/><circle cx="1220" cy="70" r="2"/><circle cx="1460" cy="130" r="1.6"/><circle cx="1580" cy="60" r="2.2"/><circle cx="900" cy="50" r="1.5"/></g>
+      <circle cx="1450" cy="150" r="46" fill="#fff6d6"/><circle cx="1470" cy="138" r="44" fill="#1d2a5c"/>
+      <!-- Freizeitbad -->
+      <g>
+        <rect x="70" y="250" width="720" height="390" rx="18" fill="#1c3a5e"/>
+        <path d="M70 290 Q430 160 790 290 L790 300 L70 300Z" fill="#245078"/>
+        <g fill="#4fd1e8" opacity=".85">
+          <rect x="110" y="340" width="110" height="140" rx="8"/><rect x="250" y="340" width="110" height="140" rx="8"/><rect x="390" y="340" width="110" height="140" rx="8"/><rect x="530" y="340" width="110" height="140" rx="8"/><rect x="670" y="340" width="90" height="140" rx="8"/>
+        </g>
+        <g fill="#0e2340" opacity=".55"><rect x="110" y="410" width="650" height="6"/></g>
+        <rect x="300" y="520" width="180" height="120" rx="8" fill="#ffd98a" opacity=".9"/>
+        <rect x="388" y="520" width="4" height="120" fill="#c79a3a"/>
+        <rect x="210" y="262" width="440" height="58" rx="14" fill="#0b1f3a" stroke="#22d3ee" stroke-width="4"/>
+        <text x="430" y="304" text-anchor="middle" font-size="38" font-weight="900" fill="#22d3ee" font-family="Trebuchet MS,Arial">FREIZEITBAD</text>
+        <path d="M640 250 C700 120 760 150 780 250" fill="none" stroke="#ff7a59" stroke-width="16" stroke-linecap="round"/>
+      </g>
+      <!-- Laterne -->
+      <g><rect x="905" y="230" width="12" height="420" fill="#3b3f52"/><rect x="880" y="215" width="62" height="24" rx="8" fill="#3b3f52"/><ellipse cx="911" cy="250" rx="150" ry="150" fill="url(#lamp)" class="blink" style="animation-duration:4s"/><circle cx="911" cy="243" r="12" fill="#ffe6a0"/></g>
+      <!-- Straße -->
+      <rect x="0" y="640" width="1672" height="301" fill="url(#road)"/>
+      <rect x="0" y="632" width="1672" height="14" fill="#55586b"/>
+      <g fill="#e7d27a"><rect x="40" y="780" width="120" height="10" rx="4"/><rect x="260" y="780" width="120" height="10" rx="4"/><rect x="480" y="780" width="120" height="10" rx="4"/><rect x="1500" y="780" width="120" height="10" rx="4"/></g>
+      <!-- Taxi -->
+      <g transform="translate(1000 420)">
+        <ellipse cx="270" cy="245" rx="300" ry="22" fill="#000" opacity=".45"/>
+        <path d="M10 150 Q20 100 90 92 L170 40 Q200 22 250 22 L380 22 Q430 22 460 52 L520 100 Q560 108 560 150 L560 205 Q560 222 540 222 L30 222 Q10 222 10 205Z" fill="url(#taxi)"/>
+        <path d="M185 50 Q205 38 250 38 L300 38 L300 100 L130 100Z" fill="#9fd7f2"/>
+        <path d="M318 38 L380 38 Q418 38 440 60 L480 100 L318 100Z" fill="#9fd7f2"/>
+        <rect x="300" y="38" width="18" height="64" fill="#e0a800"/>
+        <rect x="230" y="0" width="110" height="28" rx="6" fill="#222"/><text x="285" y="22" text-anchor="middle" font-size="20" font-weight="900" fill="#ffd84a" font-family="Arial">TAXI</text>
+        <g fill="#222"><rect x="20" y="160" width="540" height="20"/></g>
+        <g fill="#fff" font-size="13" font-weight="900" font-family="Arial"><text x="70" y="175">■ □ ■ □ ■ □ ■ □</text><text x="380" y="175">■ □ ■ □ ■ □ ■</text></g>
+        <circle cx="130" cy="222" r="48" fill="#1a1a1a"/><circle cx="130" cy="222" r="22" fill="#8a8a96"/>
+        <circle cx="440" cy="222" r="48" fill="#1a1a1a"/><circle cx="440" cy="222" r="22" fill="#8a8a96"/>
+        <ellipse cx="548" cy="128" rx="14" ry="10" fill="#fff6c0"/><path d="M556 128 L700 100 L700 160Z" fill="#fff6c0" opacity=".22"/>
+        <rect x="14" y="120" width="12" height="22" rx="3" fill="#ff3b3b"/>
+      </g>
+      <!-- Taxameter-Schild -->
+      <g class="meter" transform="translate(1040 255)">
+        <rect width="330" height="128" rx="16" fill="#0c0c12" stroke="#ffd84a" stroke-width="4"/>
+        <text x="18" y="44" font-size="22" fill="#ffd84a" font-weight="700">Grundgebühr</text>
+        <text x="312" y="44" font-size="30" fill="#7dff7a" font-weight="700" text-anchor="end">3,50 €</text>
+        <text x="18" y="96" font-size="22" fill="#ffd84a" font-weight="700">pro km</text>
+        <text x="312" y="96" font-size="30" fill="#7dff7a" font-weight="700" text-anchor="end">2,00 €</text>
+      </g>
+      <!-- Fuchs -->
+      <g transform="translate(650 355)">
+        <ellipse cx="120" cy="300" rx="120" ry="16" fill="#000" opacity=".45"/>
+        <path d="M200 230 Q300 200 280 120 Q330 210 230 270Z" fill="url(#fur)"/><path d="M262 140 Q290 170 280 120 Q300 160 268 182Z" fill="#fff"/>
+        <ellipse cx="120" cy="210" rx="78" ry="92" fill="url(#fur)"/>
+        <ellipse cx="120" cy="230" rx="44" ry="62" fill="#fff3e6"/>
+        <rect x="70" y="270" width="34" height="34" rx="14" fill="#3a2418"/><rect x="138" y="270" width="34" height="34" rx="14" fill="#3a2418"/>
+        <circle cx="120" cy="96" r="66" fill="url(#fur)"/>
+        <path d="M66 60 L50 -10 L104 40Z" fill="url(#fur)"/><path d="M174 60 L190 -10 L136 40Z" fill="url(#fur)"/>
+        <path d="M66 56 L58 10 L92 44Z" fill="#3a2418"/><path d="M174 56 L182 10 L148 44Z" fill="#3a2418"/>
+        <path d="M60 110 Q120 190 180 110 Q160 150 120 158 Q80 150 60 110Z" fill="#fff3e6"/>
+        <circle cx="94" cy="92" r="9" fill="#1a1a1a"/><circle cx="146" cy="92" r="9" fill="#1a1a1a"/><circle cx="97" cy="89" r="3" fill="#fff"/><circle cx="149" cy="89" r="3" fill="#fff"/>
+        <ellipse cx="120" cy="126" rx="12" ry="8" fill="#1a1a1a"/>
+        <path d="M104 140 Q120 152 136 140" fill="none" stroke="#1a1a1a" stroke-width="4" stroke-linecap="round"/>
+        <path d="M44 34 Q120 0 196 34 L190 50 Q120 24 50 50Z" fill="#22d3ee"/>
+        <!-- Badetasche -->
+        <path d="M-10 200 Q30 140 60 200" fill="none" stroke="#ff7a59" stroke-width="8"/><rect x="-30" y="196" width="104" height="80" rx="14" fill="#ff7a59"/><rect x="-20" y="214" width="84" height="12" rx="6" fill="#fff" opacity=".7"/>
+        <!-- Geldbeutel -->
+        <g transform="translate(170 170)"><rect x="0" y="0" width="86" height="58" rx="12" fill="#6b3fa0"/><rect x="0" y="0" width="86" height="22" rx="10" fill="#8456c4"/><circle cx="74" cy="12" r="6" fill="#ffd84a"/></g>
+        <g transform="translate(266 120)"><rect width="150" height="58" rx="14" fill="#fff" stroke="#6b3fa0" stroke-width="4"/><text x="75" y="40" text-anchor="middle" font-size="30" font-weight="900" fill="#6b3fa0" font-family="Arial">19,50 €</text><path d="M10 50 L-20 64 L22 56Z" fill="#fff"/></g>
+      </g>
+      <g class="rain" stroke="#9fb3ff" stroke-width="2" opacity=".25"><line x1="200" y1="100" x2="196" y2="130"/><line x1="520" y1="60" x2="516" y2="90"/><line x1="1100" y1="80" x2="1096" y2="110"/><line x1="1350" y1="200" x2="1346" y2="230"/><line x1="820" y1="150" x2="816" y2="180"/></g>
+    </svg>
+    <div class="abs topband"></div><div class="abs botband"></div>
+    <div class="abs note">Einstieg · Formeln umstellen</div>
+    <div class="abs total" id="total">0 Stimmen</div>
+    <div class="abs title">Wie weit kommt der Fuchs mit dem Taxi?</div>
+    <div class="abs sub">Grundgebühr 3,50 € · 2 € pro Kilometer · Der Fuchs hat 19,50 €</div>
+    <div class="abs pl p3" id="chk" style="--c:#22d3ee;left:0;top:9.4cqw;width:100%;height:3.4cqw"><span class="q">Taxi-Check: ?</span><span class="a"><span class="l2">19,50 € − 3,50 € = 16 € &nbsp;➜&nbsp; 16 € : 2 €/km = 8 km</span></span></div>
+    <div id="cards"></div>
+  </div>
+  <div class="tools">
+    <button id="reveal">Auflösung zeigen</button>
+    <button id="reset">Neu abstimmen</button>
+    <button id="stu">Schüleransicht</button>
+  </div>
+  <p class="hint">Tippe auf eine Antwort, um eine Stimme zu zählen. „−“ nimmt eine Stimme zurück.</p>
+  <p class="foot">Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</p>
+</div>
+<div id="stuov"><div id="stuN">A</div><div id="stuT">9,75 km</div><div id="stuH">Zeige dein iPad hoch · Tippen = zurück</div></div>
+<button class="exitprev" id="exitprev">Schüleransicht beenden</button>
+<script>
+{
+const OPT=[
+ {k:'A',t:'9,75 km',c:'#ffd23f',c2:'#d19a00'},
+ {k:'B',t:'8 km',c:'#22d3ee',c2:'#0a8aa8',win:true},
+ {k:'C',t:'11,5 km',c:'#ff7a59',c2:'#c9452a'}];
+const KEY='abstimmung-taxi-v1';
+let votes=[0,0,0];
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(s)&&s.length===3)votes=s.map(n=>+n||0);}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(votes))}catch(e){}};
+const X=[10,39,68],W=22;
+const cards=document.getElementById('cards');
+cards.innerHTML=OPT.map((o,i)=>{const x=X[i];return `
+ <div class="abs frame" id="fr${i}" style="--c:${o.c};left:${x-.8}cqw;top:40.2cqw;width:${W+1.6}cqw;height:15.4cqw"></div>
+ <div class="abs crown" id="cr${i}" style="left:${x}cqw;top:36.6cqw;width:${W}cqw">👑</div>
+ <div class="abs panel" style="--c:${o.c};left:${x}cqw;top:41cqw;width:${W}cqw;height:13.8cqw"></div>
+ <div class="abs pl p1" style="--c:${o.c};left:${x+1}cqw;top:41.4cqw;width:${W-8}cqw;height:4.6cqw">${o.k}</div>
+ <button class="abs vote" data-i="${i}" style="--c:${o.c};--c2:${o.c2};left:${x+1}cqw;top:46cqw;width:${W-8}cqw;height:4.8cqw">${o.t}</button>
+ <button class="abs undo" data-u="${i}" style="left:${x+1}cqw;top:51.3cqw;width:${W-8}cqw;height:2.8cqw" aria-label="Stimme zurücknehmen">−</button>
+ <div class="abs tube" style="--c:${o.c};left:${x+W-5.8}cqw;top:42cqw;width:4.4cqw;height:11.8cqw"><div class="fill" id="fi${i}" style="--c:${o.c};--c2:${o.c2}"></div><div class="badge" id="ba${i}" style="--c:${o.c}">0</div></div>`}).join('');
+function draw(){const sum=votes.reduce((a,b)=>a+b,0),mx=Math.max(1,...votes);
+ document.getElementById('total').textContent=sum+(sum===1?' Stimme':' Stimmen');
+ votes.forEach((v,i)=>{const h=v/mx*100;document.getElementById('fi'+i).style.height='calc('+h+'% - .44cqw)';
+  const b=document.getElementById('ba'+i);b.textContent=v;b.style.bottom=Math.min(92,h)+'%';});save();}
+let shown=false;
+cards.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(document.body.classList.contains('stu')){if(b.dataset.i!=null)zeigeStu(+b.dataset.i);return;}
+ if(b.dataset.i!=null){votes[+b.dataset.i]++;b.classList.add('pop');setTimeout(()=>b.classList.remove('pop'),120);}
+ if(b.dataset.u!=null){const i=+b.dataset.u;votes[i]=Math.max(0,votes[i]-1);}
+ draw();});
+function setReveal(on){shown=on;OPT.forEach((o,i)=>{document.getElementById('fr'+i).classList.toggle('win',on&&!!o.win);document.getElementById('cr'+i).classList.toggle('win',on&&!!o.win);});
+ document.getElementById('chk').classList.toggle('reveal',on);document.getElementById('reveal').textContent=on?'Auflösung verbergen':'Auflösung zeigen';}
+document.getElementById('reveal').onclick=()=>setReveal(!shown);
+let t=null;const rs=document.getElementById('reset');
+rs.onclick=()=>{if(t){clearTimeout(t);t=null;rs.textContent='Neu abstimmen';rs.classList.remove('warn');votes=[0,0,0];setReveal(false);draw();return;}
+ rs.textContent='Wirklich? Nochmal tippen';rs.classList.add('warn');t=setTimeout(()=>{t=null;rs.textContent='Neu abstimmen';rs.classList.remove('warn');},3000);};
+const ov=document.getElementById('stuov');
+function zeigeStu(i){const o=OPT[i];ov.style.setProperty('--c',o.c);document.getElementById('stuN').textContent=o.k;document.getElementById('stuT').textContent=o.t;ov.classList.add('on');}
+ov.onclick=()=>ov.classList.remove('on');
+document.getElementById('stu').onclick=()=>{document.body.classList.add('stu','prev');};
+document.getElementById('exitprev').onclick=()=>{document.body.classList.remove('stu','prev');ov.classList.remove('on');};
+if(/[?#&]schueler/.test(location.href))document.body.classList.add('stu');
+draw();
+}
+</script>
+</body>
+</html>
