@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tabu</title>
+<meta name="claude:search" content="Tabu-Spiel für die Klasse mit zwei Ansichten: Das Tablet zeigt die Begriffskarte mit den verbotenen Wörtern, die interaktive Tafel zeigt Timer, Rundenzähler, Buzzer und Punktestand der Teams. Eigene Karten lassen sich als Begriff mit Tabuwörtern eintragen, Beispielkarten zu Weihnachten sind dabei. Erklärspiel wie das bekannte Brettspiel Tabu.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#111;--tq:#0e9aa7;--tqd:#0a6f78;--red:#c8102e;--grn:#1f7a3a;--gold:#e0a100;--mut:#666;--line:#d7e3e5}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Arial,Helvetica,sans-serif;display:flex;flex-direction:column;overflow-x:clip}
+h1,h2,h3,.f{font-family:Fredoka,Arial,sans-serif}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:10px 18px;font-weight:700}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.b-tq{background:var(--tq);color:#fff}.b-red{background:var(--red);color:#fff}.b-grn{background:var(--grn);color:#fff}.b-ghost{background:#eef6f7;color:var(--tqd)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--tq);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 18px;flex-wrap:wrap}
+header h1{margin:0;font-size:clamp(24px,3.4vw,40px);line-height:1.05;flex:1 1 auto}
+#score{display:flex;gap:8px;flex-wrap:wrap}
+.tm{background:#fff;color:var(--ink);border-radius:12px;padding:4px 12px;display:flex;align-items:center;gap:8px;font-weight:700;border:4px solid transparent}
+.tm.on{border-color:var(--gold)}
+.tm .pt{font-family:Fredoka;font-size:26px}
+.tm button{min-height:30px;padding:0 8px;border-radius:8px;background:#eef6f7;color:var(--tqd)}
+.dot{width:22px;height:22px;border-radius:50%;flex:none}
+</style>
+<header><h1>Tabu</h1><div id="score"></div></header>
+
+<style>
+main{flex:1;display:flex;flex-direction:column;padding:16px clamp(12px,2vw,28px);max-width:1600px;width:100%;margin:0 auto}
+#role{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;padding:20px}
+#role h2{font-size:clamp(30px,4vw,48px);margin:0}
+.roles{display:grid;grid-template-columns:repeat(2,minmax(0,320px));gap:20px}
+@media(max-width:700px){.roles{grid-template-columns:minmax(0,1fr)}}
+.roles button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:26px 18px;border:3px solid var(--tq);background:#fff;color:var(--ink);font-size:22px}
+.roles button .i{font-size:64px;line-height:1}
+.roles button small{font-weight:400;font-size:16px;color:var(--mut)}
+.hint{color:var(--mut);font-size:15px}
+.wrap{width:100%;max-width:820px;margin:0 auto;display:none;flex-direction:column;gap:16px}
+.box{border:3px solid var(--tq);border-radius:18px;padding:16px 18px}
+.box h2{margin:0 0 10px;font-size:26px;color:var(--tqd)}
+textarea{width:100%;min-height:340px;font:16px/1.5 Arial;border:2px solid var(--line);border-radius:12px;padding:10px}
+input,select{font:16px Arial;border:2px solid var(--line);border-radius:10px;padding:10px;min-height:46px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.fox{display:flex;gap:12px;align-items:flex-start;background:#fff7ec;border:2px dashed #e9a65b;border-radius:16px;padding:12px 14px}
+.fox .e{font-size:44px;line-height:1;flex:none}
+#teamIn{display:grid;gap:8px}
+#teamIn label{display:flex;gap:8px;align-items:center}
+#teamIn input{flex:1}
+code{background:#eef6f7;border-radius:6px;padding:2px 6px}
+</style>
+<main>
+<section id="role">
+  <h2 class="f">Welches Gerät ist das?</h2>
+  <div class="roles">
+    <button id="rBoard"><span class="i">📺</span>Tafel<small>Uhr, Buzzer, Zähler und Punkte – für alle sichtbar</small></button>
+    <button id="rTab"><span class="i">📱</span>Tablet<small>Tabu-Karten – für das erklärende Kind und den Wächter</small></button>
+  </div>
+  <p class="hint">Öffne diese Seite zweimal: einmal an der Tafel, einmal auf deinem Tablet.</p>
+</section>
+
+<section class="wrap" id="tabSet">
+  <div class="box">
+    <h2>Tabu-Karten</h2>
+    <p class="hint">Eine Karte pro Zeile: zuerst der Begriff, dann ein Doppelpunkt, dann die Tabuwörter mit Komma getrennt.<br>Beispiel: <code>Schneemann: Schnee, Karotte, Nase, bauen</code><br>Ohne Doppelpunkt gibt es eine Karte ohne Tabuwörter. Die Liste wird auf diesem Gerät gemerkt.</p>
+    <textarea id="words" spellcheck="false"></textarea>
+    <div class="row">
+      <button class="b-ghost" id="xmas">🎄 Beispiel: Weihnachtskarten</button>
+      <button class="b-ghost" id="clr">Liste leeren</button>
+      <span class="hint" id="cnt"></span>
+    </div>
+    <button class="b-red f" id="goTab" style="width:100%;font-size:22px">Zu den Karten ➜</button>
+  </div>
+</section>
+
+<section class="wrap" id="boardSet">
+  <div class="box">
+    <h2>Teams</h2>
+    <div class="row"><span>Anzahl:</span><select id="nT"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></div>
+    <div id="teamIn"></div>
+    <div class="row"><span>Zeit pro Runde:</span><select id="sec"><option value="60">1 Minute</option><option value="90">1,5 Minuten</option><option value="120">2 Minuten</option></select></div>
+    <div class="row"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="minus" style="width:24px;height:24px;min-height:0"> Tabu kostet 1 Punkt (sonst gibt es nur keinen Punkt)</label></div>
+  </div>
+  <div class="fox"><span class="e">🦊</span><div><b>So geht Tabu:</b> Ein Kind erklärt die Begriffe vom Tablet, ohne die Tabuwörter zu sagen. Auch Teile des Begriffs sind verboten! Ein Kind aus einem anderen Team ist <b>Wächter</b>: Es schaut mit aufs Tablet und ruft „Tabu!“. Das eigene Team rät so viele Begriffe wie möglich, bis die Zeit um ist. Jeder erratene Begriff bringt 1 Punkt. Zu schwer? Einfach auf dem Tablet weiterblättern.</div></div>
+  <button class="b-red f" id="go" style="font-size:24px;padding:14px">Los geht's!</button>
+</section>
+
+<style>
+#game{display:none;flex:1;gap:16px;grid-template-columns:minmax(0,1fr) 300px}
+#game.on{display:grid}
+@media(max-width:900px){#game{grid-template-columns:minmax(0,1fr)}}
+#stage{border:3px solid var(--tq);border-radius:20px;min-height:58vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:14px;position:relative;overflow:hidden}
+#who{font-family:Fredoka;font-size:clamp(34px,5vw,64px);line-height:1.05}
+#sub{font-size:22px;color:var(--mut)}
+#cnt2{font-family:Fredoka;font-weight:700;font-size:clamp(110px,18vw,230px);line-height:1;color:var(--grn)}
+#cntL{font-size:22px;color:var(--mut)}
+#flash{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Fredoka;font-weight:700;font-size:clamp(80px,14vw,200px);color:#fff;background:var(--red);opacity:0;pointer-events:none;transition:opacity .25s}
+#flash.on{opacity:1}
+aside{display:flex;flex-direction:column;gap:12px}
+#clock{font-family:Fredoka;font-size:clamp(70px,9vw,110px);line-height:1;text-align:center;border-radius:20px;background:#eef6f7;color:var(--tqd);padding:10px}
+#clock.low{background:#fde8eb;color:var(--red)}
+#bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}#bar i{display:block;height:100%;width:100%;background:var(--tq);transition:width .25s linear}
+aside button{font-size:21px;width:100%}
+#hit{font-size:30px;min-height:90px}#buzz{font-size:30px;min-height:90px}
+.small{font-size:16px!important;min-height:44px}
+</style>
+<section id="game">
+  <div id="stage">
+    <div id="who"></div>
+    <div id="cnt2" hidden>0</div>
+    <div id="cntL" hidden>Begriffe erraten</div>
+    <div id="sub"></div>
+    <div id="flash">TABU!</div>
+  </div>
+  <aside>
+    <div id="clock">0:00</div>
+    <div id="bar"><i></i></div>
+    <button class="b-tq f" id="start">▶ Start – Zeit läuft</button>
+    <button class="b-grn f" id="hit" hidden>✓ Erraten!</button>
+    <button class="b-red f" id="buzz" hidden>🚫 Tabu!</button>
+    <button class="b-ghost" id="pause" hidden>⏸ Pause</button>
+    <button class="b-ghost" id="stop" hidden>⏹ Runde beenden</button>
+    <button class="b-ghost small" id="skip">Team überspringen ⏭</button>
+    <div style="flex:1"></div>
+    <button class="b-ghost small" id="toSetup">⚙️ Einstellungen</button>
+    <button class="b-ghost small" id="end">🏆 Spiel beenden</button>
+  </aside>
+</section>
+
+<style>
+#tab{display:none;flex:1;flex-direction:column;align-items:center;gap:14px;text-align:center}
+#tab.on{display:flex}
+#tNo{font-family:Fredoka;font-size:22px;color:var(--mut)}
+#tCard{width:100%;max-width:640px;flex:1;min-height:52vh;border:6px solid var(--red);border-radius:28px;display:flex;flex-direction:column;overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none;background:#fff}
+#tHead{background:var(--red);color:#fff;font-family:Fredoka;font-weight:700;font-size:clamp(34px,7vw,66px);line-height:1.05;padding:22px 14px;overflow-wrap:anywhere}
+#tTabu{flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:16px}
+#tTabu .l{font-size:15px;font-weight:700;color:var(--red);letter-spacing:.5px}
+#tTabu .w{font-size:clamp(26px,5vw,40px);font-weight:700;border-bottom:2px solid #f3c7cf;padding:6px 0}
+#tTabu .w:last-child{border:0}
+#tCover{flex:1;display:none;flex-direction:column;align-items:center;justify-content:center;font-size:22px;color:var(--mut);background:repeating-linear-gradient(45deg,#fde8eb 0 22px,#fff 22px 44px)}
+#tCard.hide #tHead,#tCard.hide #tTabu{display:none}
+#tCard.hide #tCover{display:flex}
+#tBtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%;max-width:640px}
+#tBtns button{flex:1 1 200px;font-size:22px}
+#tLast{color:var(--mut);font-size:17px}
+</style>
+<section id="tab">
+  <div id="tNo"></div>
+  <div id="tCard" class="hide" role="button" tabindex="0" aria-label="Karte aufdecken oder verdecken">
+    <div id="tHead"></div>
+    <div id="tTabu"></div>
+    <div id="tCover">🙈 Antippen zum Aufdecken<small>Nur Erklärer und Wächter schauen!</small></div>
+  </div>
+  <div id="tBtns">
+    <button class="b-ghost" id="tSkip">⏭ Überspringen</button>
+    <button class="b-grn f" id="tNext">Nächste Karte ➜</button>
+  </div>
+  <div id="tLast"></div>
+  <button class="b-ghost small" id="tSet">⚙️ Karten bearbeiten</button>
+</section>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(10,40,45,.82);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+.ov.on{display:flex}
+.card{background:#fff;border-radius:26px;padding:28px clamp(18px,4vw,48px);max-width:760px;width:100%;text-align:center;border:6px solid var(--tq)}
+.card h2{font-size:clamp(30px,4.4vw,54px);margin:0 0 10px;line-height:1.05}
+.card p{font-size:20px;margin:8px 0}
+.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.btns button{font-size:20px}
+#rPts{display:flex;align-items:center;justify-content:center;gap:18px;margin:10px 0}
+#rPts span{font-family:Fredoka;font-size:90px;font-weight:700;min-width:120px}
+#rPts button{font-size:34px;width:64px;height:64px}
+#podium{display:grid;gap:10px;margin:16px 0;text-align:left}
+#podium div{display:flex;gap:12px;align-items:center;font-size:24px;font-weight:700;border-radius:14px;padding:10px 16px;background:#eef6f7}
+#podium div:first-child{background:#fff4c7;font-size:30px}
+#conf{position:fixed;inset:0;pointer-events:none;z-index:11}
+</style>
+<div class="ov" id="ovRound"><div class="card">
+  <h2 class="f" id="rHead">⏰ Zeit um!</h2>
+  <p id="rWho"></p>
+  <div id="rPts"><button class="b-ghost" id="rMinus" aria-label="weniger">−</button><span id="rVal">0</span><button class="b-ghost" id="rPlus" aria-label="mehr">+</button></div>
+  <div class="btns"><button class="b-grn f" id="rOk" style="font-size:24px">Punkte eintragen ✓</button></div>
+</div></div>
+<div class="ov" id="ovEnd"><div class="card">
+  <h2 class="f">🏆 Siegerehrung</h2>
+  <div id="podium"></div>
+  <p>🦊 Der Fuchs gratuliert allen – super erklärt!</p>
+  <div class="btns"><button class="b-ghost" id="back">Zurück zum Spiel</button><button class="b-tq" id="again">Neues Spiel</button></div>
+</div></div>
+<canvas id="conf"></canvas>
+
+<style>footer{text-align:right;padding:8px 18px 12px;font-size:14px;color:#444}</style>
+<footer>Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</footer>
+
+<script>
+{
+const KEY='mk-tabu-v1';
+const XMAS=`Weihnachtsbaum: Tanne, schmücken, Kugeln, Lichter
+Schneemann: Schnee, Karotte, Nase, bauen
+Rentier: Weihnachtsmann, Schlitten, Geweih, Rudolph
+Geschenk: auspacken, Papier, Schleife, bekommen
+Adventskranz: Kerzen, Sonntag, vier, anzünden
+Plätzchen: backen, Kekse, Teig, Ausstechform
+Weihnachtsmann: Bart, rot, Geschenke, Nordpol
+Nikolaus: Stiefel, 6. Dezember, Bischof, Rute
+Schlitten: Schnee, rodeln, Berg, ziehen
+Lebkuchen: Pfefferkuchen, braun, Herz, Nürnberg
+Kerze: Licht, Wachs, Docht, anzünden
+Stern: Himmel, Spitze, leuchten, Zacken
+Engel: Flügel, Himmel, Heiligenschein, Bote
+Krippe: Jesus, Stall, Maria, Josef
+Schneeflocke: weiß, kalt, fallen, Kristall
+Weihnachtsmarkt: Buden, Stände, Karussell, Glühwein
+Adventskalender: Türchen, 24, Schokolade, Dezember
+Wunschzettel: schreiben, Liste, Geschenke, Christkind
+Eiszapfen: Eis, Dach, hängen, spitz
+Pinguin: Vogel, Antarktis, schwarz, watscheln
+Eisbär: weiß, Nordpol, Tier, Bär
+Schlittschuh: Eis, fahren, Kufen, Halle
+Schneeballschlacht: werfen, Schnee, Kugel, treffen
+Heiligabend: 24. Dezember, Bescherung, Abend, Familie
+Christkind: Geschenke, Engel, bringen, Jesus
+Weihnachtslied: singen, Stille Nacht, Musik, Chor
+Nussknacker: Holz, Figur, Soldat, Mund
+Räuchermännchen: Rauch, Erzgebirge, Holz, Kegel
+Schwibbogen: Erzgebirge, Fenster, Lichter, Kerzen
+Stollen: Dresden, Puderzucker, Kuchen, Rosinen
+Bratapfel: Ofen, warm, Zimt, Obst
+Zimtstern: Plätzchen, backen, Gewürz, Zacken
+Weihnachtsferien: Schule, frei, Urlaub, Januar
+Silvester: Neujahr, Feuerwerk, Raketen, 31. Dezember
+Mistelzweig: küssen, grün, Pflanze, Tür
+Lichterkette: Lampen, Baum, Strom, leuchten
+Kamin: Feuer, Holz, Schornstein, warm
+Socke: Fuß, Strumpf, Kamin, anziehen
+Glocke: läuten, Kirche, Klang, bimmeln
+Schal: Hals, warm, Wolle, stricken
+Handschuhe: Hände, Finger, warm, Winter
+Mütze: Kopf, warm, Bommel, Winter
+Iglu: Eis, Haus, Inuit, Schnee
+Heiße Schokolade: Kakao, trinken, warm, Tasse
+Heilige Drei Könige: Kaspar, Melchior, Balthasar, Stern
+Kamel: Wüste, Höcker, Tier, reiten
+Bescherung: Geschenke, auspacken, Heiligabend, Baum
+Lametta: Baum, glitzern, silber, Fäden
+Wichteln: Geschenk, Zettel, ziehen, heimlich
+Schneeengel: liegen, Arme, Schnee, Flügel
+Gans: Braten, Vogel, Weihnachtsessen, Ente
+Polarlicht: Himmel, grün, Norden, leuchten
+Fuchs: Tier, rot, schlau, Schwanz`;
+const NAMES=['Team 1','Team 2','Team 3','Team 4','Team 5','Team 6'];
+const COLS=['#c8102e','#1565c0','#1f7a3a','#c2410c','#6a1b9a','#00838f'];
+const $=id=>document.getElementById(id);
+let S={words:XMAS,n:4,names:NAMES.slice(),sec:90,minus:false};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+const show=(id,on,d)=>{$(id).style.display=on?(d||'flex'):'none'};
+
+/* ---------- Rolle ---------- */
+$('rBoard').onclick=()=>{show('role',0);show('boardSet',1)};
+$('rTab').onclick=()=>{show('role',0);$('score').style.display='none';show('tabSet',1)};
+
+/* ---------- Tablet: Karten ---------- */
+$('words').value=S.words;
+const cards=()=>$('words').value.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.indexOf(':');return i<0?{w:l,t:[]}:{w:l.slice(0,i).trim(),t:l.slice(i+1).split(',').map(x=>x.trim()).filter(Boolean)}}).filter(c=>c.w);
+const upd=()=>{$('cnt').textContent=cards().length+' Karten';S.words=$('words').value;save()};
+$('words').oninput=upd;upd();
+$('xmas').onclick=()=>{$('words').value=XMAS;upd()};
+$('clr').onclick=()=>{$('words').value='';upd();$('words').focus()};
+let pool=[],cur=null,last=null,no=0;
+$('goTab').onclick=()=>{
+  const c=cards();if(!c.length){$('cnt').textContent='Bitte mindestens eine Karte eintragen!';$('words').focus();return}
+  pool=shuffle(c);no=0;last=null;cur=null;show('tabSet',0);$('tab').classList.add('on');nextCard(false);
+};
+function render(){
+  $('tHead').textContent=cur.w;
+  $('tTabu').innerHTML=cur.t.length?'<div class="l">TABU – nicht sagen:</div>'+cur.t.map(t=>`<div class="w">${esc(t)}</div>`).join(''):'<div class="l">Keine Tabuwörter – nur den Begriff selbst nicht sagen.</div>';
+  $('tNo').textContent='Karte '+no+' · noch '+pool.length+' im Stapel';
+  $('tLast').textContent=last?'Letzte Karte: '+last.w:'';
+}
+function nextCard(back){
+  if(cur){last=cur;if(back)pool.unshift(cur)}
+  if(!pool.length)pool=shuffle(cards());
+  cur=pool.pop();no++;render();
+}
+$('tNext').onclick=()=>nextCard(false);
+$('tSkip').onclick=()=>nextCard(true);
+const flip=()=>$('tCard').classList.toggle('hide');
+$('tCard').onclick=flip;$('tCard').onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();flip()}};
+$('tSet').onclick=()=>{$('tab').classList.remove('on');show('tabSet',1)};
+
+/* ---------- Tafel: Einstellungen ---------- */
+$('nT').value=S.n;$('sec').value=S.sec;$('minus').checked=S.minus;
+function teamInputs(){
+  S.n=+$('nT').value;
+  $('teamIn').innerHTML=Array.from({length:S.n},(_,i)=>`<label><span class="dot" style="background:${COLS[i]}"></span><input data-i="${i}" maxlength="22"></label>`).join('');
+  $('teamIn').querySelectorAll('input').forEach(inp=>{const i=+inp.dataset.i;inp.value=S.names[i]||NAMES[i];inp.oninput=()=>{S.names[i]=inp.value;save()}});
+  save();
+}
+teamInputs();
+$('nT').onchange=teamInputs;$('sec').onchange=()=>{S.sec=+$('sec').value;save()};$('minus').onchange=()=>{S.minus=$('minus').checked;save()};
+
+let teams=[],turn=0,left=0,tick=null,paused=false,running=false,got=0;
+$('go').onclick=()=>{
+  const keep=teams.length===S.n;
+  teams=S.names.slice(0,S.n).map((n,i)=>({n:n||NAMES[i],c:COLS[i],p:keep?teams[i].p:0}));
+  if(!keep)turn=0;
+  show('boardSet',0);$('game').classList.add('on');idle();
+};
+function score(){
+  $('score').innerHTML=teams.map((t,i)=>`<div class="tm ${i===turn?'on':''}"><span class="dot" style="background:${t.c}"></span>${esc(t.n)} <span class="pt">${t.p}</span><button data-m="${i}" aria-label="Punkt abziehen">−</button><button data-p="${i}" aria-label="Punkt dazu">+</button></div>`).join('');
+  $('score').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{teams[b.dataset.p].p++;score()});
+  $('score').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const t=teams[b.dataset.m];t.p=Math.max(0,t.p-1);score()});
+}
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function setClock(){$('clock').textContent=fmt(left);$('clock').classList.toggle('low',running&&left<=10);$('bar').firstElementChild.style.width=(left/S.sec*100)+'%'}
+function idle(){
+  running=false;clearInterval(tick);left=S.sec;got=0;setClock();score();
+  const t=teams[turn];
+  $('who').innerHTML=`<span style="color:${t.c}">${esc(t.n)}</span> erklärt!`;
+  $('sub').textContent='Wer erklärt, nimmt das Tablet. Ein Kind aus einem anderen Team ist Wächter. Dann Start!';
+  $('cnt2').hidden=$('cntL').hidden=true;
+  $('hit').hidden=$('buzz').hidden=$('pause').hidden=$('stop').hidden=true;
+  $('start').hidden=$('skip').hidden=false;
+}
+$('start').onclick=()=>{
+  running=true;paused=false;left=S.sec;got=0;setClock();
+  $('cnt2').textContent=0;$('cnt2').hidden=$('cntL').hidden=false;$('sub').textContent='';
+  $('start').hidden=$('skip').hidden=true;$('hit').hidden=$('buzz').hidden=$('pause').hidden=$('stop').hidden=false;
+  $('pause').textContent='⏸ Pause';beep(660,.12);
+  tick=setInterval(()=>{if(paused)return;left--;setClock();if(left<=5&&left>0)beep(880,.08);if(left<=0)timeUp()},1000);
+};
+const setGot=()=>{$('cnt2').textContent=got;$('cnt2').style.color=got<0?'var(--red)':'var(--grn)'};
+$('hit').onclick=()=>{if(!running)return;got++;setGot();beep(990,.1)};
+$('buzz').onclick=()=>{if(!running)return;if(S.minus){got--;setGot()}buzzer();$('flash').classList.add('on');setTimeout(()=>$('flash').classList.remove('on'),700)};
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'▶ Weiter':'⏸ Pause'};
+$('stop').onclick=()=>endRound('Runde beendet');
+function timeUp(){beep(330,.5);setTimeout(()=>beep(262,.6),250);endRound('⏰ Zeit um!')}
+let rv=0;
+function endRound(h){
+  clearInterval(tick);running=false;setClock();
+  rv=got;$('rHead').textContent=h;
+  const t=teams[turn];$('rWho').innerHTML=`<b style="color:${t.c}">${esc(t.n)}</b> bekommt:`;
+  $('rVal').textContent=rv;$('ovRound').classList.add('on');
+}
+$('rPlus').onclick=()=>{rv++;$('rVal').textContent=rv};
+$('rMinus').onclick=()=>{rv--;$('rVal').textContent=rv};
+$('rOk').onclick=()=>{const t=teams[turn];t.p=Math.max(0,t.p+rv);if(rv>0)confetti(20+rv*8);$('ovRound').classList.remove('on');turn=(turn+1)%teams.length;idle()};
+$('skip').onclick=()=>{turn=(turn+1)%teams.length;idle()};
+$('toSetup').onclick=()=>{clearInterval(tick);running=false;$('game').classList.remove('on');show('boardSet',1)};
+$('end').onclick=()=>{
+  clearInterval(tick);running=false;
+  const r=teams.slice().sort((a,b)=>b.p-a.p),m=['🥇','🥈','🥉'];
+  $('podium').innerHTML=r.map((t,i)=>`<div><span>${m[i]||'⭐'}</span><span class="dot" style="background:${t.c}"></span><span style="flex:1">${esc(t.n)}</span><span class="f">${t.p} ${t.p===1?'Punkt':'Punkte'}</span></div>`).join('');
+  $('ovEnd').classList.add('on');confetti(160);
+};
+$('back').onclick=()=>{$('ovEnd').classList.remove('on');idle()};
+$('again').onclick=()=>{$('ovEnd').classList.remove('on');teams.forEach(t=>t.p=0);turn=0;idle()};
+
+/* ---------- Ton & Konfetti ---------- */
+let ac=null;
+function tone(f,d,type,vol){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type=type||'triangle';g.gain.setValueAtTime(vol||.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const beep=(f,d)=>tone(f,d);
+const buzzer=()=>{tone(140,.6,'sawtooth',.3);tone(147,.6,'square',.15)};
+const cf=$('conf'),fx=cf.getContext('2d');let parts=[],raf=null;
+function confetti(n){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  cf.width=innerWidth;cf.height=innerHeight;
+  for(let i=0;i<n;i++)parts.push({x:Math.random()*cf.width,y:-20-Math.random()*cf.height*.3,v:2+Math.random()*4,s:6+Math.random()*8,c:['#c8102e','#1f7a3a','#e0a100','#0e9aa7','#1565c0'][i%5],r:Math.random()*6});
+  if(!raf)loop();
+}
+function loop(){
+  fx.clearRect(0,0,cf.width,cf.height);
+  parts.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.y/30+p.r);fx.fillStyle=p.c;fx.fillRect(p.x,p.y,p.s,p.s*.6)});
+  parts=parts.filter(p=>p.y<cf.height+30);
+  raf=parts.length?requestAnimationFrame(loop):(fx.clearRect(0,0,cf.width,cf.height),null);
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Activity</title>
+<meta name="claude:search" content="Activity-Spiel für die interaktive Tafel mit zweiter Ansicht fürs Tablet: Die Tafel zeigt Würfel (Erklären, Zeichnen, Pantomime), Timer, Zeichenfläche und Punktestand, das Tablet zeigt verdeckte Begriffskarten nur für das Kind, das dran ist. Eigene Begriffslisten möglich, Beispielliste Weihnachten. Partyspiel für Teams im Klassenraum.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#111;--tq:#0e9aa7;--tqd:#0a6f78;--red:#c8102e;--grn:#1f7a3a;--gold:#e0a100;--mut:#666;--line:#d7e3e5}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Arial,Helvetica,sans-serif;display:flex;flex-direction:column;overflow-x:clip}
+h1,h2,h3,.f{font-family:Fredoka,Arial,sans-serif}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:10px 18px;font-weight:700}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.b-tq{background:var(--tq);color:#fff}.b-red{background:var(--red);color:#fff}.b-grn{background:var(--grn);color:#fff}.b-ghost{background:#eef6f7;color:var(--tqd)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--tq);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 18px;flex-wrap:wrap}
+header h1{margin:0;font-size:clamp(24px,3.4vw,40px);line-height:1.05;flex:1 1 auto}
+header .snow{font-size:30px}
+#score{display:flex;gap:8px;flex-wrap:wrap}
+.tm{background:#fff;color:var(--ink);border-radius:12px;padding:4px 12px;display:flex;align-items:center;gap:8px;font-weight:700;border:4px solid transparent}
+.tm.on{border-color:var(--gold);box-shadow:0 0 0 3px #fff3}
+.tm .pt{font-family:Fredoka;font-size:26px}
+.tm button{min-height:30px;padding:0 8px;border-radius:8px;background:#eef6f7;color:var(--tqd)}
+</style>
+<header>
+  <h1 id="ttl">Activity</h1>
+  <div id="score"></div>
+</header>
+
+<style>
+main{flex:1;display:flex;flex-direction:column;padding:16px clamp(12px,2vw,28px);max-width:1600px;width:100%;margin:0 auto}
+#setup{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px}
+@media(max-width:860px){#setup{grid-template-columns:minmax(0,1fr)}}
+.box{border:3px solid var(--tq);border-radius:18px;padding:16px 18px}
+.box h2{margin:0 0 10px;font-size:26px;color:var(--tqd)}
+textarea{width:100%;min-height:300px;font:16px/1.5 Arial;border:2px solid var(--line);border-radius:12px;padding:10px}
+input,select{font:16px Arial;border:2px solid var(--line);border-radius:10px;padding:10px;min-height:46px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.hint{color:var(--mut);font-size:15px}
+.fox{display:flex;gap:12px;align-items:flex-start;background:#fff7ec;border:2px dashed #e9a65b;border-radius:16px;padding:12px 14px}
+.fox .e{font-size:44px;line-height:1;flex:none}
+#teamIn{display:grid;gap:8px}
+#teamIn label{display:flex;gap:8px;align-items:center}
+#teamIn input{flex:1}
+.dot{width:22px;height:22px;border-radius:50%;flex:none}
+#go{font-size:24px;padding:14px 26px;width:100%;margin-top:14px}
+</style>
+<style>
+#role{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;padding:20px}
+#role h2{font-size:clamp(30px,4vw,48px);margin:0}
+.roles{display:grid;grid-template-columns:repeat(2,minmax(0,320px));gap:20px}
+@media(max-width:700px){.roles{grid-template-columns:minmax(0,1fr)}}
+.roles button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:26px 18px;border:3px solid var(--tq);background:#fff;color:var(--ink);font-size:22px}
+.roles button .i{font-size:64px;line-height:1}
+.roles button small{font-weight:400;font-size:16px;color:var(--mut)}
+#setup{display:none}
+</style>
+<main>
+<section id="role">
+  <h2 class="f">Welches Gerät ist das?</h2>
+  <div class="roles">
+    <button id="rBoard"><span class="i">📺</span>Tafel<small>Würfel, Uhr, Zeichenfläche und Punkte – für alle sichtbar</small></button>
+    <button id="rTab"><span class="i">📱</span>Tablet<small>Begriffskarten – nur für das Kind, das dran ist</small></button>
+  </div>
+  <p class="hint">Öffne diese Seite zweimal: einmal an der Tafel, einmal auf deinem Tablet.</p>
+</section>
+<section id="setup">
+  <div class="box" id="wordsBox">
+    <h2>Begriffe</h2>
+    <p class="hint">Ein Begriff pro Zeile. Einfach eigene Begriffe eintragen oder die Beispielliste laden. Die Liste wird auf diesem Gerät gemerkt.</p>
+    <textarea id="words" spellcheck="false"></textarea>
+    <div class="row">
+      <button class="b-ghost" id="xmas">🎄 Beispiel: Weihnachtsbegriffe</button>
+      <button class="b-ghost" id="clr">Liste leeren</button>
+      <span class="hint" id="cnt"></span>
+    </div>
+    <button class="b-red f" id="goTab" style="width:100%;font-size:22px;margin-top:6px">Zu den Begriffskarten ➜</button>
+  </div>
+  <div id="boardSet">
+    <div class="box">
+      <h2>Teams</h2>
+      <div class="row"><span>Anzahl:</span><select id="nT"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></div>
+      <div id="teamIn"></div>
+      <div class="row"><span>Zeit pro Runde:</span><select id="sec"><option value="30">30 Sekunden</option><option value="60">1 Minute</option><option value="90">1,5 Minuten</option><option value="120">2 Minuten</option></select></div>
+      <div class="row" id="modeRow"></div>
+      <div class="row"><span>Begriffe kommen</span>
+        <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="src" value="tab" style="width:22px;height:22px;min-height:0"> vom Tablet</label>
+        <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="src" value="board" style="width:22px;height:22px;min-height:0"> von der Tafel (alle Augen zu)</label>
+      </div>
+    </div>
+    <div class="fox" style="margin-top:16px"><span class="e">🦊</span><div id="rules"></div></div>
+    <button class="b-red f" id="go">Los geht's!</button>
+  </div>
+</section>
+
+<style>
+#game{display:none;flex:1;gap:16px;grid-template-columns:minmax(0,1fr) 300px}
+#game.on{display:grid}
+@media(max-width:900px){#game{grid-template-columns:minmax(0,1fr)}}
+#stage{position:relative;border:3px solid var(--tq);border-radius:20px;min-height:58vh;display:flex;flex-direction:column;overflow:hidden;background:#fff}
+#board{flex:1;width:100%;height:100%;touch-action:none;display:none;cursor:crosshair}
+#idle{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:18px}
+#idle .who{font-family:Fredoka;font-size:clamp(34px,5vw,64px);line-height:1.05}
+#idle .sub{font-size:22px;color:var(--mut)}
+#bigMode{font-size:clamp(90px,14vw,180px);line-height:1}
+#bigModeTxt{font-family:Fredoka;font-size:clamp(30px,4vw,52px);font-weight:700}
+#tools{display:none;gap:8px;padding:8px;border-top:2px solid var(--line);flex-wrap:wrap;align-items:center;background:#f7fbfb}
+#tools .c{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #bbb}
+#tools .c.sel{box-shadow:0 0 0 4px var(--ink)}
+#tools .w{min-height:44px;padding:0 12px;background:#fff;border:2px solid #bbb;color:var(--ink)}
+#tools .w.sel{border-color:var(--ink);background:#eef6f7}
+aside{display:flex;flex-direction:column;gap:12px}
+#clock{font-family:Fredoka;font-size:clamp(70px,9vw,110px);line-height:1;text-align:center;border-radius:20px;background:#eef6f7;color:var(--tqd);padding:10px}
+#clock.low{background:#fde8eb;color:var(--red)}
+#bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}#bar i{display:block;height:100%;width:100%;background:var(--tq);transition:width .25s linear}
+aside button{font-size:21px;width:100%}
+#left{color:var(--mut);font-size:15px;text-align:center}
+.small{font-size:16px!important;min-height:44px}
+</style>
+<section id="game">
+  <div id="stage">
+    <div id="idle">
+      <div class="who" id="who"></div>
+      <div id="modeBox"><div id="bigMode"></div><div id="bigModeTxt"></div></div>
+      <div class="sub" id="sub"></div>
+    </div>
+    <canvas id="board"></canvas>
+    <div id="tools"></div>
+  </div>
+  <aside>
+    <div id="clock">0:00</div>
+    <div id="bar"><i></i></div>
+    <button class="b-tq f" id="roll">🎲 Würfeln</button>
+    <button class="b-red f" id="draw">🃏 Begriff ziehen</button>
+    <button class="b-grn f" id="hit" hidden>✓ Erraten!</button>
+    <button class="b-ghost" id="pause" hidden>⏸ Pause</button>
+    <button class="b-ghost" id="giveup" hidden>✗ Aufgeben</button>
+    <button class="b-ghost small" id="skip">Team überspringen ⏭</button>
+    <div id="left"></div>
+    <div style="flex:1"></div>
+    <button class="b-ghost small" id="toSetup">⚙️ Einstellungen</button>
+    <button class="b-ghost small" id="end">🏆 Spiel beenden</button>
+  </aside>
+</section>
+
+<style>
+#tab{display:none;flex:1;flex-direction:column;align-items:center;gap:16px;text-align:center}
+#tab.on{display:flex}
+#tNo{font-family:Fredoka;font-size:24px;color:var(--mut)}
+#tCard{width:100%;max-width:760px;flex:1;min-height:42vh;border:6px solid var(--red);border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;user-select:none;-webkit-user-select:none;cursor:pointer;background:#fff}
+#tWord{font-family:Fredoka;font-weight:700;font-size:clamp(40px,9vw,96px);line-height:1.05;color:var(--red);overflow-wrap:anywhere}
+#tCard.hide{background:repeating-linear-gradient(45deg,#fde8eb 0 22px,#fff 22px 44px)}
+#tCard.hide #tWord{display:none}
+#tTap{font-size:22px;color:var(--mut);margin-top:10px}
+#tCard:not(.hide) #tTap{display:none}
+#tBtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%;max-width:760px}
+#tBtns button{flex:1 1 200px;font-size:22px}
+#tLast{color:var(--mut);font-size:17px}
+</style>
+<section id="tab">
+  <div id="tNo"></div>
+  <div id="tCard" class="hide" role="button" tabindex="0" aria-label="Karte aufdecken oder verdecken">
+    <div id="tWord"></div>
+    <div id="tTap">🙈 Antippen zum Aufdecken<br><small>Nur wer dran ist, schaut!</small></div>
+  </div>
+  <div id="tBtns">
+    <button class="b-ghost" id="tOther">🔄 Anderer Begriff</button>
+    <button class="b-red f" id="tNext">Nächster Begriff ➜</button>
+  </div>
+  <div id="tLast"></div>
+  <button class="b-ghost small" id="tSet">⚙️ Begriffe bearbeiten</button>
+</section>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(10,40,45,.82);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+.ov.on{display:flex}
+.card{background:#fff;border-radius:26px;padding:28px clamp(18px,4vw,48px);max-width:860px;width:100%;text-align:center;border:6px solid var(--tq)}
+.card h2{font-size:clamp(30px,4.4vw,54px);margin:0 0 10px;line-height:1.05}
+.card p{font-size:20px;margin:8px 0}
+#peek{margin:18px auto;border:4px dashed var(--red);border-radius:20px;min-height:140px;display:flex;align-items:center;justify-content:center;font-family:Fredoka;font-weight:700;font-size:clamp(40px,7vw,86px);color:var(--red);user-select:none;-webkit-user-select:none;padding:10px;line-height:1.05}
+#peek.hide{color:transparent;background:repeating-linear-gradient(45deg,#fde8eb 0 18px,#fff 18px 36px)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.btns button{font-size:20px}
+#hold{background:var(--ink);color:#fff;font-size:22px;padding:16px 26px;touch-action:none}
+.solved{font-family:Fredoka;font-size:clamp(34px,5vw,60px);color:var(--grn);margin:6px 0 14px}
+#podium{display:grid;gap:10px;margin:16px 0;text-align:left}
+#podium div{display:flex;gap:12px;align-items:center;font-size:24px;font-weight:700;border-radius:14px;padding:10px 16px;background:#eef6f7}
+#podium div:first-child{background:#fff4c7;font-size:30px}
+#conf{position:fixed;inset:0;pointer-events:none;z-index:11}
+</style>
+<div class="ov" id="ovPeek"><div class="card">
+  <h2 class="f">🙈 Alle anderen: Augen zu!</h2>
+  <p id="peekWho"></p>
+  <div id="peek" class="hide">?</div>
+  <div class="btns">
+    <button id="hold">👀 Gedrückt halten zum Ansehen</button>
+  </div>
+  <div class="btns">
+    <button class="b-ghost" id="other">🔄 Anderer Begriff</button>
+    <button class="b-grn f" id="start">Gemerkt – Zeit läuft! ▶</button>
+  </div>
+  <p class="hint" id="peekFox"></p>
+</div></div>
+
+<div class="ov" id="ovWho"><div class="card">
+  <h2 class="f" id="whoHead">Wer hat's erraten?</h2>
+  <p>Der Begriff war:</p>
+  <div class="solved" id="solvedWord"></div>
+  <div class="btns" id="whoBtns"></div>
+</div></div>
+
+<div class="ov" id="ovEnd"><div class="card">
+  <h2 class="f">🏆 Siegerehrung</h2>
+  <div id="podium"></div>
+  <p>🦊 Der Fuchs gratuliert allen – super gespielt!</p>
+  <div class="btns"><button class="b-ghost" id="back">Zurück zum Spiel</button><button class="b-tq" id="again">Neues Spiel</button></div>
+</div></div>
+<canvas id="conf"></canvas>
+
+<style>
+footer{text-align:right;padding:8px 18px 12px;font-size:14px;color:#444}
+</style>
+<footer>Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</footer>
+
+<script>
+{
+const MODE='activity'; // 'activity' oder 'maler'
+const KEY='mk-'+MODE+'-v2';
+const XMAS=`Weihnachtsbaum
+Schneemann
+Rentier
+Geschenk
+Lebkuchenhaus
+Adventskranz
+Kerze
+Stern
+Schlitten
+Weihnachtsmann
+Engel
+Krippe
+Schneeflocke
+Zuckerstange
+Nussknacker
+Plätzchen backen
+Geschenke einpacken
+Schlittschuh laufen
+Schneeballschlacht
+Weihnachtsmarkt
+Kinderpunsch
+Christbaumkugel
+Lichterkette
+Kamin
+Wunschzettel
+Pinguin
+Eisbär
+Iglu
+Rodeln
+Skifahren
+Wollmütze
+Handschuhe
+Tannenzapfen
+Glocke
+Weihnachtslieder singen
+Christkind
+Nikolausstiefel
+Räuchermännchen
+Schwibbogen
+Weihnachtspyramide
+Stollen
+Bratapfel
+Heiße Schokolade
+Adventskalender
+Ausschlafen
+Schnee schippen
+Eiszapfen
+Polarlicht
+Nordpol
+Wichtel
+Schneeengel
+Zimtstern
+Weihnachtsmütze
+Tannenbaum schmücken
+Kerze auspusten
+Schaf
+Esel
+Kamel
+Krone
+Hirte
+Heilige Drei Könige
+Silvesterrakete
+Lametta
+Fuchs im Schnee
+Rentierschlitten fliegt
+Weihnachtsmann steckt im Kamin fest
+Geschenk auspacken
+Weihnachtsessen
+Socke am Kamin
+Schneesturm`;
+const MODES=[{k:'erk',i:'🗣️',t:'Erklären',h:'Erklären ohne den Begriff zu sagen'},{k:'zei',i:'✏️',t:'Zeichnen',h:'An die Tafel zeichnen, nicht sprechen, keine Buchstaben'},{k:'pan',i:'🎭',t:'Pantomime',h:'Nur vorspielen, kein Wort, kein Geräusch'}];
+const NAMES=['Team 1','Team 2','Team 3','Team 4','Team 5','Team 6'];
+const COLS=['#c8102e','#1565c0','#1f7a3a','#c2410c','#6a1b9a','#00838f'];
+const FOX=['Der Fuchs hält sich auch die Augen zu … fast.','Der Fuchs schwört: Er hat nicht geguckt!','Psst … der Fuchs hat Plätzchenkrümel im Fell und sieht deshalb nichts.','Der Fuchs zählt bis drei. Er kann nur bis zwei.'];
+const $=id=>document.getElementById(id);
+let S={words:XMAS,n:4,names:NAMES.slice(),sec:MODE==='maler'?90:60,modes:['erk','zei','pan'],src:'tab'};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+let teams=[],turn=0,pool=[],word='',mode=null,left=0,tick=null,paused=false,running=false;
+
+/* ---------- Einstellungen ---------- */
+$('words').value=S.words;$('nT').value=S.n;$('sec').value=S.sec;
+const list=()=>$('words').value.split(/\n/).map(s=>s.trim()).filter(Boolean);
+const upd=()=>{$('cnt').textContent=list().length+' Begriffe';S.words=$('words').value;save()};
+$('words').addEventListener('input',upd);
+$('xmas').onclick=()=>{$('words').value=XMAS;upd()};
+$('clr').onclick=()=>{$('words').value='';upd();$('words').focus()};
+function teamInputs(){
+  S.n=+$('nT').value;
+  $('teamIn').innerHTML=Array.from({length:S.n},(_,i)=>`<label><span class="dot" style="background:${COLS[i]}"></span><input data-i="${i}" maxlength="22" value=""></label>`).join('');
+  $('teamIn').querySelectorAll('input').forEach(inp=>{const i=+inp.dataset.i;inp.value=S.names[i]||NAMES[i];inp.oninput=()=>{S.names[i]=inp.value;save()}});
+  save();
+}
+$('nT').onchange=teamInputs;$('sec').onchange=()=>{S.sec=+$('sec').value;save()};
+if(MODE==='activity'){
+  $('modeRow').innerHTML='<span>Darstellungsarten:</span>'+MODES.map(m=>`<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-k="${m.k}" style="width:24px;height:24px;min-height:0" ${S.modes.includes(m.k)?'checked':''}>${m.i} ${m.t}</label>`).join('');
+  $('modeRow').querySelectorAll('input').forEach(c=>c.onchange=()=>{S.modes=[...$('modeRow').querySelectorAll('input:checked')].map(x=>x.dataset.k);save()});
+  $('rules').innerHTML='<b>So geht Activity:</b> Ein Kind aus dem Team würfelt, ob es den Begriff <b>erklärt</b>, <b>zeichnet</b> oder <b>pantomimisch</b> darstellt. Dann sieht es sich den Begriff auf dem Tablet an (oder an der Tafel, während alle anderen die Augen zumachen). Das eigene Team rät, bis die Zeit um ist. Richtig geraten: 1 Punkt fürs Team. Danach ist das nächste Team dran.';
+}else{
+  $('modeRow').style.display='none';$('roll').style.display='none';
+  $('rules').innerHTML='<b>So geht Montagsmaler:</b> Ein Kind aus dem Team sieht sich den Begriff auf dem Tablet an (oder an der Tafel, während alle anderen die Augen zumachen). Dann wird an der Tafel gezeichnet: kein Sprechen, keine Buchstaben, keine Zahlen! Das eigene Team rät. Richtig geraten: 1 Punkt. Danach malt das nächste Team.';
+}
+teamInputs();upd();
+
+/* ---------- Rolle: Tafel oder Tablet ---------- */
+let role='board';
+const tabSrc=()=>S.src==='tab';
+document.querySelectorAll('[name=src]').forEach(r=>{r.checked=r.value===S.src;r.onchange=()=>{S.src=r.value;save();srcView()}});
+function srcView(){
+  const two=role==='board'&&!tabSrc();
+  $('wordsBox').style.display=role==='tab'||two?'':'none';
+  $('boardSet').style.display=role==='board'?'':'none';
+  $('goTab').style.display=role==='tab'?'':'none';
+  $('setup').style.gridTemplateColumns=(role==='tab'||!two)?'minmax(0,760px)':'';
+  $('setup').style.justifyContent='center';
+}
+function openSetup(){$('role').style.display='none';$('setup').style.display='grid';srcView()}
+$('rBoard').onclick=()=>{role='board';openSetup()};
+$('rTab').onclick=()=>{role='tab';$('score').style.display='none';openSetup()};
+$('goTab').onclick=()=>{
+  const w=list();if(!w.length){$('words').focus();$('cnt').textContent='Bitte mindestens einen Begriff eintragen!';return}
+  tPool=shuffle(w.slice());tN=0;tPrev='';$('setup').style.display='none';$('tab').classList.add('on');tNext();
+};
+/* Tablet: Begriffskarten */
+let tPool=[],tN=0,tPrev='';
+function tShow(){$('tWord').textContent=word;$('tCard').classList.add('hide');$('tNo').textContent='Karte '+tN+' · noch '+tPool.length+' im Stapel';$('tLast').textContent=tPrev?'Letzter Begriff: '+tPrev:''}
+function tNext(){if(word&&tN)tPrev=word;if(!tPool.length)tPool=shuffle(list());word=tPool.pop();tN++;tShow()}
+$('tNext').onclick=tNext;
+$('tOther').onclick=()=>{tPool.unshift(word);if(tPool.length>1){word=tPool.pop()};tShow()};
+const tFlip=()=>$('tCard').classList.toggle('hide');
+$('tCard').onclick=tFlip;$('tCard').onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();tFlip()}};
+$('tSet').onclick=()=>{$('tab').classList.remove('on');$('setup').style.display='grid';srcView()};
+
+$('go').onclick=()=>{
+  const w=list();
+  if(!tabSrc()&&w.length<1){$('words').focus();$('cnt').textContent='Bitte mindestens einen Begriff eintragen!';return}
+  if(MODE==='activity'&&!S.modes.length){S.modes=['erk'];}
+  const keep=teams.length===S.n;
+  teams=S.names.slice(0,S.n).map((n,i)=>({n:n||NAMES[i],c:COLS[i],p:keep?teams[i].p:0}));
+  if(!keep)turn=0;
+  pool=shuffle(w.slice());
+  $('setup').style.display='none';$('game').classList.add('on');
+  idle();
+};
+
+/* ---------- Spielablauf ---------- */
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function next(){if(!pool.length)pool=shuffle(list());return pool.pop()}
+function score(){
+  $('score').innerHTML=teams.map((t,i)=>`<div class="tm ${i===turn?'on':''}"><span class="dot" style="background:${t.c}"></span>${esc(t.n)} <span class="pt">${t.p}</span><button data-m="${i}" aria-label="Punkt abziehen">−</button><button data-p="${i}" aria-label="Punkt dazu">+</button></div>`).join('');
+  $('score').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{teams[b.dataset.p].p++;score()});
+  $('score').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const t=teams[b.dataset.m];t.p=Math.max(0,t.p-1);score()});
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function setClock(){$('clock').textContent=fmt(left);$('clock').classList.toggle('low',running&&left<=10);$('bar').firstElementChild.style.width=(left/S.sec*100)+'%'}
+function idle(){
+  running=false;clearInterval(tick);left=S.sec;setClock();score();
+  const t=teams[turn];
+  $('who').innerHTML=`<span style="color:${t.c}">${esc(t.n)}</span> ist dran!`;
+  showBoard(false);
+  $('hit').hidden=$('pause').hidden=$('giveup').hidden=true;
+  $('draw').hidden=false;$('skip').hidden=false;
+  if(MODE==='activity'){
+    mode=null;$('bigMode').textContent='🎲';$('bigModeTxt').textContent='';
+    $('sub').textContent=tabSrc()?'Erst würfeln, dann den Begriff auf dem Tablet ansehen.':'Erst würfeln, dann den Begriff ziehen.';
+    $('roll').hidden=false;$('draw').disabled=true;$('draw').style.opacity=.45;
+  }else{
+    $('bigMode').textContent='✏️';$('bigModeTxt').textContent='';
+    $('sub').textContent=tabSrc()?'Wer malt? Begriff auf dem Tablet ansehen, dann Start.':'Wer malt? Nach vorn kommen und den Begriff ziehen.';
+    $('draw').disabled=false;$('draw').style.opacity=1;
+  }
+  $('draw').textContent=tabSrc()?'▶ Start – Zeit läuft':'🃏 Begriff ziehen';
+  $('left').textContent=tabSrc()?'📱 Begriffe kommen vom Tablet':'Noch '+pool.length+' Begriffe im Stapel';
+}
+$('roll').onclick=()=>{
+  const ms=MODES.filter(m=>S.modes.includes(m.k));let n=0;
+  $('roll').disabled=true;
+  const spin=setInterval(()=>{const m=ms[n++%ms.length];$('bigMode').textContent=m.i;$('bigModeTxt').textContent=m.t;
+    if(n>=10+(Math.random()*ms.length|0)){clearInterval(spin);mode=m;$('sub').textContent=m.h+'.';$('roll').disabled=false;$('roll').hidden=true;$('draw').disabled=false;$('draw').style.opacity=1;}},110);
+};
+$('draw').onclick=()=>{if(tabSrc()){word='';startRound()}else{word=next();openPeek()}};
+function openPeek(){
+  $('peek').textContent=word;$('peek').classList.add('hide');
+  const t=teams[turn];
+  $('peekWho').innerHTML=`Nur wer für <b style="color:${t.c}">${esc(t.n)}</b> ${MODE==='maler'?'malt':(mode?{erk:'erklärt',zei:'zeichnet',pan:'vorspielt'}[mode.k]:'dran ist')}, schaut hin.`;
+  $('peekFox').textContent='🦊 '+FOX[Math.random()*FOX.length|0];
+  $('ovPeek').classList.add('on');
+}
+const show=on=>e=>{e.preventDefault();$('peek').classList.toggle('hide',!on)};
+$('hold').addEventListener('pointerdown',show(true));
+['pointerup','pointerleave','pointercancel'].forEach(ev=>$('hold').addEventListener(ev,show(false)));
+$('hold').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')show(true)(e)});
+$('hold').addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')show(false)(e)});
+$('other').onclick=()=>{pool.unshift(word);word=next();$('peek').textContent=word;$('peek').classList.add('hide')};
+$('start').onclick=()=>{$('ovPeek').classList.remove('on');startRound()};
+function startRound(){
+  running=true;paused=false;left=S.sec;setClock();
+  $('draw').hidden=$('roll').hidden=$('skip').hidden=true;$('hit').hidden=$('pause').hidden=$('giveup').hidden=false;
+  $('pause').textContent='⏸ Pause';
+  const drawMode=MODE==='maler'||(mode&&mode.k==='zei');
+  if(drawMode){strokes=[];showBoard(true)}else{$('sub').textContent='Los, '+teams[turn].n+' – raten!'}
+  beep(660,.12);
+  tick=setInterval(()=>{if(paused)return;left--;setClock();if(left<=5&&left>0)beep(880,.08);if(left<=0){timeUp()}},1000);
+}
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'▶ Weiter':'⏸ Pause'};
+$('hit').onclick=()=>finish(true);
+$('giveup').onclick=()=>finish(false);
+function timeUp(){beep(330,.5);setTimeout(()=>beep(262,.6),250);finish(false,true)}
+function finish(ok,late){
+  clearInterval(tick);running=false;setClock();
+  $('whoHead').textContent=ok?'🎉 Erraten!':(late?'⏰ Zeit um!':'Schade!');
+  $('solvedWord').textContent=word||'📱 steht auf dem Tablet';
+  const t=teams[turn];
+  $('whoBtns').innerHTML=(ok?`<button class="f" data-w="${turn}" style="background:${t.c};color:#fff;font-size:24px">+1 für ${esc(t.n)}</button>`:'')+
+    `<button class="b-ghost" data-w="-1">${ok?'Doch keinen Punkt':'Kein Punkt – weiter'}</button>`;
+  $('whoBtns').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    const w=+b.dataset.w;if(w>=0){teams[w].p++;confetti(30)}
+    $('ovWho').classList.remove('on');turn=(turn+1)%teams.length;idle();
+  });
+  $('ovWho').classList.add('on');
+}
+$('skip').onclick=()=>{turn=(turn+1)%teams.length;idle()};
+$('toSetup').onclick=()=>{clearInterval(tick);running=false;$('game').classList.remove('on');$('setup').style.display='grid';srcView()};
+$('end').onclick=()=>{
+  clearInterval(tick);running=false;
+  const r=teams.map(t=>t).sort((a,b)=>b.p-a.p);const medal=['🥇','🥈','🥉'];
+  $('podium').innerHTML=r.map((t,i)=>`<div><span>${medal[i]||'🎄'}</span><span class="dot" style="background:${t.c}"></span><span style="flex:1">${esc(t.n)}</span><span class="f">${t.p} ${t.p===1?'Punkt':'Punkte'}</span></div>`).join('');
+  $('ovEnd').classList.add('on');confetti(160);
+};
+$('back').onclick=()=>{$('ovEnd').classList.remove('on');idle()};
+$('again').onclick=()=>{$('ovEnd').classList.remove('on');teams.forEach(t=>t.p=0);turn=0;pool=shuffle(list());idle()};
+
+/* ---------- Zeichenfläche ---------- */
+const cv=$('board'),cx=cv.getContext('2d');
+let strokes=[],cur=null,pen={c:'#111',w:6};
+const PENS=[['#111','Schwarz'],['#c8102e','Rot'],['#1f7a3a','Grün'],['#1565c0','Blau'],['#c2410c','Orange'],['#7b4a1e','Braun'],['#e0a100','Gelb']];
+$('tools').innerHTML=PENS.map((p,i)=>`<button class="c ${i?'':'sel'}" data-c="${p[0]}" style="background:${p[0]}" aria-label="${p[1]}"></button>`).join('')+
+ `<button class="w sel" data-w="6">Dünn</button><button class="w" data-w="14">Dick</button><button class="w" data-e="1">🧽 Radierer</button><span style="flex:1"></span><button class="w" id="undo">↶ Zurück</button><button class="w" id="wipe">🗑 Alles löschen</button>`;
+$('tools').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.c){pen.c=b.dataset.c;pen.e=false;$('tools').querySelectorAll('.c,[data-e]').forEach(x=>x.classList.remove('sel'));b.classList.add('sel')}
+  if(b.dataset.w){pen.w=+b.dataset.w;$('tools').querySelectorAll('[data-w]').forEach(x=>x.classList.remove('sel'));b.classList.add('sel')}
+  if(b.dataset.e){pen.e=true;$('tools').querySelectorAll('.c').forEach(x=>x.classList.remove('sel'));b.classList.add('sel')}
+  if(b.id==='undo'){strokes.pop();paint()}
+  if(b.id==='wipe'){strokes=[];paint()}
+});
+function showBoard(on){cv.style.display=on?'block':'none';$('tools').style.display=on?'flex':'none';$('idle').style.display=on?'none':'flex';if(on)fit()}
+function fit(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;cx.setTransform(d,0,0,d,0,0);paint()}
+const ro=new ResizeObserver(()=>{if(cv.style.display==='block')fit()});ro.observe($('stage'));
+function paint(){const r=cv.getBoundingClientRect();cx.clearRect(0,0,r.width,r.height);strokes.forEach(drawS)}
+function drawS(s){cx.lineCap=cx.lineJoin='round';cx.strokeStyle=s.e?'#fff':s.c;cx.lineWidth=s.e?s.w*4:s.w;cx.beginPath();s.p.forEach((q,i)=>i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]));if(s.p.length===1)cx.lineTo(s.p[0][0]+.1,s.p[0][1]);cx.stroke()}
+const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+cv.addEventListener('pointerdown',e=>{if(!running)return;cv.setPointerCapture(e.pointerId);cur={c:pen.c,w:pen.w,e:pen.e,p:[pos(e)]};strokes.push(cur);drawS(cur)});
+cv.addEventListener('pointermove',e=>{if(!cur)return;cur.p.push(pos(e));const n=cur.p.length;drawS({...cur,p:cur.p.slice(n-2)})});
+['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,()=>cur=null));
+
+/* ---------- Ton & Konfetti ---------- */
+let ac=null;
+function beep(f,d){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const cf=$('conf'),fx=cf.getContext('2d');let parts=[],raf=null;
+function confetti(n){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  cf.width=innerWidth;cf.height=innerHeight;
+  for(let i=0;i<n;i++)parts.push({x:Math.random()*cf.width,y:-20-Math.random()*cf.height*.3,v:2+Math.random()*4,s:6+Math.random()*8,c:['#c8102e','#1f7a3a','#e0a100','#0e9aa7','#fff'][i%5],r:Math.random()*6,flake:false});
+  if(!raf)loop();
+}
+function loop(){
+  fx.clearRect(0,0,cf.width,cf.height);
+  parts.forEach(p=>{p.y+=p.v;p.x+=Math.sin(p.y/30+p.r);fx.fillStyle=p.c;if(p.flake){fx.font=p.s*2+'px serif';fx.fillText('❄',p.x,p.y)}else fx.fillRect(p.x,p.y,p.s,p.s*.6)});
+  parts=parts.filter(p=>p.y<cf.height+30);
+  raf=parts.length?requestAnimationFrame(loop):(fx.clearRect(0,0,cf.width,cf.height),null);
+}
+addEventListener('keydown',e=>{if(e.key==='Escape'){$('ovPeek').classList.remove('on')}});
+}
+</script>
+</body>
+</html>
