@@ -152,8 +152,12 @@ aside button{font-size:21px;width:100%}
 #tBtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%;max-width:640px}
 #tBtns button{flex:1 1 180px;font-size:20px}
 #tLast{color:var(--mut);font-size:17px}
+#tStat{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:17px;color:var(--mut)}
+#tStat b{font-family:Fredoka;font-size:34px;color:var(--tqd)}
+#tStat b.low{color:var(--red)}
 </style>
 <section id="tab">
+  <div id="tStat"></div>
   <div id="tNo"></div>
   <div id="tCard" class="hide" role="button" tabindex="0" aria-label="Karte aufdecken oder verdecken">
     <div id="tHead"></div>
@@ -161,6 +165,7 @@ aside button{font-size:21px;width:100%}
     <div id="tCover">🙈 Antippen zum Aufdecken<small>Nur Erklärer und Wächter schauen!</small></div>
   </div>
   <div id="tBtns">
+    <button class="b-tq f" id="tStart" hidden>▶ Start – Zeit läuft</button>
     <button class="b-red f" id="tTabu2">🚫 Tabu – nächste Karte</button>
     <button class="b-ghost" id="tSkip">⏭ Überspringen</button>
     <button class="b-grn f" id="tNext">Erraten – nächste Karte ➜</button>
@@ -173,6 +178,7 @@ aside button{font-size:21px;width:100%}
 <style>
 .ov{position:fixed;inset:0;background:rgba(10,40,45,.82);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
 .ov.on{display:flex}
+#ovTTabu{align-items:flex-end;background:rgba(10,40,45,.35)}
 .card{background:#fff;border-radius:26px;padding:28px clamp(18px,4vw,48px);max-width:760px;width:100%;text-align:center;border:6px solid var(--tq)}
 .card h2{font-size:clamp(30px,4.4vw,54px);margin:0 0 10px;line-height:1.05}
 .card p{font-size:20px;margin:8px 0}
@@ -195,8 +201,13 @@ aside button{font-size:21px;width:100%}
 <div class="ov" id="ovTabu"><div class="card" style="border-color:var(--red)">
   <h2 class="f" style="color:var(--red);font-size:clamp(70px,12vw,150px)">🚫 TABU!</h2>
   <p id="tabuWho"></p>
-  <p>⏸ Die Uhr ist angehalten. Auf dem Tablet „Tabu – nächste Karte“ tippen.</p>
+  <p>⏸ Die Uhr ist angehalten. Am Tablet geht es mit „Weiter“ weiter.</p>
   <div class="btns"><button class="b-grn f" id="resume" style="font-size:28px;padding:16px 30px">▶ Weiter – Zeit läuft</button></div>
+</div></div>
+<div class="ov" id="ovTTabu"><div class="card" style="border-color:var(--red)">
+  <h2 class="f" style="color:var(--red);font-size:clamp(56px,10vw,110px)">🚫 TABU!</h2>
+  <p>⏸ Die Uhr ist angehalten. Die neue Karte ist schon da – erst lesen, dann:</p>
+  <div class="btns"><button class="b-grn f" id="tResume" style="font-size:26px;padding:16px 28px">▶ Weiter – Zeit läuft</button></div>
 </div></div>
 <div class="ov" id="ovEnd"><div class="card">
   <h2 class="f">🏆 Siegerehrung</h2>
@@ -276,8 +287,9 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;
 const show=(id,on,d)=>{$(id).style.display=on?(d||'flex'):'none'};
 
 /* ---------- Rolle ---------- */
-$('rBoard').onclick=()=>{show('role',0);show('boardSet',1)};
-$('rTab').onclick=()=>{show('role',0);$('score').style.display='none';show('tabSet',1)};
+let role='';
+$('rBoard').onclick=()=>{role='board';show('role',0);show('boardSet',1)};
+$('rTab').onclick=()=>{role='tab';show('role',0);$('score').style.display='none';show('tabSet',1)};
 
 /* ---------- Tablet: Karten ---------- */
 $('words').value=S.words;
@@ -289,7 +301,7 @@ $('clr').onclick=()=>{$('words').value='';upd();$('words').focus()};
 let pool=[],cur=null,last=null,no=0;
 $('goTab').onclick=()=>{
   const c=cards();if(!c.length){$('cnt').textContent='Bitte mindestens eine Karte eintragen!';$('words').focus();return}
-  pool=shuffle(c);no=0;last=null;cur=null;show('tabSet',0);$('tab').classList.add('on');nextCard(false);
+  pool=shuffle(c);no=0;last=null;cur=null;show('tabSet',0);$('tab').classList.add('on');nextCard(false);tUI();
 };
 function render(){
   $('tHead').textContent=cur.w;
@@ -302,9 +314,19 @@ function nextCard(back){
   if(!pool.length)pool=shuffle(cards());
   cur=pool.pop();no++;render();
 }
-$('tNext').onclick=()=>nextCard(false);
+$('tNext').onclick=()=>{nextCard(false);if(bs&&bs.run)send('hit')};
 $('tSkip').onclick=()=>nextCard(true);
-$('tTabu2').onclick=()=>nextCard(false);
+let room=null,bs=null; // bs = letzter Stand der Tafel
+const send=a=>{try{room&&room.emit('cmd',{a})}catch(e){}};
+function tUI(){
+  if(!bs){$('tStat').innerHTML=room?'🔗 Verbunden – warte auf die Tafel …':'';$('tStart').hidden=true;return}
+  $('tStat').innerHTML=`🔗 Mit der Tafel verbunden <b class="${bs.run&&bs.left<=10?'low':''}">${fmt(bs.left)}</b> <span>${bs.run?(bs.paused?'⏸ angehalten':esc(bs.team)+' erklärt'):esc(bs.team)+' ist dran'}</span>`;
+  $('tStart').hidden=bs.run;['tTabu2','tSkip','tNext'].forEach(id=>$(id).hidden=!bs.run);
+  if(!bs.run||!bs.tabu)$('ovTTabu').classList.remove('on');
+}
+$('tStart').onclick=()=>{send('start');$('tCard').classList.remove('hide')};
+$('tTabu2').onclick=()=>{nextCard(false);if(room&&bs&&bs.run){send('tabu');$('tCard').classList.remove('hide');$('ovTTabu').classList.add('on')}};
+$('tResume').onclick=()=>{send('resume');$('ovTTabu').classList.remove('on')};
 const flip=()=>$('tCard').classList.toggle('hide');
 $('tCard').onclick=flip;$('tCard').onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();flip()}};
 $('tSet').onclick=()=>{$('tab').classList.remove('on');show('tabSet',1)};
@@ -334,7 +356,7 @@ function score(){
   $('score').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const t=teams[b.dataset.m];t.p=Math.max(0,t.p-1);score()});
 }
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
-function setClock(){$('clock').textContent=fmt(left);$('clock').classList.toggle('low',running&&left<=10);$('bar').firstElementChild.style.width=(left/S.sec*100)+'%'}
+function setClock(){pushState();$('clock').textContent=fmt(left);$('clock').classList.toggle('low',running&&left<=10);$('bar').firstElementChild.style.width=(left/S.sec*100)+'%'}
 function idle(){
   running=false;clearInterval(tick);left=S.sec;got=0;setClock();score();
   const t=teams[turn];
@@ -353,11 +375,12 @@ $('start').onclick=()=>{
   tick=setInterval(()=>{if(paused)return;left--;setClock();if(left<=5&&left>0)beep(880,.08);if(left<=0)timeUp()},1000);
 };
 const setGot=()=>{$('cnt2').textContent=got;$('cnt2').style.color=got<0?'var(--red)':'var(--grn)'};
-$('hit').onclick=()=>{if(!running)return;got++;setGot();beep(990,.1)};
+$('hit').onclick=()=>{if(!running||paused)return;got++;setGot();beep(990,.1)};
 function tabuLine(){const o=teams[opp()];$('tabuL').innerHTML=`🚫 Tabu-Punkte für <span style="color:${o.c}">${esc(o.n)}</span>: ${tabus}`}
 $('buzz').onclick=()=>{if(!running||paused)return;buzzer();paused=true;tabus++;teams[opp()].p++;score();tabuLine();
-  const o=teams[opp()];$('tabuWho').innerHTML=`+1 Punkt für <b style="color:${o.c}">${esc(o.n)}</b>`;$('ovTabu').classList.add('on')};
-$('resume').onclick=()=>{$('ovTabu').classList.remove('on');paused=false;$('pause').textContent='⏸ Pause';beep(660,.12)};
+  const o=teams[opp()];$('tabuWho').innerHTML=`+1 Punkt für <b style="color:${o.c}">${esc(o.n)}</b>`;$('ovTabu').classList.add('on');pushState()};
+$('resume').onclick=()=>{$('ovTabu').classList.remove('on');paused=false;$('pause').textContent='⏸ Pause';beep(660,.12);pushState()};
+function pushState(){if(!room||role!=='board'||!teams.length)return;try{room.emit('state',{run:running,paused,left,tabu:$('ovTabu').classList.contains('on'),team:teams[turn].n})}catch(e){}}
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'▶ Weiter':'⏸ Pause'};
 $('stop').onclick=()=>endRound('Runde beendet');
 function timeUp(){beep(330,.5);setTimeout(()=>beep(262,.6),250);endRound('⏰ Zeit um!')}
@@ -387,6 +410,18 @@ let ac=null;
 function tone(f,d,type,vol){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type=type||'triangle';g.gain.setValueAtTime(vol||.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 const beep=(f,d)=>tone(f,d);
 const buzzer=()=>{tone(140,.6,'sawtooth',.3);tone(147,.6,'square',.15)};
+/* ---------- Verbindung Tafel <-> Tablet ---------- */
+(async()=>{try{
+  const r=window.claude&&await window.claude.use('room');if(!r)return;room=r;
+  r.on('cmd',d=>{if(role!=='board'||!$('game').classList.contains('on')||!d)return;
+    if(d.a==='start'&&!running&&!$('ovRound').classList.contains('on'))$('start').click();
+    else if(d.a==='hit')$('hit').click();
+    else if(d.a==='tabu')$('buzz').click();
+    else if(d.a==='resume'&&$('ovTabu').classList.contains('on'))$('resume').click();});
+  r.on('state',d=>{if(role!=='tab'||!d)return;bs={run:!!d.run,paused:!!d.paused,left:+d.left||0,tabu:!!d.tabu,team:String(d.team||'')};tUI()});
+  setInterval(()=>{if(role==='board')pushState()},3000);
+  tUI();
+}catch(e){}})();
 const cf=$('conf'),fx=cf.getContext('2d');let parts=[],raf=null;
 function confetti(n){
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
