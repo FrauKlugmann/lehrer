@@ -87,9 +87,9 @@ code{background:#eef6f7;border-radius:6px;padding:2px 6px}
     <div class="row"><span>Anzahl:</span><select id="nT"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></div>
     <div id="teamIn"></div>
     <div class="row"><span>Zeit pro Runde:</span><select id="sec"><option value="60">1 Minute</option><option value="90">1,5 Minuten</option><option value="120">2 Minuten</option></select></div>
-    <div class="row"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="minus" style="width:24px;height:24px;min-height:0"> Tabu kostet 1 Punkt (sonst gibt es nur keinen Punkt)</label></div>
+    <p class="hint">Bei „Tabu!“ hält die Uhr an, und das Team, das als Nächstes dran ist, bekommt 1 Punkt.</p>
   </div>
-  <div class="fox"><span class="e">🦊</span><div><b>So geht Tabu:</b> Ein Kind erklärt die Begriffe vom Tablet, ohne die Tabuwörter zu sagen. Auch Teile des Begriffs sind verboten! Ein Kind aus einem anderen Team ist <b>Wächter</b>: Es schaut mit aufs Tablet und ruft „Tabu!“. Das eigene Team rät so viele Begriffe wie möglich, bis die Zeit um ist. Jeder erratene Begriff bringt 1 Punkt. Zu schwer? Einfach auf dem Tablet weiterblättern.</div></div>
+  <div class="fox"><span class="e">🦊</span><div><b>So geht Tabu:</b> Ein Kind erklärt die Begriffe vom Tablet, ohne die Tabuwörter zu sagen. Auch Teile des Begriffs sind verboten! Ein Kind aus dem Team, das als Nächstes dran ist, ist <b>Wächter</b>: Es schaut mit aufs Tablet und ruft „Tabu!“. Dann hält die Uhr an, die Karte ist verbrannt, und das Wächter-Team bekommt 1 Punkt. Das eigene Team rät so viele Begriffe wie möglich, bis die Zeit um ist. Jeder erratene Begriff bringt 1 Punkt. Zu schwer? Einfach auf dem Tablet überspringen.</div></div>
   <button class="b-red f" id="go" style="font-size:24px;padding:14px">Los geht's!</button>
 </section>
 
@@ -102,6 +102,7 @@ code{background:#eef6f7;border-radius:6px;padding:2px 6px}
 #sub{font-size:22px;color:var(--mut)}
 #cnt2{font-family:Fredoka;font-weight:700;font-size:clamp(110px,18vw,230px);line-height:1;color:var(--grn)}
 #cntL{font-size:22px;color:var(--mut)}
+#tabuL{font-size:22px;font-weight:700;color:var(--red)}
 #flash{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Fredoka;font-weight:700;font-size:clamp(80px,14vw,200px);color:#fff;background:var(--red);opacity:0;pointer-events:none;transition:opacity .25s}
 #flash.on{opacity:1}
 aside{display:flex;flex-direction:column;gap:12px}
@@ -117,8 +118,8 @@ aside button{font-size:21px;width:100%}
     <div id="who"></div>
     <div id="cnt2" hidden>0</div>
     <div id="cntL" hidden>Begriffe erraten</div>
+    <div id="tabuL" hidden></div>
     <div id="sub"></div>
-    <div id="flash">TABU!</div>
   </div>
   <aside>
     <div id="clock">0:00</div>
@@ -149,7 +150,7 @@ aside button{font-size:21px;width:100%}
 #tCard.hide #tHead,#tCard.hide #tTabu{display:none}
 #tCard.hide #tCover{display:flex}
 #tBtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%;max-width:640px}
-#tBtns button{flex:1 1 200px;font-size:22px}
+#tBtns button{flex:1 1 180px;font-size:20px}
 #tLast{color:var(--mut);font-size:17px}
 </style>
 <section id="tab">
@@ -160,8 +161,9 @@ aside button{font-size:21px;width:100%}
     <div id="tCover">🙈 Antippen zum Aufdecken<small>Nur Erklärer und Wächter schauen!</small></div>
   </div>
   <div id="tBtns">
+    <button class="b-red f" id="tTabu2">🚫 Tabu – nächste Karte</button>
     <button class="b-ghost" id="tSkip">⏭ Überspringen</button>
-    <button class="b-grn f" id="tNext">Nächste Karte ➜</button>
+    <button class="b-grn f" id="tNext">Erraten – nächste Karte ➜</button>
   </div>
   <div id="tLast"></div>
   <button class="b-ghost small" id="tSet">⚙️ Karten bearbeiten</button>
@@ -189,6 +191,12 @@ aside button{font-size:21px;width:100%}
   <p id="rWho"></p>
   <div id="rPts"><button class="b-ghost" id="rMinus" aria-label="weniger">−</button><span id="rVal">0</span><button class="b-ghost" id="rPlus" aria-label="mehr">+</button></div>
   <div class="btns"><button class="b-grn f" id="rOk" style="font-size:24px">Punkte eintragen ✓</button></div>
+</div></div>
+<div class="ov" id="ovTabu"><div class="card" style="border-color:var(--red)">
+  <h2 class="f" style="color:var(--red);font-size:clamp(70px,12vw,150px)">🚫 TABU!</h2>
+  <p id="tabuWho"></p>
+  <p>⏸ Die Uhr ist angehalten. Auf dem Tablet „Tabu – nächste Karte“ tippen.</p>
+  <div class="btns"><button class="b-grn f" id="resume" style="font-size:28px;padding:16px 30px">▶ Weiter – Zeit läuft</button></div>
 </div></div>
 <div class="ov" id="ovEnd"><div class="card">
   <h2 class="f">🏆 Siegerehrung</h2>
@@ -296,12 +304,13 @@ function nextCard(back){
 }
 $('tNext').onclick=()=>nextCard(false);
 $('tSkip').onclick=()=>nextCard(true);
+$('tTabu2').onclick=()=>nextCard(false);
 const flip=()=>$('tCard').classList.toggle('hide');
 $('tCard').onclick=flip;$('tCard').onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();flip()}};
 $('tSet').onclick=()=>{$('tab').classList.remove('on');show('tabSet',1)};
 
 /* ---------- Tafel: Einstellungen ---------- */
-$('nT').value=S.n;$('sec').value=S.sec;$('minus').checked=S.minus;
+$('nT').value=S.n;$('sec').value=S.sec;
 function teamInputs(){
   S.n=+$('nT').value;
   $('teamIn').innerHTML=Array.from({length:S.n},(_,i)=>`<label><span class="dot" style="background:${COLS[i]}"></span><input data-i="${i}" maxlength="22"></label>`).join('');
@@ -309,9 +318,10 @@ function teamInputs(){
   save();
 }
 teamInputs();
-$('nT').onchange=teamInputs;$('sec').onchange=()=>{S.sec=+$('sec').value;save()};$('minus').onchange=()=>{S.minus=$('minus').checked;save()};
+$('nT').onchange=teamInputs;$('sec').onchange=()=>{S.sec=+$('sec').value;save()};
 
-let teams=[],turn=0,left=0,tick=null,paused=false,running=false,got=0;
+let teams=[],turn=0,left=0,tick=null,paused=false,running=false,got=0,tabus=0;
+const opp=()=>(turn+1)%teams.length;
 $('go').onclick=()=>{
   const keep=teams.length===S.n;
   teams=S.names.slice(0,S.n).map((n,i)=>({n:n||NAMES[i],c:COLS[i],p:keep?teams[i].p:0}));
@@ -329,29 +339,33 @@ function idle(){
   running=false;clearInterval(tick);left=S.sec;got=0;setClock();score();
   const t=teams[turn];
   $('who').innerHTML=`<span style="color:${t.c}">${esc(t.n)}</span> erklärt!`;
-  $('sub').textContent='Wer erklärt, nimmt das Tablet. Ein Kind aus einem anderen Team ist Wächter. Dann Start!';
-  $('cnt2').hidden=$('cntL').hidden=true;
+  const o=teams[opp()];
+  $('sub').innerHTML=`Wer erklärt, nimmt das Tablet. Wächter ist ein Kind aus <b style="color:${o.c}">${esc(o.n)}</b>. Dann Start!`;
+  $('cnt2').hidden=$('cntL').hidden=$('tabuL').hidden=true;
   $('hit').hidden=$('buzz').hidden=$('pause').hidden=$('stop').hidden=true;
   $('start').hidden=$('skip').hidden=false;
 }
 $('start').onclick=()=>{
-  running=true;paused=false;left=S.sec;got=0;setClock();
-  $('cnt2').textContent=0;$('cnt2').hidden=$('cntL').hidden=false;$('sub').textContent='';
+  running=true;paused=false;left=S.sec;got=0;tabus=0;setClock();tabuLine();
+  $('cnt2').textContent=0;$('cnt2').hidden=$('cntL').hidden=$('tabuL').hidden=false;$('sub').textContent='';
   $('start').hidden=$('skip').hidden=true;$('hit').hidden=$('buzz').hidden=$('pause').hidden=$('stop').hidden=false;
   $('pause').textContent='⏸ Pause';beep(660,.12);
   tick=setInterval(()=>{if(paused)return;left--;setClock();if(left<=5&&left>0)beep(880,.08);if(left<=0)timeUp()},1000);
 };
 const setGot=()=>{$('cnt2').textContent=got;$('cnt2').style.color=got<0?'var(--red)':'var(--grn)'};
 $('hit').onclick=()=>{if(!running)return;got++;setGot();beep(990,.1)};
-$('buzz').onclick=()=>{if(!running)return;if(S.minus){got--;setGot()}buzzer();$('flash').classList.add('on');setTimeout(()=>$('flash').classList.remove('on'),700)};
+function tabuLine(){const o=teams[opp()];$('tabuL').innerHTML=`🚫 Tabu-Punkte für <span style="color:${o.c}">${esc(o.n)}</span>: ${tabus}`}
+$('buzz').onclick=()=>{if(!running||paused)return;buzzer();paused=true;tabus++;teams[opp()].p++;score();tabuLine();
+  const o=teams[opp()];$('tabuWho').innerHTML=`+1 Punkt für <b style="color:${o.c}">${esc(o.n)}</b>`;$('ovTabu').classList.add('on')};
+$('resume').onclick=()=>{$('ovTabu').classList.remove('on');paused=false;$('pause').textContent='⏸ Pause';beep(660,.12)};
 $('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'▶ Weiter':'⏸ Pause'};
 $('stop').onclick=()=>endRound('Runde beendet');
 function timeUp(){beep(330,.5);setTimeout(()=>beep(262,.6),250);endRound('⏰ Zeit um!')}
 let rv=0;
 function endRound(h){
-  clearInterval(tick);running=false;setClock();
+  clearInterval(tick);running=false;setClock();$('ovTabu').classList.remove('on');
   rv=got;$('rHead').textContent=h;
-  const t=teams[turn];$('rWho').innerHTML=`<b style="color:${t.c}">${esc(t.n)}</b> bekommt:`;
+  const t=teams[turn];const o=teams[opp()];$('rWho').innerHTML=(tabus?`(${esc(o.n)} hat schon ${tabus} Tabu-${tabus===1?'Punkt':'Punkte'} bekommen.)<br>`:'')+`<b style="color:${t.c}">${esc(t.n)}</b> bekommt:`;
   $('rVal').textContent=rv;$('ovRound').classList.add('on');
 }
 $('rPlus').onclick=()=>{rv++;$('rVal').textContent=rv};
