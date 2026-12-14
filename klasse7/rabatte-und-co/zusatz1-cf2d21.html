@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Der Staatskuchen 2025</title>
-<meta name="claude:search" content="Interaktives Tafelbild für den Mathematikunterricht: ein Kreisdiagramm der deutschen Steuereinnahmen 2025, dessen Stücke nacheinander aufgedeckt werden. Die Klasse rät zuerst, woher das Geld des Staates kommt und wie groß jeder Anteil ist, dann zeigt ein Tipp Name, Prozent und Milliarden. Mit Hunderterfeld, Sekundenzähler, Fuchs mit Sprechblase und Stiften zum Schreiben auf der Tafel.">
+<meta name="claude:search" content="Interaktives Tafelbild in drei Seiten für den Mathematikunterricht: Kreisdiagramme der deutschen Steuereinnahmen 2025 und der Staatsausgaben, dazu eine Seite zu Schulden und Zinsen mit Schuldenuhr. Die Stücke werden nacheinander aufgedeckt. Die Klasse rät zuerst, woher das Geld des Staates kommt und wie groß jeder Anteil ist, dann zeigt ein Tipp Name, Prozent und Milliarden. Mit Hunderterfeld, Sekundenzähler, Fuchs mit Sprechblase und Stiften zum Schreiben auf der Tafel.">
 <style>
 :root{--ink:#111;--mute:#555;--line:#d0d0d0;--hid:#e6e6e6;--acc:#00897B}
 *{box-sizing:border-box;min-width:0}
@@ -24,9 +24,11 @@ header h1 small{display:block;font-size:17px;font-weight:400;color:var(--mute);m
 .tools button.on{border-color:#111;box-shadow:0 0 0 2px #111 inset}
 .dot{display:inline-block;width:20px;height:20px;border-radius:50%;vertical-align:middle}
 .ctl button{height:44px;border:2px solid #111;border-radius:10px;background:#fff;padding:0 14px}
+.ctl button.nav{background:#C62828;border-color:#C62828;color:#fff;font-weight:700}
+body.v2 #main,body.v3 #main,body:not(.v2) #main2,body:not(.v3) #main3{display:none}
 </style>
 <header>
-  <h1>Woher hat der Staat sein Geld?<small>Der Staatskuchen 2025 – Steuereinnahmen von Bund, Ländern und Gemeinden</small></h1>
+  <h1><span id="h1t">Woher hat der Staat sein Geld?</span><small id="h1s">Der Staatskuchen 2025 – Steuereinnahmen von Bund, Ländern und Gemeinden</small></h1>
   <div class="tools" id="tools">
     <button data-pen="#111" title="Stift schwarz"><span class="dot" style="background:#111"></span></button>
     <button data-pen="#D32F2F" title="Stift rot"><span class="dot" style="background:#D32F2F"></span></button>
@@ -38,14 +40,16 @@ header h1 small{display:block;font-size:17px;font-weight:400;color:var(--mute);m
   <div class="ctl tools">
     <button id="allBtn">Alles aufdecken</button>
     <button id="resetBtn">Neu starten</button>
+    <button id="backBtn" hidden>← zurück</button>
+    <button id="navBtn" class="nav">Reicht das? →</button>
   </div>
 </header>
 
 <style>
 main{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px 28px;padding:16px 20px 8px;max-width:1500px;margin:0 auto}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
-#ink{position:absolute;inset:0;pointer-events:none;z-index:20;touch-action:none}
-#ink.active{pointer-events:auto;cursor:crosshair}
+.ink{position:absolute;inset:0;pointer-events:none;z-index:20;touch-action:none}
+.ink.active{pointer-events:auto;cursor:crosshair}
 .pie{position:relative;max-width:620px;width:100%;margin:0 auto}
 .pie svg{width:100%;height:auto;display:block;overflow:visible}
 .slice{transform-origin:260px 260px;transform:scale(.2);opacity:0;transition:transform .7s cubic-bezier(.3,1.5,.5,1),opacity .4s;cursor:pointer;stroke:#fff;stroke-width:3}
@@ -54,13 +58,14 @@ main{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minma
 .lab.show{opacity:1}
 .mid{font:700 30px Arial;text-anchor:middle}
 .midS{font:16px Arial;text-anchor:middle;fill:#555}
+#midT3{font-size:26px}
 .big{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:8px}
 .big button{min-height:44px;border:2px dashed var(--acc);background:#fff;border-radius:12px;padding:6px 14px;color:#00695C;font-weight:700}
 .fact{text-align:center;font-size:19px;margin:8px 0 0;min-height:1.5em}
 .fact b{color:#00695C}
 </style>
 <main id="main">
-<canvas id="ink"></canvas>
+<canvas class="ink" id="ink"></canvas>
 <section>
   <div class="pie">
     <svg viewBox="0 0 520 520" id="svg" aria-label="Kreisdiagramm der Steuereinnahmen 2025">
@@ -136,15 +141,231 @@ main{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minma
 </main>
 
 <style>
+#main2{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:18px 28px;padding:16px 20px 8px;max-width:1500px;margin:0 auto}
+@media(max-width:900px){#main2{grid-template-columns:minmax(0,1fr)}}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.tiles{grid-template-columns:minmax(0,1fr)}}
+.tile{border:2px solid #222;border-radius:16px;padding:12px 14px;background:#fff;text-align:left;min-height:150px;display:flex;flex-direction:column;gap:6px;transition:border-color .3s,background .3s}
+.tile .q{font-weight:700;font-size:19px;line-height:1.2}
+.tile .v{font-weight:700;font-size:clamp(28px,3vw,40px);color:#bbb;line-height:1.1}
+.tile .e{font-size:16px;color:#333;display:none}
+.tile.on{border-color:var(--tc)}.tile.on .v{color:var(--tc)}.tile.on .e{display:block}
+.uhr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.uhr div{border:2px solid #111;border-radius:14px;padding:10px 14px;text-align:center}
+.uhr b{display:block;font-size:clamp(22px,2.4vw,32px);font-variant-numeric:tabular-nums}
+.uhr small{font-size:15px;color:#444}
+.uhr .s{color:#C62828}.uhr .z{color:#6A1B9A}
+#uhrBtn{margin-top:10px;min-height:44px;border:2px dashed #C62828;background:#fff;border-radius:12px;padding:6px 14px;color:#C62828;font-weight:700}
+.turm{border:2px solid var(--line);border-radius:16px;padding:10px 12px}
+.turm h3,.hf2 h3{margin:0 0 6px;font-size:19px}
+.turm svg{width:100%;height:auto;display:block}
+.hf2{border:2px solid var(--line);border-radius:16px;padding:10px 12px;margin-top:12px;text-align:center}
+.hf2 .hf{margin-top:6px}
+.jetzt{grid-column:1/-1;border:2px solid #2E7D32;border-radius:16px;overflow:hidden}
+.jetzt .kopf{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#E8F5E9;padding:8px 14px;font-weight:700;font-size:19px}
+.lsg{min-height:44px;border:0;border-radius:10px;background:#C62828;color:#fff;font-weight:700;padding:0 16px}
+.jetzt ol{margin:0;padding:10px 14px 12px 40px;display:grid;gap:12px}
+.jetzt li{font-size:18px}
+.jetzt input{font:inherit;font-size:18px;width:9em;padding:6px 8px;border:2px solid #999;border-radius:8px;margin:4px 6px 0 0}
+.jetzt input.rot{color:#C62828;border-color:#C62828;font-weight:700}
+.weg{display:none;color:#C62828;font-size:17px;margin-top:4px}
+.jetzt.zeigen .weg{display:block}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 3px}
+.fr span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.st{color:#F9A825}
+</style>
+<main id="main2">
+<canvas class="ink" id="ink2"></canvas>
+<section>
+  <p class="hint">Erst schätzen lassen, dann antippen.</p>
+  <div class="tiles" id="tiles"></div>
+  <div class="uhr">
+    <div><small>Neue Schulden seit dem Start</small><b class="s" id="u1">0 €</b><small>rund 4 800 € pro Sekunde</small></div>
+    <div><small>Zinsen des Bundes seit dem Start</small><b class="z" id="u2">0 €</b><small>rund 950 € pro Sekunde</small></div>
+  </div>
+  <button id="uhrBtn">⏱ Schuldenuhr starten</button>
+</section>
+<section>
+  <div class="turm">
+    <h3>Wie hoch wäre der Schuldenberg?</h3>
+    <svg viewBox="0 0 420 330" id="turmSvg" aria-label="Stapel aus 100-Euro-Scheinen im Vergleich zur Raumstation ISS"></svg>
+  </div>
+  <div class="hf2">
+    <h3>Von je 100 € Steuern …</h3>
+    <div class="hf" id="hf2"></div>
+    <div class="hfc" id="hf2t">… wie viel geht nur für Zinsen weg?</div>
+  </div>
+</section>
+
+<div class="jetzt" id="jetzt">
+  <div class="kopf"><span>Jetzt ihr</span><button class="lsg" id="lsgBtn">Lösung zeigen</button></div>
+  <ol>
+    <li><span class="st">★</span> Von 100 € Steuern zahlt der Bund rund 3 € Zinsen. Wie viel Prozent sind das?<br>
+      <input id="a1" inputmode="decimal"><div class="weg">3 € von 100 € → 3 %</div></li>
+    <li><span class="st">★★</span> Der Bund hat sich 2025 neu 66,9 Mrd. € geliehen. Angenommen, er zahlt dafür 3 % Zinsen im Jahr. Wie viel Euro Zinsen sind das pro Jahr?<br>
+      <input id="a2" inputmode="decimal"><div class="weg">1 % ≙ 66,9 Mrd. € : 100 = 0,669 Mrd. € → 3 % ≙ 3 · 0,669 Mrd. € ≈ 2,0 Mrd. €</div></li>
+    <li><span class="st">★★★</span> Die Schulden stiegen 2025 um 151,0 Mrd. € auf 2 661,5 Mrd. €. Um wie viel Prozent sind sie gestiegen?<br>
+      <input id="a3" inputmode="decimal"><div class="weg">Vorher: 2 661,5 Mrd. € − 151,0 Mrd. € = 2 510,5 Mrd. € (≙ 100 %) →
+        <span class="fr"><span>x</span><span>100 %</span></span> = <span class="fr"><span>151,0 Mrd. €</span><span>2 510,5 Mrd. €</span></span> → x ≈ 6,0 %</div></li>
+  </ol>
+</div>
+
+<div class="bottom">
+  <div class="fox" style="grid-column:1/-1">
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <polygon points="18,8 46,40 22,52" fill="#E8701A"/><polygon points="102,8 74,40 98,52" fill="#E8701A"/>
+      <polygon points="26,18 40,38 28,44" fill="#3a2a20"/><polygon points="94,18 80,38 92,44" fill="#3a2a20"/>
+      <path d="M14 46 Q60 18 106 46 Q100 86 60 112 Q20 86 14 46Z" fill="#F07F23"/>
+      <path d="M24 62 Q44 70 60 112 Q30 92 24 62Z" fill="#fff"/><path d="M96 62 Q76 70 60 112 Q90 92 96 62Z" fill="#fff"/>
+      <ellipse cx="42" cy="58" rx="6" ry="8" fill="#111"/><ellipse cx="78" cy="58" rx="6" ry="8" fill="#111"/>
+      <circle cx="44" cy="55" r="2" fill="#fff"/><circle cx="80" cy="55" r="2" fill="#fff"/>
+      <ellipse cx="60" cy="100" rx="7" ry="5" fill="#111"/>
+      <path d="M52 108 Q60 114 68 108" stroke="#111" stroke-width="2" fill="none"/>
+    </svg>
+    <div class="bub" id="bub2">989,8 Milliarden € Steuern – das ist doch genug Geld … oder? 🤔</div>
+  </div>
+  <div class="src" style="grid-column:1/-1">Quellen: Statistisches Bundesamt (Defizit 2025: 119,1 Mrd. €; Schuldenstand Ende 2025: 2 661,5 Mrd. €, +151,0 Mrd. €; Investitionen 2025: 147,5 Mrd. €), Bundesfinanzministerium (Neue Kredite Bund 2025: 66,9 Mrd. €), Zinsen Bund 2025 rund 30 Mrd. € (Übersicht staatsverschuldung.de). Einwohnerzahl gerundet 83,5 Mio. Werte gerundet.</div>
+</div>
+</main>
+<main id="main3" class="m3">
+<canvas class="ink" id="ink3"></canvas>
+<section>
+  <div class="pie">
+    <svg viewBox="0 0 520 520" id="svg" aria-label="Kreisdiagramm der Steuereinnahmen 2025">
+      <circle cx="260" cy="260" r="200" fill="var(--hid)"/>
+      <g id="slices3"></g>
+      <circle cx="260" cy="260" r="104" fill="#fff"/>
+      <text class="mid" x="260" y="250" id="midT3">? €</text>
+      <text class="midS" x="260" y="284" id="midS3">gibt der Staat im Jahr aus</text>
+      <g id="labs3"></g>
+    </svg>
+  </div>
+  <div class="big"><button id="totBtn3">Wie viel gibt der Staat insgesamt aus?</button></div>
+  <p class="fact" id="fact13"></p>
+  <p class="fact" id="fact23"></p>
+</section>
+
+<style>
+.cards{display:grid;gap:9px;align-content:start}
+.card{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:4px 12px;align-items:center;border:2px solid #222;border-radius:14px;padding:8px 12px;background:#fff;text-align:left;width:100%;min-height:64px;transition:background .3s,border-color .3s}
+.card .rank{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;background:var(--hid);line-height:1.1;text-align:center}
+.card .nm{font-weight:700;font-size:21px}
+.card .tx{grid-column:2/4;font-size:16px;color:#333;display:none}
+.card .pc{font-weight:700;font-size:24px;text-align:right;white-space:nowrap}
+.card .pc small{display:block;font-size:15px;font-weight:400;color:#444}
+.card.s1 .tx,.card.s2 .tx{display:block}
+.card.s1 .rank,.card.s2 .rank{color:#fff}
+.hint{font-size:15px;color:var(--mute);margin:0 0 2px}
+</style>
+<section>
+  <p class="hint">Antippen, wenn die Klasse das Stück gefunden hat – noch einmal antippen, wenn geschätzt wurde.</p>
+  <div class="cards" id="cards3"></div>
+</section>
+
+<style>
+.bottom{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px 28px;align-items:center;border-top:2px solid var(--line);padding-top:14px}
+@media(max-width:700px){.bottom{grid-template-columns:minmax(0,1fr)}}
+.hf{display:grid;grid-template-columns:repeat(10,26px);gap:3px;justify-content:center}
+.hf i{width:26px;height:26px;border-radius:50%;background:var(--hid);transition:background .5s}
+.hfc{text-align:center;font-size:15px;color:var(--mute);margin-top:6px}
+.fox{display:flex;gap:14px;align-items:center}
+.fox svg{width:120px;flex:none}
+.bub{position:relative;border:2px solid #111;border-radius:18px;padding:12px 16px;font-size:20px;background:#fff;flex:1}
+.bub::before{content:"";position:absolute;left:-12px;top:44%;border:10px solid transparent;border-right-color:#111;border-left:0}
+.bub::after{content:"";position:absolute;left:-9px;top:44%;margin-top:2px;border:8px solid transparent;border-right-color:#fff;border-left:0}
+.src{font-size:13px;color:var(--mute);margin-top:10px}
+</style>
+<div class="bottom">
+  <div>
+    <div class="hf" id="hf3"></div>
+    <div class="hfc">Von je 100 € Ausgaben …</div>
+  </div>
+  <div>
+    <div class="fox">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <polygon points="18,8 46,40 22,52" fill="#E8701A"/><polygon points="102,8 74,40 98,52" fill="#E8701A"/>
+        <polygon points="26,18 40,38 28,44" fill="#3a2a20"/><polygon points="94,18 80,38 92,44" fill="#3a2a20"/>
+        <path d="M14 46 Q60 18 106 46 Q100 86 60 112 Q20 86 14 46Z" fill="#F07F23"/>
+        <path d="M24 62 Q44 70 60 112 Q30 92 24 62Z" fill="#fff"/><path d="M96 62 Q76 70 60 112 Q90 92 96 62Z" fill="#fff"/>
+        <ellipse cx="42" cy="58" rx="6" ry="8" fill="#111"/><ellipse cx="78" cy="58" rx="6" ry="8" fill="#111"/>
+        <circle cx="44" cy="55" r="2" fill="#fff"/><circle cx="80" cy="55" r="2" fill="#fff"/>
+        <ellipse cx="60" cy="100" rx="7" ry="5" fill="#111"/>
+        <path d="M52 108 Q60 114 68 108" stroke="#111" stroke-width="2" fill="none"/>
+      </svg>
+      <div class="bub" id="bub3">Jetzt die andere Seite: Wofür gibt der Staat sein Geld aus? Ratet zuerst!</div>
+    </div>
+    <div class="src">Quelle: Statistisches Bundesamt, Ausgaben des Öffentlichen Gesamthaushalts nach Aufgabenbereichen 2022 (neueste vollständige Zahlen; Bund, Länder, Gemeinden und Sozialversicherung zusammen): 1 860,9 Mrd. €. „Wohnen, Stadt und Landwirtschaft“ fasst zwei kleine Bereiche zusammen. Anteile gerundet.</div>
+  </div>
+</div>
+</main>
+
+<style>
 footer{text-align:right;padding:10px 20px 16px;font-size:14px;color:#333;max-width:1500px;margin:0 auto}
-@media print{.tools,.big,.hint,#ink{display:none!important}}
+@media print{.tools,.big,.hint,.ink,.lsg{display:none!important}}
 </style>
 <footer>Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</footer>
 
 <script>
 {
-const TOTAL=989.8;
-const D=[
+const $=id=>document.getElementById(id);
+const de=(x,k=1)=>x.toLocaleString('de-DE',{minimumFractionDigits:k,maximumFractionDigits:k}).replace(/\./g,'\u202F');
+function count(el,to,k,suf){
+  const t0=performance.now(),dur=900;
+  const st=t=>{const q=Math.min(1,(t-t0)/dur),e=1-(1-q)**3;el.textContent=de(to*e,k)+suf;if(q<1)requestAnimationFrame(st)};
+  requestAnimationFrame(st);
+}
+
+/* ---------- Kuchen-Baukasten (Seite 1 und Seite 3) ---------- */
+function kuchen(sx,D,total,cfg){
+  D.forEach(d=>d.p=Math.round(d.v/total*1000)/10);
+  const raw=D.map(d=>d.v/total*100),fl=raw.map(Math.floor);
+  const miss=100-fl.reduce((a,b)=>a+b,0);
+  raw.map((r,i)=>[r-fl[i],i]).sort((a,b)=>b[0]-a[0]).slice(0,miss).forEach(([,i])=>fl[i]++);
+  D.forEach((d,i)=>d.w=fl[i]);
+  const st=D.map(()=>0),R=200,cx=260,cy=260;
+  let a0=-Math.PI/2,sl='',lb='',ns=0;
+  D.forEach((d,i)=>{
+    const a1=a0+d.v/total*2*Math.PI,big=a1-a0>Math.PI?1:0;
+    const p=(a,r)=>[cx+r*Math.cos(a),cy+r*Math.sin(a)];
+    const [x0,y0]=p(a0,R),[x1,y1]=p(a1,R);
+    sl+=`<path class="slice" id="sl${sx}_${i}" fill="${d.c}" d="M${cx} ${cy}L${x0.toFixed(1)} ${y0.toFixed(1)}A${R} ${R} 0 ${big} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}Z"/>`;
+    const am=(a0+a1)/2,small=a1-a0<.45,[lx,ly]=p(am,small?(a1-a0<.2?(ns++%2?262:234):234):152);
+    lb+=`<text class="lab" id="lb${sx}_${i}" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="${small?'#111':'#fff'}">?</text>`;
+    a0=a1;
+  });
+  $('slices'+sx).innerHTML=sl;$('labs'+sx).innerHTML=lb;
+  $('cards'+sx).innerHTML=D.map((d,i)=>`<button class="card" id="cd${sx}_${i}"><span class="rank">Platz<br>${i+1}</span><span class="nm">?</span><span class="pc"></span><span class="tx">${d.t}</span></button>`).join('');
+  $('hf'+sx).innerHTML='<i></i>'.repeat(100);
+  const paint=()=>{const dots=$('hf'+sx).children;let k=0;
+    D.forEach((d,i)=>{for(let j=0;j<d.w;j++){dots[k].style.background=st[i]===2?d.c:'';k++}})};
+  function set(i,s){
+    st[i]=s;const d=D[i],c=$(`cd${sx}_${i}`);
+    c.className='card'+(s?' s'+s:'');c.style.borderColor=s?d.c:'';
+    c.querySelector('.rank').style.background=s?d.c:'';
+    c.querySelector('.nm').textContent=s?d.n:'?';
+    const pc=c.querySelector('.pc'),lab=$(`lb${sx}_${i}`);
+    $(`sl${sx}_${i}`).classList.toggle('show',s>0);lab.classList.toggle('show',s>0);
+    if(s===2){pc.innerHTML='<span></span><small>'+de(d.v)+' Mrd. €</small>';count(pc.firstChild,d.p,1,' %');count(lab,d.p,1,' %')}
+    else{pc.textContent=s?'? %':'';lab.textContent='?'}
+    paint();
+  }
+  function step(i){
+    if(st[i]===2)return;set(i,st[i]+1);
+    $('bub'+sx).textContent=st[i]===1?D[i].f:'Gut geschätzt? '+de(D[i].p)+' % – das sind '+de(D[i].v)+' Milliarden Euro!';
+    if(st.every(s=>s===2))$('bub'+sx).textContent=cfg.end(D.reduce((a,d)=>a+d.p,0));
+  }
+  D.forEach((d,i)=>{$(`cd${sx}_${i}`).onclick=()=>step(i);$(`sl${sx}_${i}`).onclick=()=>step(i)});
+  const tot=()=>{count($('midT'+sx),total,1,' Mrd. €');$('midS'+sx).textContent=cfg.midDone;$('bub'+sx).textContent=cfg.totFox};
+  $('totBtn'+sx).onclick=tot;
+  return{
+    all(){D.forEach((d,i)=>{if(st[i]<2)set(i,2)});tot();$('bub'+sx).textContent=cfg.end(D.reduce((a,d)=>a+d.p,0))},
+    reset(){D.forEach((d,i)=>set(i,0));$('midT'+sx).textContent='? €';$('midS'+sx).textContent=cfg.mid;$('bub'+sx).textContent=cfg.start}
+  };
+}
+
+/* ---------- Seite 1: Einnahmen 2025 ---------- */
+const T1=989.8;
+const D1=[
  {n:"Mehrwertsteuer",v:310.2,c:"#1E88E5",t:"Steckt in fast jedem Preis: 19 % (bei Lebensmitteln 7 %). Wer einkauft, zahlt mit – auch ihr!",f:"Moment … bei jedem Kaugummi bezahle ich den Staat mit? 🦊"},
  {n:"Lohnsteuer",v:262.7,c:"#43A047",t:"Wird bei allen Angestellten direkt vom Gehalt abgezogen – bevor das Geld aufs Konto kommt.",f:"Brutto ist, was man verdient. Netto ist, was übrig bleibt."},
  {n:"Einkommensteuer",v:78.4,c:"#FB8C00",t:"Zahlen vor allem Selbstständige: die Friseurin mit eigenem Salon, der Handwerksmeister, die Ärztin mit Praxis.",f:"Mein Schwanz-Föhn-Salon zahlt die auch. Föhnen ist teuer!"},
@@ -153,101 +374,133 @@ const D=[
  {n:"Energiesteuer",v:37.6,c:"#E53935",t:"Steckt im Benzin, Diesel und Heizöl. Pro Liter Benzin gehen gut 65 Cent an den Staat.",f:"Ich fahre Fahrrad. Steuerfrei! 🚲"},
  {n:"Viele kleine Steuern",v:0,c:"#F9A825",t:"Tabak, Versicherungen, Solidaritätszuschlag, Grundsteuer, Kfz, Erbschaft, Kaffee – sogar Hundesteuer …",f:"Hundesteuer?! Gibt es etwa auch eine Fuchssteuer? 😱"}
 ];
-D[6].v=+(TOTAL-D.slice(0,6).reduce((a,d)=>a+d.v,0)).toFixed(1);
-D.forEach(d=>d.p=Math.round(d.v/TOTAL*1000)/10);
-// Hunderterfeld: ganze Prozent nach größtem Rest
-const raw=D.map(d=>d.v/TOTAL*100),fl=raw.map(Math.floor);
-let miss=100-fl.reduce((a,b)=>a+b,0);
-raw.map((r,i)=>[r-fl[i],i]).sort((a,b)=>b[0]-a[0]).slice(0,miss).forEach(([,i])=>fl[i]++);
-D.forEach((d,i)=>d.w=fl[i]);
-
-const de=(x,k=1)=>x.toLocaleString('de-DE',{minimumFractionDigits:k,maximumFractionDigits:k});
-const $=id=>document.getElementById(id);
-const st=D.map(()=>0);
-
-// Kreis
-const R=200,cx=260,cy=260;
-let a0=-Math.PI/2,sl='',lb='';
-D.forEach((d,i)=>{
-  const a1=a0+d.v/TOTAL*2*Math.PI,big=a1-a0>Math.PI?1:0;
-  const p=(a,r)=>[cx+r*Math.cos(a),cy+r*Math.sin(a)];
-  const [x0,y0]=p(a0,R),[x1,y1]=p(a1,R);
-  sl+=`<path class="slice" id="sl${i}" fill="${d.c}" d="M${cx} ${cy}L${x0.toFixed(1)} ${y0.toFixed(1)}A${R} ${R} 0 ${big} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}Z"/>`;
-  const am=(a0+a1)/2,small=a1-a0<.45,[lx,ly]=p(am,small?232:152);
-  lb+=`<text class="lab" id="lb${i}" x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" fill="${small?'#111':'#fff'}">?</text>`;
-  a0=a1;
-});
-$('slices').innerHTML=sl;$('labs').innerHTML=lb;
-
-// Karten
-$('cards').innerHTML=D.map((d,i)=>`<button class="card" id="cd${i}"><span class="rank">Platz<br>${i+1}</span><span class="nm">?</span><span class="pc"></span><span class="tx">${d.t}</span></button>`).join('');
-$('hf').innerHTML='<i></i>'.repeat(100);
-
-function count(el,to,k,suf){
-  const t0=performance.now(),dur=900;
-  const step=t=>{const q=Math.min(1,(t-t0)/dur),e=1-(1-q)**3;el.textContent=de(to*e,k)+suf;if(q<1)requestAnimationFrame(step)};
-  requestAnimationFrame(step);
-}
-function paintHF(){
-  const dots=$('hf').children;let k=0;
-  D.forEach((d,i)=>{for(let j=0;j<d.w;j++){dots[k].style.background=st[i]===2?d.c:'';k++}});
-}
-function set(i,s){
-  st[i]=s;const d=D[i],c=$('cd'+i);
-  c.className='card'+(s?' s'+s:'');
-  c.style.borderColor=s?d.c:'';
-  c.querySelector('.rank').style.background=s?d.c:'';
-  c.querySelector('.nm').textContent=s?d.n:'?';
-  const pc=c.querySelector('.pc');
-  $('sl'+i).classList.toggle('show',s>0);
-  $('lb'+i).classList.toggle('show',s>0);
-  if(s===2){pc.innerHTML='<span></span><small>'+de(d.v)+' Mrd. €</small>';count(pc.firstChild,d.p,1,' %');count($('lb'+i),d.p,1,' %');}
-  else{pc.textContent=s?'? %':'';$('lb'+i).textContent='?';}
-  paintHF();
-}
-function step(i){
-  if(st[i]===2)return;
-  set(i,st[i]+1);
-  $('bub').textContent=st[i]===1?D[i].f:'Schätzt ihr gut? '+de(D[i].p)+' % – das sind '+de(D[i].v)+' Milliarden Euro!';
-  if(st.every(s=>s===2)){const sum=D.reduce((a,d)=>a+d.p,0);
-    $('bub').textContent='Alles zusammen: '+de(sum)+' %. Das fehlende Zehntel habe ich nicht geklaut – das ist die Rundung! 🦊';}
-}
-D.forEach((d,i)=>{$('cd'+i).onclick=()=>step(i);$('sl'+i).onclick=()=>step(i)});
-
+D1[6].v=+(T1-D1.slice(0,6).reduce((a,d)=>a+d.v,0)).toFixed(1);
+const K1=kuchen('',D1,T1,{
+  mid:'nimmt der Staat im Jahr ein',midDone:'fast 1 Billion € im Jahr',
+  start:'Der Staat bezahlt Schulen, Polizei, Straßen … Aber woher hat er das ganze Geld? Ratet mal!',
+  totFox:'Fast 1 000 Milliarden! Das sind rund 12 000 € für jeden Menschen in Deutschland – vom Baby bis zur Oma.',
+  end:s=>'Alles zusammen: '+de(s)+' %. Das fehlende Zehntel habe ich nicht geklaut – das ist die Rundung! 🦊'});
 let timer=null;
-$('totBtn').onclick=()=>{count($('midT'),TOTAL,1,' Mrd. €');$('midS').textContent='fast 1 Billion € im Jahr';
-  $('bub').textContent='Fast 1 000 Milliarden! Das sind rund 12 000 € für jeden Menschen in Deutschland – vom Baby bis zur Oma.'};
 $('pctBtn').onclick=()=>{$('fact1').innerHTML='1 % ≙ 989,8 Mrd. € : 100 <b>≈ 9,9 Mrd. €</b>'};
 $('secBtn').onclick=()=>{
-  const ps=TOTAL*1e9/(365*24*3600),t0=performance.now();
-  clearInterval(timer);
+  const ps=T1*1e9/(365*24*3600),t0=performance.now();clearInterval(timer);
   timer=setInterval(()=>{const s=(performance.now()-t0)/1000;
     $('fact2').innerHTML='Pro Sekunde rund <b>'+de(Math.round(ps/100)*100,0)+' €</b> – seit dem Antippen schon <b>'+de(Math.floor(s*ps),0)+' €</b>'},100);
 };
-$('allBtn').onclick=()=>{D.forEach((d,i)=>{if(st[i]<2)set(i,2)});$('totBtn').onclick();$('pctBtn').onclick();step(0)};
-$('resetBtn').onclick=()=>{D.forEach((d,i)=>set(i,0));clearInterval(timer);$('fact1').textContent='';$('fact2').textContent='';
-  $('midT').textContent='? €';$('midS').textContent='nimmt der Staat im Jahr ein';
-  $('bub').textContent='Der Staat bezahlt Schulen, Polizei, Straßen … Aber woher hat er das ganze Geld? Ratet mal!';clearInk()};
 
-// Stifte
-const cv=$('ink'),cx2=cv.getContext('2d'),main=$('main');
+/* ---------- Seite 3: Ausgaben 2022 ---------- */
+const D3=[
+ {n:"Soziales",v:968.045,c:"#1E88E5",t:"Rente, Krankenkasse, Pflege, Kindergeld, Bürgergeld, Hilfe für Arbeitslose.",f:"Oma bekommt Rente, das Baby Kindergeld – und ich? 🦊"},
+ {n:"Staat, Sicherheit, Verwaltung",v:257.015,c:"#455A64",t:"Polizei, Gerichte, Bundeswehr, Rathäuser, Finanzämter und die Politik.",f:"Ohne Polizei würde mir jeder meine Hühnchen klauen!"},
+ {n:"Bildung und Forschung",v:184.302,c:"#43A047",t:"Kitas, Schulen, Lehrkräfte, Unis, Forschung, Museen und Theater.",f:"In diesem Stück steckt auch eure Schule! 🎒"},
+ {n:"Zinsen und Finanzen",v:103.112,c:"#E53935",t:"Vor allem Zinsen für die Schulden des Staates.",f:"Dieses Geld bekommen die, die dem Staat Geld geliehen haben."},
+ {n:"Pensionen",v:88.781,c:"#8E24AA",t:"Die „Rente“ für Beamte im Ruhestand – zum Beispiel ehemalige Polizisten und Lehrkräfte.",f:"Auch Beamte werden mal alt – und brauchen dann Geld."},
+ {n:"Wirtschaft und Energie",v:87.958,c:"#FB8C00",t:"Hilfen für Firmen, Energie- und Wasserversorgung.",f:"Strom und Wasser kommen nicht von allein aus der Wand."},
+ {n:"Gesundheit, Umwelt, Sport",v:83.469,c:"#00897B",t:"Krankenhäuser, Gesundheitsämter, Naturschutz, Sportplätze und Schwimmbäder.",f:"Das Schwimmbad steckt hier drin! 🏊"},
+ {n:"Straßen und Verkehr",v:45.233,c:"#6D4C41",t:"Straßen, Brücken, Radwege, Schienen und Busse.",f:"Jedes Schlagloch kostet. Ich weiß das – ich bin schon reingefallen."},
+ {n:"Wohnen, Stadt und Landwirtschaft",v:42.989,c:"#F9A825",t:"Wohnungsbau, Stadtplanung, Bauernhöfe und Wälder.",f:"Bauern, Wälder, Wohnungen – auch die brauchen Geld. Mein Bau übrigens auch."}
+];
+const T3=1860.904;
+const K3=kuchen('3',D3,T3,{
+  mid:'gibt der Staat im Jahr aus',midDone:'gab der Staat 2022 aus',
+  start:'Jetzt die andere Seite: Wofür gibt der Staat sein Geld aus? Ratet zuerst!',
+  totFox:'1 860 Milliarden?! Das ist fast doppelt so viel, wie an Steuern reinkommt! Woher kommt der Rest? 🤔',
+  end:()=>'Mehr als die Hälfte für Soziales! Rente und Krankenkasse werden aber vor allem aus Beiträgen bezahlt, die vom Lohn abgehen – nicht nur aus Steuern.'});
+
+/* ---------- Seite 2: Reicht das? ---------- */
+const TL=[
+ {q:"Hat der Staat 2025 mehr ausgegeben, als er eingenommen hat?",v:"119,1 Mrd. €",c:"#C62828",e:"So viel Geld fehlte am Ende des Jahres. Alle Einnahmen zusammen haben nicht gereicht.",f:"Wie bei mir am Monatsende mit dem Taschengeld …"},
+ {q:"Wie viele Schulden kamen 2025 dazu?",v:"151,0 Mrd. €",c:"#E65100",e:"Bund, Länder und Gemeinden zusammen. Allein der Bund hat sich neu 66,9 Mrd. € geliehen.",f:"Zu jedem Steuer-Euro kamen noch rund 15 Cent geliehenes Geld dazu."},
+ {q:"Wie hoch ist der ganze Schuldenberg?",v:"2 661,5 Mrd. €",c:"#6A1B9A",e:"Stand Ende 2025. Das sind rund 32 000 € für jeden Menschen in Deutschland.",f:"32 000 € – auch für mich? Ich habe doch nur 3 € im Sparschwein!",x:'turm'},
+ {q:"Wie viel Zinsen zahlt allein der Bund?",v:"rund 30 Mrd. €",c:"#AD1457",e:"Jedes Jahr – nur fürs Leihen. Das Geld fehlt dann für Schulen, Polizei und Straßen.",f:"Von 100 € Steuern sind 3 € einfach weg – nur für Zinsen!",x:'hf'},
+ {q:"Wofür leiht sich der Staat das Geld?",v:"147,5 Mrd. €",c:"#00897B",e:"So viel hat der Staat 2025 investiert: Brücken, Schienen, Schulen, Bundeswehr. Darüber streiten Politiker: Schulden für die Zukunft – oder eine Last für später?",f:"Was meint ihr: Wann ist es sinnvoll, sich Geld zu leihen?",w:1}
+];
+$('tiles').innerHTML=TL.map((d,i)=>`<button class="tile" id="tl${i}" style="--tc:${d.c}${d.w?';grid-column:1/-1':''}"><span class="q">${d.q}</span><span class="v">?</span><span class="e">${d.e}</span></button>`).join('');
+$('hf2').innerHTML='<i></i>'.repeat(100);
+function paintHF2(on){[...$('hf2').children].forEach((c,i)=>c.style.background=on?(i>=97?'#C62828':'#00897B'):'');
+  $('hf2t').textContent=on?'… gehen rund 3 € nur für die Zinsen des Bundes weg.':'… wie viel geht nur für Zinsen weg?'}
+// Turm: Stapel aus 100-€-Scheinen
+const H0=300,KM=3000,yk=k=>H0-k/KM*(H0-30);
+$('turmSvg').innerHTML=`
+ <line x1="30" y1="${H0}" x2="400" y2="${H0}" stroke="#111" stroke-width="2"/>
+ <text x="34" y="${H0+20}" font-size="14">Erde</text>
+ ${[0,500,1000,1500,2000,2500,3000].map(k=>`<line x1="70" x2="76" y1="${yk(k)}" y2="${yk(k)}" stroke="#555"/><text x="66" y="${yk(k)+4}" font-size="12" text-anchor="end" fill="#555">${k===0?'':de(k,0)+' km'}</text>`).join('')}
+ <line x1="76" x2="76" y1="${yk(0)}" y2="${yk(3000)}" stroke="#555"/>
+ <line x1="90" x2="400" y1="${yk(400)}" y2="${yk(400)}" stroke="#1565C0" stroke-dasharray="6 5" stroke-width="2"/>
+ <g transform="translate(300 ${yk(400)-14})"><rect x="-14" y="-4" width="28" height="8" fill="#1565C0"/><rect x="-34" y="-8" width="16" height="16" fill="#90CAF9" stroke="#1565C0"/><rect x="18" y="-8" width="16" height="16" fill="#90CAF9" stroke="#1565C0"/></g>
+ <text x="340" y="${yk(400)-10}" font-size="14" fill="#1565C0">ISS (400 km)</text>
+ <rect id="stapel" x="150" width="70" y="${H0}" height="0" fill="#6A1B9A" style="transition:y 1.6s ease-out,height 1.6s ease-out"/>
+ <text id="stapelT" x="230" y="${yk(2661.5)+5}" font-size="15" font-weight="700" fill="#6A1B9A" opacity="0" style="transition:opacity .5s 1.4s">2 661,5 km hoch!</text>
+ <text x="185" y="${H0+20}" font-size="13" text-anchor="middle" fill="#444">100-€-Scheine (je ca. 0,1 mm)</text>`;
+function turm(on){const r=$('stapel');r.setAttribute('y',on?yk(2661.5):H0);r.setAttribute('height',on?H0-yk(2661.5):0);$('stapelT').setAttribute('opacity',on?1:0)}
+const tst=TL.map(()=>0);
+TL.forEach((d,i)=>$('tl'+i).onclick=()=>{if(tst[i])return;tst[i]=1;const t=$('tl'+i);t.classList.add('on');t.querySelector('.v').textContent=d.v;$('bub2').textContent=d.f;
+  if(d.x==='turm'){turm(1);setTimeout(()=>$('bub2').textContent='Als Stapel aus 100-€-Scheinen wäre der Schuldenberg 2 661,5 km hoch – fast 7-mal so hoch wie die Raumstation ISS!',3500)}
+  if(d.x==='hf')paintHF2(1)});
+let uhr=null;
+$('uhrBtn').onclick=()=>{const t0=performance.now(),s1=151.0e9/(365*24*3600),s2=29.9e9/(365*24*3600);clearInterval(uhr);
+  uhr=setInterval(()=>{const s=(performance.now()-t0)/1000;$('u1').textContent=de(Math.floor(s*s1),0)+' €';$('u2').textContent=de(Math.floor(s*s2),0)+' €'},100)};
+// Jetzt ihr
+const LS={a1:'3 %',a2:'≈ 2,0 Mrd. €',a3:'≈ 6,0 %'},keep={};
+$('lsgBtn').onclick=()=>{const j=$('jetzt'),on=!j.classList.contains('zeigen');j.classList.toggle('zeigen',on);
+  $('lsgBtn').textContent=on?'Lösung ausblenden':'Lösung zeigen';
+  Object.keys(LS).forEach(k=>{const f=$(k);if(on){keep[k]=f.value;f.value=LS[k];f.readOnly=true;f.classList.add('rot')}else{f.value=keep[k]||'';f.readOnly=false;f.classList.remove('rot')}})};
+document.querySelectorAll('.jetzt input').forEach((f,i,a)=>f.onkeydown=e=>{if(e.key==='Enter'&&a[i+1])a[i+1].focus()});
+const P2={
+  all(){TL.forEach((d,i)=>$('tl'+i).onclick());$('bub2').textContent='Alles aufgedeckt. Was meint ihr: Wann ist es sinnvoll, sich Geld zu leihen?'},
+  reset(){TL.forEach((d,i)=>{tst[i]=0;const t=$('tl'+i);t.classList.remove('on');t.querySelector('.v').textContent='?'});turm(0);paintHF2(0);
+    clearInterval(uhr);$('u1').textContent='0 €';$('u2').textContent='0 €';
+    if($('jetzt').classList.contains('zeigen'))$('lsgBtn').onclick();['a1','a2','a3'].forEach(k=>$(k).value='');
+    $('bub2').textContent='989,8 Milliarden € Steuern – das ist doch genug Geld … oder? 🤔'}
+};
+
+/* ---------- Seiten wechseln ---------- */
+const V={
+ 1:{h:'Woher hat der Staat sein Geld?',s:'Der Staatskuchen 2025 – Steuereinnahmen von Bund, Ländern und Gemeinden',back:null,fwd:['Reicht das? →',2],
+    all(){K1.all();$('pctBtn').onclick()},reset(){K1.reset();clearInterval(timer);$('fact1').textContent='';$('fact2').textContent=''}},
+ 2:{h:'Reicht das?',s:'Schulden und Zinsen des Staates 2025',back:['← Staatskuchen',1],fwd:['Wohin geht das Geld? →',3],all:P2.all,reset:P2.reset},
+ 3:{h:'Wohin geht das Geld?',s:'Ausgaben von Bund, Ländern, Gemeinden und Sozialversicherung (2022)',back:['← Reicht das?',2],fwd:null,all:K3.all,reset:K3.reset}
+};
+const HASH={1:'',2:'schulden',3:'ausgaben'};
+let view=1;
+function show(n,push){
+  view=n;const v=V[n];document.body.classList.remove('v2','v3');if(n>1)document.body.classList.add('v'+n);
+  $('h1t').textContent=v.h;$('h1s').textContent=v.s;
+  [['backBtn',v.back],['navBtn',v.fwd]].forEach(([id,b])=>{const el=$(id);el.hidden=!b;if(b){el.textContent=b[0];el.onclick=()=>show(b[1],1)}});
+  if(push)try{history.replaceState(null,'',HASH[n]?'#'+HASH[n]:location.pathname+location.search)}catch(_){location.hash=HASH[n]}
+  sizeAll();window.scrollTo(0,0);
+}
+$('allBtn').onclick=()=>V[view].all();
+$('resetBtn').onclick=()=>{V[view].reset();clearInk()};
+
+/* ---------- Stifte (eigene Schreibfläche je Seite) ---------- */
+const INK={1:['ink','main'],2:['ink2','main2'],3:['ink3','main3']};
 let pen=null,drawing=false;
-function size(){const tmp=document.createElement('canvas');tmp.width=cv.width;tmp.height=cv.height;if(cv.width)tmp.getContext('2d').drawImage(cv,0,0);
-  cv.width=main.offsetWidth;cv.height=main.offsetHeight;cv.style.width=cv.width+'px';cv.style.height=cv.height+'px';if(tmp.width)cx2.drawImage(tmp,0,0)}
-const ro=new ResizeObserver(size);ro.observe(main);
-function clearInk(){cx2.clearRect(0,0,cv.width,cv.height)}
+const cvOf=n=>$(INK[n][0]);
+function sizeAll(){Object.values(INK).forEach(([c,m])=>{const cv=$(c),mn=$(m);if(!mn.offsetWidth)return;
+  if(cv.width===mn.offsetWidth&&cv.height===mn.offsetHeight)return;
+  const tmp=document.createElement('canvas');tmp.width=cv.width;tmp.height=cv.height;if(cv.width)tmp.getContext('2d').drawImage(cv,0,0);
+  cv.width=mn.offsetWidth;cv.height=mn.offsetHeight;cv.style.width=cv.width+'px';cv.style.height=cv.height+'px';if(tmp.width)cv.getContext('2d').drawImage(tmp,0,0)})}
+const ro=new ResizeObserver(sizeAll);Object.values(INK).forEach(([,m])=>ro.observe($(m)));
+function clearInk(){const cv=cvOf(view);cv.getContext('2d').clearRect(0,0,cv.width,cv.height)}
 document.querySelectorAll('[data-pen]').forEach(b=>b.onclick=()=>{
   const same=pen===b.dataset.pen;pen=same?null:b.dataset.pen;
   document.querySelectorAll('[data-pen]').forEach(x=>x.classList.toggle('on',x===b&&!same));
-  cv.classList.toggle('active',!!pen)});
+  document.querySelectorAll('.ink').forEach(c=>c.classList.toggle('active',!!pen))});
 $('inkClear').onclick=clearInk;
-const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-cv.onpointerdown=e=>{if(!pen)return;drawing=true;cv.setPointerCapture(e.pointerId);const[x,y]=pos(e);cx2.beginPath();cx2.moveTo(x,y)};
-cv.onpointermove=e=>{if(!drawing)return;const[x,y]=pos(e);
-  cx2.globalCompositeOperation=pen==='erase'?'destination-out':'source-over';
-  cx2.strokeStyle=pen==='erase'?'#000':pen;cx2.lineWidth=pen==='erase'?28:4;cx2.lineCap=cx2.lineJoin='round';
-  cx2.lineTo(x,y);cx2.stroke()};
-cv.onpointerup=cv.onpointercancel=()=>drawing=false;
+document.querySelectorAll('.ink').forEach(cv=>{
+  const g=cv.getContext('2d'),pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  cv.onpointerdown=e=>{if(!pen)return;drawing=true;cv.setPointerCapture(e.pointerId);const[x,y]=pos(e);g.beginPath();g.moveTo(x,y)};
+  cv.onpointermove=e=>{if(!drawing)return;const[x,y]=pos(e);
+    g.globalCompositeOperation=pen==='erase'?'destination-out':'source-over';
+    g.strokeStyle=pen==='erase'?'#000':pen;g.lineWidth=pen==='erase'?28:4;g.lineCap=g.lineJoin='round';
+    g.lineTo(x,y);g.stroke()};
+  cv.onpointerup=cv.onpointercancel=()=>drawing=false;
+});
+
+const start=({schulden:2,ausgaben:3})[location.hash.slice(1)]||1;
+show(start,0);
+window.addEventListener('hashchange',()=>{const n=({schulden:2,ausgaben:3})[location.hash.slice(1)]||1;if(n!==view)show(n,0)});
 }
 </script>
 </body>
