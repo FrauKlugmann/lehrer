@@ -95,8 +95,8 @@
     p.W=Math.sqrt(c2);p.cx=p.pl+p.pw/2;
     var r=Math.round(p.W*10)/10, exact=Math.abs(p.W-r)<1e-9;
     p.res=(exact?'':'≈'+NB)+de(r,1)+NB+'cm';
-    p.l1='c²'+NB+'='+NB+p.a+'²'+NB+'+'+NB+p.b+'²'+NB+'−'+NB+'2'+NB+'·'+NB+p.a+NB+'·'+NB+p.b+NB+'·'+NB+'cos'+NB+p.g+'°';
-    p.l2=(p.g===90?'cos'+NB+'90°'+NB+'='+NB+'0'+NB+'→'+NB:'')+'c'+NB+(exact?'=':'≈')+NB+de(r,1)+NB+'cm';
+    p.l1='c²'+NB+'='+NB+p.a+'²'+NB+'+'+NB+p.b+'²'+NB+'−'+NB+'2'+NB+'·'+NB+p.a+NB+'·'+NB+p.b+NB+'·'+NB+'cos('+p.g+'°)';
+    p.l2=(p.g===90?'cos(90°)'+NB+'='+NB+'0'+NB+'→'+NB:'')+'c'+NB+(exact?'=':'≈')+NB+de(r,1)+NB+'cm';
   });
   var KEY='abstimmung-klemmlampe-v1';
   var votes=[0,0,0], revealed=false;

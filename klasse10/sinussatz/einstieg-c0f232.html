@@ -93,9 +93,9 @@
   /* Reihenfolge links → rechts. Koordinaten in Bildpixeln (1672 × 941).
      Schild weiß: y 172–316 · Ergebnis-Platte: y 621–731 · Rahmen: y 141–759 */
   var P=[
-    {n:'Türkis',s1:'6 m',s2:'7 m',w:'30°',A:10.50,t:'A = ½ · 6 · 7 · sin 30° = 10,50',c:'#22f0d8',c2:'#0a9e8c',d:'#006b5e',pl:4,   pw:550,cx:279},
-    {n:'Gold',  s1:'4 m',s2:'5 m',w:'90°',A:10.00,t:'A = ½ · 4 · 5 · sin 90° = 10,00',c:'#ffc23a',c2:'#d98a00',d:'#7a4a00',pl:561, pw:549,cx:836},
-    {n:'Pink',  s1:'5 m',s2:'5 m',w:'120°',A:10.83,t:'A = ½ · 5 · 5 · sin 120° ≈ 10,83',c:'#ff4fb8',c2:'#c0127a',d:'#9a0f5c',pl:1117,pw:550,cx:1392}
+    {n:'Türkis',s1:'6 m',s2:'7 m',w:'30°',A:10.50,t:'A = ½ · 6 · 7 · sin(30°) = 10,50',c:'#22f0d8',c2:'#0a9e8c',d:'#006b5e',pl:4,   pw:550,cx:279},
+    {n:'Gold',  s1:'4 m',s2:'5 m',w:'90°',A:10.00,t:'A = ½ · 4 · 5 · sin(90°) = 10,00',c:'#ffc23a',c2:'#d98a00',d:'#7a4a00',pl:561, pw:549,cx:836},
+    {n:'Pink',  s1:'5 m',s2:'5 m',w:'120°',A:10.83,t:'A = ½ · 5 · 5 · sin(120°) ≈ 10,83',c:'#ff4fb8',c2:'#c0127a',d:'#9a0f5c',pl:1117,pw:550,cx:1392}
   ];
   function m2(v){return v.toFixed(2).replace('.',',')+NB+'m²';}
   P.forEach(function(q){q.t=q.t.replace(/ /g,NB)+NB+'m²';});
