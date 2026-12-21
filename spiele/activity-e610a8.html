@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+const MODE='activity'; // 'activity' oder 'maler'<!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
@@ -91,7 +91,7 @@ input,select{font:16px Arial;border:2px solid var(--line);border-radius:10px;pad
       <h2>Teams</h2>
       <div class="row"><span>Anzahl:</span><select id="nT"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></div>
       <div id="teamIn"></div>
-      <div class="row"><span>Zeit pro Runde:</span><select id="sec"><option value="30">30 Sekunden</option><option value="60">1 Minute</option><option value="90">1,5 Minuten</option><option value="120">2 Minuten</option></select></div>
+      <div class="row" id="secRow"><span>Zeit pro Runde:</span><select id="sec"><option value="30">30 Sekunden</option><option value="60">1 Minute</option><option value="90">1,5 Minuten</option><option value="120">2 Minuten</option></select></div>
       <div class="row" id="modeRow"></div>
       <div class="row"><span>Begriffe kommen</span>
         <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="src" value="tab" style="width:22px;height:22px;min-height:0"> vom Tablet</label>
@@ -125,6 +125,8 @@ aside{display:flex;flex-direction:column;gap:12px}
 #bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden}#bar i{display:block;height:100%;width:100%;background:var(--tq);transition:width .25s linear}
 aside button{font-size:21px;width:100%}
 #left{color:var(--mut);font-size:15px;text-align:center}
+#ptsNow{font-family:Fredoka;font-size:24px;text-align:center;color:var(--tqd);min-height:30px}
+#ptsNow:empty{display:none}
 .small{font-size:16px!important;min-height:44px}
 </style>
 <section id="game">
@@ -140,6 +142,7 @@ aside button{font-size:21px;width:100%}
   <aside>
     <div id="clock">0:00</div>
     <div id="bar"><i></i></div>
+    <div id="ptsNow"></div>
     <button class="b-tq f" id="roll">🎲 Würfeln</button>
     <button class="b-red f" id="draw">🃏 Begriff ziehen</button>
     <button class="b-grn f" id="hit" hidden>✓ Erraten!</button>
@@ -235,7 +238,7 @@ footer{text-align:right;padding:8px 18px 12px;font-size:14px;color:#444}
 
 <script>
 {
-const MODE='activity'; // 'activity' oder 'maler'
+const MODE='maler'; // 'activity' oder 'maler'
 const KEY='mk-'+MODE+'-v2';
 const XMAS=`Weihnachtsbaum
 Schneemann
@@ -314,6 +317,10 @@ const FOX=['Der Fuchs hält sich auch die Augen zu … fast.','Der Fuchs schwör
 const $=id=>document.getElementById(id);
 let S={words:XMAS,n:4,names:NAMES.slice(),sec:MODE==='maler'?90:60,modes:['erk','zei','pan'],src:'tab'};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)S=Object.assign(S,s)}catch(e){}
+S.sec=60; // feste Rundenzeit 60 s
+/* Punkte nach Ratezeit: bis 10 s → 5, bis 20 s → 4, bis 30 s → 3, bis 45 s → 2, bis 60 s → 1 */
+const PSTUF=[[10,5],[20,4],[30,3],[45,2],[60,1]];
+function ptsFor(t){for(const [g,p] of PSTUF)if(t<=g)return p;return 1}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
 let teams=[],turn=0,pool=[],word='',mode=null,left=0,tick=null,paused=false,running=false;
@@ -335,10 +342,12 @@ $('nT').onchange=teamInputs;$('sec').onchange=()=>{S.sec=+$('sec').value;save()}
 if(MODE==='activity'){
   $('modeRow').innerHTML='<span>Darstellungsarten:</span>'+MODES.map(m=>`<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-k="${m.k}" style="width:24px;height:24px;min-height:0" ${S.modes.includes(m.k)?'checked':''}>${m.i} ${m.t}</label>`).join('');
   $('modeRow').querySelectorAll('input').forEach(c=>c.onchange=()=>{S.modes=[...$('modeRow').querySelectorAll('input:checked')].map(x=>x.dataset.k);save()});
-  $('rules').innerHTML='<b>So geht Activity:</b> Ein Kind aus dem Team würfelt, ob es den Begriff <b>erklärt</b>, <b>zeichnet</b> oder <b>pantomimisch</b> darstellt. Dann sieht es sich den Begriff auf dem Tablet an (oder an der Tafel, während alle anderen die Augen zumachen). Das eigene Team rät, bis die Zeit um ist. Richtig geraten: 1 Punkt fürs Team. Danach ist das nächste Team dran.';
+  $('rules').innerHTML='<b>So geht Activity:</b> Ein Kind aus dem Team würfelt, ob es den Begriff <b>erklärt</b>, <b>zeichnet</b> oder <b>pantomimisch</b> darstellt. Dann sieht es sich den Begriff auf dem Tablet an (oder an der Tafel, während alle anderen die Augen zumachen). Das eigene Team rät – jede Runde dauert höchstens <b>60 Sekunden</b>. Je schneller, desto mehr Punkte: bis 10 s <b>5 Punkte</b>, bis 20 s <b>4</b>, bis 30 s <b>3</b>, bis 45 s <b>2</b>, bis 60 s <b>1 Punkt</b>. Danach ist das nächste Team dran.';
+  $('sec').innerHTML='<option value="60">60 Sekunden (fest)</option>';$('sec').value='60';$('sec').disabled=true;
 }else{
   $('modeRow').style.display='none';$('roll').style.display='none';
-  $('rules').innerHTML='<b>So geht Montagsmaler:</b> Ein Kind aus dem Team sieht sich den Begriff auf dem Tablet an (oder an der Tafel, während alle anderen die Augen zumachen). Dann wird an der Tafel gezeichnet: kein Sprechen, keine Buchstaben, keine Zahlen! Das eigene Team rät. Richtig geraten: 1 Punkt. Danach malt das nächste Team.';
+  $('rules').innerHTML='<b>So geht Montagsmaler:</b> Ein Kind aus dem Team sieht sich den Begriff auf dem Tablet an (oder an der Tafel, während alle anderen die Augen zumachen). Dann wird an der Tafel gezeichnet: kein Sprechen, keine Buchstaben, keine Zahlen! Das eigene Team rät – jede Runde dauert höchstens <b>60 Sekunden</b>. Je schneller, desto mehr Punkte: bis 10 s <b>5 Punkte</b>, bis 20 s <b>4</b>, bis 30 s <b>3</b>, bis 45 s <b>2</b>, bis 60 s <b>1 Punkt</b>. Danach malt das nächste Team.';
+  $('sec').innerHTML='<option value="60">60 Sekunden (fest)</option>';$('sec').value='60';$('sec').disabled=true;
 }
 teamInputs();upd();
 
@@ -393,7 +402,7 @@ function score(){
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
-function setClock(){$('clock').textContent=fmt(left);$('clock').classList.toggle('low',running&&left<=10);$('bar').firstElementChild.style.width=(left/S.sec*100)+'%'}
+function setClock(){$('clock').textContent=fmt(left);{const p=ptsFor(S.sec-left);$('ptsNow').textContent=running?'Jetzt erraten: '+'★'.repeat(p)+' '+p+(p===1?' Punkt':' Punkte'):''}$('clock').classList.toggle('low',running&&left<=10);$('bar').firstElementChild.style.width=(left/S.sec*100)+'%'}
 function idle(){
   running=false;clearInterval(tick);left=S.sec;setClock();score();
   const t=teams[turn];
@@ -452,10 +461,12 @@ function finish(ok,late){
   $('whoHead').textContent=ok?'🎉 Erraten!':(late?'⏰ Zeit um!':'Schade!');
   $('solvedWord').textContent=word||'📱 steht auf dem Tablet';
   const t=teams[turn];
-  $('whoBtns').innerHTML=(ok?`<button class="f" data-w="${turn}" style="background:${t.c};color:#fff;font-size:24px">+1 für ${esc(t.n)}</button>`:'')+
+  const used=S.sec-left, pts=ptsFor(used);
+  if(ok)$('whoHead').textContent='🎉 Erraten nach '+used+' s!';
+  $('whoBtns').innerHTML=(ok?`<button class="f" data-w="${turn}" data-n="${pts}" style="background:${t.c};color:#fff;font-size:24px">+${pts} für ${esc(t.n)}</button>`:'')+
     `<button class="b-ghost" data-w="-1">${ok?'Doch keinen Punkt':'Kein Punkt – weiter'}</button>`;
   $('whoBtns').querySelectorAll('button').forEach(b=>b.onclick=()=>{
-    const w=+b.dataset.w;if(w>=0){teams[w].p++;confetti(30)}
+    const w=+b.dataset.w;if(w>=0){teams[w].p+=(+b.dataset.n||1);confetti(30)}
     $('ovWho').classList.remove('on');turn=(turn+1)%teams.length;idle();
   });
   $('ovWho').classList.add('on');
@@ -516,3 +527,5 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){$('ovPeek').classList.remove
 </script>
 </body>
 </html>
+
+successfully downloaded text file (SHA: c9d7ac41e0287c49fd339934f50d21fea8c848ff)
