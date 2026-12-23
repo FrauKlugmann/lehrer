@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Montagsmaler</title>
-<meta name="claude:search" content="Montagsmaler für die interaktive Tafel mit zweiter Ansicht fürs Tablet: An der Tafel wird gezeichnet und gegen die Uhr geraten, das Tablet zeigt verdeckte Begriffskarten nur für das malende Kind. Zeichenfläche mit Farben, Radierer, Rückgängig und Punktestand für Teams; eigene Begriffe möglich, ähnlich wie Pictionary.">
+<title>Blitzmaler</title>
+<meta name="claude:search" content="Blitzmaler für die interaktive Tafel mit zweiter Ansicht fürs Tablet: An der Tafel wird gezeichnet und gegen die Uhr geraten, das Tablet zeigt verdeckte Begriffskarten nur für das malende Kind. Zeichenfläche mit Farben, Radierer, Rückgängig und Punktestand für Teams; eigene Begriffe möglich, ähnlich wie Pictionary.">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
@@ -33,7 +33,7 @@ header .snow{font-size:30px}
 .tm button{min-height:30px;padding:0 8px;border-radius:8px;background:#eef6f7;color:var(--tqd)}
 </style>
 <header>
-  <h1 id="ttl">Montagsmaler</h1>
+  <h1 id="ttl">Blitzmaler</h1>
   <div id="score"></div>
 </header>
 
@@ -317,7 +317,7 @@ const FOX=['Der Fuchs hält sich auch die Augen zu … fast.','Der Fuchs schwör
 const $=id=>document.getElementById(id);
 let S={words:XMAS,n:4,names:NAMES.slice(),sec:MODE==='maler'?90:60,modes:['erk','zei','pan'],src:'tab'};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)S=Object.assign(S,s)}catch(e){}
-if(MODE==='maler')S.sec=60; // Montagsmaler: feste Rundenzeit 60 s
+if(MODE==='maler')S.sec=60; // Blitzmaler: feste Rundenzeit 60 s
 /* Punkte nach Ratezeit: bis 10 s → 5, bis 20 s → 4, bis 30 s → 3, bis 45 s → 2, bis 60 s → 1 */
 const PSTUF=[[10,5],[20,4],[30,3],[45,2],[60,1]];
 function ptsFor(t){for(const [g,p] of PSTUF)if(t<=g)return p;return 1}
@@ -342,10 +342,10 @@ $('nT').onchange=teamInputs;$('sec').onchange=()=>{S.sec=+$('sec').value;save()}
 if(MODE==='activity'){
   $('modeRow').innerHTML='<span>Darstellungsarten:</span>'+MODES.map(m=>`<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-k="${m.k}" style="width:24px;height:24px;min-height:0" ${S.modes.includes(m.k)?'checked':''}>${m.i} ${m.t}</label>`).join('');
   $('modeRow').querySelectorAll('input').forEach(c=>c.onchange=()=>{S.modes=[...$('modeRow').querySelectorAll('input:checked')].map(x=>x.dataset.k);save()});
-  $('rules').innerHTML='<b>So geht Activity:</b> Ein Kind aus dem Team würfelt, ob es den Begriff <b>erklärt</b>, <b>zeichnet</b> oder <b>pantomimisch</b> darstellt. Dann sieht es sich den Begriff auf dem Tablet an (oder an der Tafel, während alle anderen die Augen zumachen). Das eigene Team rät, bis die Zeit um ist. Richtig geraten: 1 Punkt fürs Team. Danach ist das nächste Team dran.';
+  $('rules').innerHTML='<b>So geht Begrifferaten:</b> Ein Kind aus dem Team würfelt, ob es den Begriff <b>erklärt</b>, <b>zeichnet</b> oder <b>pantomimisch</b> darstellt. Dann sieht es sich den Begriff auf dem Tablet an (oder an der Tafel, während alle anderen die Augen zumachen). Das eigene Team rät, bis die Zeit um ist. Richtig geraten: 1 Punkt fürs Team. Danach ist das nächste Team dran.';
 }else{
   $('modeRow').style.display='none';$('roll').style.display='none';
-  $('rules').innerHTML='<b>So geht Montagsmaler:</b> Ein Kind aus dem Team sieht sich den Begriff auf dem Tablet an (oder an der Tafel, während alle anderen die Augen zumachen). Dann wird an der Tafel gezeichnet: kein Sprechen, keine Buchstaben, keine Zahlen! Das eigene Team rät – jede Runde dauert höchstens <b>60 Sekunden</b>. Je schneller, desto mehr Punkte: bis 10 s <b>5 Punkte</b>, bis 20 s <b>4</b>, bis 30 s <b>3</b>, bis 45 s <b>2</b>, bis 60 s <b>1 Punkt</b>. Danach malt das nächste Team.';
+  $('rules').innerHTML='<b>So geht Blitzmaler:</b> Ein Kind aus dem Team sieht sich den Begriff auf dem Tablet an (oder an der Tafel, während alle anderen die Augen zumachen). Dann wird an der Tafel gezeichnet: kein Sprechen, keine Buchstaben, keine Zahlen! Das eigene Team rät – jede Runde dauert höchstens <b>60 Sekunden</b>. Je schneller, desto mehr Punkte: bis 10 s <b>5 Punkte</b>, bis 20 s <b>4</b>, bis 30 s <b>3</b>, bis 45 s <b>2</b>, bis 60 s <b>1 Punkt</b>. Danach malt das nächste Team.';
   $('sec').innerHTML='<option value="60">60 Sekunden (fest)</option>';$('sec').value='60';$('sec').disabled=true;
 }
 teamInputs();upd();
@@ -526,5 +526,3 @@ addEventListener('keydown',e=>{if(e.key==='Escape'){$('ovPeek').classList.remove
 </script>
 </body>
 </html>
-
-successfully downloaded text file (SHA: c9d7ac41e0287c49fd339934f50d21fea8c848ff)
