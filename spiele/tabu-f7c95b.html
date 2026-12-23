@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tabu</title>
-<meta name="claude:search" content="Tabu-Spiel für die Klasse mit zwei Ansichten: Das Tablet zeigt die Begriffskarte mit den verbotenen Wörtern, die interaktive Tafel zeigt Timer, Rundenzähler, Buzzer und Punktestand der Teams. Eigene Karten lassen sich als Begriff mit Tabuwörtern eintragen, Beispielkarten zu Weihnachten sind dabei. Erklärspiel wie das bekannte Brettspiel Tabu.">
+<title>Verbotene Wörter</title>
+<meta name="claude:search" content="Verbotene Wörter: Erklärspiel für die Klasse mit zwei Ansichten: Das Tablet zeigt die Begriffskarte mit den verbotenen Wörtern, die interaktive Tafel zeigt Timer, Rundenzähler, Buzzer und Punktestand der Teams. Eigene Karten lassen sich als Begriff mit verbotenen Wörtern eintragen, Beispielkarten zu Weihnachten sind dabei.">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
@@ -32,7 +32,7 @@ header h1{margin:0;font-size:clamp(24px,3.4vw,40px);line-height:1.05;flex:1 1 au
 .tm button{min-height:30px;padding:0 8px;border-radius:8px;background:#eef6f7;color:var(--tqd)}
 .dot{width:22px;height:22px;border-radius:50%;flex:none}
 </style>
-<header><h1>Tabu</h1><div id="score"></div></header>
+<header><h1>Verbotene Wörter</h1><div id="score"></div></header>
 
 <style>
 main{flex:1;display:flex;flex-direction:column;padding:16px clamp(12px,2vw,28px);max-width:1600px;width:100%;margin:0 auto}
@@ -62,15 +62,15 @@ code{background:#eef6f7;border-radius:6px;padding:2px 6px}
   <h2 class="f">Welches Gerät ist das?</h2>
   <div class="roles">
     <button id="rBoard"><span class="i">📺</span>Tafel<small>Uhr, Buzzer, Zähler und Punkte – für alle sichtbar</small></button>
-    <button id="rTab"><span class="i">📱</span>Tablet<small>Tabu-Karten – für das erklärende Kind und den Wächter</small></button>
+    <button id="rTab"><span class="i">📱</span>Tablet<small>Begriffskarten – für das erklärende Kind und den Wächter</small></button>
   </div>
   <p class="hint">Öffne diese Seite zweimal: einmal an der Tafel, einmal auf deinem Tablet.</p>
 </section>
 
 <section class="wrap" id="tabSet">
   <div class="box">
-    <h2>Tabu-Karten</h2>
-    <p class="hint">Eine Karte pro Zeile: zuerst der Begriff, dann ein Doppelpunkt, dann die Tabuwörter mit Komma getrennt.<br>Beispiel: <code>Schneemann: Schnee, Karotte, Nase, bauen</code><br>Ohne Doppelpunkt gibt es eine Karte ohne Tabuwörter. Die Liste wird auf diesem Gerät gemerkt.</p>
+    <h2>Begriffskarten</h2>
+    <p class="hint">Eine Karte pro Zeile: zuerst der Begriff, dann ein Doppelpunkt, dann die verbotenen Wörter mit Komma getrennt.<br>Beispiel: <code>Schneemann: Schnee, Karotte, Nase, bauen</code><br>Ohne Doppelpunkt gibt es eine Karte ohne verbotene Wörter. Die Liste wird auf diesem Gerät gemerkt.</p>
     <textarea id="words" spellcheck="false"></textarea>
     <div class="row">
       <button class="b-ghost" id="xmas">🎄 Beispiel: Weihnachtskarten</button>
@@ -87,9 +87,9 @@ code{background:#eef6f7;border-radius:6px;padding:2px 6px}
     <div class="row"><span>Anzahl:</span><select id="nT"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></div>
     <div id="teamIn"></div>
     <div class="row"><span>Zeit pro Runde:</span><select id="sec"><option value="60">1 Minute</option><option value="90">1,5 Minuten</option><option value="120">2 Minuten</option></select></div>
-    <p class="hint">Bei „Tabu!“ hält die Uhr an, und das Team, das als Nächstes dran ist, bekommt 1 Punkt.</p>
+    <p class="hint">Bei „Verboten!“ hält die Uhr an, und das Team, das als Nächstes dran ist, bekommt 1 Punkt.</p>
   </div>
-  <div class="fox"><span class="e">🦊</span><div><b>So geht Tabu:</b> Ein Kind erklärt die Begriffe vom Tablet, ohne die Tabuwörter zu sagen. Auch Teile des Begriffs sind verboten! Ein Kind aus dem Team, das als Nächstes dran ist, ist <b>Wächter</b>: Es schaut mit aufs Tablet und ruft „Tabu!“. Dann hält die Uhr an, die Karte ist verbrannt, und das Wächter-Team bekommt 1 Punkt. Das eigene Team rät so viele Begriffe wie möglich, bis die Zeit um ist. Jeder erratene Begriff bringt 1 Punkt. Zu schwer? Einfach auf dem Tablet überspringen.</div></div>
+  <div class="fox"><span class="e">🦊</span><div><b>So geht Verbotene Wörter:</b> Ein Kind erklärt die Begriffe vom Tablet, ohne die verbotenen Wörter zu sagen. Auch Teile des Begriffs sind verboten! Ein Kind aus dem Team, das als Nächstes dran ist, ist <b>Wächter</b>: Es schaut mit aufs Tablet und ruft „Verboten!“. Dann hält die Uhr an, die Karte ist verbrannt, und das Wächter-Team bekommt 1 Punkt. Das eigene Team rät so viele Begriffe wie möglich, bis die Zeit um ist. Jeder erratene Begriff bringt 1 Punkt. Zu schwer? Einfach auf dem Tablet überspringen.</div></div>
   <button class="b-red f" id="go" style="font-size:24px;padding:14px">Los geht's!</button>
 </section>
 
@@ -126,7 +126,7 @@ aside button{font-size:21px;width:100%}
     <div id="bar"><i></i></div>
     <button class="b-tq f" id="start">▶ Start – Zeit läuft</button>
     <button class="b-grn f" id="hit" hidden>✓ Erraten!</button>
-    <button class="b-red f" id="buzz" hidden>🚫 Tabu!</button>
+    <button class="b-red f" id="buzz" hidden>🚫 Verboten!</button>
     <button class="b-ghost" id="pause" hidden>⏸ Pause</button>
     <button class="b-ghost" id="stop" hidden>⏹ Runde beenden</button>
     <button class="b-ghost small" id="skip">Team überspringen ⏭</button>
@@ -166,7 +166,7 @@ aside button{font-size:21px;width:100%}
   </div>
   <div id="tBtns">
     <button class="b-tq f" id="tStart" hidden>▶ Start – Zeit läuft</button>
-    <button class="b-red f" id="tTabu2">🚫 Tabu – nächste Karte</button>
+    <button class="b-red f" id="tTabu2">🚫 Verboten – nächste Karte</button>
     <button class="b-ghost" id="tSkip">⏭ Überspringen</button>
     <button class="b-grn f" id="tNext">Erraten – nächste Karte ➜</button>
   </div>
@@ -199,13 +199,13 @@ aside button{font-size:21px;width:100%}
   <div class="btns"><button class="b-grn f" id="rOk" style="font-size:24px">Punkte eintragen ✓</button></div>
 </div></div>
 <div class="ov" id="ovTabu"><div class="card" style="border-color:var(--red)">
-  <h2 class="f" style="color:var(--red);font-size:clamp(70px,12vw,150px)">🚫 TABU!</h2>
+  <h2 class="f" style="color:var(--red);font-size:clamp(34px,7.5vw,110px)">🚫 VERBOTEN!</h2>
   <p id="tabuWho"></p>
   <p>⏸ Die Uhr ist angehalten. Am Tablet geht es mit „Weiter“ weiter.</p>
   <div class="btns"><button class="b-grn f" id="resume" style="font-size:28px;padding:16px 30px">▶ Weiter – Zeit läuft</button></div>
 </div></div>
 <div class="ov" id="ovTTabu"><div class="card" style="border-color:var(--red)">
-  <h2 class="f" style="color:var(--red);font-size:clamp(56px,10vw,110px)">🚫 TABU!</h2>
+  <h2 class="f" style="color:var(--red);font-size:clamp(30px,7vw,84px)">🚫 VERBOTEN!</h2>
   <p>⏸ Die Uhr ist angehalten. Die neue Karte ist schon da – erst lesen, dann:</p>
   <div class="btns"><button class="b-grn f" id="tResume" style="font-size:26px;padding:16px 28px">▶ Weiter – Zeit läuft</button></div>
 </div></div>
@@ -305,7 +305,7 @@ $('goTab').onclick=()=>{
 };
 function render(){
   $('tHead').textContent=cur.w;
-  $('tTabu').innerHTML=cur.t.length?'<div class="l">TABU – nicht sagen:</div>'+cur.t.map(t=>`<div class="w">${esc(t)}</div>`).join(''):'<div class="l">Keine Tabuwörter – nur den Begriff selbst nicht sagen.</div>';
+  $('tTabu').innerHTML=cur.t.length?'<div class="l">VERBOTEN – nicht sagen:</div>'+cur.t.map(t=>`<div class="w">${esc(t)}</div>`).join(''):'<div class="l">Keine verbotenen Wörter – nur den Begriff selbst nicht sagen.</div>';
   $('tNo').textContent='Karte '+no+' · noch '+pool.length+' im Stapel';
   $('tLast').textContent=last?'Letzte Karte: '+last.w:'';
 }
@@ -376,7 +376,7 @@ $('start').onclick=()=>{
 };
 const setGot=()=>{$('cnt2').textContent=got;$('cnt2').style.color=got<0?'var(--red)':'var(--grn)'};
 $('hit').onclick=()=>{if(!running||paused)return;got++;setGot();beep(990,.1)};
-function tabuLine(){const o=teams[opp()];$('tabuL').innerHTML=`🚫 Tabu-Punkte für <span style="color:${o.c}">${esc(o.n)}</span>: ${tabus}`}
+function tabuLine(){const o=teams[opp()];$('tabuL').innerHTML=`🚫 Wächter-Punkte für <span style="color:${o.c}">${esc(o.n)}</span>: ${tabus}`}
 $('buzz').onclick=()=>{if(!running||paused)return;buzzer();paused=true;tabus++;teams[opp()].p++;score();tabuLine();
   const o=teams[opp()];$('tabuWho').innerHTML=`+1 Punkt für <b style="color:${o.c}">${esc(o.n)}</b>`;$('ovTabu').classList.add('on');pushState()};
 $('resume').onclick=()=>{$('ovTabu').classList.remove('on');paused=false;$('pause').textContent='⏸ Pause';beep(660,.12);pushState()};
@@ -388,7 +388,7 @@ let rv=0;
 function endRound(h){
   clearInterval(tick);running=false;setClock();$('ovTabu').classList.remove('on');
   rv=got;$('rHead').textContent=h;
-  const t=teams[turn];const o=teams[opp()];$('rWho').innerHTML=(tabus?`(${esc(o.n)} hat schon ${tabus} Tabu-${tabus===1?'Punkt':'Punkte'} bekommen.)<br>`:'')+`<b style="color:${t.c}">${esc(t.n)}</b> bekommt:`;
+  const t=teams[turn];const o=teams[opp()];$('rWho').innerHTML=(tabus?`(${esc(o.n)} hat schon ${tabus} Wächter-${tabus===1?'Punkt':'Punkte'} bekommen.)<br>`:'')+`<b style="color:${t.c}">${esc(t.n)}</b> bekommt:`;
   $('rVal').textContent=rv;$('ovRound').classList.add('on');
 }
 $('rPlus').onclick=()=>{rv++;$('rVal').textContent=rv};
