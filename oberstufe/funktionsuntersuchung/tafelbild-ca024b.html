@@ -112,7 +112,7 @@ input.blue{accent-color:#1565C0}
     <div id="schema1"></div>
     <div id="ctrl1"></div>
     <div class="cards" style="margin-top:8px">
-      <div class="card" data-pop="Definitionsbereich|Ganzrationale Funktionen und e-Funktionen: <b>D = ℝ</b><br>Im Sachzusammenhang eingeschränkt, z. B. <b>D = [0; 6]</b>">Definitionsbereich</div>
+      <div class="card" data-pop="Definitionsbereich|Ganzrationale Funktionen und e-Funktionen: <b>D = ℝ</b><br>Wurzel: unter der Wurzel nichts Negatives, z. B. √x → <b>D = [0; ∞)</b><br>negativer Exponent: nicht durch 0 dividieren, z. B. x⁻² → <b>D = ℝ \ {0}</b><br>Im Sachzusammenhang eingeschränkt, z. B. <b>D = [0; 6]</b>">Definitionsbereich</div>
       <div class="card" data-pop="Symmetrie|<b>f(−x) bilden</b> (−x in Klammern einsetzen), vereinfachen, vergleichen:<br><span style='color:#00838F'><b>f(−x) = f(x)</b></span> → achsensymmetrisch zur y-Achse<br><span style='color:#00838F'><b>f(−x) = −f(x)</b></span> → punktsymmetrisch zum Koordinatenursprung<br>sonst → keine dieser Symmetrien<div style='font-size:21px;margin-top:8px;color:#555'>Vermutung vorab: nur gerade Exponenten → achsensymmetrisch · nur ungerade → punktsymmetrisch</div>">Symmetrie</div>
       <div class="card" data-pop="Achtung, Fallen|<span class='red'><b>Das absolute Glied zählt als x⁰ – gerade!</b></span><br>x³ − 3x + 2 ist <b>nicht</b> punktsymmetrisch.<br><span class='red'><b>Klammer nicht vergessen:</b></span> (−x)² = x², aber (−x)³ = −x³">Fallen</div>
       <div class="card" data-pop="Verhalten im Unendlichen|<b>Die höchste Potenz entscheidet.</b><br>lim<sub>x→∞</sub> f(x) = ∞ &nbsp;heißt: Für immer größere x wird f(x) beliebig groß.<br><span style='font-size:21px;color:#555'>Grad gerade: beide Enden gleich · Grad ungerade: Enden entgegengesetzt · Minus davor: alles umgedreht</span>">Unendlich</div>
@@ -134,7 +134,8 @@ input.blue{accent-color:#1565C0}
     <div id="schema2"></div>
     <div id="ctrl2"></div>
     <div class="cards" style="margin-top:8px">
-      <div class="card" data-pop="Checkliste Funktionsuntersuchung|<b style='color:#00838F'>A Ohne Ableitung</b>: Definitionsbereich · Symmetrie · Verhalten im Unendlichen · Schnittpunkte<br><b style='color:#00838F'>B Mit Ableitungen</b>: Ableitungen · Extrempunkte · Wendepunkte<br><b style='color:#00838F'>C Zusammenfassen</b>: Wertebereich · Graph skizzieren · CAS-Kontrolle">Checkliste</div>
+      <div class="card" data-pop="Checkliste Funktionsuntersuchung|<b style='color:#00838F'>A Ohne Ableitung</b>: Definitionsbereich · Symmetrie · Verhalten im Unendlichen · Schnittpunkte<br><b style='color:#00838F'>B Mit Ableitungen</b>: Ableitungen · Extrempunkte · Monotonie · Wendepunkte<br><b style='color:#00838F'>C Zusammenfassen</b>: Wertebereich · Graph skizzieren · CAS-Kontrolle">Checkliste</div>
+      <div class="card" data-pop="Monotonie|An den Extremstellen <b>ändert sich das Monotonieverhalten</b>.<br>Hochpunkt: erst <b class='sms'>sms</b>, dann <b class='smf'>smf</b><br>Tiefpunkt: erst <b class='smf'>smf</b>, dann <b class='sms'>sms</b><br><span style='font-size:21px;color:#555'>Intervalle von −∞ über die Extremstellen bis ∞ angeben</span>">Monotonie</div>
       <div class="card" data-pop="Wertebereich|Vom <b>kleinsten</b> bis zum <b>größten</b> y-Wert, den der Graph erreicht.<br>Grad ungerade: <b>W = ℝ</b><br>Grad gerade: vom Tiefpunkt nach oben, z. B. <b>W = [−2,25; ∞)</b><br><span style='font-size:21px;color:#555'>Eckige Klammer: Wert wird angenommen · runde Klammer bei ∞</span>">Wertebereich</div>
       <div class="card" data-pop="Tipp|<span style='color:#2E7D32;font-size:30px'><b>Bei Symmetrie nur x ≥ 0 rechnen – dann spiegeln.</b></span>">Tipp Symmetrie</div>
       <div class="card" data-pop="Graph skizzieren|1. Besondere Punkte eintragen<br>2. Pfeile für das Verhalten im Unendlichen<br>3. Kurve durch die Punkte – an Hoch- und Tiefpunkten waagerecht, an Wendepunkten die Krümmung wechseln<br>4. Bei Bedarf weitere Punkte mit der Wertetabelle">Skizzieren</div>
@@ -298,10 +299,11 @@ const LIM=(v,a,f='f(x)')=>`lim<sub>x→${v}</sub> ${f} = ${a}`;
 const SY='S<sub>y</sub>', SX=i=>`S<sub>x${i===undefined?'':i}</sub>`;
 const ex=Math.exp, GREY='#757575';
 const HA=[['Definitionsbereich',''],['Symmetrie','f(−x)'],['Verhalten im Unendlichen','höchste Potenz'],['Schnittpunkt mit der y-Achse','f(0)'],['Schnittpunkte mit der x-Achse','f(x) = 0']];
+const HP=[['Definitionsbereich',''],['Symmetrie','f(−x)'],['Verhalten im Unendlichen',''],['Schnittpunkte mit den Achsen',''],['Monotonie und Wertebereich','']];
 const HF=[['Definitionsbereich',''],['Symmetrie','f(−x)'],['Verhalten im Unendlichen',''],['Schnittpunkte mit den Achsen',''],
-  ['Ableitungen',''],['Extrempunkte','f′(x) = 0, f″(x<sub>E</sub>) ≠ 0'],['Wendepunkte','f″(x) = 0, f‴(x<sub>W</sub>) ≠ 0'],['Wertebereich',''],['Graph skizzieren',''],['CAS-Kontrolle','']];
-const HFE=HF.map((h,i)=>i===6?['Wendepunkte','mit dem CAS']:h);
-const BLK={0:'A &nbsp;Ohne Ableitung',4:'B &nbsp;Mit Ableitungen',7:'C &nbsp;Zusammenfassen'};
+  ['Ableitungen',''],['Extrempunkte','f′(x) = 0, f″(x<sub>E</sub>) ≠ 0'],['Monotonie','wechselt an H und T'],['Wendepunkte','f″(x) = 0, f‴(x<sub>W</sub>) ≠ 0'],['Wertebereich',''],['Graph skizzieren',''],['CAS-Kontrolle','']];
+const HFE=HF.map((h,i)=>i===7?['Wendepunkte','mit dem CAS']:h);
+const BLK={0:'A &nbsp;Ohne Ableitung',4:'B &nbsp;Mit Ableitungen',8:'C &nbsp;Zusammenfassen'};
 function exploreBox(html){ return `<div class="box" style="font-size:19px;line-height:1.6">${html}</div>`; }
 function sel(id,arr,st,key,rer){ document.getElementById(id).innerHTML=arr.map((m,i)=>`<button class="btn${i===st.mi?' on':''}" data-m${key}="${i}">${m.lab}</button>`).join('');
   document.querySelectorAll(`[data-m${key}]`).forEach(b=>b.onclick=()=>{ st.mi=+b.getAttribute('data-m'+key); rer(); }); }
@@ -341,7 +343,7 @@ function build(p,m,k){
     if(m.sym[1]==='y'){ c.beginPath(); c.moveTo(p.X(0),p.Y(p.y0)); c.lineTo(p.X(0),p.Y(p.y1)); c.stroke(); }
     else { c.setLineDash([]); c.beginPath(); c.arc(p.X(0),p.Y(0),11,0,7); c.stroke(); } c.restore(); }
   if(m.band&&k>=m.band[0]) wBand(p,m.band[1],m.band[2]);
-  if(m.inf&&k>=m.inf[0]){ infArrow(p,-1,m.inf[1]); infArrow(p,1,m.inf[2]); }
+  if(m.inf&&k>=m.inf[0]){ if(m.inf[1]!==null) infArrow(p,-1,m.inf[1]); if(m.inf[2]!==null) infArrow(p,1,m.inf[2]); }
   if(k>=m.curve) p.fn(m.f,BL,3.5,m.a??p.x0,m.b??p.x1);
   (m.pts||[]).forEach(([s,x,y,t,dx,dy,col])=>{ if(k>=s){ p.dot(x,y,col||VI,8); if(t) rlab(p,x,y,t,dx,dy,col||VI); } });
 }
@@ -358,7 +360,7 @@ const E1=[
  {lab:'Symmetrie entdecken', explore:'sym'},
  {lab:'Unendlich entdecken', explore:'inf'},
  {lab:'Musterbeispiel 1', name:'f(x) = x³ − 4x', f:x=>x**3-4*x, w:[-3.2,3.2,-6,6], ls:[1,1], heads:HA, curve:5, inf:[3,-1,1], sym:[2,'o'],
-  pts:[[4,0,0,'S_y(0 | 0)',52,-20],[5,-2,0,'S_x1(−2 | 0)',-30,42],[5,2,0,'S_x3(2 | 0)',30,42]],
+  pts:[[4,0,0,'S_y(0 | 0)',52,-20],[5,-2,0,'S_x1(−2 | 0)',52,32],[5,2,0,'S_x3(2 | 0)',52,32]],
   steps:[`<div>ganzrationale Funktion → ${RES('D = ℝ')}</div>`,
    L3(['Vermutung: nur ungerade Exponenten','f(−x) = (−x)³ − 4 · (−x)','f(−x) = −x³ + 4x','f(−x) = −(x³ − 4x) = −f(x)'],['','','','']) + `<div>→ ${RES('punktsymmetrisch zum Koordinatenursprung')}</div>`,
    `<div>höchste Potenz: x³ &nbsp;→&nbsp; ${RES(LIM('∞','∞'))} &nbsp;·&nbsp; ${RES(LIM('−∞','−∞'))}</div>`,
@@ -371,13 +373,23 @@ const E1=[
    `<div>höchste Potenz: x⁴ &nbsp;→&nbsp; ${RES(LIM('∞','∞'))} &nbsp;·&nbsp; ${RES(LIM('−∞','∞'))}</div>`,
    `<div>f(0) = 4 → ${RES(SY+'(0 | 4)')}</div>`,
    `<div>mit dem CAS: solve(x⁴ − 5x² + 4 = 0, x) → x = −2, −1, 1, 2</div><div>${RES(`${SX(1)}(−2 | 0) · ${SX(2)}(−1 | 0) · ${SX(3)}(1 | 0) · ${SX(4)}(2 | 0)`)}</div><div class="h" style="font-size:16px">symmetrisch verteilt – passt zur Achsensymmetrie</div>`]},
+ {lab:'Potenzfunktion', name:'f(x) = √x', f:x=>x<0?NaN:Math.sqrt(x), a:0, w:[-2,9,-2,4], ls:[1,1], heads:HP, curve:4, inf:[3,null,1], band:[5,0,99],
+  pts:[[4,0,0,'S_y(0 | 0)',-52,-18],[4,4,2,'',0,0]],
+  steps:[`<div>Unter der Wurzel darf nichts Negatives stehen → ${RES('D = [0; ∞)')}</div>`,
+   `<div>Zu x &gt; 0 gibt es keinen Partner −x in D → ${RES('keine Symmetrie')}</div>`,
+   `<div>${RES(LIM('∞','∞'))} &nbsp;<span class="h">nur nach rechts – links ist f nicht definiert</span></div>`,
+   `<div>f(0) = 0 und √x = 0 → x = 0 → ${RES(SY+'(0 | 0) = '+SX()+'(0 | 0)')}</div>`,
+   `<div>f(x) = x<sup>½</sup> → f′(x) = ½ · x<sup>−½</sup> &gt; 0 für x &gt; 0 → ${RES('(0; ∞)')}: <span class="sms">sms</span></div><div>kleinster Wert 0, nach oben unbegrenzt → ${RES('W = [0; ∞)')}</div>`]},
  {lab:'Falle', name:'f(x) = x³ − 3x + 2', f:x=>x**3-3*x+2, w:[-3,3,-3,6], ls:[1,1], heads:[['Vermutung',''],['f(−x) bilden',''],['Mit −f(x) vergleichen',''],['Ergebnis','']], curve:4,
   steps:[`<div>x³ und 3x – ungerade … aber <b class="red">2 = 2x⁰</b> hat einen <b class="red">geraden</b> Exponenten!</div>`,`<div>f(−x) = (−x)³ − 3 · (−x) + 2 = −x³ + 3x + 2</div>`,`<div>−f(x) = −x³ + 3x − 2 &nbsp; ≠ &nbsp; f(−x)</div>`,`<div>${RES('keine dieser Symmetrien')} – der Graph ist um 2 nach oben verschoben.</div>`]},
- {lab:'Jetzt ihr', jetzt:true, jetztTxt:'Jetzt ihr: D, Symmetrie, Unendlich, Schnittpunkte!', name:'f(x) = x³ − 9x', f:x=>x**3-9*x, w:[-4,4,-14,14], ls:[1,2], heads:HA, curve:5, inf:[3,-1,1], sym:[2,'o'],
-  pts:[[4,0,0,'',0,0],[5,-3,0,'S_x1(−3 | 0)',-30,42],[5,3,0,'S_x3(3 | 0)',30,42]],
+ {lab:'Jetzt ihr', jetzt:true, jetztTxt:'Jetzt ihr (ohne CAS): D, Symmetrie, Unendlich, Schnittpunkte!', name:'f(x) = x³ − 9x', f:x=>x**3-9*x, w:[-4,4,-14,14], ls:[1,2], heads:HA, curve:5, inf:[3,-1,1], sym:[2,'o'],
+  pts:[[4,0,0,'',0,0],[5,-3,0,'S_x1(−3 | 0)',52,32],[5,3,0,'S_x3(3 | 0)',52,46]],
   steps:[`<div>D = ℝ</div>`,`<div>f(−x) = −x³ + 9x = −f(x) → punktsymmetrisch zum Koordinatenursprung</div>`,`<div>${LIM('∞','∞')} · ${LIM('−∞','−∞')}</div>`,`<div>f(0) = 0 → ${SY}(0 | 0)</div>`,`<div>x · (x² − 9) = 0 → ${SX(1)}(−3 | 0) · ${SX(2)}(0 | 0) · ${SX(3)}(3 | 0)</div>`]},
+ {lab:'Jetzt ihr: Potenz', jetzt:true, jetztTxt:'Jetzt ihr: Potenzfunktion mit negativem Exponenten!', name:'f(x) = x⁻²', f:x=>1/(x*x), w:[-4,4,-1,5], ls:[1,1], heads:HP, curve:4, inf:[3,0,0], sym:[2,'y'], band:[5,0,99],
+  pts:[[5,-1,1,'',0,0],[5,1,1,'',0,0]],
+  steps:[`<div>f(x) = ${fr(1,'x²')} – durch 0 darf man nicht dividieren → D = ℝ \\ {0}</div>`,`<div>f(−x) = (−x)⁻² = x⁻² = f(x) → achsensymmetrisch zur y-Achse</div>`,`<div>${LIM('∞','0')} · ${LIM('−∞','0')}</div><div style="font-size:17px">Nahe bei x = 0 werden die Funktionswerte beliebig groß.</div>`,`<div>0 gehört nicht zu D → kein S<sub>y</sub> &emsp; ${fr(1,'x²')} wird nie 0 → kein S<sub>x</sub></div>`,`<div>f′(x) = −2x⁻³ → (−∞; 0): sms · (0; ∞): smf</div><div>W = (0; ∞)</div>`]},
  {lab:'Jetzt ihr ★', jetzt:true, jetztTxt:'Jetzt ihr ★: Achtung, Minus vor der höchsten Potenz!', name:'f(x) = −x⁴ + 4x²', f:x=>-(x**4)+4*x*x, w:[-3,3,-5,6], ls:[1,1], heads:HA, curve:5, inf:[3,-1,-1], sym:[2,'y'],
-  pts:[[4,0,0,'',0,0],[5,-2,0,'S_x1(−2 | 0)',-40,42],[5,2,0,'S_x3(2 | 0)',40,42]],
+  pts:[[4,0,0,'',0,0],[5,-2,0,'S_x1(−2 | 0)',52,32],[5,2,0,'S_x3(2 | 0)',-52,32]],
   steps:[`<div>D = ℝ</div>`,`<div>f(−x) = −(−x)⁴ + 4 · (−x)² = −x⁴ + 4x² = f(x) → achsensymmetrisch zur y-Achse</div>`,`<div>${LIM('∞','−∞')} · ${LIM('−∞','−∞')}</div>`,`<div>f(0) = 0 → ${SY}(0 | 0)</div>`,`<div>−x² · (x² − 4) = 0 → ${SX(1)}(−2 | 0) · ${SX(2)}(0 | 0) · ${SX(3)}(2 | 0)</div>`]}
 ];
 const s1={mi:0,zu:[-1,-1,-1,-1],sym:0,spy:false,spo:false,n:3,a:1,zoom:0.3,open:E1.map(()=>0),sol:E1.map(()=>false)};
@@ -450,45 +462,47 @@ function draw1(){
     info.innerHTML=`<span style="color:#9e9e9e"><b>grau:</b> nur ${s1.a<0?'−':''}x${'⁰¹²³⁴⁵'[s1.n]}</span><br><table class="vzt"><tr><th>x</th><td>−100</td><td>−10</td><td>10</td><td>100</td></tr><tr><th>f(x)</th>${[-100,-10,10,100].map(x=>`<td>${Math.abs(f(x))>1e6?de(f(x)/1e6,1)+' Mio.':de(f(x),0)}</td>`).join('')}</tr></table><b style="font-size:20px">${LIM('∞',r)} · ${LIM('−∞',l)}</b>`;
     return; }
   const k=shown(m,s1); build(p1,m,k);
-  info.innerHTML=m.lab==='Falle'?'Vorsicht beim absoluten Glied: Es hat den Exponenten 0 – und 0 ist gerade.':'Ohne Ableitung kennen wir schon die Enden, die Symmetrie und die Schnittpunkte.';
+  info.innerHTML=m.lab==='Falle'?'Vorsicht beim absoluten Glied: Es hat den Exponenten 0 – und 0 ist gerade.':m.heads===HP?'Bei Potenzfunktionen lohnt sich zuerst der Blick auf den Definitionsbereich.':'Ohne Ableitung kennen wir schon die Enden, die Symmetrie und die Schnittpunkte.';
 }
 
 /* ================= TAB 2 ================= */
 const E2=[
- {lab:'Musterbeispiel 1', name:'f(x) = x³ − 6x² + 9x', f:x=>x**3-6*x*x+9*x, w:[-1.2,4.8,-2,6], ls:[1,1], heads:HF, blocks:true, curve:9, inf:[3,-1,1],
-  pts:[[4,0,0,'S_y(0 | 0)',-56,-18,OR],[4,3,0,'S_x2(3 | 0)',0,28,OR],[6,1,4,'H(1 | 4)',0,-24],[6,3,0,'T(3 | 0)',0,-24],[7,2,2,'W(2 | 2)',46,-6]],
+ {lab:'Musterbeispiel 1', name:'f(x) = x³ − 6x² + 9x', f:x=>x**3-6*x*x+9*x, w:[-1.2,4.8,-2,6], ls:[1,1], heads:HF, blocks:true, curve:10, inf:[3,-1,1],
+  pts:[[4,0,0,'S_y(0 | 0)',-56,-18,OR],[4,3,0,'S_x2(3 | 0)',0,28,OR],[6,1,4,'H(1 | 4)',0,-24],[6,3,0,'T(3 | 0)',0,54],[8,2,2,'W(2 | 2)',46,-6]],
   steps:[`<div>${RES('D = ℝ')}</div>`,
    `<div>f(−x) = (−x)³ − 6 · (−x)² + 9 · (−x) = −x³ − 6x² − 9x</div><div>weder f(x) noch −f(x) → ${RES('keine Symmetrie')}</div>`,
    `<div>höchste Potenz x³ → ${RES(LIM('∞','∞'))} · ${RES(LIM('−∞','−∞'))}</div>`,
    `<div>f(0) = 0 → ${SY}(0 | 0)</div>`+L3(['x · (x² − 6x + 9) = 0','x₁ = 0 &nbsp;oder&nbsp; x = 3 ± √(9 − 9)','x₂ = 3'],['| x ausklammern','p-q-Formel',''])+`<div>${RES(`${SX(1)}(0 | 0) · ${SX(2)}(3 | 0)`)} &nbsp;<span class="h">doppelte Nullstelle: Graph berührt</span></div>`,
    `<div>f′(x) = 3x² − 12x + 9 &emsp; f″(x) = 6x − 12 &emsp; f‴(x) = 6</div>`,
    L3(['3x² − 12x + 9 = 0','x² − 4x + 3 = 0','x₁ = 1 &nbsp;·&nbsp; x₂ = 3'],['| : 3','p-q-Formel',''])+`<div>f″(1) = −6 &lt; 0 → ${RES('H(1 | 4)')} &emsp; f″(3) = 6 &gt; 0 → ${RES('T(3 | 0)')}</div>`,
+   `<div>Extremstellen 1 und 3 → ${RES('(−∞; 1)')}: <span class="sms">sms</span> · ${RES('(1; 3)')}: <span class="smf">smf</span> · ${RES('(3; ∞)')}: <span class="sms">sms</span></div>`,
    `<div>6x − 12 = 0 → x<sub>W</sub> = 2 &emsp; f‴(2) = 6 ≠ 0 &emsp; f(2) = 2 → ${RES('W(2 | 2)')}</div>`,
    `<div>Grad 3, von −∞ bis ∞ → ${RES('W = ℝ')}</div>`,
-   `<div>Punkte eintragen, Pfeile, Kurve.</div><div style="font-size:17px">Monotonieintervalle: (−∞; 1): <span class="sms">sms</span> · (1; 3): <span class="smf">smf</span> · (3; ∞): <span class="sms">sms</span><br>Krümmung: (−∞; 2): rechtsgekrümmt · (2; ∞): linksgekrümmt</div>`,
+   `<div>Punkte eintragen, Pfeile, Kurve.</div><div style="font-size:17px">Krümmung: (−∞; 2): rechtsgekrümmt · (2; ∞): linksgekrümmt</div>`,
    `<div>Grafik &amp; Tabelle ▸ Analyse ▸ Grafische Lösung ▸ Maximum, Minimum, Wendepunkt → stimmt ✔</div><div class="red" style="font-size:16px"><b>Nur Kontrolle, kein Rechenweg!</b></div>`]},
- {lab:'Musterbeispiel 2', name:'f(x) = x⁴ − 5x² + 4', f:x=>x**4-5*x*x+4, w:[-3,3,-3.2,6], ls:[1,1], heads:HF, blocks:true, curve:9, inf:[3,1,1], sym:[2,'y'], band:[8,-2.25,99],
+ {lab:'Musterbeispiel 2', name:'f(x) = x⁴ − 5x² + 4', f:x=>x**4-5*x*x+4, w:[-3,3,-3.2,6], ls:[1,1], heads:HF, blocks:true, curve:10, inf:[3,1,1], sym:[2,'y'], band:[9,-2.25,99],
   pts:[[4,0,4,'',0,0,OR],[4,-2,0,'',0,0,OR],[4,-1,0,'',0,0,OR],[4,1,0,'',0,0,OR],[4,2,0,'',0,0,OR],[6,0,4,'H(0 | 4)',58,-14],[6,-Math.sqrt(2.5),-2.25,'T_1(−1,58 | −2,25)',0,26],[6,Math.sqrt(2.5),-2.25,'T_2(1,58 | −2,25)',0,26],
-   [7,-Math.sqrt(5/6),19/36,'W_1',-22,-18],[7,Math.sqrt(5/6),19/36,'W_2',22,-18]],
+   [8,-Math.sqrt(5/6),19/36,'W_1',-22,-18],[8,Math.sqrt(5/6),19/36,'W_2',22,-18]],
   steps:[`<div>${RES('D = ℝ')}</div>`,`<div>f(−x) = (−x)⁴ − 5 · (−x)² + 4 = f(x) → ${RES('achsensymmetrisch zur y-Achse')}</div><div style="color:#2E7D32"><b>Tipp: nur x ≥ 0 rechnen, dann spiegeln.</b></div>`,
    `<div>${RES(LIM('∞','∞'))} · ${RES(LIM('−∞','∞'))}</div>`,
    `<div>${SY}(0 | 4) &emsp; CAS: solve → x = ±1, ±2</div><div>${RES(`${SX(1)}(−2 | 0) · ${SX(2)}(−1 | 0) · ${SX(3)}(1 | 0) · ${SX(4)}(2 | 0)`)}</div>`,
    `<div>f′(x) = 4x³ − 10x &emsp; f″(x) = 12x² − 10 &emsp; f‴(x) = 24x</div>`,
    L3(['2x · (2x² − 5) = 0','x₁ = 0 &nbsp;oder&nbsp; x² = 2,5','x ≈ 1,58 &nbsp;(gespiegelt: −1,58)'],['| ausklammern','','| √'])+`<div>f″(0) = −10 &lt; 0 → ${RES('H(0 | 4)')} &emsp; f″(1,58) = 20 &gt; 0 → ${RES('T<sub>1,2</sub>(±1,58 | −2,25)')}</div>`,
+   `<div>(−∞; −1,58): <span class="smf">smf</span> · (−1,58; 0): <span class="sms">sms</span> · (0; 1,58): <span class="smf">smf</span> · (1,58; ∞): <span class="sms">sms</span></div>`,
    `<div>12x² − 10 = 0 → x² = ${fr(5,6,'s')} → x ≈ ±0,91 &emsp; f‴(0,91) ≈ 21,9 ≠ 0</div><div>f(0,91) ≈ 0,53 → ${RES('W<sub>1,2</sub>(±0,91 | 0,53)')}</div>`,
    `<div>tiefster Punkt −2,25, nach oben unbegrenzt → ${RES('W = [−2,25; ∞)')}</div>`,
-   `<div>Punkte eintragen, Pfeile, Kurve – symmetrisch zur y-Achse.</div><div style="font-size:17px">Monotonieintervalle: (−∞; −1,58): <span class="smf">smf</span> · (−1,58; 0): <span class="sms">sms</span> · (0; 1,58): <span class="smf">smf</span> · (1,58; ∞): <span class="sms">sms</span></div>`,
+   `<div>Punkte eintragen, Pfeile, Kurve – symmetrisch zur y-Achse.</div>`,
    `<div>Grafik &amp; Tabelle ▸ Analyse ▸ Grafische Lösung → stimmt ✔</div><div class="red" style="font-size:16px"><b>Nur Kontrolle, kein Rechenweg!</b></div>`]},
- {lab:'Jetzt ihr', jetzt:true, jetztTxt:'Jetzt ihr: Untersucht f vollständig!', name:'f(x) = −x³ + 3x²', f:x=>-(x**3)+3*x*x, w:[-1.5,4,-3,6], ls:[1,1], heads:HF, blocks:true, curve:9, inf:[3,1,-1],
-  pts:[[4,3,0,'S_x2(3 | 0)',0,28,OR],[6,0,0,'T(0 | 0)',-44,-18],[6,2,4,'H(2 | 4)',0,-24],[7,1,2,'W(1 | 2)',-48,-6]],
+ {lab:'Jetzt ihr', jetzt:true, jetztTxt:'Jetzt ihr: Untersucht f vollständig (ohne CAS)!', name:'f(x) = −x³ + 3x²', f:x=>-(x**3)+3*x*x, w:[-1.5,4,-3,6], ls:[1,1], heads:HF, blocks:true, curve:10, inf:[3,1,-1],
+  pts:[[4,3,0,'S_x2(3 | 0)',0,28,OR],[6,0,0,'T(0 | 0)',-44,-18],[6,2,4,'H(2 | 4)',0,-24],[8,1,2,'W(1 | 2)',-48,-6]],
   steps:['<div>D = ℝ</div>','<div>f(−x) = x³ + 3x² → keine Symmetrie</div>',`<div>${LIM('∞','−∞')} · ${LIM('−∞','∞')}</div>`,`<div>${SY}(0 | 0) &emsp; −x² · (x − 3) = 0 → ${SX(1)}(0 | 0) · ${SX(2)}(3 | 0)</div>`,
    '<div>f′(x) = −3x² + 6x &emsp; f″(x) = −6x + 6 &emsp; f‴(x) = −6</div>','<div>−3x · (x − 2) = 0 → x₁ = 0, x₂ = 2 &emsp; f″(0) = 6 &gt; 0 → T(0 | 0) &emsp; f″(2) = −6 &lt; 0 → H(2 | 4)</div>',
-   '<div>−6x + 6 = 0 → x<sub>W</sub> = 1 &emsp; f‴(1) = −6 ≠ 0 &emsp; W(1 | 2)</div>','<div>W = ℝ</div>','<div>(−∞; 0): smf · (0; 2): sms · (2; ∞): smf</div>','<div>CAS: stimmt ✔</div>']},
- {lab:'Jetzt ihr ★', jetzt:true, jetztTxt:'Jetzt ihr ★: Untersucht f vollständig!', name:'f(x) = x⁴ − 2x²', f:x=>x**4-2*x*x, w:[-2.2,2.2,-1.6,3], ls:[1,1], heads:HF, blocks:true, curve:9, inf:[3,1,1], sym:[2,'y'], band:[8,-1,99],
-  pts:[[4,-Math.SQRT2,0,'',0,0,OR],[4,Math.SQRT2,0,'',0,0,OR],[6,0,0,'H(0 | 0)',0,-24],[6,-1,-1,'T_1(−1 | −1)',-10,26],[6,1,-1,'T_2(1 | −1)',10,26],[7,-Math.sqrt(1/3),-5/9,'W_1',-26,-14],[7,Math.sqrt(1/3),-5/9,'W_2',26,-14]],
+   '<div>(−∞; 0): smf · (0; 2): sms · (2; ∞): smf</div>','<div>−6x + 6 = 0 → x<sub>W</sub> = 1 &emsp; f‴(1) = −6 ≠ 0 &emsp; W(1 | 2)</div>','<div>W = ℝ</div>','<div>Punkte eintragen, Pfeile, Kurve</div>','<div>CAS: stimmt ✔</div>']},
+ {lab:'Jetzt ihr ★', jetzt:true, jetztTxt:'Jetzt ihr ★: Untersucht f vollständig!', name:'f(x) = x⁴ − 2x²', f:x=>x**4-2*x*x, w:[-2.2,2.2,-1.6,3], ls:[1,1], heads:HF, blocks:true, curve:10, inf:[3,1,1], sym:[2,'y'], band:[9,-1,99],
+  pts:[[4,-Math.SQRT2,0,'',0,0,OR],[4,Math.SQRT2,0,'',0,0,OR],[6,0,0,'H(0 | 0)',0,-24],[6,-1,-1,'T_1(−1 | −1)',-10,26],[6,1,-1,'T_2(1 | −1)',10,26],[8,-Math.sqrt(1/3),-5/9,'W_1',-26,-14],[8,Math.sqrt(1/3),-5/9,'W_2',26,-14]],
   steps:['<div>D = ℝ</div>','<div>f(−x) = x⁴ − 2x² = f(x) → achsensymmetrisch zur y-Achse</div>',`<div>${LIM('∞','∞')} · ${LIM('−∞','∞')}</div>`,`<div>${SY}(0 | 0) &emsp; x² · (x² − 2) = 0 → ${SX(1)}(−1,41 | 0) · ${SX(2)}(0 | 0) · ${SX(3)}(1,41 | 0)</div>`,
    '<div>f′(x) = 4x³ − 4x &emsp; f″(x) = 12x² − 4 &emsp; f‴(x) = 24x</div>','<div>4x · (x² − 1) = 0 → x = 0, ±1 &emsp; H(0 | 0) &emsp; T<sub>1,2</sub>(±1 | −1)</div>',
-   '<div>12x² − 4 = 0 → x ≈ ±0,58 &emsp; f‴ ≠ 0 &emsp; W<sub>1,2</sub>(±0,58 | −0,56)</div>','<div>W = [−1; ∞)</div>','<div>(−∞; −1): smf · (−1; 0): sms · (0; 1): smf · (1; ∞): sms</div>','<div>CAS: stimmt ✔</div>']}
+   '<div>(−∞; −1): smf · (−1; 0): sms · (0; 1): smf · (1; ∞): sms</div>','<div>12x² − 4 = 0 → x ≈ ±0,58 &emsp; f‴ ≠ 0 &emsp; W<sub>1,2</sub>(±0,58 | −0,56)</div>','<div>W = [−1; ∞)</div>','<div>Punkte eintragen, Pfeile, Kurve</div>','<div>CAS: stimmt ✔</div>']}
 ];
 const s2={mi:0,open:E2.map(()=>0),sol:E2.map(()=>false)};
 const p2=new Plot(document.getElementById('c2'));
@@ -496,32 +510,33 @@ function render2(){ sel('msel2',E2,s2,'2',render2); const m=E2[s2.mi];
   document.getElementById('fx2').innerHTML=`<span style="color:${BL}">${m.name}</span>`;
   document.getElementById('schema2').innerHTML=schemaB(m,s2,'2'); wireSchema(m,s2,'2',render2); draw2(); }
 function draw2(){ const m=E2[s2.mi], k=shown(m,s2); build(p2,m,k);
-  const txt=['Klickt auf „Nächster Schritt“ – der Graph entsteht nach und nach.','Definitionsbereich: Wo ist f überhaupt definiert?','Symmetrie: Lohnt sich eine Abkürzung?','Die Pfeile zeigen, wo der Graph herkommt und hingeht.','Die Schnittpunkte mit den Achsen sind eingetragen.','Jetzt kommen die Ableitungen.','Hoch- und Tiefpunkte sind eingetragen.','Der Wendepunkt ist eingetragen.','Wertebereich: Welche y-Werte erreicht der Graph?','Die Kurve verbindet alles – Skizze fertig.','Mit dem CAS kontrolliert ✔'];
-  document.getElementById('info2').innerHTML=m.jetzt?(k?'Lösung: alle Punkte, Pfeile und der Graph.':'Rechnet zuerst selbst – dann Lösung zeigen.'):txt[Math.min(k,10)]; }
+  const txt=['Klickt auf „Nächster Schritt“ – der Graph entsteht nach und nach.','Definitionsbereich: Wo ist f überhaupt definiert?','Symmetrie: Lohnt sich eine Abkürzung?','Die Pfeile zeigen, wo der Graph herkommt und hingeht.','Die Schnittpunkte mit den Achsen sind eingetragen.','Jetzt kommen die Ableitungen.','Hoch- und Tiefpunkte sind eingetragen.','Monotonie: An jeder Extremstelle wechselt sie.','Der Wendepunkt ist eingetragen.','Wertebereich: Welche y-Werte erreicht der Graph?','Die Kurve verbindet alles – Skizze fertig.','Mit dem CAS kontrolliert ✔'];
+  document.getElementById('info2').innerHTML=m.jetzt?(k?'Lösung: alle Punkte, Pfeile und der Graph.':'Rechnet zuerst selbst – dann Lösung zeigen.'):txt[Math.min(k,11)]; }
 
 /* ================= TAB 3 ================= */
 const E3=[
  {lab:'Entdecken: e gewinnt', explore:true},
- {lab:'Musterbeispiel', name:`f(x) = x² · ${EM}`, f:x=>x*x*ex(-x), w:[-1.6,8,-0.5,2.6], ls:[1,0.5], heads:HFE, blocks:true, curve:9, inf:[3,1,0], band:[8,0,99],
-  pts:[[4,0,0,'S_y(0 | 0)',-52,-18,OR],[6,2,4/Math.E**2,'H(2 | 0,54)',0,-24],[7,2-Math.SQRT2,(2-Math.SQRT2)**2*ex(Math.SQRT2-2),'W_1(0,59 | 0,19)',-60,-22],[7,2+Math.SQRT2,(2+Math.SQRT2)**2*ex(-2-Math.SQRT2),'W_2(3,41 | 0,38)',40,-22]],
+ {lab:'Musterbeispiel', name:`f(x) = x² · ${EM}`, f:x=>x*x*ex(-x), w:[-1.6,8,-0.5,2.6], ls:[1,0.5], heads:HFE, blocks:true, curve:10, inf:[3,1,0], band:[9,0,99],
+  pts:[[4,0,0,'S_y(0 | 0)',-48,42,OR],[6,2,4/Math.E**2,'H(2 | 0,54)',0,-24],[8,2-Math.SQRT2,(2-Math.SQRT2)**2*ex(Math.SQRT2-2),'W_1(0,59 | 0,19)',82,8],[8,2+Math.SQRT2,(2+Math.SQRT2)**2*ex(-2-Math.SQRT2),'W_2(3,41 | 0,38)',40,-22]],
   steps:[`<div>${RES('D = ℝ')}</div>`,`<div>f(−x) = (−x)² · ${EX} = x² · ${EX} &nbsp;→ weder f(x) noch −f(x) → ${RES('keine Symmetrie')}</div>`,
    `<div>${RES(LIM('∞','0'))} &nbsp;<span class="h">e gewinnt → waagerechte Asymptote y = 0</span></div><div>${RES(LIM('−∞','∞'))} &nbsp;<span class="h">x² und ${EM} werden beide groß</span></div>`,
    `<div>f(0) = 0 → ${SY}(0 | 0) &emsp; x² · ${EM} = 0 → ${EM} wird nie 0 → x² = 0 → ${RES(SX()+'(0 | 0)')}</div>`,
    `<div>f′(x) = 2x · ${EM} + x² · (−${EM}) = ${RES(`(2x − x²) · ${EM}`)}</div><div>f″(x) = (2 − 2x) · ${EM} − (2x − x²) · ${EM} = ${RES(`(x² − 4x + 2) · ${EM}`)}</div>`,
    L3([`x · (2 − x) · ${EM} = 0`,'x₁ = 0 &nbsp;·&nbsp; x₂ = 2'],[`${EM} wird nie 0`,''])+`<div>f″(0) = 2 &gt; 0 → ${RES('T(0 | 0)')} &emsp; f″(2) = −2 · ${E('−2')} &lt; 0 → ${RES(`H(2 | ${fr(4,'e²','s')}) ≈ H(2 | 0,54)`)}</div>`,
+   `<div>(−∞; 0): <span class="smf">smf</span> · (0; 2): <span class="sms">sms</span> · (2; ∞): <span class="smf">smf</span></div>`,
    `<div class="red">CAS: Grafik &amp; Tabelle ▸ Analyse ▸ Grafische Lösung ▸ Wendepunkt</div><div>${RES('W<sub>1</sub>(0,59 | 0,19) · W<sub>2</sub>(3,41 | 0,38)')}</div>`,
    `<div>tiefster Punkt T(0 | 0), nach links unbegrenzt → ${RES('W = [0; ∞)')}</div>`,
-   `<div>Punkte eintragen, Pfeile, Kurve – rechts schmiegt sich der Graph an die x-Achse.</div><div style="font-size:17px">Monotonieintervalle: (−∞; 0): <span class="smf">smf</span> · (0; 2): <span class="sms">sms</span> · (2; ∞): <span class="smf">smf</span></div>`,
+   `<div>Punkte eintragen, Pfeile, Kurve – rechts schmiegt sich der Graph an die x-Achse.</div>`,
    `<div>Grafik &amp; Tabelle: Graph und Grafische Lösung → stimmt ✔</div>`]},
- {lab:'Jetzt ihr', jetzt:true, jetztTxt:'Jetzt ihr: Untersucht f vollständig (Wendepunkt mit CAS)!', name:`f(x) = x · ${EM}`, f:x=>x*ex(-x), w:[-1.2,7,-2.2,0.8], ls:[1,0.5], heads:HFE, blocks:true, curve:9, inf:[3,-1,0], band:[8,-99,1/Math.E],
-  pts:[[4,0,0,'S(0 | 0)',-40,-18,OR],[6,1,1/Math.E,'H(1 | 0,37)',0,-24],[7,2,2/Math.E**2,'W(2 | 0,27)',34,20]],
+ {lab:'Jetzt ihr', jetzt:true, jetztTxt:'Jetzt ihr: Untersucht f vollständig (Wendepunkt mit CAS)!', name:`f(x) = x · ${EM}`, f:x=>x*ex(-x), w:[-1.2,7,-2.2,0.8], ls:[1,0.5], heads:HFE, blocks:true, curve:10, inf:[3,-1,0], band:[9,-99,1/Math.E],
+  pts:[[4,0,0,'S(0 | 0)',-40,-18,OR],[6,1,1/Math.E,'H(1 | 0,37)',0,-24],[8,2,2/Math.E**2,'W(2 | 0,27)',46,-20]],
   steps:['<div>D = ℝ</div>',`<div>f(−x) = −x · ${EX} → keine Symmetrie</div>`,`<div>${LIM('∞','0')} (e gewinnt) · ${LIM('−∞','−∞')}</div>`,`<div>${SY}(0 | 0) = ${SX()}(0 | 0)</div>`,
    `<div>f′(x) = (1 − x) · ${EM} &emsp; f″(x) = (x − 2) · ${EM}</div>`,`<div>1 − x = 0 → x = 1 &emsp; f″(1) = −${fr(1,'e','s')} &lt; 0 → H(1 | ${fr(1,'e','s')}) ≈ H(1 | 0,37)</div>`,
-   '<div>CAS: W(2 | 0,27)</div>',`<div>W = (−∞; ${fr(1,'e','s')}] ≈ (−∞; 0,37]</div>`,'<div>(−∞; 1): sms · (1; ∞): smf</div>','<div>CAS: stimmt ✔</div>']},
- {lab:'Jetzt ihr ★', jetzt:true, jetztTxt:'Jetzt ihr ★: Untersucht f vollständig (Wendepunkt mit CAS)!', name:`f(x) = (x − 1) · ${EX}`, f:x=>(x-1)*ex(x), w:[-5,2,-1.5,2.5], ls:[1,0.5], heads:HFE, blocks:true, curve:9, inf:[3,0,1], band:[8,-1,99],
-  pts:[[4,0,-1,'',0,0,OR],[4,1,0,'S_x(1 | 0)',0,26,OR],[6,0,-1,'T(0 | −1)',58,24],[7,-1,-2/Math.E,'W(−1 | −0,74)',-40,-26]],
+   '<div>(−∞; 1): sms · (1; ∞): smf</div>','<div>CAS: W(2 | 0,27)</div>',`<div>W = (−∞; ${fr(1,'e','s')}] ≈ (−∞; 0,37]</div>`,'<div>Punkte eintragen, Pfeile, Kurve</div>','<div>CAS: stimmt ✔</div>']},
+ {lab:'Jetzt ihr ★', jetzt:true, jetztTxt:'Jetzt ihr ★: Untersucht f vollständig (Wendepunkt mit CAS)!', name:`f(x) = (x − 1) · ${EX}`, f:x=>(x-1)*ex(x), w:[-5,2,-1.5,2.5], ls:[1,0.5], heads:HFE, blocks:true, curve:10, inf:[3,0,1], band:[9,-1,99],
+  pts:[[4,0,-1,'',0,0,OR],[4,1,0,'S_x(1 | 0)',50,24,OR],[6,0,-1,'T(0 | −1)',58,24],[8,-1,-2/Math.E,'W(−1 | −0,74)',-66,13]],
   steps:['<div>D = ℝ</div>',`<div>f(−x) = (−x − 1) · ${EM} → keine Symmetrie</div>`,`<div>${LIM('∞','∞')} · ${LIM('−∞','0')} (e gewinnt)</div>`,`<div>${SY}(0 | −1) &emsp; x − 1 = 0 → ${SX()}(1 | 0)</div>`,
-   `<div>f′(x) = ${EX} + (x − 1) · ${EX} = x · ${EX} &emsp; f″(x) = (x + 1) · ${EX}</div>`,'<div>x = 0 &emsp; f″(0) = 1 &gt; 0 → T(0 | −1)</div>','<div>CAS: W(−1 | −0,74)</div>','<div>W = [−1; ∞)</div>','<div>(−∞; 0): smf · (0; ∞): sms</div>','<div>CAS: stimmt ✔</div>']}
+   `<div>f′(x) = ${EX} + (x − 1) · ${EX} = x · ${EX} &emsp; f″(x) = (x + 1) · ${EX}</div>`,'<div>x = 0 &emsp; f″(0) = 1 &gt; 0 → T(0 | −1)</div>','<div>(−∞; 0): smf · (0; ∞): sms</div>','<div>CAS: W(−1 | −0,74)</div>','<div>W = [−1; ∞)</div>','<div>Punkte eintragen, Pfeile, Kurve</div>','<div>CAS: stimmt ✔</div>']}
 ];
 const s3={mi:0,n:2,open:E3.map(()=>0),sol:E3.map(()=>false)};
 const p3=new Plot(document.getElementById('c3'));
@@ -548,7 +563,7 @@ function draw3(){ const m=E3[s3.mi], info=document.getElementById('info3');
 const p4=new Plot(document.getElementById('c4'));
 const S4=[
  {lab:'Livestream', label:'Zuschauer des Livestreams', f:t=>t**3-12*t*t+36*t, d1:t=>3*t*t-24*t+36, a:0,b:6, w:[-0.5,6.8,-3,37], ls:[1,5], ax:['t in h','Z in Hundert'],
-  P:[[2,32,'H(2 | 32) – die meisten Zuschauer',-16],[4,16,'W(4 | 16) – schnellster Rückgang',22]], band:[0,32], unit:m=>`Änderung ${de(m*100,0)} Zuschauer pro Stunde`,
+  P:[[2,32,'H(2 | 32) – die meisten Zuschauer',-16],[4,16,'W(4 | 16) – schnellster Rückgang',-16]], band:[0,32], unit:m=>`Änderung ${de(m*100,0)} Zuschauer pro Stunde`,
   task:'Ein Livestream läuft 6 Stunden. Zuschauer (in Hundert): <b>Z(t) = t³ − 12t² + 36t</b> (t in h). <b>Wann schauen die meisten zu? Wann springen am schnellsten Zuschauer ab? Welche Zuschauerzahlen kommen vor?</b>',
   heads:[['Definitionsbereich','Sachzusammenhang'],['Ableitungen',''],['Größter Wert','Z′(t) = 0'],['Schnellster Rückgang','Z″(t) = 0'],['Wertebereich und Antwort','']],
   steps:['<div>Der Stream dauert 6 Stunden → <b>D = [0; 6]</b> &emsp; Z(0) = 0 · Z(6) = 0</div>','<div>Z′(t) = 3t² − 24t + 36 &emsp; Z″(t) = 6t − 24 &emsp; Z‴(t) = 6</div>',
