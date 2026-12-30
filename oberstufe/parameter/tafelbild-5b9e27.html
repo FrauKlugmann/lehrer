@@ -108,7 +108,7 @@ table.wt{width:100%}table.wt th{width:42%}
   <div class="panel" style="max-width:640px"><div class="fx" id="fx1"></div><div id="schema1"></div><div id="ctrl1"></div>
     <div class="cards" style="margin-top:8px">
       <div class="card" data-pop="Parameter|<b class='pa'>a</b> steht für eine <b>feste Zahl</b>. Für jedes <b class='pa'>a</b> entsteht eine eigene Funktion:<br>F@(x) = x³ − 3x + @<br>f₁(x) = x³ − 3x + 1 &emsp; f₂(x) = x³ − 3x + 2 &emsp; f₋₁(x) = x³ − 3x − 1">Parameter</div>
-      <div class="card" data-pop="Vier Plätze für das a|<b>dahinter:</b> f(x) + @ → verschiebt in y-Richtung<br><b>davor:</b> @ · f(x) → streckt oder staucht in y-Richtung, @ &lt; 0 spiegelt an der x-Achse<br><b>an der Klammer:</b> (x − @) → verschiebt in x-Richtung (@ &gt; 0 nach rechts)<br><b>mittendrin:</b> z. B. x³ − @ · x → verändert die Form">Vier Plätze</div>
+      <div class="card" data-pop="Vier Plätze für das a|<b>absolutes Glied</b> (dahinter): f(x) + @ → verschiebt in y-Richtung<br><b>Faktor vor der Funktion</b> (davor): @ · f(x) → streckt oder staucht in y-Richtung, @ &lt; 0 spiegelt an der x-Achse<br><b>in der Klammer:</b> (x + @) → verschiebt in x-Richtung: <span class='red'><b>Plus heißt links!</b></span> @ &gt; 0 nach links, @ &lt; 0 nach rechts<br><b>mittendrin</b> (Faktor nur bei einem Glied): x³ − @ · x oder x³ − 3@x² → verändert die Form">Vier Plätze</div>
       <div class="card" data-pop="Dynamische Grafik mit dem CAS|<b>Grafik &amp; Tabelle:</b> y1 = x^3 − a·x eingeben → <b>Dynam.Grafik</b> → Schieberegler für @<br><span class='red'><b>Malzeichen tippen:</b></span> a·x, nicht ax<br><span class='red'><b>Hat a im Rechner noch einen Wert?</b></span> → Variable a vorher löschen">CAS</div>
     </div></div>
 </section>
@@ -319,18 +319,18 @@ function graphA(p,m,a,k,vis=true){ stdAxes(p,m); (m.ghost||[]).forEach(b=>p.fn(x
 /* ================= TAB 1 ================= */
 const W1={w:[-4,4,-6,6],ls:[1,1]};
 const PL=[ /* Reihenfolge bewusst gemischt */
- {n:'A', t:'@ · (x³ − 3x)', f:(x,a)=>a*(x**3-3*x), n0:1, r:[-2,2,0.5], p:'davor', s:'streckt oder staucht in y-Richtung; @ &lt; 0 spiegelt zusätzlich an der x-Achse',
+ {n:'A', t:'@ · (x³ − 3x)', f:(x,a)=>a*(x**3-3*x), n0:1, r:[-2,2,0.5], p:'als Faktor vor der Funktion (davor)', s:'streckt oder staucht in y-Richtung; @ &lt; 0 spiegelt zusätzlich an der x-Achse',
   z:['bleiben (für @ ≠ 0)','bleiben: −1 und 1 – für @ &lt; 0 tauschen Hoch- und Tiefpunkt','bleibt: S<sub>y</sub>(0 | 0)','gestreckt oder gestaucht','dreht sich für @ &lt; 0 um']},
- {n:'B', t:'x³ − @ · x', f:(x,a)=>x**3-a*x, n0:3, r:[-3,5,0.5], p:'mittendrin', s:'verändert die Form des Graphen',
+ {n:'B', t:'x³ − @ · x', f:(x,a)=>x**3-a*x, n0:3, r:[-3,5,0.5], p:'mittendrin (Faktor nur bei einem Glied)', s:'verändert die Form des Graphen',
   z:['ändern sich','ändern sich – @ &gt; 0: zwei Extrempunkte, @ = 0: Sattelpunkt, @ &lt; 0: keiner','bleibt: S<sub>y</sub>(0 | 0)','ändert sich','bleibt']},
- {n:'C', t:'x³ − 3x + @', f:(x,a)=>x**3-3*x+a, n0:0, r:[-4,4,0.5], p:'dahinter', s:'verschiebt in y-Richtung',
+ {n:'C', t:'x³ − 3x + @', f:(x,a)=>x**3-3*x+a, n0:0, r:[-4,4,0.5], p:'als absolutes Glied (dahinter)', s:'verschiebt in y-Richtung',
   z:['ändern sich (auch ihre Anzahl)','bleiben: −1 und 1','ändert sich: S<sub>y</sub>(0 | @)','bleibt, nur verschoben','bleibt']},
- {n:'D', t:'(x − @)³ − 3 · (x − @)', f:(x,a)=>(x-a)**3-3*(x-a), n0:0, r:[-2,2,0.5], p:'an der Klammer', s:'verschiebt in x-Richtung; @ &gt; 0 nach rechts',
-  z:['wandern um @ mit','wandern mit: −1 + @ und 1 + @','ändert sich','bleibt, nur verschoben','bleibt']}];
+ {n:'D', t:'(x + @)³ − 3 · (x + @)', f:(x,a)=>(x+a)**3-3*(x+a), n0:0, r:[-2,2,0.5], p:'in der Klammer', s:'verschiebt in x-Richtung. <b class="red">Plus heißt links:</b> @ &gt; 0 nach links, @ &lt; 0 nach rechts',
+  z:['wandern mit','wandern mit: −1 − @ und 1 − @','ändert sich','bleibt, nur verschoben','bleibt']}];
 const ZN=['Nullstellen','Extremstellen','Schnittpunkt mit der y-Achse','Form','Verhalten im Unendlichen'];
 const E1=[{lab:'Einstieg: Wo steckt das a?',ex:'platz'},{lab:'Wie viele Nullstellen?',ex:'anz'},
- {lab:'Jetzt ihr', jetzt:true, jetztTxt:'Jetzt ihr (ohne CAS): Beschreibt, was a macht!', name:'F@(x) = @ · x² &emsp; g<sub class="pa">a</sub>(x) = x² + @ &emsp; h<sub class="pa">a</sub>(x) = (x − @)²', heads:[['F@(x) = @ · x²',''],['g<sub class="pa">a</sub>(x) = x² + @',''],['h<sub class="pa">a</sub>(x) = (x − @)²','']], ...W1, f:(x,a)=>a*x*x, tri:true, r:[-2,2,0.5], a0:2,
-  steps:['<div>streckt oder staucht in y-Richtung; @ &lt; 0: nach unten geöffnet; @ = 0: nur noch die x-Achse</div><div>S(0 | 0) bleibt immer Scheitelpunkt</div>','<div>verschiebt um @ in y-Richtung → S(0 | @)</div><div>@ &gt; 0: keine Nullstelle, @ = 0: eine, @ &lt; 0: zwei</div>','<div>verschiebt um @ in x-Richtung → S(@ | 0)</div><div>immer genau eine Nullstelle: x = @</div>']},
+ {lab:'Jetzt ihr', jetzt:true, jetztTxt:'Jetzt ihr (ohne CAS): Beschreibt, was a macht!', name:'F@(x) = @ · x² &emsp; g<sub class="pa">a</sub>(x) = x² + @ &emsp; h<sub class="pa">a</sub>(x) = (x + @)²', heads:[['F@(x) = @ · x²',''],['g<sub class="pa">a</sub>(x) = x² + @',''],['h<sub class="pa">a</sub>(x) = (x + @)²','']], ...W1, f:(x,a)=>a*x*x, tri:true, r:[-2,2,0.5], a0:2,
+  steps:['<div>Faktor vor der Funktion: streckt oder staucht in y-Richtung; @ &lt; 0: nach unten geöffnet; @ = 0: nur noch die x-Achse</div><div>S(0 | 0) bleibt immer Scheitelpunkt</div>','<div>absolutes Glied: verschiebt in y-Richtung → S(0 | @)</div><div>@ &gt; 0: keine Nullstelle, @ = 0: eine, @ &lt; 0: zwei</div>','<div>verschiebt in x-Richtung: @ &gt; 0 nach links, @ &lt; 0 nach rechts → S(−@ | 0)</div><div>immer genau eine Nullstelle: x = −@</div>']},
  {lab:'Jetzt ihr ★', jetzt:true, jetztTxt:'Jetzt ihr ★: Untersucht mit der dynamischen Grafik am CAS!', name:'F@(x) = x⁴ − @ · x²', heads:[['Symmetrie',''],['Anzahl der Extrempunkte',''],['Wertebereich','']], w:[-3,3,-5,6], ls:[1,1], f:(x,a)=>x**4-a*x*x, r:[-2,4,0.5], a0:3,
   steps:['<div>für jedes @: F@(−x) = F@(x) → achsensymmetrisch zur y-Achse</div>','<div>@ &gt; 0: drei Extrempunkte (T, H, T) &emsp; @ ≤ 0: nur noch ein Tiefpunkt T(0 | 0)</div>','<div>@ ≤ 0: W = [0; ∞) &emsp; @ &gt; 0: Der Graph reicht auch unter die x-Achse, z. B. für @ = 2: W = [−1; ∞)</div>']}];
 const s1i=()=>({mi:0,g:0,a:PL.map(p=>p.n0),w:[-1,-1,-1,-1],z:PL.map(()=>[0,0,0,0,0]),an:0,ja:[0,0,2,3],open:E1.map(()=>0),sol:E1.map(()=>false)});
@@ -365,8 +365,8 @@ function draw1(){ const m=E1[s1.mi], inf=$('info1');
     let R=[]; const f=x=>x**3-3*x+a; if(Math.abs(a)===2) R=a===2?[-2,1]:[-1,2]; else { for(let x=-3.5;x<3.5;x+=0.01){ if(f(x)*f(x+0.01)<=0&&f(x)!==0){ let l=x,h=x+0.01; for(let i=0;i<40;i++){ const c=(l+h)/2; f(l)*f(c)<=0?h=c:l=c; } R.push((l+h)/2); } } }
     R.forEach(x=>p1.dot(x,0,OR,8)); inf.innerHTML=C(`Für @ = ${de(a)}: <b style="color:${OR};font-size:22px">${R.length===1?'eine Nullstelle':['','','zwei','drei'][R.length]+' Nullstellen'}</b>${Math.abs(a)===2?' – ein Extrempunkt liegt genau auf der x-Achse.':''}`); return; }
   const on=s1.sol[s1.mi], a=s1.ja[s1.mi]; stdAxes(p1,m);
-  if(on){ if(m.tri){ p1.fn(x=>a*x*x,BL,3.5); p1.fn(x=>x*x+a,RD,3.5); p1.fn(x=>(x-a)**2,GR,3.5); } else p1.fn(x=>m.f(x,a),BL,3.5); }
-  inf.innerHTML=!on?'Notiert eure Vermutung. Danach zeigt der Graph die Kontrolle.':m.tri?C(`<b style="color:${BL}">@ · x²</b> &emsp; <b style="color:${RD}">x² + @</b> &emsp; <b style="color:${GR}">(x − @)²</b>`):'Bei a = 0 wechselt die Form.'; }
+  if(on){ if(m.tri){ p1.fn(x=>a*x*x,BL,3.5); p1.fn(x=>x*x+a,RD,3.5); p1.fn(x=>(x+a)**2,GR,3.5); } else p1.fn(x=>m.f(x,a),BL,3.5); }
+  inf.innerHTML=!on?'Notiert eure Vermutung. Danach zeigt der Graph die Kontrolle.':m.tri?C(`<b style="color:${BL}">@ · x²</b> &emsp; <b style="color:${RD}">x² + @</b> &emsp; <b style="color:${GR}">(x + @)²</b>`):'Bei a = 0 wechselt die Form.'; }
 
 /* ================= TAB 2 ================= */
 const HE=[['Nullstellen','F@(x) = 0'],['Ableitungen','a wie eine Zahl'],['Extrempunkte','F@′(x) = 0'],['Kontrolle','eine Zahl für a einsetzen']];
