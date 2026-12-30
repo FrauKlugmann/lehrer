@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tafelbild · Was macht das a mit dem Graphen?</title>
+<style>
+:root{--tuerkis:#00838F;--f:#1565C0;--d:#C62828;--tan:#E65100;--ht:#2E7D32;--fw:#6A1B9A;--up:#2E7D32;--down:#AD1457}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff;color:#000}
+header{display:flex;align-items:center;gap:16px;padding:10px 20px;border-bottom:3px solid var(--tuerkis)}
+header h1{font-size:26px;margin:0;flex:1}
+header small{display:block;font-size:13px;color:#555;font-weight:normal;letter-spacing:.5px;text-transform:uppercase}
+nav{display:flex;gap:6px;padding:10px 20px 0;flex-wrap:wrap}
+nav button{font:bold 16px Arial;padding:10px 18px;border:2px solid var(--tuerkis);border-bottom:none;border-radius:10px 10px 0 0;background:#fff;color:var(--tuerkis);cursor:pointer}
+nav button.active{background:var(--tuerkis);color:#fff}
+main{border-top:2px solid var(--tuerkis);padding:16px 20px;min-height:640px}
+.btn{font:bold 15px Arial;padding:9px 14px;border:2px solid #333;border-radius:8px;background:#fff;cursor:pointer;margin:3px 4px 3px 0}
+.btn:hover{background:#f2f2f2}
+.btn.on{background:#333;color:#fff}
+.btn.warn{border-color:#b71c1c;color:#b71c1c}
+.btn.warn.confirm{background:#b71c1c;color:#fff}
+.btn.sol{border-color:#C62828;color:#C62828;padding:5px 10px;font-size:14px;margin:0}
+.btn.sol.on{background:#C62828;color:#fff}
+.btn.ok{border-color:#2E7D32;background:#2E7D32;color:#fff}
+.btn.no{border-color:#AD1457;background:#AD1457;color:#fff}
+.row{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}
+.panel{flex:1;min-width:340px;max-width:540px}
+.box{border:2px solid #333;border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.box h3{margin:0 0 8px;font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fx{font-size:22px;font-weight:bold;margin:6px 0}
+.info{font-size:19px;line-height:1.6;min-height:60px}
+.cards{display:flex;flex-wrap:wrap;gap:8px}
+.card{border:2px dashed var(--tuerkis);border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:bold;color:var(--tuerkis);background:#fff;min-width:140px}
+.card:hover{background:#eef7f8}
+#popup{position:fixed;inset:0;background:rgba(255,255,255,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:50;cursor:pointer}
+#popup .inner{background:#fff;border:3px solid var(--tuerkis);border-radius:16px;padding:30px 40px;max-width:860px;font-size:27px;line-height:1.45;box-shadow:0 10px 40px rgba(0,0,0,.2);animation:pop .25s ease}
+#popup .inner b.t{display:block;font-size:20px;color:var(--tuerkis);letter-spacing:.5px;margin-bottom:8px}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.stack{display:flex;flex-direction:column}
+.cvlabel{font:bold 15px Arial;color:#555;margin:2px 0}
+.mode{margin-bottom:10px}
+.step{border:2px solid #333;border-radius:10px;margin-bottom:8px;overflow:hidden}
+.step .hd{display:flex;align-items:center;gap:10px;padding:7px 12px;background:#f3f3f3;font-weight:bold;font-size:17px;cursor:pointer}
+.step .hd .n{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--tuerkis);color:#fff;flex:none}
+.step .hd u{text-decoration-thickness:2px;text-underline-offset:4px}
+.step .hd .bed{color:#C62828;font-weight:bold;font-size:19px}
+.step .bd{padding:8px 14px 10px 50px;font-size:19px;line-height:1.7;min-height:40px}
+.step.closed .bd>*{visibility:hidden}
+.step.blank .bd{background:repeating-linear-gradient(#fff 0 33px,#e4e4e4 33px 34px)}
+.l{display:grid;grid-template-columns:auto 1fr;column-gap:22px;align-items:baseline}
+.l .h{color:#555;font-size:16px}
+.red{color:#C62828}
+.res{font-weight:bold}
+.hp{color:var(--ht);font-weight:bold}
+.sms{color:var(--up);font-weight:bold}
+.smf{color:var(--down);font-weight:bold}
+table.vzt{border-collapse:collapse;font-size:18px;margin:4px 0}
+table.vzt td,table.vzt th{border:2px solid #333;padding:4px 12px;text-align:center;white-space:nowrap}
+table.vzt th{background:#f3f3f3;text-align:left}
+.choice{display:flex;gap:12px;flex-wrap:wrap}
+.choice .opt{border:3px solid #ccc;border-radius:12px;padding:6px;cursor:pointer;text-align:center;font:bold 18px Arial;background:#fff}
+.choice .opt.ok{border-color:#2E7D32;background:#eef7ee}
+.choice .opt.no{border-color:#AD1457;background:#fbeef3}
+input[type=range]{width:100%;accent-color:#E65100;height:28px}
+footer{text-align:right;font-size:13px;color:#333;padding:10px 20px;border-top:1px solid #ccc}
+.hidden{display:none!important}
+
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 2px}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
+.fr.s{font-size:.75em}.fr.s>span:first-child{border-bottom-width:1.5px}
+.slrow{display:flex;align-items:center;gap:12px;font:bold 17px Arial;max-width:640px}
+.slrow input{flex:1}
+input.blue{accent-color:#1565C0}
+.u{background:#B2EBF2;color:#006064;font-weight:bold;padding:0 5px;border-radius:5px}
+.v{background:#FFE0B2;color:#BF360C;font-weight:bold;padding:0 5px;border-radius:5px}
+.inn{background:#DCEDC8;color:#33691E;font-weight:bold;padding:0 5px;border-radius:5px}
+.aus{background:#E3F2FD;color:#0D47A1;font-weight:bold;padding:0 5px;border-radius:5px}
+.mach{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:bold 17px Arial;margin:4px 0 8px;max-width:640px;min-height:40px}
+.mach .mb{border:2px solid #333;border-radius:8px;padding:6px 10px}
+.mach .ar{color:#777}
+.mach .mv{white-space:nowrap}
+.box h3 .btn.sol{flex:none}
+.stack{max-width:690px}
+.blk{font:bold 15px Arial;color:#00838F;letter-spacing:.5px;margin:10px 0 4px;border-bottom:2px solid #00838F;padding-bottom:2px}
+.pa{color:#00838F;font-weight:bold}
+.btn.ok .pa,.btn.no .pa{color:#fff}
+.asl{margin:6px 0}.asl input{accent-color:#00838F}
+table.wt{width:100%}table.wt th{width:42%}
+</style>
+</head>
+<body>
+<header>
+  <h1><small>Analysis · Woche 9 · Tafelbild</small>Was macht das <span class="pa">a</span> mit dem Graphen?</h1>
+  <button class="btn warn" id="resetBtn">Alles löschen</button>
+</header>
+<nav id="tabs">
+  <button data-tab="1" class="active">① Vier Plätze</button>
+  <button data-tab="2">② Rechnen mit a</button>
+  <button data-tab="3">③ Welches a passt?</button>
+  <button data-tab="4">④ Im Sachzusammenhang</button>
+</nav>
+<main>
+<section id="t1" class="row">
+  <div class="stack"><div id="msel1" class="mode"></div><div class="cvlabel" id="lab1" style="color:var(--f)"></div>
+    <canvas id="c1" width="640" height="460" style="width:640px;height:460px"></canvas><div id="ex1"></div>
+    <div class="box info" id="info1" style="margin-top:8px;max-width:640px"></div></div>
+  <div class="panel" style="max-width:640px"><div class="fx" id="fx1"></div><div id="schema1"></div><div id="ctrl1"></div>
+    <div class="cards" style="margin-top:8px">
+      <div class="card" data-pop="Parameter|<b class='pa'>a</b> steht für eine <b>feste Zahl</b>. Für jedes <b class='pa'>a</b> entsteht eine eigene Funktion:<br>F@(x) = x³ − 3x + @<br>f₁(x) = x³ − 3x + 1 &emsp; f₂(x) = x³ − 3x + 2 &emsp; f₋₁(x) = x³ − 3x − 1">Parameter</div>
+      <div class="card" data-pop="Vier Plätze für das a|<b>dahinter:</b> f(x) + @ → verschiebt in y-Richtung<br><b>davor:</b> @ · f(x) → streckt oder staucht in y-Richtung, @ &lt; 0 spiegelt an der x-Achse<br><b>an der Klammer:</b> (x − @) → verschiebt in x-Richtung (@ &gt; 0 nach rechts)<br><b>mittendrin:</b> z. B. x³ − @ · x → verändert die Form">Vier Plätze</div>
+      <div class="card" data-pop="Dynamische Grafik mit dem CAS|<b>Grafik &amp; Tabelle:</b> y1 = x^3 − a·x eingeben → <b>Dynam.Grafik</b> → Schieberegler für @<br><span class='red'><b>Malzeichen tippen:</b></span> a·x, nicht ax<br><span class='red'><b>Hat a im Rechner noch einen Wert?</b></span> → Variable a vorher löschen">CAS</div>
+    </div></div>
+</section>
+<section id="t2" class="row hidden">
+  <div class="stack"><div id="msel2" class="mode"></div><div class="cvlabel" id="lab2" style="color:var(--f)"></div>
+    <canvas id="c2" width="640" height="460" style="width:640px;height:460px"></canvas><div id="ex2"></div>
+    <div class="box info" id="info2" style="margin-top:8px;max-width:640px"></div></div>
+  <div class="panel" style="max-width:660px"><div class="fx" id="fx2"></div><div id="schema2"></div><div id="ctrl2"></div>
+    <div class="cards" style="margin-top:8px">
+      <div class="card" data-pop="Merke|<span style='font-size:32px'><b>x ist die Variable, @ behandeln wir wie eine Zahl.</b></span>">Kernsatz</div>
+      <div class="card" data-pop="Achtung, Falle|<span class='red'><b>(@³)′ ist nicht 3@²!</b></span><br>Wir leiten nach x ab. @³ ist nur eine Zahl → <b>(@³)′ = 0</b>">Falle Ableitung</div>
+      <div class="card" data-pop="Achtung, Falle|F@″(x<sub>E</sub>) = 6@ ist <b>nur für @ &gt; 0</b> positiv.<br><span class='red'><b>Immer dazuschreiben, für welche @ das Ergebnis gilt.</b></span>">Falle Vorzeichen</div>
+      <div class="card" data-pop="Mit dem CAS lösen|<b>Main:</b> solve(diff(x^3 − 3·a·x^2, x) = 0, x) → {x = 0, x = 2·a}<br>Hinter dem letzten Komma steht, <b>wonach</b> gelöst wird.<br><span class='red'><b>Malzeichen zwischen a und x!</b></span>">CAS solve</div>
+    </div></div>
+</section>
+<section id="t3" class="row hidden">
+  <div class="stack"><div id="msel3" class="mode"></div><div class="cvlabel" id="lab3" style="color:var(--f)"></div>
+    <canvas id="c3" width="640" height="460" style="width:640px;height:460px"></canvas><div id="ex3"></div>
+    <div class="box info" id="info3" style="margin-top:8px;max-width:640px"></div></div>
+  <div class="panel" style="max-width:660px"><div class="fx" id="fx3"></div><div id="schema3"></div><div id="ctrl3"></div>
+    <div class="cards" style="margin-top:8px">
+      <div class="card" data-pop="Übersetzen: Eigenschaft → Gleichung|Punkt oder Nullstelle → <b>f</b> &emsp; Extremstelle oder Anstieg → <b class='red'>f′</b> &emsp; Wendestelle → <b class='hp'>f″</b><br><span style='font-size:22px;color:#555'>Die Stelle kommt in die Klammer, der Wert hinter das Gleichheitszeichen.</span>">Übersetzen</div>
+      <div class="card" data-pop="Achtung, Falle|<b>Nullstelle</b> bei x = 3 → F@(3) = 0<br><b>Extremstelle</b> bei x = 3 → <span class='red'>F@′(3) = 0</span><br><span class='red'><b>Nicht verwechseln!</b></span>">Falle</div>
+      <div class="card" data-pop="Mit dem CAS lösen|<b>Main:</b> solve(27 − 18·a = 0, <b>a</b>)<br>Gesucht ist jetzt @ – also steht <b>a</b> hinter dem Komma.">CAS solve</div>
+    </div></div>
+</section>
+<section id="t4" class="row hidden">
+  <div class="stack"><div id="sel4" style="margin-bottom:6px"></div><div class="cvlabel" id="lab4"></div>
+    <canvas id="c4" width="680" height="440" style="width:680px;height:440px"></canvas><div id="sl4"></div>
+    <div class="box info" id="st4" style="margin-top:8px;max-width:680px"></div></div>
+  <div class="panel" style="max-width:640px"><div class="box" id="task4" style="font-size:19px;line-height:1.5"></div><div id="schema4"></div><div id="ctrl4"></div><div id="jetzt4"></div>
+    <div class="cards" style="margin-top:8px">
+      <div class="card" data-pop="Was bedeutet das a?|Zuerst klären: <b>Wofür steht @ in der Aufgabe?</b><br>z. B. Länge des Streams in h, Besucher, die pro 1 € wegbleiben<br>Dann rechnen – am Ende @ einsetzen und mit Einheit antworten.">Bedeutung von a</div>
+      <div class="card" data-pop="Modell beurteilen|Rechnerisch gilt: je länger der Stream, desto mehr Zuschauer.<br><b>Stimmt das auch noch bei 24 Stunden?</b><br><span style='font-size:22px;color:#555'>Ein Modell passt immer nur für sinnvolle Werte von @.</span>">Modell beurteilen</div>
+    </div></div>
+</section>
+</main>
+<div id="popup"><div class="inner" id="popInner"></div></div>
+<footer>Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</footer>
+
+<script>
+/* ---------- Zahlformat ---------- */
+function num(v,dec=2){ v=Math.round(v*10**dec)/10**dec; if(Math.abs(v)<1e-9) v=0; return v; }
+function de(v,dec=2){ return String(num(v,dec)).replace('.',',').replace('-','−'); }
+const GR='#2E7D32', PK='#AD1457', BL='#1565C0', RD='#C62828', OR='#E65100';
+
+/* ---------- Zeichenhilfe ---------- */
+class Plot{
+  constructor(cv){ this.cv=cv; const r=window.devicePixelRatio||1; this.w=cv.width; this.h=cv.height;
+    cv.width=this.w*r; cv.height=this.h*r; this.c=cv.getContext('2d'); this.c.scale(r,r); }
+  win(x0,x1,y0,y1,pad=28){ Object.assign(this,{x0,x1,y0,y1,pad}); }
+  X(x){ return this.pad+(x-this.x0)/(this.x1-this.x0)*(this.w-2*this.pad); }
+  Y(y){ return this.h-this.pad-(y-this.y0)/(this.y1-this.y0)*(this.h-2*this.pad); }
+  iX(px){ return this.x0+(px-this.pad)/(this.w-2*this.pad)*(this.x1-this.x0); }
+  clear(){ const c=this.c; c.fillStyle='#fff'; c.fillRect(0,0,this.w,this.h); }
+  grid(sx,sy,col){ const c=this.c; c.strokeStyle=col; c.lineWidth=1; c.beginPath();
+    for(let x=Math.ceil(this.x0/sx)*sx;x<=this.x1+1e-9;x+=sx){ c.moveTo(this.X(x),this.Y(this.y0)); c.lineTo(this.X(x),this.Y(this.y1)); }
+    for(let y=Math.ceil(this.y0/sy)*sy;y<=this.y1+1e-9;y+=sy){ c.moveTo(this.X(this.x0),this.Y(y)); c.lineTo(this.X(this.x1),this.Y(y)); }
+    c.stroke(); }
+  axes({font='13px Arial',xl='x',yl='y',lsx=1,lsy=1}={}){ const c=this.c; c.strokeStyle='#000'; c.fillStyle='#000'; c.lineWidth=1.5;
+    c.beginPath(); c.moveTo(this.X(this.x0),this.Y(0)); c.lineTo(this.X(this.x1),this.Y(0)); c.moveTo(this.X(0),this.Y(this.y0)); c.lineTo(this.X(0),this.Y(this.y1)); c.stroke();
+    this.arrow(this.X(this.x1),this.Y(0),0); this.arrow(this.X(0),this.Y(this.y1),-Math.PI/2);
+    c.font='bold 16px Arial'; c.textAlign='right'; c.fillText(xl,this.X(this.x1)-4,this.Y(0)+(xl.length>2?-10:22)); c.textAlign='left'; c.fillText(yl,this.X(0)+10,this.Y(this.y1)+14);
+    c.lineWidth=1; c.font=font;
+    for(let x=Math.ceil(this.x0/lsx)*lsx;x<=this.x1-lsx/2;x+=lsx){ if(Math.abs(x)<1e-9) continue; c.beginPath(); c.moveTo(this.X(x),this.Y(0)-4); c.lineTo(this.X(x),this.Y(0)+4); c.stroke();
+      c.textAlign='center'; c.fillText(de(x),this.X(x),this.Y(0)+18); }
+    for(let y=Math.ceil(this.y0/lsy)*lsy;y<=this.y1-lsy/2;y+=lsy){ if(Math.abs(y)<1e-9) continue; c.beginPath(); c.moveTo(this.X(0)-4,this.Y(y)); c.lineTo(this.X(0)+4,this.Y(y)); c.stroke();
+      c.textAlign='right'; c.fillText(de(y),this.X(0)-7,this.Y(y)+5); } }
+  arrow(x,y,a){ const c=this.c; c.save(); c.translate(x,y); c.rotate(a); c.beginPath(); c.moveTo(0,0); c.lineTo(-10,-5); c.lineTo(-10,5); c.closePath(); c.fill(); c.restore(); }
+  clip(){ const c=this.c; c.save(); c.beginPath(); c.rect(this.X(this.x0),this.Y(this.y1),this.X(this.x1)-this.X(this.x0),this.Y(this.y0)-this.Y(this.y1)); c.clip(); }
+  fn(f,col,lw=3,a=this.x0,b=this.x1,dash=[]){ const c=this.c; this.clip(); c.strokeStyle=col; c.lineWidth=lw; c.setLineDash(dash); c.lineCap='round'; c.beginPath();
+    const n=500; for(let i=0;i<=n;i++){ const x=a+(b-a)*i/n, y=f(x); const px=this.X(x), py=Math.max(-2000,Math.min(2000,this.Y(y))); if(i===0) c.moveTo(px,py); else c.lineTo(px,py); }
+    c.stroke(); c.restore(); }
+  fill(f,a,b,sgn,col){ // Fläche zwischen f und x-Achse, nur wo sign(f)=sgn
+    const c=this.c; this.clip(); c.fillStyle=col; c.beginPath(); c.moveTo(this.X(a),this.Y(0));
+    const n=400; for(let i=0;i<=n;i++){ const x=a+(b-a)*i/n; let y=f(x); y = sgn>0?Math.max(0,y):Math.min(0,y); c.lineTo(this.X(x),Math.max(-2000,Math.min(2000,this.Y(y)))); }
+    c.lineTo(this.X(b),this.Y(0)); c.closePath(); c.fill(); c.restore(); }
+  seg(x1,y1,x2,y2,col,lw=2,dash=[]){ const c=this.c; this.clip(); c.strokeStyle=col; c.lineWidth=lw; c.setLineDash(dash); c.beginPath(); c.moveTo(this.X(x1),this.Y(y1)); c.lineTo(this.X(x2),this.Y(y2)); c.stroke(); c.restore(); }
+  vline(x,col,dash=[6,5]){ const c=this.c; c.save(); c.strokeStyle=col; c.lineWidth=1.5; c.setLineDash(dash); c.beginPath(); c.moveTo(this.X(x),this.Y(this.y1)); c.lineTo(this.X(x),this.Y(this.y0)); c.stroke(); c.restore(); }
+  dot(x,y,col,r=6){ const c=this.c; c.fillStyle=col; c.beginPath(); c.arc(this.X(x),this.Y(y),r,0,7); c.fill(); }
+  ptext(px,py,col,size=17){ /* P mit tiefgestelltem 'Sattel' */ const c=this.c,t1='P',t2='Sattel',t3='(0 | 0)';
+    c.font='bold '+size+'px Arial'; const w1=c.measureText(t1).width; c.font='bold '+Math.round(size*.62)+'px Arial'; const w2=c.measureText(t2).width; c.font='bold '+size+'px Arial'; const w3=c.measureText(t3).width;
+    const w=w1+w2+w3; let x0=px-w/2; c.fillStyle='rgba(255,255,255,.92)'; c.fillRect(x0-3,py-13,w+6,28); c.fillStyle=col; c.textBaseline='middle';
+    c.font='bold '+size+'px Arial'; c.textAlign='left'; c.fillText(t1,x0,py); c.font='bold '+Math.round(size*.62)+'px Arial'; c.fillText(t2,x0+w1,py+6); c.font='bold '+size+'px Arial'; c.fillText(t3,x0+w1+w2,py); c.textBaseline='alphabetic'; }
+  text(t,px,py,{col='#000',font='bold 18px Arial',align='left',bg=true}={}){ const c=this.c; c.font=font; c.textAlign=align; c.textBaseline='middle';
+    const w=c.measureText(t).width; let x0=align==='center'?px-w/2:align==='right'?px-w:px;
+    if(x0<2){ px+=2-x0; x0=2; } if(x0+w>this.w-2){ px-= x0+w-(this.w-2); x0=this.w-2-w; }
+    py=Math.max(13,Math.min(this.h-13,py));
+    if(bg){ c.fillStyle='rgba(255,255,255,.92)'; c.fillRect(x0-3,py-12,w+6,24); }
+    c.fillStyle=col; c.fillText(t,px,py); c.textBaseline='alphabetic'; }
+}
+
+const VI='#6A1B9A';
+function fr(a,b,cls=''){ return `<span class="fr ${cls}"><span>${a}</span><span>${b}</span></span>`; }
+function lin(m,n,v='x'){ // m·x + n als Text
+  let s=''; const mm=num(m,3), nn=num(n,3);
+  if(mm===0) return de(nn,3);
+  s = mm===1?v: mm===-1?'−'+v : de(mm,3)+v;
+  if(nn!==0) s += (nn>0?' + ':' − ')+de(Math.abs(nn),3);
+  return s;
+}
+function niceStep(r){ const raw=r/8, p=10**Math.floor(Math.log10(raw)), q=raw/p; return (q<1.5?1:q<3.5?2:q<7.5?5:10)*p; }
+
+/* ---------- Popup ---------- */
+const popup=document.getElementById('popup');
+document.querySelectorAll('.card').forEach(k=>k.onclick=()=>{ const p=k.dataset.pop, i=p.indexOf('|'), t=p.slice(0,i), b=p.slice(i+1); document.getElementById('popInner').innerHTML='<b class="t">'+C(t)+'</b>'+C(b); popup.style.display='flex'; });
+popup.onclick=()=>popup.style.display='none';
+
+/* ---------- Tabs ---------- */
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(+b.dataset.tab));
+function setTab(t){ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',+b.dataset.tab===t));
+  [1,2,3,4].forEach(i=>document.getElementById('t'+i).classList.toggle('hidden',i!==t));
+  ({1:render1,2:render2,3:render3,4:render4})[t](); }
+
+/* Schritt-Schema (gemeinsam für Tab 2, 3, 4) */
+function schemaHTML(heads,m,st,key){
+  let h='';
+  if(m.jetzt) h+=`<div class="box" style="padding:8px 12px"><h3>${m.jetztTxt||'Jetzt ihr!'} <button class="btn sol${st.sol[st.mi]?' on':''}" id="sol${key}">${st.sol[st.mi]?'Lösung ausblenden':'Lösung zeigen'}</button></h3></div>`;
+  m.steps.forEach((s,i)=>{
+    const shown = m.jetzt ? st.sol[st.mi] : i<st.open[st.mi];
+    const hd=(m.heads||heads)[i];
+    h+=`<div class="step${shown?'':(m.jetzt?' blank closed':' closed')}" data-st${key}="${i}"><div class="hd"><span class="n">${i+1}</span><span><u>${hd[0]}</u>${hd[1]?`:&nbsp; <span class="bed">${hd[1]}</span>`:''}</span></div><div class="bd${m.jetzt?' red':''}">${s}</div></div>`;
+  });
+  return C(h);
+}
+function wireSchema(m,st,key,rer){
+  const ctrl=document.getElementById('ctrl'+key), n=m.steps.length;
+  ctrl.innerHTML = m.jetzt ? '' : `<button class="btn" id="nx${key}">Nächster Schritt</button><button class="btn" id="al${key}">Alle Schritte</button><button class="btn" id="zu${key}">Zudecken</button>`;
+  if(m.jetzt){ document.getElementById('sol'+key).onclick=()=>{ st.sol[st.mi]=!st.sol[st.mi]; rer(); }; }
+  else {
+    document.getElementById('nx'+key).onclick=()=>{ st.open[st.mi]=Math.min(n,st.open[st.mi]+1); rer(); };
+    document.getElementById('al'+key).onclick=()=>{ st.open[st.mi]=n; rer(); };
+    document.getElementById('zu'+key).onclick=()=>{ st.open[st.mi]=0; rer(); };
+    document.querySelectorAll(`[data-st${key}]`).forEach(d=>d.querySelector('.hd').onclick=()=>{ const i=+d.getAttribute('data-st'+key); st.open[st.mi]=Math.max(st.open[st.mi],i+1); rer(); });
+  }
+}
+
+
+
+
+
+const E=t=>`e<sup>${t}</sup>`, EX=E('x'), EM=E('−x');
+const L3=(a,b)=>`<div class="l">${a.map((s,i)=>`<span>${s}</span><span class="h">${b[i]||''}</span>`).join('')}</div>`;
+const RES=t=>`<span class="res">${t}</span>`;
+const LIM=(v,a,f='f(x)')=>`lim<sub>x→${v}</sub> ${f} = ${a}`;
+const SY='S<sub>y</sub>', SX=i=>`S<sub>x${i===undefined?'':i}</sub>`;
+const ex=Math.exp, GREY='#757575';
+const HA=[['Definitionsbereich',''],['Symmetrie','f(−x)'],['Verhalten im Unendlichen','höchste Potenz'],['Schnittpunkt mit der y-Achse','f(0)'],['Schnittpunkte mit der x-Achse','f(x) = 0']];
+const HP=[['Definitionsbereich',''],['Symmetrie','f(−x)'],['Verhalten im Unendlichen',''],['Schnittpunkte mit den Achsen',''],['Monotonie und Wertebereich','']];
+const HF=[['Definitionsbereich',''],['Symmetrie','f(−x)'],['Verhalten im Unendlichen',''],['Schnittpunkte mit den Achsen',''],
+  ['Ableitungen',''],['Extrempunkte','f′(x) = 0, f″(x<sub>E</sub>) ≠ 0'],['Monotonie','wechselt an H und T'],['Wendepunkte','f″(x) = 0, f‴(x<sub>W</sub>) ≠ 0'],['Wertebereich',''],['Graph skizzieren',''],['CAS-Kontrolle','']];
+const HFE=HF.map((h,i)=>i===7?['Wendepunkte','mit dem CAS']:h);
+const BLK={0:'A &nbsp;Ohne Ableitung',4:'B &nbsp;Mit Ableitungen',8:'C &nbsp;Zusammenfassen'};
+function exploreBox(html){ return `<div class="box" style="font-size:19px;line-height:1.6">${html}</div>`; }
+function sel(id,arr,st,key,rer){ document.getElementById(id).innerHTML=arr.map((m,i)=>`<button class="btn${i===st.mi?' on':''}" data-m${key}="${i}">${m.lab}</button>`).join('');
+  document.querySelectorAll(`[data-m${key}]`).forEach(b=>b.onclick=()=>{ st.mi=+b.getAttribute('data-m'+key); rer(); }); }
+function shown(m,st){ return m.jetzt?(st.sol[st.mi]?99:0):st.open[st.mi]; }
+/* Schema mit Blocküberschriften A/B/C */
+function schemaB(m,st,key){
+  let h=schemaHTML(null,m,st,key);
+  if(m.blocks){ const parts=h.split(/(?=<div class="step)/); h=parts.map((p,i)=>{ const j=i-(parts[0].startsWith('<div class="step')?0:1); return (BLK[j]&&p.startsWith('<div class="step')?`<div class="blk">${BLK[j]}</div>`:'')+p; }).join(''); }
+  return h;
+}
+/* Beschriftung mit tiefgestelltem Index: "S_x1(−2 | 0)", "W_2(…)" */
+function rlab(p,x,y,t,dx,dy,col=VI,align='center'){
+  const c=p.c, i=t.indexOf('_'), j=t.search(/[( ]/);
+  const A=i<0?t:t.slice(0,i), S=i<0?'':t.slice(i+1,j<0?undefined:j), R=i<0?'':(j<0?'':t.slice(j));
+  const fM='bold 17px Arial', fS='bold 12px Arial';
+  c.font=fM; const wA=c.measureText(A).width, wR=c.measureText(R).width; c.font=fS; const wS=S?c.measureText(S).width+1:0;
+  const W=wA+wS+wR; let px=p.X(x)+dx, py=p.Y(y)+dy; let x0=align==='center'?px-W/2:align==='right'?px-W:px;
+  x0=Math.max(3,Math.min(p.w-W-3,x0)); py=Math.max(14,Math.min(p.h-14,py));
+  c.fillStyle='rgba(255,255,255,.93)'; c.fillRect(x0-3,py-13,W+6,27); c.fillStyle=col; c.textAlign='left'; c.textBaseline='middle';
+  c.font=fM; c.fillText(A,x0,py); if(S){ c.font=fS; c.fillText(S,x0+wA+1,py+7); } c.font=fM; c.fillText(R,x0+wA+wS,py); c.textBaseline='alphabetic'; }
+/* Pfeil am Rand: Verhalten im Unendlichen (+1 nach oben, −1 nach unten, 0 zur x-Achse) */
+function infArrow(p,side,dir){ const c=p.c, px=side<0?p.X(p.x0)+34:p.X(p.x1)-34;
+  c.save(); c.strokeStyle=GREY; c.fillStyle=GREY; c.lineWidth=5; c.lineCap='round';
+  let x1,y1,x2,y2;
+  if(dir){ x1=px+(side<0?16:-16); y1=dir>0?p.Y(p.y1)+78:p.Y(p.y0)-78; x2=px; y2=dir>0?p.Y(p.y1)+22:p.Y(p.y0)-22; }
+  else { x1=px+(side<0?60:-60); y1=p.Y(0)-(side<0?26:26); x2=px; y2=p.Y(0)-7; }
+  c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke();
+  const a=Math.atan2(y2-y1,x2-x1); c.translate(x2,y2); c.rotate(a); c.beginPath(); c.moveTo(4,0); c.lineTo(-12,-8); c.lineTo(-12,8); c.closePath(); c.fill(); c.restore(); }
+function wBand(p,lo,hi){ const c=p.c; p.clip(); c.fillStyle='rgba(106,27,154,.09)'; const yt=p.Y(Math.min(hi,p.y1)), yb=p.Y(Math.max(lo,p.y0)); c.fillRect(p.X(p.x0),yt,p.X(p.x1)-p.X(p.x0),yb-yt);
+  c.strokeStyle='rgba(106,27,154,.6)'; c.lineWidth=2; c.setLineDash([8,6]); c.beginPath(); if(lo>p.y0){ c.moveTo(p.X(p.x0),yb); c.lineTo(p.X(p.x1),yb); } if(hi<p.y1){ c.moveTo(p.X(p.x0),yt); c.lineTo(p.X(p.x1),yt); } c.stroke(); c.restore();
+  p.text('W',p.X(p.x1)-14,Math.max(yt+18,p.Y(p.y1)+18),{col:VI,font:'bold 22px Arial',align:'right'}); }
+function stdAxes(p,o){ p.win(...o.w,30); p.clear(); p.grid(o.ls[0]/2,o.ls[1]/2,'#e6e6e6'); p.axes({lsx:o.ls[0],lsy:o.ls[1],xl:o.ax?o.ax[0]:'x',yl:o.ax?o.ax[1]:'y'}); }
+/* Graph entsteht: m.inf=[ab Schritt, links, rechts] · m.pts=[ab Schritt, x, y, Text, dx, dy, Farbe] · m.curve=ab Schritt · m.band=[ab Schritt, lo, hi] · m.sym=[ab Schritt,'y'|'o'] */
+function build(p,m,k){
+  stdAxes(p,m); const c=p.c;
+  if(m.sym&&k>=m.sym[0]){ c.save(); c.strokeStyle='rgba(0,131,143,.55)'; c.lineWidth=3; c.setLineDash([10,7]);
+    if(m.sym[1]==='y'){ c.beginPath(); c.moveTo(p.X(0),p.Y(p.y0)); c.lineTo(p.X(0),p.Y(p.y1)); c.stroke(); }
+    else { c.setLineDash([]); c.beginPath(); c.arc(p.X(0),p.Y(0),11,0,7); c.stroke(); } c.restore(); }
+  if(m.band&&k>=m.band[0]) wBand(p,m.band[1],m.band[2]);
+  if(m.inf&&k>=m.inf[0]){ if(m.inf[1]!==null) infArrow(p,-1,m.inf[1]); if(m.inf[2]!==null) infArrow(p,1,m.inf[2]); }
+  if(k>=m.curve) p.fn(m.f,BL,3.5,m.a??p.x0,m.b??p.x1);
+  (m.pts||[]).forEach(([s,x,y,t,dx,dy,col])=>{ if(k>=s){ p.dot(x,y,col||VI,8); if(t) rlab(p,x,y,t,dx,dy,col||VI); } });
+}
+
+/* ---------- Woche 9: Parameter ---------- */
+const TK='#00838F';
+function eur(v){ v=Math.round(v); return v>=10000?String(v).replace(/(\d)(\d{3})$/,'$1 $2'):String(v); }
+function C(s){ return s.replace(/@ (=|&lt;|&gt;|≤|≥|≠) (−?[\d])/g,'@&nbsp;$1&nbsp;$2').replace(/F@/g,'f<sub class="pa">a</sub>').replace(/@/g,'<span class="pa">a</span>'); }
+const sms='<span class="sms">sms</span>', smf='<span class="smf">smf</span>', $=id=>document.getElementById(id);
+function sld(id,o,a,cb){ return `<div class="slrow asl"><b class="pa">a</b><input type="range" id="${id}" min="${o[0]}" max="${o[1]}" step="${o[2]||0.5}" value="${a}"><span id="${id}v" class="pa" style="min-width:92px">a = ${de(a)}</span></div>`; }
+function wsld(id,cb){ $(id).oninput=e=>{ const a=+e.target.value; $(id+'v').textContent='a = '+de(a); cb(a); }; }
+function graphA(p,m,a,k,vis=true){ stdAxes(p,m); (m.ghost||[]).forEach(b=>p.fn(x=>m.f(x,b),'#c4c4c4',2.5)); if(vis) p.fn(x=>m.f(x,a),BL,3.5);
+  if(vis) (m.pts?m.pts(a):[]).forEach(([s,x,y,t,dx,dy,col])=>{ if(k>=s){ p.dot(x,y,col||VI,8); if(t) rlab(p,x,y,t,dx,dy,col||VI); } }); }
+
+/* ================= TAB 1 ================= */
+const W1={w:[-4,4,-6,6],ls:[1,1]};
+const PL=[ /* Reihenfolge bewusst gemischt */
+ {n:'A', t:'@ · (x³ − 3x)', f:(x,a)=>a*(x**3-3*x), n0:1, r:[-2,2,0.5], p:'davor', s:'streckt oder staucht in y-Richtung; @ &lt; 0 spiegelt zusätzlich an der x-Achse',
+  z:['bleiben (für @ ≠ 0)','bleiben: −1 und 1 – für @ &lt; 0 tauschen Hoch- und Tiefpunkt','bleibt: S<sub>y</sub>(0 | 0)','gestreckt oder gestaucht','dreht sich für @ &lt; 0 um']},
+ {n:'B', t:'x³ − @ · x', f:(x,a)=>x**3-a*x, n0:3, r:[-3,5,0.5], p:'mittendrin', s:'verändert die Form des Graphen',
+  z:['ändern sich','ändern sich – @ &gt; 0: zwei Extrempunkte, @ = 0: Sattelpunkt, @ &lt; 0: keiner','bleibt: S<sub>y</sub>(0 | 0)','ändert sich','bleibt']},
+ {n:'C', t:'x³ − 3x + @', f:(x,a)=>x**3-3*x+a, n0:0, r:[-4,4,0.5], p:'dahinter', s:'verschiebt in y-Richtung',
+  z:['ändern sich (auch ihre Anzahl)','bleiben: −1 und 1','ändert sich: S<sub>y</sub>(0 | @)','bleibt, nur verschoben','bleibt']},
+ {n:'D', t:'(x − @)³ − 3 · (x − @)', f:(x,a)=>(x-a)**3-3*(x-a), n0:0, r:[-2,2,0.5], p:'an der Klammer', s:'verschiebt in x-Richtung; @ &gt; 0 nach rechts',
+  z:['wandern um @ mit','wandern mit: −1 + @ und 1 + @','ändert sich','bleibt, nur verschoben','bleibt']}];
+const ZN=['Nullstellen','Extremstellen','Schnittpunkt mit der y-Achse','Form','Verhalten im Unendlichen'];
+const E1=[{lab:'Einstieg: Wo steckt das a?',ex:'platz'},{lab:'Wie viele Nullstellen?',ex:'anz'},
+ {lab:'Jetzt ihr', jetzt:true, jetztTxt:'Jetzt ihr (ohne CAS): Beschreibt, was a macht!', name:'F@(x) = @ · x² &emsp; g<sub class="pa">a</sub>(x) = x² + @ &emsp; h<sub class="pa">a</sub>(x) = (x − @)²', heads:[['F@(x) = @ · x²',''],['g<sub class="pa">a</sub>(x) = x² + @',''],['h<sub class="pa">a</sub>(x) = (x − @)²','']], ...W1, f:(x,a)=>a*x*x, tri:true, r:[-2,2,0.5], a0:2,
+  steps:['<div>streckt oder staucht in y-Richtung; @ &lt; 0: nach unten geöffnet; @ = 0: nur noch die x-Achse</div><div>S(0 | 0) bleibt immer Scheitelpunkt</div>','<div>verschiebt um @ in y-Richtung → S(0 | @)</div><div>@ &gt; 0: keine Nullstelle, @ = 0: eine, @ &lt; 0: zwei</div>','<div>verschiebt um @ in x-Richtung → S(@ | 0)</div><div>immer genau eine Nullstelle: x = @</div>']},
+ {lab:'Jetzt ihr ★', jetzt:true, jetztTxt:'Jetzt ihr ★: Untersucht mit der dynamischen Grafik am CAS!', name:'F@(x) = x⁴ − @ · x²', heads:[['Symmetrie',''],['Anzahl der Extrempunkte',''],['Wertebereich','']], w:[-3,3,-5,6], ls:[1,1], f:(x,a)=>x**4-a*x*x, r:[-2,4,0.5], a0:3,
+  steps:['<div>für jedes @: F@(−x) = F@(x) → achsensymmetrisch zur y-Achse</div>','<div>@ &gt; 0: drei Extrempunkte (T, H, T) &emsp; @ ≤ 0: nur noch ein Tiefpunkt T(0 | 0)</div>','<div>@ ≤ 0: W = [0; ∞) &emsp; @ &gt; 0: Der Graph reicht auch unter die x-Achse, z. B. für @ = 2: W = [−1; ∞)</div>']}];
+const s1i=()=>({mi:0,g:0,a:PL.map(p=>p.n0),w:[-1,-1,-1,-1],z:PL.map(()=>[0,0,0,0,0]),an:0,ja:[0,0,2,3],open:E1.map(()=>0),sol:E1.map(()=>false)});
+const s1=s1i(), p1=new Plot($('c1'));
+const TERM=[2,0,3,1]; /* Reihenfolge der Terme rechts */
+function render1(){ sel('msel1',E1,s1,'1',render1); const m=E1[s1.mi], sc=$('schema1'), ct=$('ctrl1'), ex1=$('ex1'), fx=$('fx1'); ct.innerHTML='';
+  if(m.ex==='platz'){ const P=PL[s1.g], ok=s1.w[s1.g]===s1.g;
+    $('lab1').textContent='Verändert a und beobachtet den Graphen – grau: Ausgangsgraph f(x) = x³ − 3x';
+    fx.innerHTML=C(`<span style="color:${BL}">Funktion ${P.n}: &nbsp;F@(x) = ${ok?P.t:'?'}</span>`);
+    ex1.innerHTML=PL.map((q,i)=>`<button class="btn${i===s1.g?' on':''}" data-pl="${i}">Funktion ${q.n}${s1.w[i]===i?' ✔':''}</button>`).join('')+sld('r1',P.r,s1.a[s1.g]);
+    document.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{ s1.g=+b.dataset.pl; render1(); });
+    wsld('r1',a=>{ s1.a[s1.g]=a; draw1(); });
+    sc.innerHTML=C(`<div class="box"><h3>Welcher Term gehört zu Funktion ${P.n}?</h3>${TERM.map(i=>`<button class="btn${s1.w[s1.g]===i?(ok?' ok':' no'):''}" data-tw="${i}" style="font-size:18px">F@(x) = ${PL[i].t.replace(/@/g,'a')}</button>`).join('')}</div>`+
+      `<div class="box"><h3>Was ändert sich, was bleibt?</h3><table class="vzt wt">${ZN.map((z,i)=>`<tr data-zz="${i}"><th>${z}</th><td style="text-align:left;white-space:normal;min-width:250px;cursor:pointer">${s1.z[s1.g][i]?P.z[i]:'&nbsp;'}</td></tr>`).join('')}</table></div>`+
+      (ok?`<div class="box" style="border-color:${TK};font-size:20px"><b class="pa">a ${P.p}:</b> ${P.s}</div>`:''));
+    document.querySelectorAll('[data-tw]').forEach(b=>b.onclick=()=>{ s1.w[s1.g]=+b.dataset.tw; render1(); });
+    document.querySelectorAll('[data-zz]').forEach(b=>b.onclick=()=>{ const i=+b.dataset.zz; s1.z[s1.g][i]^=1; render1(); });
+  } else if(m.ex==='anz'){
+    $('lab1').textContent='Verschiebt den Graphen und zählt die Nullstellen';
+    fx.innerHTML=C(`<span style="color:${BL}">F@(x) = x³ − 3x + @</span>`); ex1.innerHTML=sld('r1',[-4,4,0.5],s1.an); wsld('r1',a=>{ s1.an=a; draw1(); });
+    s1.zn=s1.zn||[0,0,0];
+    sc.innerHTML=C(`<div class="box" style="font-size:19px;line-height:1.6">Die Extremstellen −1 und 1 bleiben, die Extrempunkte wandern mit: <b>H(−1 | 2 + @)</b> und <b>T(1 | −2 + @)</b>.</div><div class="box"><h3>Für welche a gibt es …</h3><table class="vzt wt">${[['drei Nullstellen?','−2 &lt; @ &lt; 2'],['zwei Nullstellen?','@ = −2 oder @ = 2'],['genau eine Nullstelle?','@ &lt; −2 oder @ &gt; 2']].map((z,i)=>`<tr data-an="${i}"><th>${z[0]}</th><td style="min-width:230px;cursor:pointer">${s1.zn[i]?z[1]:'&nbsp;'}</td></tr>`).join('')}</table></div>`);
+    document.querySelectorAll('[data-an]').forEach(b=>b.onclick=()=>{ s1.zn[+b.dataset.an]^=1; render1(); });
+  } else { $('lab1').textContent=s1.sol[s1.mi]?'Verändert a zur Kontrolle':'Beschreibt zuerst selbst – dann Lösung zeigen'; fx.innerHTML=C(`<span style="color:${BL}">${m.name}</span>`);
+    sc.innerHTML=schemaHTML(null,m,s1,'1'); wireSchema(m,s1,'1',render1);
+    ex1.innerHTML=s1.sol[s1.mi]?sld('r1',m.r,s1.ja[s1.mi]):''; if(s1.sol[s1.mi]) wsld('r1',a=>{ s1.ja[s1.mi]=a; draw1(); }); }
+  draw1(); }
+function draw1(){ const m=E1[s1.mi], inf=$('info1');
+  if(m.ex==='platz'){ const P=PL[s1.g], a=s1.a[s1.g]; stdAxes(p1,W1); p1.fn(x=>P.f(x,P.n0),'#c4c4c4',4); p1.fn(x=>P.f(x,a),BL,3.5);
+    inf.innerHTML=C(`Stellt a auf verschiedene Werte – auch auf <b>@ = 0</b> und <b>negative</b> Zahlen. An welchem Platz steht das @?`); return; }
+  if(m.ex==='anz'){ const a=s1.an; stdAxes(p1,W1); p1.fn(x=>x**3-3*x,'#c4c4c4',4); p1.fn(x=>x**3-3*x+a,BL,3.5); p1.dot(-1,2+a,VI,8); p1.dot(1,-2+a,VI,8); rlab(p1,-1,2+a,'H',-20,-14); rlab(p1,1,-2+a,'T',20,16);
+    let R=[]; const f=x=>x**3-3*x+a; if(Math.abs(a)===2) R=a===2?[-2,1]:[-1,2]; else { for(let x=-3.5;x<3.5;x+=0.01){ if(f(x)*f(x+0.01)<=0&&f(x)!==0){ let l=x,h=x+0.01; for(let i=0;i<40;i++){ const c=(l+h)/2; f(l)*f(c)<=0?h=c:l=c; } R.push((l+h)/2); } } }
+    R.forEach(x=>p1.dot(x,0,OR,8)); inf.innerHTML=C(`Für @ = ${de(a)}: <b style="color:${OR};font-size:22px">${R.length===1?'eine Nullstelle':['','','zwei','drei'][R.length]+' Nullstellen'}</b>${Math.abs(a)===2?' – ein Extrempunkt liegt genau auf der x-Achse.':''}`); return; }
+  const on=s1.sol[s1.mi], a=s1.ja[s1.mi]; stdAxes(p1,m);
+  if(on){ if(m.tri){ p1.fn(x=>a*x*x,BL,3.5); p1.fn(x=>x*x+a,RD,3.5); p1.fn(x=>(x-a)**2,GR,3.5); } else p1.fn(x=>m.f(x,a),BL,3.5); }
+  inf.innerHTML=!on?'Notiert eure Vermutung. Danach zeigt der Graph die Kontrolle.':m.tri?C(`<b style="color:${BL}">@ · x²</b> &emsp; <b style="color:${RD}">x² + @</b> &emsp; <b style="color:${GR}">(x − @)²</b>`):'Bei a = 0 wechselt die Form.'; }
+
+/* ================= TAB 2 ================= */
+const HE=[['Nullstellen','F@(x) = 0'],['Ableitungen','a wie eine Zahl'],['Extrempunkte','F@′(x) = 0'],['Kontrolle','eine Zahl für a einsetzen']];
+const HE7=[['Nullstellen','F@(x) = 0'],['Ableitungen','a wie eine Zahl'],['Extrempunkte','F@′(x) = 0, F@″(x<sub>E</sub>) ≠ 0'],['Wendepunkt','F@″(x) = 0'],['Monotonie',''],['Was hängt nicht von a ab?',''],['a &lt; 0 vergleichen','z. B. a = −1']];
+const AB=[['F@(x) = @ · x²','F@′(x) = 2@x'],['F@(x) = @ · x','F@′(x) = @'],['F@(x) = x³ + @','F@′(x) = 3x²'],['F@(x) = x² − @³','F@′(x) = 2x'],['F@(x) = 5@x³ − @²x','F@′(x) = 15@x² − @²']];
+const E2=[
+ {lab:'Ableiten mit a', ex:true},
+ {lab:'Musterbeispiel 1', name:'F@(x) = x² − 2@x − 3@², &nbsp;@ &gt; 0', f:(x,a)=>x*x-2*a*x-3*a*a, w:[-4,7,-18,8], ls:[1,2], r:[0.5,2,0.5], a0:1, heads:HE,
+  pts:a=>[[1,-a,0,'S_x1(−a | 0)',-52,-20,OR],[1,3*a,0,'S_x2(3a | 0)',56,-20,OR],[3,a,-4*a*a,'T(a | −4a²)',0,26]],
+  steps:[L3(['x² − 2@x − 3@² = 0','x = @ ± √(@² + 3@²) = @ ± 2@'],['p = −2@ ; q = −3@²','p-q-Formel'])+`<div>${RES('S<sub>x1</sub>(−@ | 0) · S<sub>x2</sub>(3@ | 0)')}</div>`,
+   '<div>F@′(x) = 2x − 2@ &emsp; F@″(x) = 2 &nbsp;<span class="h">(3@² fällt weg)</span></div>',
+   L3(['2x − 2@ = 0','x<sub>E</sub> = @'],['| + 2@ &nbsp;| : 2',''])+`<div>F@″(@) = 2 &gt; 0 → Tiefpunkt &emsp; F@(@) = @² − 2@² − 3@² = −4@²</div><div>${RES('T(@ | −4@²)')} &emsp; (−∞; @): ${smf} · (@; ∞): ${sms} &emsp; W = [−4@²; ∞)</div>`,
+   '<div>@ = 1: f₁(x) = x² − 2x − 3 → S<sub>x1</sub>(−1 | 0), S<sub>x2</sub>(3 | 0), T(1 | −4) → stimmt ✔</div>']},
+ {lab:'Musterbeispiel 2', name:'F@(x) = x³ − 3@x², &nbsp;@ &gt; 0', f:(x,a)=>x**3-3*a*x*x, w:[-4,5,-15,15], ls:[1,5], r:[-1.5,1.5,0.5], a0:1, heads:HE7,
+  pts:a=>a>0?[[1,3*a,0,'S_x2(3a | 0)',-48,-20,OR],[3,0,0,'H(0 | 0)',-46,-20],[3,2*a,-4*a**3,'T(2a | −4a³)',62,30],[4,a,-2*a**3,'W(a | −2a³)',-4,46]]:a<0?[[1,3*a,0,'S_x2(3a | 0)',52,34,OR],[3,0,0,'T(0 | 0)',46,34],[3,2*a,-4*a**3,'H(2a | −4a³)',-62,-30],[4,a,-2*a**3,'W(a | −2a³)',-3,-46]]:[[3,0,0,'P_Sattel(0 | 0)',70,24]],
+  steps:[L3(['x³ − 3@x² = 0','x² · (x − 3@) = 0'],['| x² ausklammern','Satz vom Nullprodukt'])+`<div>${RES('S<sub>x1</sub>(0 | 0) · S<sub>x2</sub>(3@ | 0)')}</div>`,
+   '<div>F@′(x) = 3x² − 6@x &emsp; F@″(x) = 6x − 6@ &emsp; F@‴(x) = 6</div>',
+   L3(['3x² − 6@x = 0','3x · (x − 2@) = 0','x₁ = 0 &nbsp;·&nbsp; x₂ = 2@'],['| 3x ausklammern','oder CAS: solve(…, x)',''])+`<div>F@″(0) = −6@ &lt; 0 → ${RES('H(0 | 0)')} &emsp; F@″(2@) = 6@ &gt; 0</div><div>F@(2@) = 8@³ − 12@³ = −4@³ → ${RES('T(2@ | −4@³)')} &nbsp;<span class="red">gilt für @ &gt; 0</span></div>`,
+   `<div>6x − 6@ = 0 → x<sub>W</sub> = @ &emsp; F@‴(@) = 6 ≠ 0 &emsp; F@(@) = −2@³ → ${RES('W(@ | −2@³)')}</div>`,
+   `<div>(−∞; 0): ${sms} · (0; 2@): ${smf} · (2@; ∞): ${sms}</div>`,
+   `<div>D = ℝ · W = ℝ · ${LIM('∞','∞','F@(x)')} · ${LIM('−∞','−∞','F@(x)')} – für jedes @ gleich</div><div>Symmetrie: F@(−x) = −x³ − 3@x² → nur für @ = 0 punktsymmetrisch</div>`,
+   '<div>f₋₁(x) = x³ + 3x² → H(−2 | 4), T(0 | 0)</div><div><b>Für @ &lt; 0 tauschen Hoch- und Tiefpunkt die Plätze.</b></div>']},
+ {lab:'Fallunterscheidung ★★', name:'F@(x) = x³ − @ · x', f:(x,a)=>x**3-a*x, w:[-3.5,3.5,-6,6], ls:[1,1], r:[-3,4,0.5], a0:3, heads:[['Notwendige Bedingung','F@′(x) = 0'],['Fall 1','a &gt; 0'],['Fall 2','a = 0'],['Fall 3','a &lt; 0']],
+  pts:a=>{ const x=Math.sqrt(Math.max(0,a)/3); return a>0?[[2,-x,2*x**3,'H',-18,-18],[2,x,-2*x**3,'T',18,20]]:a===0?[[3,0,0,'P_Sattel(0 | 0)',72,24]]:[]; },
+  steps:[L3(['3x² − @ = 0',`x² = ${fr('@',3,'s')}`],['| + @ &nbsp;| : 3','Wie viele Lösungen?']),
+   `<div>${fr('@',3,'s')} ist positiv → zwei Lösungen → ${RES('zwei Extrempunkte (H und T)')}</div>`,`<div>x² = 0 → eine Lösung: x = 0 &emsp; f₀(x) = x³ → ${RES('Sattelpunkt P<sub>Sattel</sub>(0 | 0)')}</div>`,`<div>${fr('@',3,'s')} ist negativ → keine Lösung → ${RES('kein Extrempunkt')}, überall ${sms}</div>`]},
+ {lab:'Jetzt ihr', jetzt:true, jetztTxt:'Jetzt ihr (ohne CAS): Nullstellen und Extrempunkt!', name:'F@(x) = x² − 4@x, &nbsp;@ &gt; 0', f:(x,a)=>x*x-4*a*x, w:[-2,9,-18,8], ls:[1,2], r:[0.5,2,0.5], a0:1, heads:HE,
+  pts:a=>[[1,0,0,'S_x1(0 | 0)',-54,-20,OR],[1,4*a,0,'S_x2(4a | 0)',56,-20,OR],[1,2*a,-4*a*a,'T(2a | −4a²)',0,26]],
+  steps:['<div>x · (x − 4@) = 0 → S<sub>x1</sub>(0 | 0) · S<sub>x2</sub>(4@ | 0)</div>','<div>F@′(x) = 2x − 4@ &emsp; F@″(x) = 2</div>','<div>2x − 4@ = 0 → x<sub>E</sub> = 2@ &emsp; F@″(2@) = 2 &gt; 0 &emsp; F@(2@) = 4@² − 8@² = −4@² → T(2@ | −4@²)</div>','<div>@ = 1: x² − 4x → T(2 | −4) → stimmt ✔</div>']},
+ {lab:'Jetzt ihr ★', jetzt:true, jetztTxt:'Jetzt ihr ★: Untersucht für a > 0!', name:'F@(x) = −x³ + 3@x², &nbsp;@ &gt; 0', f:(x,a)=>-(x**3)+3*a*x*x, w:[-3,6,-12,16], ls:[1,2], r:[0.5,1.5,0.5], a0:1, heads:HE7.slice(0,6),
+  pts:a=>[[1,3*a,0,'S_x2(3a | 0)',58,-20,OR],[1,0,0,'T(0 | 0)',-68,24],[1,2*a,4*a**3,'H(2a | 4a³)',0,-24],[1,a,2*a**3,'W(a | 2a³)',62,a<1?46:18]],
+  steps:['<div>−x² · (x − 3@) = 0 → S<sub>x1</sub>(0 | 0) · S<sub>x2</sub>(3@ | 0)</div>','<div>F@′(x) = −3x² + 6@x &emsp; F@″(x) = −6x + 6@ &emsp; F@‴(x) = −6</div>','<div>x₁ = 0, x₂ = 2@ &emsp; F@″(0) = 6@ &gt; 0 → T(0 | 0) &emsp; F@″(2@) = −6@ &lt; 0 → H(2@ | 4@³)</div>','<div>x<sub>W</sub> = @ → W(@ | 2@³)</div>',`<div>(−∞; 0): ${smf} · (0; 2@): ${sms} · (2@; ∞): ${smf}</div>`,`<div>D = ℝ · W = ℝ · ${LIM('∞','−∞','F@(x)')} · ${LIM('−∞','∞','F@(x)')}</div>`]}
+];
+const s2i=()=>({mi:0,ab:AB.map(()=>0),a:E2.map(m=>m.a0||1),open:E2.map(()=>0),sol:E2.map(()=>false)}), s2=s2i(), p2=new Plot($('c2'));
+function renderG(E,s,key,draw){ /* gemeinsam für Tab 2 und 3 */ const m=E[s.mi], r=()=>renderT(key);
+  $('fx'+key).innerHTML=C(`<span style="color:${BL}">${m.name}</span>`); $('schema'+key).innerHTML=schemaHTML(null,m,s,key); wireSchema(m,s,key,r);
+  const vis=!m.jetzt||s.sol[s.mi]; $('lab'+key).textContent=vis?'Verändert a – die Punkte wandern mit':'Rechnet zuerst selbst – dann Lösung zeigen';
+  $('ex'+key).innerHTML=vis?sld('r'+key,m.r,s.a[s.mi]):''; if(vis) wsld('r'+key,a=>{ s.a[s.mi]=a; draw(); }); draw(); }
+function renderT(k){ k==='2'?render2():render3(); }
+function render2(){ sel('msel2',E2,s2,'2',render2); const m=E2[s2.mi]; const cv=$('c2');
+  cv.classList.toggle('hidden',!!m.ex); $('info2').classList.toggle('hidden',!!m.ex);
+  if(m.ex){ $('ex2').innerHTML=''; $('lab2').textContent=''; $('ctrl2').innerHTML=''; $('fx2').innerHTML=C('x ist die Variable, @ behandeln wir wie eine Zahl.');
+    $('schema2').innerHTML=''; $('ex2').innerHTML=C(`<div class="box" style="width:640px"><h3>Leitet ab – dann antippen</h3><table class="vzt wt" style="width:100%;font-size:22px"><tr><th>Funktion</th><th>Ableitung nach x</th></tr>${AB.map((z,i)=>`<tr data-ab="${i}" style="cursor:pointer"><td style="text-align:left;padding:10px 14px">${z[0]}</td><td class="red" style="min-width:270px;font-weight:bold">${s2.ab[i]?z[1]:'&nbsp;'}</td></tr>`).join('')}</table></div>`);
+    $('schema2').innerHTML=C(exploreBox('Vergleicht mit einer Zahl:<br>(5 · x²)′ = 10x &emsp;→&emsp; (@ · x²)′ = 2@x<br>(7)′ = 0 &emsp;→&emsp; (@)′ = 0<br>(7³)′ = 0 &emsp;→&emsp; <b class="red">(@³)′ = 0</b>'));
+    document.querySelectorAll('[data-ab]').forEach(b=>b.onclick=()=>{ s2.ab[+b.dataset.ab]^=1; render2(); }); return; }
+  renderG(E2,s2,'2',draw2); }
+function draw2(){ const m=E2[s2.mi], a=s2.a[s2.mi], k=shown(m,s2), vis=!m.jetzt||s2.sol[s2.mi]; graphA(p2,m,a,k,vis);
+  let t=vis?C(`Für @ = ${de(a)}: `):'Die Lösung zeigt auch den Graphen.';
+  if(vis){ const P=(m.pts(a)||[]).filter(p=>k>=p[0]&&p[3]); t+=P.length?P.map(p=>{ const n=p[3].split('(')[0].split('_'); return `<b style="color:${p[6]||VI}">${n[0]}${n[1]?`<sub>${n[1]}</sub>`:''}(${de(p[1])} | ${de(p[2])})</b>`; }).join(' &nbsp; '):(s2.mi===3&&a<0&&k>=4?'<b>kein Extrempunkt</b>':'Die Punkte erscheinen Schritt für Schritt.');
+    if(s2.mi===2&&a<0) t+='<br>a &lt; 0: Hoch- und Tiefpunkt sind vertauscht.'; if(s2.mi===2&&a===0) t+='<br>a = 0: f₀(x) = x³ hat nur einen Sattelpunkt.'; }
+  $('info2').innerHTML=t; }
+
+/* ================= TAB 3 ================= */
+const UE=[['P(2 | 4) liegt auf dem Graphen','F@(2) = 4'],['Nullstelle bei x = 6','F@(6) = 0'],['Schnittpunkt S<sub>y</sub>(0 | 5)','F@(0) = 5'],['Extremstelle bei x = 3','F@′(3) = 0'],['Wendestelle bei x = 2','F@″(2) = 0'],['Anstieg an der Stelle 1 ist 9','F@′(1) = 9']];
+const UO=[3,0,5,1,4,2];
+const KU={name:'F@(x) = x³ − 3@x²', f:(x,a)=>x**3-3*a*x*x, w:[-3,7,-34,12], ls:[1,5], r:[-1,2.5,0.5], a0:1}, H3=[['Übersetzen','Eigenschaft → Gleichung'],['Einsetzen',''],['Nach a auflösen','oder CAS: solve(…, a)'],['Prüfen und antworten','']];
+const E3=[{lab:'Übersetzen',ex:true},
+ {...KU, lab:'Punkt', frage:'Der Graph soll durch <b>P(1 | −5)</b> gehen.', heads:H3, ziel:2, mark:(p)=>{p.dot(1,-5,OR,9); rlab(p,1,-5,'P(1 | −5)',-62,8,OR);},
+  steps:['<div>P(1 | −5) liegt auf dem Graphen → <b>F@(1) = −5</b></div>','<div>1³ − 3@ · 1² = −5 → 1 − 3@ = −5</div>',L3(['1 − 3@ = −5','−3@ = −6','@ = 2'],['| − 1','| : (−3)','']),'<div>f₂(x) = x³ − 6x² → f₂(1) = −5 ✔ &emsp; <b>Für @ = 2 liegt P auf dem Graphen.</b></div>']},
+ {...KU, lab:'Extremstelle', frage:'Der Graph soll bei <b>x = 3</b> eine Extremstelle haben.', heads:H3, ziel:1.5, mark:(p)=>{p.vline(3,VI); rlab(p,3,10,'x_E = 3',46,0,VI);},
+  steps:['<div>Extremstelle bei 3 → <b class="red">F@′(3) = 0</b></div>','<div>F@′(x) = 3x² − 6@x → 3 · 3² − 6@ · 3 = 0 → 27 − 18@ = 0</div>',L3(['27 − 18@ = 0','−18@ = −27','@ = 1,5'],['| − 27','| : (−18)','']),'<div>F@″(x) = 6x − 6@ → 6 · 3 − 6 · 1,5 = 9 &gt; 0 → Tiefpunkt ✔</div><div><b>Für @ = 1,5 liegt bei x = 3 ein Tiefpunkt.</b></div>']},
+ {...KU, lab:'Anstieg', frage:'Der Graph soll an der Stelle <b>x = 1</b> den Anstieg <b>9</b> haben.', heads:H3, ziel:-1, a0:0.5, w:[-4,3,-10,14], ls:[1,2], mark:(p,a)=>{ const y=1-3*a, m=3-6*a; p.fn(x=>m*(x-1)+y,OR,2.5,0,2); p.dot(1,y,OR,8); },
+  steps:['<div>Anstieg an der Stelle 1 ist 9 → <b class="red">F@′(1) = 9</b></div>','<div>F@′(x) = 3x² − 6@x → 3 − 6@ = 9</div>',L3(['3 − 6@ = 9','−6@ = 6','@ = −1'],['| − 3','| : (−6)','']),'<div>f₋₁(x) = x³ + 3x² → f₋₁′(1) = 3 + 6 = 9 ✔ &emsp; <b>Der Parameter darf auch negativ sein.</b></div>']},
+ {...KU, lab:'Jetzt ihr', jetzt:true, jetztTxt:'Jetzt ihr (ohne CAS): Bestimmt a!', name:'F@(x) = x³ − 3@x² &emsp; Wendestelle bei x = 2', heads:H3, a0:2, ziel:2, mark:(p)=>{p.vline(2,VI); rlab(p,2,10,'x_W = 2',46,0,VI);},
+  steps:['<div>Wendestelle bei 2 → F@″(2) = 0</div>','<div>F@″(x) = 6x − 6@ → 12 − 6@ = 0</div>','<div>@ = 2</div>','<div>F@‴(x) = 6 ≠ 0 ✔ &emsp; Für @ = 2 liegt bei x = 2 die Wendestelle.</div>']},
+ {lab:'Jetzt ihr ★', jetzt:true, jetztTxt:'Jetzt ihr ★: Bestimmt a und die Art des Extrempunkts!', name:'F@(x) = @x³ − 6x² &emsp; Extremstelle bei x = 2', f:(x,a)=>a*x**3-6*x*x, w:[-2,4,-14,8], ls:[1,2], r:[0.5,3,0.5], heads:H3, a0:2, ziel:2, mark:(p)=>{p.vline(2,VI); rlab(p,2,6.5,'x_E = 2',46,0,VI);},
+  steps:['<div>Extremstelle bei 2 → F@′(2) = 0</div>','<div>F@′(x) = 3@x² − 12x → 12@ − 24 = 0</div>','<div>@ = 2</div>','<div>F@″(x) = 6@x − 12 → 6 · 2 · 2 − 12 = 12 &gt; 0 → Tiefpunkt T(2 | −8)</div>']}];
+const s3i=()=>({mi:0,u:UE.map(()=>-1),a:E3.map(m=>m.a0||1),open:E3.map(()=>0),sol:E3.map(()=>false)}), s3=s3i(), p3=new Plot($('c3'));
+function render3(){ sel('msel3',E3,s3,'3',render3); const m=E3[s3.mi]; $('c3').classList.toggle('hidden',!!m.ex); $('info3').classList.toggle('hidden',!!m.ex);
+  if(m.ex){ $('lab3').textContent=''; $('fx3').innerHTML='Wie wird aus einer Eigenschaft eine Gleichung?'; $('ctrl3').innerHTML='';
+    $('ex3').innerHTML=C(UE.map((z,i)=>`<div class="box" style="width:640px;padding:9px 12px"><b style="font-size:20px">${z[0]}</b> <b>${s3.u[i]<0?'':s3.u[i]===i?'✔':'✘'}</b><br>${UO.map(j=>`<button class="btn${s3.u[i]===j?(i===j?' ok':' no'):''}" data-ue="${i},${j}" style="padding:6px 9px">${UE[j][1].replace(/@/g,'a').replace('Fa','f<sub>a</sub>')}</button>`).join('')}</div>`).join(''));
+    $('schema3').innerHTML=C(exploreBox(`Fragt euch immer:<br>Geht es um den <b style="color:${BL}">Funktionswert</b>, den <b class="red">Anstieg</b> oder die <b class="hp">Krümmung</b>?<br><br><b style="color:${BL}">Punkt, Nullstelle, Achsenschnittpunkt → F@</b><br><b class="red">Extremstelle, Anstieg → F@′</b><br><b class="hp">Wendestelle → F@″</b>`));
+    document.querySelectorAll('[data-ue]').forEach(b=>b.onclick=()=>{ const [i,j]=b.dataset.ue.split(',').map(Number); s3.u[i]=j; render3(); }); return; }
+  renderG(E3,s3,'3',draw3); if(m.frage) $('fx3').innerHTML+=`<div style="font-size:20px;font-weight:normal;margin-top:4px">${m.frage}</div>`;
+  if(!m.jetzt) $('lab3').textContent='Probiert mit dem Schieberegler – dann rechnen'; }
+function draw3(){ const m=E3[s3.mi], a=s3.a[s3.mi], vis=!m.jetzt||s3.sol[s3.mi]; stdAxes(p3,m); if(vis) p3.fn(x=>m.f(x,a),BL,3.5); m.mark(p3,a);
+  if(!vis&&s3.mi===4){} const ok=vis&&Math.abs(a-m.ziel)<1e-9;
+  $('info3').innerHTML=!vis?'Welche Gleichung gehört zur Eigenschaft?':ok?C(`<b style="color:#2E7D32;font-size:22px">@ = ${de(a)} passt!</b>`):C(`@ = ${de(a)} passt noch nicht.`)+(s3.mi===3?` Anstieg an der Stelle 1: <b style="color:${OR}">${de(3-6*a)}</b>`:''); }
+
+/* ================= TAB 4 ================= */
+const p4=new Plot($('c4'));
+const S4=[
+ {lab:'Livestream beliebiger Länge', label:'Zuschauer in Hundert', f:(t,a)=>t*(t-a)**2, D:a=>[0,a], w:[-0.6,10,-9,120], ls:[1,20], ax:['t in h','Z in Hundert'], r:[3,9,1], a0:6, vgl:[4,6,9],
+  P:a=>[a/3,4*a**3/27], txt:a=>`Stream von ${de(a)} h: die meisten Zuschauer nach ${de(a/3)} h, nämlich ${eur(400*a**3/27)}`,
+  task:'Der Livestream aus Woche 8 dauert jetzt <b class="pa">a</b> Stunden. Zuschauer (in Hundert): <b>Z<sub class="pa">a</sub>(t) = t · (t − @)² = t³ − 2@t² + @²t</b>, D = [0; @].<br><b>Wann schauen die meisten zu? Wie lang muss der Stream sein, damit in der Spitze 10 800 Leute zuschauen?</b>',
+  heads:[['Ableitungen',''],['Größter Wert','Z<sub class="pa">a</sub>′(t) = 0'],['Hochpunkt',''],['Passendes a','Höchstwert = 108'],['Antwort und Modell','']],
+  steps:['<div>Z<sub>a</sub>′(t) = 3t² − 4@t + @² &emsp; Z<sub>a</sub>″(t) = 6t − 4@</div>',`<div>CAS: solve(3t² − 4·a·t + a² = 0, t) → t₁ = ${fr('@',3,'s')} &nbsp;·&nbsp; t₂ = @ (Rand)</div><div>Z<sub>a</sub>″(${fr('@',3,'s')}) = 2@ − 4@ = −2@ &lt; 0 → Hochpunkt</div>`,
+   `<div>Z<sub>a</sub>(${fr('@',3,'s')}) = ${fr('@',3,'s')} · (${fr('@',3,'s')} − @)² = ${fr('4@³',27,'s')} → <b>H(${fr('@',3,'s')} | ${fr('4@³',27,'s')})</b></div>`,`<div>10 800 Zuschauer sind 108 Hundert → ${fr('4@³',27,'s')} = 108 → CAS: solve(…, a) → @ = 9</div>`,
+   '<div><b>Die meisten Zuschauer sind immer nach einem Drittel der Zeit da. Für 10 800 Zuschauer muss der Stream 9 Stunden dauern.</b></div><div>Modell: je länger, desto mehr Zuschauer – stimmt das auch bei 24 Stunden?</div>'],
+  ji:{q:'Jetzt ihr: Ein Reel geht viral: R<sub>a</sub>(t) = 3at² − t³ (Tausend Aufrufe pro Tag, D = [0; 3a], t in Tagen). Wann ist der Höhepunkt? Welches a passt, wenn er am 4. Tag erreicht ist?',
+   a:'R<sub>a</sub>′(t) = 6@t − 3t² = 3t · (2@ − t) = 0 → t = 2@ &emsp; R<sub>a</sub>″(2@) = 6@ − 12@ = −6@ &lt; 0 → Hochpunkt<br>2@ = 4 → @ = 2 → R₂(4) = 96 − 64 = 32<br><b>Der Höhepunkt ist nach 2@ Tagen. Für den 4. Tag ist @ = 2, dann gibt es 32 000 Aufrufe pro Tag.</b>'}},
+ {lab:'Konzerttickets', label:'Einnahmen in €', f:(p,a)=>p*(500-a*p), D:a=>[0,500/a], w:[-2.4,40,-300,4600], ls:[5,1000], ax:['p in €','U in €'], r:[15,30,5], a0:20, vgl:[15,20,25],
+  P:a=>[250/a,62500/a], txt:a=>`${de(a)} Besucher weniger pro 1 €: bester Preis ${(250/a).toFixed(2).replace('.',',').replace(',00','')} €, Einnahmen ${eur(62500/a)} €`,
+  task:'Bei p € Eintritt kommen 500 − @ · p Besucher. <b class="pa">a</b>: Besucher, die pro 1 € wegbleiben. Einnahmen: <b>U<sub class="pa">a</sub>(p) = p · (500 − @ · p)</b>.<br><b>Welcher Preis bringt die höchsten Einnahmen? Was ändert sich, wenn die Fans empfindlicher auf den Preis reagieren?</b>',
+  heads:[['Ausmultiplizieren und ableiten',''],['Größter Wert','U<sub class="pa">a</sub>′(p) = 0'],['Hochpunkt',''],['Vergleichen','a = 20 und a = 25']],
+  steps:['<div>U<sub>a</sub>(p) = 500p − @p² &emsp; U<sub>a</sub>′(p) = 500 − 2@p &emsp; U<sub>a</sub>″(p) = −2@</div>',L3(['500 − 2@p = 0',`p = ${fr('250','@','s')}`],['| + 2@p &nbsp;| : 2@',''])+'<div>−2@ &lt; 0 → Hochpunkt</div>',`<div>U<sub>a</sub>(${fr(250,'@','s')}) = ${fr('125 000','@','s')} − ${fr('62 500','@','s')} = ${fr('62 500','@','s')} → <b>H(${fr(250,'@','s')} | ${fr('62 500','@','s')})</b></div>`,
+   '<div>@ = 20: 12,50 € und 3125 € &emsp; @ = 25: 10 € und 2500 €</div><div><b>Je empfindlicher die Fans reagieren, desto niedriger sind der beste Preis und die Einnahmen.</b></div>'],
+  ji:{q:'Jetzt ihr ★★: Kicker im Snowpark: k<sub>a</sub>(x) = a · x² (0 ≤ x ≤ 3; x und k in m). Der Absprungwinkel am Ende soll 30° sein. Bestimmt a und die Höhe.',
+   a:'k<sub>a</sub>′(x) = 2@x → k<sub>a</sub>′(3) = 6@ = tan(30°) → @ ≈ 0,096<br>k(3) = 9 · 0,096 ≈ 0,87<br><b>Für @ ≈ 0,096 beträgt der Absprungwinkel 30°. Der Kicker ist etwa 0,87 m hoch.</b>'}}
+];
+const s4i=()=>({si:0,mi:0,open:[0,0],sol:[false,false],js:[false,false],a:[6,20],v:[false,false]}), s4=s4i();
+function render4(){ s4.mi=s4.si; const o=S4[s4.si];
+  $('sel4').innerHTML=S4.map((q,i)=>`<button class="btn${i===s4.si?' on':''}" data-s4="${i}">${q.lab}</button>`).join(''); document.querySelectorAll('[data-s4]').forEach(b=>b.onclick=()=>{ s4.si=+b.dataset.s4; render4(); });
+  $('lab4').textContent=o.label; $('lab4').style.color=BL; $('task4').innerHTML=C(o.task); $('schema4').innerHTML=schemaHTML(null,o,s4,'4'); wireSchema(o,s4,'4',render4);
+  $('jetzt4').innerHTML=`<div class="box" style="margin-top:10px"><h3><span>${o.ji.q}</span><button class="btn sol${s4.js[s4.si]?' on':''}" id="js4">${s4.js[s4.si]?'Lösung ausblenden':'Lösung zeigen'}</button></h3><div class="red" style="font-size:19px;line-height:1.6;${s4.js[s4.si]?'':'visibility:hidden'};min-height:128px">${C(o.ji.a)}</div></div>`;
+  $('js4').onclick=()=>{ s4.js[s4.si]=!s4.js[s4.si]; render4(); };
+  $('sl4').innerHTML=sld('r4',o.r,s4.a[s4.si])+`<button class="btn${s4.v[s4.si]?' on':''}" id="v4">Vergleichen: a = ${o.vgl.join(', ')}</button>`; wsld('r4',a=>{ s4.a[s4.si]=a; draw4(); });
+  $('v4').onclick=()=>{ s4.v[s4.si]=!s4.v[s4.si]; render4(); }; draw4(); }
+const VC=['#E65100','#1565C0','#00838F'];
+function draw4(){ const o=S4[s4.si], a=s4.a[s4.si], k=s4.open[s4.si]; stdAxes(p4,o);
+  if(s4.v[s4.si]){ o.vgl.forEach((b,i)=>{ const D=o.D(b), P=o.P(b); p4.fn(x=>o.f(x,b),VC[i],3.5,D[0],D[1]); p4.dot(P[0],P[1],VC[i],7); rlab(p4,P[0],P[1],`a = ${b}`,0,s4.si?24:-20,VC[i]); });
+    $('st4').innerHTML=o.vgl.map((b,i)=>`<span style="color:${VC[i]};font-weight:bold">${o.txt(b)}</span>`).join('<br>'); return; }
+  const D=o.D(a), P=o.P(a); p4.fn(x=>o.f(x,a),BL,3.5,D[0],D[1]); if(k>=3){ p4.dot(P[0],P[1],VI,9); rlab(p4,P[0],P[1],`H(${de(P[0])} | ${de(P[1],s4.si?0:1)})`,0,-22); }
+  $('st4').innerHTML=k>=3?o.txt(a)+'.':C('Verändert @ und beobachtet den höchsten Punkt.'); }
+
+/* ---------- Alles löschen ---------- */
+const rb=$('resetBtn'); let rbT;
+rb.onclick=()=>{ if(!rb.classList.contains('confirm')){ rb.classList.add('confirm'); rb.textContent='Wirklich löschen?'; rbT=setTimeout(()=>{rb.classList.remove('confirm'); rb.textContent='Alles löschen';},3000); return; }
+  clearTimeout(rbT); rb.classList.remove('confirm'); rb.textContent='Alles löschen'; Object.assign(s1,s1i(),{zn:[0,0,0]}); Object.assign(s2,s2i()); Object.assign(s3,s3i()); Object.assign(s4,s4i()); setTab(1); };
+setTab(1);
+</script>
+<style id="pen-style">
+.penbox{display:inline-flex;align-items:center;gap:4px;margin-left:8px}
+.penbox.float{position:fixed;left:10px;bottom:10px;z-index:9999;background:#fff;border:1.5px solid #00805F;border-radius:10px;padding:5px 7px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.penbox button{width:34px;height:34px;border-radius:50%;border:2px solid #bbb;background:#fff;cursor:pointer;padding:0;font-size:17px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.penbox button.c{background:var(--c)}
+.penbox button.c::after{content:'✎';color:#fff;font-size:15px}
+.penbox button.on{border-color:#E9B72B;box-shadow:0 0 0 3px #E9B72B}
+.penbox button.geo{width:auto;border-radius:8px;padding:0 8px;font-size:13px;font-weight:bold;gap:3px}
+.pen-host{position:relative}
+canvas.ink{position:absolute;left:0;top:0;pointer-events:none;z-index:30}
+body.pen-on canvas.ink{pointer-events:auto;touch-action:none;cursor:crosshair}
+body.pen-on.radier canvas.ink{cursor:cell}
+.geodr{position:absolute;left:0;top:0;width:0;height:0;z-index:40;transform-origin:0 0}
+.geodr svg{position:absolute;overflow:visible;pointer-events:none;font-family:Arial,sans-serif}
+.geodr .koerper{pointer-events:visiblePainted;cursor:move;touch-action:none}
+.geodr .dreh{pointer-events:visiblePainted;cursor:grab;touch-action:none}
+@media print{.penbox,canvas.ink,.geodr{display:none!important}}
+</style><script id="pen-script">(()=>{
+if(/schueler/.test(location.search))return;
+const FARBEN=[['#111','Schwarz'],['#C62828','Rot'],['#2E7D32','Grün'],['#1565C0','Blau']];
+let hosts=[...document.querySelectorAll('main>section')];
+if(!hosts.length)hosts=[document.querySelector('main')||document.body];
+let modus=null;
+const box=document.createElement('span');box.className='penbox';
+box.innerHTML=FARBEN.map(([c,n])=>`<button class="c" style="--c:${c}" data-m="${c}" title="Stift ${n}"></button>`).join('')
+ +'<button data-m="radier" title="Radiergummi">🧽</button><button class="geo" data-g="1" title="Geodreieck ein/aus: verschieben am Körper, drehen am Kreis, mit dem Stift an der langen Kante entlang zeichnen">📐 Geodreieck</button>';
+const kopf=document.querySelector('header');kopf.insertBefore(box,document.getElementById('resetBtn'));
+const bar=kopf;
+const knoepfe=()=>box.querySelectorAll('button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===modus));
+const setze=m=>{modus=(modus===m?null:m);document.body.classList.toggle('pen-on',!!modus);document.body.classList.toggle('radier',modus==='radier');knoepfe();};
+const sichtbar=()=>hosts.find(h=>h.classList.contains('on'))||hosts.find(h=>h.offsetParent!==null)||hosts[0];
+/* ---------- Geodreieck ---------- */
+const CM=28,L=16*CM,H=L/2,R=150;
+const G={cx:0,cy:0,a:0,an:false,host:null};
+const geo=document.createElement('div');geo.className='geodr';geo.style.display='none';
+(function(){let t='';
+ t+=`<polygon class="koerper" points="${-L/2},0 ${L/2},0 0,${-H}" fill="rgba(200,230,255,.55)" stroke="#0D47A1" stroke-width="1.6"/>`;
+ t+=`<line x1="0" y1="0" x2="0" y2="${-H}" stroke="#0D47A1" stroke-width=".8" stroke-dasharray="4 3"/>`;
+ for(let i=-15;i<=15;i++){const x=i*CM/2,gross=i%2===0;
+  t+=`<line x1="${x}" y1="0" x2="${x}" y2="${gross?-12:-7}" stroke="#0D47A1" stroke-width="1.2"/>`;
+  if(gross)t+=`<text x="${x}" y="-16" font-size="11" text-anchor="middle" fill="#0D47A1">${Math.abs(i/2)}</text>`;}
+ t+=`<path d="M${-R},0 A${R},${R} 0 0 1 ${R},0" fill="none" stroke="#0D47A1" stroke-width="1"/>`;
+ for(let d=10;d<180;d+=10){const r=d*Math.PI/180,c=Math.cos(r),s=Math.sin(r),r1=R-(d%30===0?12:6);
+  t+=`<line x1="${(R*c).toFixed(1)}" y1="${(-R*s).toFixed(1)}" x2="${(r1*c).toFixed(1)}" y2="${(-r1*s).toFixed(1)}" stroke="#0D47A1" stroke-width="1"/>`;
+  if(d%30===0)t+=`<text x="${((R-24)*c).toFixed(1)}" y="${(-(R-24)*s+4).toFixed(1)}" font-size="10" text-anchor="middle" fill="#0D47A1">${d}°</text>`;}
+ t+=`<text class="gw" x="0" y="-60" font-size="15" font-weight="bold" text-anchor="middle" fill="#0D47A1">0°</text>`;
+ t+=`<g class="dreh"><circle cx="${L/2-46}" cy="-18" r="14" fill="#0D47A1"/><text x="${L/2-46}" y="-12.5" font-size="16" text-anchor="middle" fill="#fff">↻</text></g>`;
+ geo.innerHTML=`<svg width="${L+20}" height="${H+20}" viewBox="${-L/2-10} ${-H-10} ${L+20} ${H+20}" style="left:${-L/2-10}px;top:${-H-10}px">${t}</svg>`;})();
+const gwText=geo.querySelector('.gw');
+function geoZeichne(){geo.style.transform=`translate(${G.cx}px,${G.cy}px) rotate(${G.a}deg)`;let w=((-G.a)%180+180)%180;gwText.textContent=Math.round(w)+'°';}
+function geoPlatz(h){const r=h.getBoundingClientRect();G.cx=Math.min(h.offsetWidth/2,Math.max(L/2+10,h.offsetWidth/2));
+ G.cy=Math.max(H+20,Math.min(h.scrollHeight-20,window.innerHeight*0.6-r.top));}
+function geoZeigen(an){G.an=an;const h=sichtbar();if(an){if(G.host!==h){h.appendChild(geo);G.host=h;geoPlatz(h);}geo.style.display='';geoZeichne();}else geo.style.display='none';
+ box.querySelector('.geo').classList.toggle('on',an);}
+const hp=(e,h)=>{const r=h.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
+let zug=null;
+geo.addEventListener('pointerdown',e=>{const k=e.target.closest('.koerper,.dreh');if(!k)return;e.preventDefault();e.stopPropagation();
+ geo.setPointerCapture(e.pointerId);const [x,y]=hp(e,G.host);
+ zug=k.classList.contains('dreh')?{dreh:true,w0:Math.atan2(y-G.cy,x-G.cx)*180/Math.PI-G.a}:{dx:x-G.cx,dy:y-G.cy};});
+geo.addEventListener('pointermove',e=>{if(!zug)return;e.preventDefault();const [x,y]=hp(e,G.host);
+ if(zug.dreh){let a=Math.atan2(y-G.cy,x-G.cx)*180/Math.PI-zug.w0;const n=Math.round(a/15)*15;if(Math.abs(a-n)<2.5)a=n;G.a=a;}
+ else{G.cx=x-zug.dx;G.cy=y-zug.dy;}geoZeichne();});
+const geoEnde=()=>{zug=null;};geo.addEventListener('pointerup',geoEnde);geo.addEventListener('pointercancel',geoEnde);
+function aufKante(x,y,immer){const a=G.a*Math.PI/180,c=Math.cos(a),s=Math.sin(a),dx=x-G.cx,dy=y-G.cy;
+ let lx=dx*c+dy*s;const ly=-dx*s+dy*c;if(!immer&&(Math.abs(ly)>26||Math.abs(lx)>L/2+6))return null;
+ lx=Math.max(-L/2,Math.min(L/2,lx));return [G.cx+lx*c,G.cy+lx*s];}
+/* ---------- Stifte ---------- */
+const flaechen=hosts.map(h=>{
+ h.classList.add('pen-host');
+ const cv=document.createElement('canvas');cv.className='ink';h.appendChild(cv);
+ const F={h,cv,ctx:cv.getContext('2d'),striche:[],w:1};
+ const groesse=()=>{const r=window.devicePixelRatio||1,w=h.offsetWidth,hh=h.scrollHeight;if(!w)return;
+  F.w=w;cv.style.width=w+'px';cv.style.height=hh+'px';cv.width=Math.round(w*r);cv.height=Math.round(hh*r);F.ctx.setTransform(r,0,0,r,0,0);male(F);};
+ F.groesse=groesse;
+ try{new ResizeObserver(groesse).observe(h);}catch(e){window.addEventListener('resize',groesse);}
+ groesse();
+ let akt=null;
+ const pkt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/F.w,(e.clientY-r.top)/F.w];};
+ cv.addEventListener('pointerdown',e=>{if(!modus)return;e.preventDefault();cv.setPointerCapture(e.pointerId);
+  if(modus==='radier'){radiere(F,pkt(e));akt={radier:true};return;}
+  const p=pkt(e),k=(G.an&&G.host===h)?aufKante(p[0]*F.w,p[1]*F.w,false):null;
+  if(k){const q=[k[0]/F.w,k[1]/F.w];akt={c:modus,p:[q,q.slice()],kante:true};}else akt={c:modus,p:[p]};
+  F.striche.push(akt);male(F);});
+ cv.addEventListener('pointermove',e=>{if(!akt)return;e.preventDefault();
+  if(akt.radier){radiere(F,pkt(e));return;}
+  if(akt.kante){const p=pkt(e),k=aufKante(p[0]*F.w,p[1]*F.w,true);akt.p[1]=[k[0]/F.w,k[1]/F.w];male(F);return;}
+  akt.p.push(pkt(e));male(F);});
+ const ende=()=>{akt=null;};
+ cv.addEventListener('pointerup',ende);cv.addEventListener('pointercancel',ende);
+ return F;
+});
+function male(F){const c=F.ctx;c.clearRect(0,0,F.cv.width,F.cv.height);c.lineCap='round';c.lineJoin='round';
+ for(const s of F.striche){c.strokeStyle=s.c;c.lineWidth=3;c.beginPath();
+  s.p.forEach(([x,y],i)=>{i?c.lineTo(x*F.w,y*F.w):c.moveTo(x*F.w,y*F.w);});
+  if(s.p.length===1){c.lineTo(s.p[0][0]*F.w+.1,s.p[0][1]*F.w);}c.stroke();}}
+function radiere(F,[x,y]){const r=14/F.w,vorher=F.striche.length;
+ F.striche=F.striche.filter(s=>!s.p.some(([a,b])=>Math.hypot(a-x,b-y)<r));if(F.striche.length!==vorher)male(F);}
+const leeren=F=>{F.striche=[];male(F);};
+box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.g){geoZeigen(!G.an);return;}
+ if(b.dataset.m)setze(b.dataset.m);});
+const rB=document.getElementById('resetBtn');rB.addEventListener('click',()=>{if(rB.classList.contains('confirm'))flaechen.forEach(leeren);},true);
+document.addEventListener('click',e=>{if(e.target.closest('.mode button,#sel4 button')){const F=flaechen.find(f=>f.h===sichtbar());if(F)leeren(F);}},true);
+const c1=null,cA=null;
+if(c1)c1.addEventListener('click',()=>{if(c1.classList.contains('warn')){const F=flaechen.find(f=>f.h===sichtbar());if(F)leeren(F);}},true);
+if(cA)cA.addEventListener('click',()=>{if(cA.classList.contains('warn'))flaechen.forEach(leeren);},true);
+document.querySelectorAll('#tabs button').forEach(t=>t.addEventListener('click',()=>setTimeout(()=>{flaechen.forEach(f=>f.groesse());if(G.an){G.host=null;geoZeigen(true);}},50)));
+})();</script></body>
+</html>
