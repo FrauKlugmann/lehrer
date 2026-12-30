@@ -590,10 +590,12 @@ box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
  if(b.dataset.g){geoZeigen(!G.an);return;}
  if(b.dataset.m)setze(b.dataset.m);});
 const rB=document.getElementById('resetBtn');rB.addEventListener('click',()=>{if(rB.classList.contains('confirm'))flaechen.forEach(leeren);},true);
-document.addEventListener('click',e=>{if(e.target.closest('.mode button,#sel4 button')){const F=flaechen.find(f=>f.h===sichtbar());if(F)leeren(F);}},true);
+document.addEventListener('click',e=>{if(e.target.closest('.mode button,[id^=sel] button,[id^=msel] button')){const F=flaechen.find(f=>f.h===sichtbar());if(F)leeren(F);}},true);
 const c1=null,cA=null;
 if(c1)c1.addEventListener('click',()=>{if(c1.classList.contains('warn')){const F=flaechen.find(f=>f.h===sichtbar());if(F)leeren(F);}},true);
 if(cA)cA.addEventListener('click',()=>{if(cA.classList.contains('warn'))flaechen.forEach(leeren);},true);
-document.querySelectorAll('#tabs button').forEach(t=>t.addEventListener('click',()=>setTimeout(()=>{flaechen.forEach(f=>f.groesse());if(G.an){G.host=null;geoZeigen(true);}},50)));
+let letzter=document.querySelector('#tabs button.active');
+document.querySelectorAll('#tabs button').forEach(t=>t.addEventListener('click',()=>{if(t===letzter)return;letzter=t;t._vor=sichtbar()},true));
+document.querySelectorAll('#tabs button').forEach(t=>t.addEventListener('click',()=>setTimeout(()=>{if(t._vor&&t._vor===sichtbar()){const F=flaechen.find(f=>f.h===t._vor);if(F)leeren(F);}t._vor=null;flaechen.forEach(f=>f.groesse());if(G.an){G.host=null;geoZeigen(true);}},50)));
 })();</script></body>
 </html>
