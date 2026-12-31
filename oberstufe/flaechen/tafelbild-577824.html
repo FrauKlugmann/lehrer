@@ -359,13 +359,19 @@ const A_=i=>`A<sub>${i}</sub>`, X_=i=>`x<sub>${i}</sub>`;
 const EZ=rows=>`<div class="eq">${rows.map(([l,z,r,h])=>`<span>${l}</span><span>${z}</span><span>${r}</span><span class="h">${h||''}</span>`).join('')}</div>`;
 const pkt=(p,x,y,t,dx,dy,col=VI)=>{ p.dot(x,y,col,8); if(t) rlab(p,x,y,t,dx,dy,col); };
 const casBox=(ein,aus)=>`<div class="cas"><div class="ch">Main</div><div>${ein}</div><div class="ce">${aus}</div></div>`;
+/* Quadratische Kästchen: Fenster und Zeichenhöhe so anpassen, dass ein Kästchen m.g=[x,y] ein Quadrat ist (Standard 0,5 LE) */
+function achsen(p,m){ const [a,b,c,d]=m.w, [gx,gy]=m.g||[.5,.5], W=p.w-60, nx=(b-a)/gx, ny=(d-c)/gy;
+  const h=Math.round(Math.max(m.paar?300:460,Math.min(m.hmax||700,W/nx*ny+60)));
+  if(h!==p.h){ const q=window.devicePixelRatio||1; p.h=h; p.cv.height=h*q; p.cv.style.height=h+'px'; p.c=p.cv.getContext('2d'); p.c.scale(q,q); }
+  const k=Math.min(W/nx,(h-60)/ny), ex=(W/k*gx-(b-a)), ey=((h-60)/k*gy-(d-c));
+  p.win(m.paar?a:a-ex/2, m.paar?b+ex:b+ex/2, c-ey/2, d+ey/2, 30); p.clear(); p.grid(gx,gy,'#e6e6e6'); p.axes({lsx:m.ls[0],lsy:m.ls[1],xl:m.ax[0],yl:m.ax[1]}); }
 /* Fläche: über der Achse türkis, unter der Achse orange und schraffiert */
 function fl(p,f,a,b){ if(b<=a) return; p.fill(f,a,b,1,TF); p.fill(f,a,b,-1,OF);
   const c=p.c; p.clip(); c.beginPath(); c.moveTo(p.X(a),p.Y(0)); for(let i=0;i<=400;i++){ const x=a+(b-a)*i/400; c.lineTo(p.X(x),p.Y(Math.min(0,Math.max(p.y0-5,f(x))))); } c.lineTo(p.X(b),p.Y(0)); c.closePath(); c.clip();
   c.strokeStyle='rgba(230,81,0,.75)'; c.lineWidth=1.6; c.beginPath(); for(let k=-60;k<160;k++){ c.moveTo(k*9,p.h); c.lineTo(k*9+p.h,0); } c.stroke(); c.restore(); }
 /* m.teile=[[ab Schritt,a,b]] · m.nz=[ab Schritt,[Nullstellen]] · m.iv=[a,b] Intervallgrenzen · m.al=[[ab,x,y,Text,Farbe]] */
 function gz(p,m,k){ const nz=(m.nz&&k>=m.nz[0]?m.nz[1]:[]), iv=m.iv||[], ganz=x=>Math.abs(x*2-Math.round(x*2))<1e-6&&Math.abs(x)>1e-9;
-  p.skip=[...nz,...iv,...(m.skx||[])]; p.skipY=m.sy||[]; stdAxes(p,m); p.skip=p.skipY=[]; (m.teile||[]).forEach(([s,a,b])=>{ if(k>=s) fl(p,m.f,a,b); });
+  p.skip=[...nz,...iv,...(m.skx||[])]; p.skipY=m.sy||[]; achsen(p,m); p.skip=p.skipY=[]; (m.teile||[]).forEach(([s,a,b])=>{ if(k>=s) fl(p,m.f,a,b); });
   (m.iv||[]).forEach(x=>p.seg(x,p.y0,x,p.y1,GREY,2,[7,6]));
   p.fn(m.f,m.col||BL,4,m.von??p.x0,m.bis??p.x1);
   nz.forEach(x=>p.dot(x,0,VI,7));
@@ -376,7 +382,7 @@ function gz(p,m,k){ const nz=(m.nz&&k>=m.nz[0]?m.nz[1]:[]), iv=m.iv||[], ganz=x=
 function wellen(L,s,x0){ const c=Math.PI/(2*s*s), B=[]; let x=x0; L.forEach(A=>{ const w=Math.sqrt(Math.abs(A))*s; B.push([x,w,Math.sign(A)*c*w]); x+=w; }); const end=x;
   const f=t=>{ let b=B.find(q=>t<=q[0]+q[1])||B[B.length-1]; return b[2]*Math.sin(Math.PI*(t-b[0])/b[1]); };
   return {f,N:[x0,...B.map(q=>q[0]+q[1])],B,end}; }
-const W1=wellen([5,-3],1.2,1), W2=wellen([6,-2,1],1.12,.5), WM=wellen([4.4,-3.2],1.2,1);
+const W1=wellen([5,-3],1.2,1), W2=wellen([6,-2,1],1.12,1), WM=wellen([4.4,-3.2],1.2,1);
 const wm=(W,al,o)=>({f:W.f,von:W.N[0],bis:W.end,nz:[0,W.N],teile:[[0,W.N[0],W.end]],al:al.map((t,i)=>[0,W.B[i][0]+W.B[i][1]/2,W.B[i][2]*.45,t,W.B[i][2]<0?'o':'']),...o});
 
 const f0=x=>x**3-4*x, F0=x=>x**4/4-2*x*x;
@@ -413,7 +419,7 @@ const T={
   heads:[['Was liegt über, was unter der Achse?',''],['Integral',''],['Flächeninhalt','']],
   steps:[`<div>${TT(A_(1)+' = 5 FE')} über der Achse, &nbsp;${DN(A_(2)+' = 3 FE')} unter der Achse</div>`,'<div>Über der Achse plus, unter der Achse minus:</div><div>5 − 3 = <b>2</b></div>',`<div>Alles zählt plus:</div><div>A = ${A_(1)} + ${A_(2)} = 5 FE + 3 FE = <b>8 FE</b></div>`]},
  {lab:'Stimmt das?', custom:'rech', items:SAGT, btn:['stimmt','stimmt nicht'], name:'Stimmt das?', nochmal:'Macht euch eine Skizze und prüft noch einmal.'},
- {lab:'Jetzt ihr a', jetzt:true, name:'Bestimmt Integral und Flächeninhalt.', draw:gz, ...wm(W2,['6 FE','2 FE','1 FE'],{w:[-.6,7.4,-3.4,4.4],ls:LS1,ax:XY}),
+ {lab:'Jetzt ihr a', jetzt:true, name:'Bestimmt Integral und Flächeninhalt.', draw:gz, ...wm(W2,['6 FE','2 FE','1 FE'],{w:[-.6,7.4,-3,4.2],ls:LS1,ax:XY}),
   heads:[['Integral',''],['Flächeninhalt','']], steps:['<div>6 − 2 + 1 = 5</div>','<div>A = 6 FE + 2 FE + 1 FE = 9 FE</div>']},
  {lab:'Jetzt ihr b', jetzt:true, name:BB('f(x) = x')+' &nbsp;von −2 bis 2', f:x=>x, w:[-3.4,3.4,-3.4,3.4], ls:LS1, ax:XY, draw:gz, iv:[-2,2], teile:[[9,-2,2]], al:[[9,-1.35,-.55,'2 FE','o'],[9,1.35,.55,'2 FE','']],
   heads:[['Integral',''],['Flächeninhalt (über die Dreiecke)','']], steps:[`<div>${INT('−2',2,'x')} = ${KL(HALF+' · x²','−2',2)} = 2 − 2 = 0</div>`,`<div>zwei Dreiecke mit je ${HALF} · 2 · 2 = 2</div><div>A = 2 FE + 2 FE = 4 FE</div>`]},
@@ -422,11 +428,11 @@ const T={
 ],
 3:[
  {lab:'Zwei Aufgabentypen', custom:'typen', f:x=>x*x-2*x, w:[-1.4,4.4,-1.9,4.4], ls:LS1, ax:XY},
- {lab:'Beispiel 1', name:BB('f(x) = x² − 6x')+' &nbsp;(eingeschlossen)', f:x=>x*x-6*x, w:[-1.4,7.4,-10.4,5], ls:[1,2], ax:XY, draw:gz, nz:[1,[0,6]], teile:[[3,0,6]], al:[[4,3,-4,'36 FE','o']], heads:HI1,
+ {lab:'Beispiel 1', name:BB('f(x) = x² − 6x')+' &nbsp;(eingeschlossen)', f:x=>x*x-6*x, w:[-1.4,7.4,-10.4,3.4], ls:[1,2], ax:XY, draw:gz, nz:[1,[0,6]], teile:[[3,0,6]], al:[[4,3,-4,'36 FE','o']], heads:HI1,
   steps:[`<div>x² − 6x = 0 &nbsp;${ST}| x ausklammern${SE}</div><div>x · (x − 6) = 0 &nbsp;→&nbsp; ${X_(1)} = 0, ${X_(2)} = 6</div>`,'<div>von 0 bis 6, dazwischen keine weitere Nullstelle</div>',`<div>${INT(0,6,'(x² − 6x)')} = ${KL(F3+' · x³ − 3x²',0,6)} = (72 − 108) − 0 = −36</div>`,`<div>A = ${BE('−36')} FE = <b>36 FE</b></div>`]},
- {lab:'Beispiel 2', name:BB('f(x) = x³ − 3x² − 4x')+' &nbsp;(eingeschlossen)', f:x=>x**3-3*x*x-4*x, w:[-2.2,5.2,-14,4], ls:[1,2], ax:XY, draw:gz, nz:[1,[-1,0,4]], teile:[[3,-1,4]], al:[[4,-1.45,2.4,'0,75 FE',''],[4,2.35,-5.5,'32 FE','o']], heads:HI1,
+ {lab:'Beispiel 2', name:BB('f(x) = x³ − 3x² − 4x')+' &nbsp;(eingeschlossen)', f:x=>x**3-3*x*x-4*x, w:[-2.2,5.2,-13.7,2.7], ls:[1,2], ax:XY, draw:gz, nz:[1,[-1,0,4]], teile:[[3,-1,4]], al:[[4,-1.45,2.4,'0,75 FE',''],[4,2.35,-5.5,'32 FE','o']], heads:HI1,
   steps:[`<div>x · (x² − 3x − 4) = 0 &nbsp;→&nbsp; ${X_(1)} = 0</div><div>x² − 3x − 4 = 0: &nbsp;p = −3, q = −4</div><div>x<sub>2,3</sub> = −${Q('p',2)} ± √((${Q('p',2)})² − q) = 1,5 ± √(2,25 + 4) = 1,5 ± 2,5</div><div>${X_(2)} = −1, ${X_(3)} = 4</div>`,'<div>von −1 bis 0 und von 0 bis 4</div>',`<div>F(x) = ${Q(1,4)} · x⁴ − x³ − 2x²</div>`+EQ([[A_(1),BE('F(0) − F(−1)')+' FE = '+BE('0 − (−0,75)')+' FE = 0,75 FE'],[A_(2),BE('F(4) − F(0)')+' FE = '+BE('−32 − 0')+' FE = 32 FE']]),`<div>A = 0,75 FE + 32 FE = <b>32,75 FE</b></div>`]},
- {lab:'Beispiel 3', name:BB('f(x) = 3x² − 12')+' &nbsp;über dem Intervall von 0 bis 3', f:x=>3*x*x-12, w:[-2.8,4.2,-14,17], ls:[1,5], ax:XY, draw:gz, iv:[0,3], nz:[1,[-2,2]], teile:[[3,0,3]], al:[[4,.9,-6,'16 FE','o'],[4,3.55,6,'7 FE','']], heads:HI1,
+ {lab:'Beispiel 3', name:BB('f(x) = 3x² − 12')+' &nbsp;über dem Intervall von 0 bis 3', f:x=>3*x*x-12, w:[-3.4,4.4,-13.4,16.4], ls:[5,5], g:[1,1], hmax:780, ax:XY, draw:gz, iv:[0,3], nz:[1,[-2,2]], teile:[[3,0,3]], al:[[4,4.2,-7,'16 FE','o'],[4,5.1,6,'7 FE','']], heads:HI1,
   steps:[`<div>3x² − 12 = 0 &nbsp;→&nbsp; x² = 4 &nbsp;→&nbsp; ${X_(1)} = −2, ${X_(2)} = 2</div>`,'<div>Nur 2 liegt im Intervall: von 0 bis 2 und von 2 bis 3</div><div class="red"><b>−2 brauchen wir hier nicht.</b></div>','<div>F(x) = x³ − 12x</div>'+EQ([[A_(1),BE('F(2) − F(0)')+' FE = '+BE('−16 − 0')+' FE = 16 FE'],[A_(2),BE('F(3) − F(2)')+' FE = '+BE('−9 − (−16)')+' FE = 7 FE']]),'<div>A = 16 FE + 7 FE = <b>23 FE</b> &nbsp;'+ST+'Das Integral wäre −9.'+SE+'</div>']},
  {lab:'Beispiel 4', name:BB('f(x) = eˣ − 1'.replace('eˣ',EX))+' &nbsp;über dem Intervall von −1 bis 1', f:x=>ex(x)-1, w:[-2.4,2.4,-1.4,2.4], ls:LS1, ax:XY, draw:gz, iv:[-1,1], nz:[1,[0]], teile:[[3,-1,1]], al:[[4,-.62,-.75,'0,37 FE','o'],[4,1.5,.55,'0,72 FE','']], heads:HI1,
   steps:[`<div>${EX} − 1 = 0 &nbsp;→&nbsp; ${EX} = 1 &nbsp;→&nbsp; x = 0</div>`,'<div>von −1 bis 0 und von 0 bis 1</div>',`<div>F(x) = ${EX} − x</div>`+EQ([[A_(1),BE('F(0) − F(−1)')+' FE = '+BE('1 − ('+Q(1,'e')+' + 1)')+' FE = '+Q(1,'e')+' FE'],[A_(2),BE('F(1) − F(0)')+' FE = '+BE('(e − 1) − 1')+' FE = (e − 2) FE']]),EZ([['A','=','<b>('+Q(1,'e')+' + e − 2) FE</b>','genaues Ergebnis'],['','≈','1,09 FE','gerundet, CAS']])]},
@@ -443,13 +449,13 @@ const T={
   heads:[['Nullstellen berechnen',''],['Integral mit dem CAS',''],['Querschnitt',''],['Volumen',''],['Antwort','']],
   steps:[`<div>0,24x² − 1,5 = 0 &nbsp;→&nbsp; x² = 6,25 &nbsp;→&nbsp; ${X_(1)} = −2,5, ${X_(2)} = 2,5</div><div>Der Kanal ist oben 5 m breit.</div>`,`<div>${INT('−2,5','2,5','(0,24x² − 1,5)')} = −5</div>`,`<div>m · m = m² &nbsp;→&nbsp; A = ${BE('−5')} m² = 5 m²</div>`,EQ([['V','A · l'],['','5 m² · 8 m'],['','<b>40 m³</b>']]),'<div><b>In den Kanal passen 40 m³ Wasser.</b></div>']},
  {lab:'Musterbeispiel: Drohne', paar:true, name:'Der Drohnenflug', lr:'Geschwindigkeit v (nach oben positiv)', lB:'Höhe h', task:`Eine Drohne startet am Boden. ${RR('v(t) = 3t² − 18t + 24')} &nbsp;<span style="white-space:nowrap">t in s, v in m/s, 0 ≤ t ≤ 5</span><br><b>Wie hoch ist sie nach 5 s? Wie weit ist sie insgesamt geflogen?</b>`,
-  f:t=>3*t*t-18*t+24, B:t=>t**3-9*t*t+24*t, r0:0,r1:5, w:[-.6,6.4,-7,27],ls:[1,5],ax:['t in s','v in m/s'],bw:[-.6,6.4,-3.5,26],bls:[1,5],bax:['t in s','h in m'],bk:2,nz:[1,[2,4]],teile:[[2,0,5]],al:[[2,.62,6,'20 m',''],[2,3,-5.2,'4 m','o'],[2,4.75,11,'4 m','']],bp:[[2,2,'20',0,-23],[2,4,'16',0,24],[2,5,'20',26,-10]],
+  f:t=>3*t*t-18*t+24, B:t=>t**3-9*t*t+24*t, r0:0,r1:5, g:[.5,5],bg:[.5,5],w:[-.6,6.4,-7,27],ls:[1,5],ax:['t in s','v in m/s'],bw:[-.6,6.4,-3.5,26],bls:[1,5],bax:['t in s','h in m'],bk:2,nz:[1,[2,4]],teile:[[2,0,5]],al:[[2,.62,6,'20 m',''],[2,3,-5.2,'4 m','o'],[2,4.75,11,'4 m','']],bp:[[2,2,'20',0,-23],[2,4,'16',0,24],[2,5,'20',26,-10]],
   heads:[['Nullstellen: Wo kehrt sie um?',''],['Teilintegrale mit dem CAS',''],['Höhe: das Integral',''],['Flugstrecke: der Flächeninhalt',''],['Antwort','']],
   steps:[`<div>3t² − 18t + 24 = 0 &nbsp;→&nbsp; t<sub>1</sub> = 2, t<sub>2</sub> = 4</div>`,`<div>${INT(0,2,'v(t)','t')} = 20 &nbsp;&nbsp;&nbsp; ${INT(2,4,'v(t)','t')} = −4 &nbsp;&nbsp;&nbsp; ${INT(4,5,'v(t)','t')} = 4</div>`,'<div>s · m/s = m</div><div>h(5) = 20 m − 4 m + 4 m = <b>20 m</b></div>','<div>20 m + 4 m + 4 m = <b>28 m</b></div>','<div><b>Die Drohne ist 20 m hoch und insgesamt 28 m geflogen.</b></div>']},
  {lab:'Jetzt ihr a', jetzt:true, jetztTxt:'Jetzt ihr (mit CAS)!', name:'Der Gartenteich', task:`Querschnitt eines Teichs: ${BB('f(x) = 0,05x⁴ − 0,8')} (x und f(x) in m). Die Wasseroberfläche liegt auf der x‑Achse, der Teich ist <b>3 m</b> lang.<br><b>Wie viel Wasser passt hinein?</b>`, f:x=>.05*x**4-.8, von:-2.15, bis:2.15, w:[-2.9,2.9,-1.9,1.4], ls:LS1, ax:['x in m','y in m'], draw:gz, nz:[9,[-2,2]], teile:[[9,-2,2]], al:[[9,-.7,-.4,'2,56 m²','o']],
   heads:[['Nullstellen',''],['Querschnitt',''],['Volumen und Antwort','']], steps:[`<div>0,05x⁴ − 0,8 = 0 &nbsp;→&nbsp; ${X_(1)} = −2, ${X_(2)} = 2</div>`,`<div>${INT('−2',2,'(0,05x⁴ − 0,8)')} = −2,56 &nbsp;→&nbsp; A = 2,56 m²</div>`,'<div>V = A · l = 2,56 m² · 3 m = 7,68 m³</div><div>In den Teich passen 7,68 m³ Wasser.</div>']},
  {lab:'Jetzt ihr b', jetzt:true, jetztTxt:'Jetzt ihr (ohne CAS)!', paar:true, name:'Skateboard auf der Schräge', lr:'Geschwindigkeit v', lB:'Abstand s vom Start', task:`Ein Skateboard rollt eine Schräge hoch und wieder zurück. ${RR('v(t) = 6 − 2t')} &nbsp;<span style="white-space:nowrap">t in s, v in m/s, 0 ≤ t ≤ 5</span><br><b>Wie weit ist es nach 5 s vom Start entfernt? Wie weit ist es gerollt?</b>`,
-  f:t=>6-2*t, B:t=>6*t-t*t, r0:0,r1:5, w:[-.6,6.4,-5.4,8],ls:[1,2],ax:['t in s','v in m/s'],bw:[-.6,6.4,-1.8,11.4],bls:[1,2],bax:['t in s','s in m'],bk:1,nz:[1,[3]],teile:[[1,0,5]],al:[[1,.95,1.7,'9 m',''],[1,4.5,-1.3,'4 m','o']],bp:[[1,3,'9',0,-23],[1,5,'5',22,0]],
+  f:t=>6-2*t, B:t=>6*t-t*t, r0:0,r1:5, g:[.5,2],bg:[.5,2],w:[-.6,6.4,-5.4,8],ls:[1,2],ax:['t in s','v in m/s'],bw:[-.6,6.4,-1.8,11.4],bls:[1,2],bax:['t in s','s in m'],bk:1,nz:[1,[3]],teile:[[1,0,5]],al:[[1,.95,1.7,'9 m',''],[1,4.5,-1.3,'4 m','o']],bp:[[1,3,'9',0,-23],[1,5,'5',22,0]],
   heads:[['Wo kehrt es um?',''],['Teilflächen',''],['Antworten','']], steps:['<div>6 − 2t = 0 &nbsp;→&nbsp; t = 3</div>',`<div>${KL('6t − t²',0,3)} = 9 &nbsp;&nbsp;&nbsp; ${KL('6t − t²',3,5)} = 5 − 9 = −4</div>`,'<div>Abstand: 9 m − 4 m = 5 m</div><div>Strecke: 9 m + 4 m = 13 m</div>']}
 ]};
 
@@ -491,8 +497,8 @@ function render(t){ const s=S[t], m=T[t][s.mi], R=()=>render(t); sel('msel'+t,T[
   zeichne(t); }
 
 function zeichne(t){ const s=S[t], m=T[t][s.mi], p=P[t], k=shown(m,s);
-  if(m.karo||m.custom==='rech'){ const c=p.c; p.clear(); c.strokeStyle='#dcdcdc'; c.lineWidth=1; c.beginPath(); for(let x=10;x<=630;x+=20){ c.moveTo(x,10); c.lineTo(x,450); } for(let y=10;y<=450;y+=20){ c.moveTo(10,y); c.lineTo(630,y); } c.stroke(); return; }
-  if(m.paar){ gz(R4,{...m,col:RD,von:m.r0,bis:m.r1},k); stdAxes(B4,{w:m.bw,ls:m.bls,ax:m.bax}); if(k>=m.bk) B4.fn(m.B,BL,4,m.r0,m.r1); m.bp.forEach(([a,x,l,dx,dy])=>{ if(k>=a) pkt(B4,x,m.B(x),l,dx,dy); }); return; }
+  if(m.karo||m.custom==='rech'){ achsen(p,{w:[-1,1,-.5,.5],ls:LS1,ax:XY}); const c=p.c; p.clear(); c.strokeStyle='#dcdcdc'; c.lineWidth=1; c.beginPath(); for(let x=10;x<=630;x+=20){ c.moveTo(x,10); c.lineTo(x,450); } for(let y=10;y<=450;y+=20){ c.moveTo(10,y); c.lineTo(630,y); } c.stroke(); return; }
+  if(m.paar){ gz(R4,{...m,col:RD,von:m.r0,bis:m.r1},k); achsen(B4,{w:m.bw,ls:m.bls,ax:m.bax,g:m.bg,paar:true}); if(k>=m.bk) B4.fn(m.B,BL,4,m.r0,m.r1); m.bp.forEach(([a,x,l,dx,dy])=>{ if(k>=a) pkt(B4,x,m.B(x),l,dx,dy); }); return; }
   if(m.custom==='frage'){ const a=s.z.f1,b=s.z.f2; gz(p,{...m,teile:[[0,-2,a?2:-2]],nz:[a?0:99,[-2,0,2]],al:b?[[0,-1.05,1.4,'+4',''],[0,1.05,-1.4,'−4','o']]:[]},0); return; }
   if(m.custom==='regler'){ gz(p,{...m,teile:[[0,-2,s.b]],nz:[0,[-2,0,2]]},0); p.seg(s.b,p.y0,s.b,p.y1,TK,2.5,[7,6]); p.dot(s.b,0,TK,8); return; }
   if(m.custom==='typen'){ gz(p,{...m,teile:s.typ?[[0,1,3]]:[[0,0,2]],iv:s.typ?[1,3]:[],nz:[0,[0,2]]},0); return; }
