@@ -376,7 +376,7 @@ function gz(p,m,k){ const nz=(m.nz&&k>=m.nz[0]?m.nz[1]:[]), iv=m.iv||[], ganz=x=
   p.fn(m.f,m.col||BL,4,m.von??p.x0,m.bis??p.x1);
   nz.forEach(x=>p.dot(x,0,VI,7));
   [...new Set([...nz,...iv])].filter(ganz).forEach(x=>{ const e=(p.x1-p.x0)/60, lu=m.f(x-e)<0, ru=m.f(x+e)<0, d=iv.includes(x)?(x===iv[0]?-1:1):ru&&!lu?-1:1; p.text(de(x),p.X(x)+d*16,p.Y(0)+17,{font:'bold 15px Arial',align:'center',bg:false,col:nz.includes(x)?VI:'#000'}); });
-  (m.sy||[]).forEach(y=>p.text(de(y),p.X(0)-13,p.Y(y)-15,{font:'13px Arial',align:'center',bg:false}));
+  (m.sy||[]).filter(y=>y>0&&m.lab==='Symmetrie').forEach(y=>p.text(de(y),p.X(0)-13,p.Y(y)-15,{font:'13px Arial',align:'center',bg:false}));
   (m.al||[]).forEach(([s,x,y,t,c])=>{ if(k>=s) p.text(t,p.X(x),p.Y(y),{col:c==='o'?OG:TK,font:'bold 19px Arial',align:'center'}); }); }
 /* glatter Graph mit genau vorgegebenen Flächeninhalten (Vorzeichen = Lage) */
 function wellen(L,s,x0){ const c=Math.PI/(2*s*s), B=[]; let x=x0; L.forEach(A=>{ const w=Math.sqrt(Math.abs(A))*s; B.push([x,w,Math.sign(A)*c*w]); x+=w; }); const end=x;
@@ -428,11 +428,11 @@ const T={
 ],
 3:[
  {lab:'Zwei Aufgabentypen', custom:'typen', f:x=>x*x-2*x, w:[-1.4,4.4,-1.9,4.4], ls:LS1, ax:XY},
- {lab:'Beispiel 1', name:BB('f(x) = x² − 6x')+' &nbsp;(eingeschlossen)', f:x=>x*x-6*x, w:[-1.4,7.4,-10.4,3.4], ls:[1,2], ax:XY, draw:gz, nz:[1,[0,6]], teile:[[3,0,6]], al:[[4,3,-4,'36 FE','o']], heads:HI1,
+ {lab:'Beispiel 1', name:BB('f(x) = x² − 6x')+' &nbsp;(eingeschlossen)', f:x=>x*x-6*x, sy:[2], w:[-1.4,7.4,-10.4,3.4], ls:[1,2], ax:XY, draw:gz, nz:[1,[0,6]], teile:[[3,0,6]], al:[[4,3,-4,'36 FE','o']], heads:HI1,
   steps:[`<div>x² − 6x = 0 &nbsp;${ST}| x ausklammern${SE}</div><div>x · (x − 6) = 0 &nbsp;→&nbsp; ${X_(1)} = 0, ${X_(2)} = 6</div>`,'<div>von 0 bis 6, dazwischen keine weitere Nullstelle</div>',`<div>${INT(0,6,'(x² − 6x)')} = ${KL(F3+' · x³ − 3x²',0,6)} = (72 − 108) − 0 = −36</div>`,`<div>A = ${BE('−36')} FE = <b>36 FE</b></div>`]},
  {lab:'Beispiel 2', name:BB('f(x) = x³ − 3x² − 4x')+' &nbsp;(eingeschlossen)', f:x=>x**3-3*x*x-4*x, w:[-2.2,5.2,-13.7,2.7], ls:[1,2], ax:XY, draw:gz, nz:[1,[-1,0,4]], teile:[[3,-1,4]], al:[[4,-1.45,2.4,'0,75 FE',''],[4,2.35,-5.5,'32 FE','o']], heads:HI1,
   steps:[`<div>x · (x² − 3x − 4) = 0 &nbsp;→&nbsp; ${X_(1)} = 0</div><div>x² − 3x − 4 = 0: &nbsp;p = −3, q = −4</div><div>x<sub>2,3</sub> = −${Q('p',2)} ± √((${Q('p',2)})² − q) = 1,5 ± √(2,25 + 4) = 1,5 ± 2,5</div><div>${X_(2)} = −1, ${X_(3)} = 4</div>`,'<div>von −1 bis 0 und von 0 bis 4</div>',`<div>F(x) = ${Q(1,4)} · x⁴ − x³ − 2x²</div>`+EQ([[A_(1),BE('F(0) − F(−1)')+' FE = '+BE('0 − (−0,75)')+' FE = 0,75 FE'],[A_(2),BE('F(4) − F(0)')+' FE = '+BE('−32 − 0')+' FE = 32 FE']]),`<div>A = 0,75 FE + 32 FE = <b>32,75 FE</b></div>`]},
- {lab:'Beispiel 3', name:BB('f(x) = 3x² − 12')+' &nbsp;über dem Intervall von 0 bis 3', f:x=>3*x*x-12, w:[-3.4,4.4,-13.4,16.4], ls:[5,5], g:[1,1], hmax:780, ax:XY, draw:gz, iv:[0,3], nz:[1,[-2,2]], teile:[[3,0,3]], al:[[4,4.2,-7,'16 FE','o'],[4,5.1,6,'7 FE','']], heads:HI1,
+ {lab:'Beispiel 3', name:BB('f(x) = 3x² − 12')+' &nbsp;über dem Intervall von 0 bis 3', f:x=>3*x*x-12, w:[-3.4,4.4,-13.4,16.4], ls:[5,5], g:[1,1], sy:[-10], hmax:780, ax:XY, draw:gz, iv:[0,3], nz:[1,[-2,2]], teile:[[3,0,3]], al:[[4,5.2,-7,'16 FE','o'],[4,5.1,6,'7 FE','']], heads:HI1,
   steps:[`<div>3x² − 12 = 0 &nbsp;→&nbsp; x² = 4 &nbsp;→&nbsp; ${X_(1)} = −2, ${X_(2)} = 2</div>`,'<div>Nur 2 liegt im Intervall: von 0 bis 2 und von 2 bis 3</div><div class="red"><b>−2 brauchen wir hier nicht.</b></div>','<div>F(x) = x³ − 12x</div>'+EQ([[A_(1),BE('F(2) − F(0)')+' FE = '+BE('−16 − 0')+' FE = 16 FE'],[A_(2),BE('F(3) − F(2)')+' FE = '+BE('−9 − (−16)')+' FE = 7 FE']]),'<div>A = 16 FE + 7 FE = <b>23 FE</b> &nbsp;'+ST+'Das Integral wäre −9.'+SE+'</div>']},
  {lab:'Beispiel 4', name:BB('f(x) = eˣ − 1'.replace('eˣ',EX))+' &nbsp;über dem Intervall von −1 bis 1', f:x=>ex(x)-1, w:[-2.4,2.4,-1.4,2.4], ls:LS1, ax:XY, draw:gz, iv:[-1,1], nz:[1,[0]], teile:[[3,-1,1]], al:[[4,-.62,-.75,'0,37 FE','o'],[4,1.5,.55,'0,72 FE','']], heads:HI1,
   steps:[`<div>${EX} − 1 = 0 &nbsp;→&nbsp; ${EX} = 1 &nbsp;→&nbsp; x = 0</div>`,'<div>von −1 bis 0 und von 0 bis 1</div>',`<div>F(x) = ${EX} − x</div>`+EQ([[A_(1),BE('F(0) − F(−1)')+' FE = '+BE('1 − ('+Q(1,'e')+' + 1)')+' FE = '+Q(1,'e')+' FE'],[A_(2),BE('F(1) − F(0)')+' FE = '+BE('(e − 1) − 1')+' FE = (e − 2) FE']]),EZ([['A','=','<b>('+Q(1,'e')+' + e − 2) FE</b>','genaues Ergebnis'],['','≈','1,09 FE','gerundet, CAS']])]},
