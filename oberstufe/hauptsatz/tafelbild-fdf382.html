@@ -395,7 +395,7 @@ const T={
   heads:[['Integral aufschreiben',''],['Bestand am Ende und am Anfang',''],['Ende minus Anfang',''],['Antwort','']],
   steps:[`<div>${INT(5,10,'(60 − 0,6t²)','t')} = B(10) − B(5)</div>`,EQ([['B(10)','600 − 200 + 50 = 450'],['B(5)','300 − 25 + 50 = 325']]),EQ([['B(10) − B(5)','450 − 325'],['','125']]),'<div><b>Es kommen 125 Personen dazu.</b></div>']},
  {lab:'Jetzt ihr', jetzt:true, jetztTxt:'Jetzt ihr (ohne CAS)!', name:`Bestimmt ${'@I14@'}.`, task:`Gezeichnet ist der Graph einer Stammfunktion ${TT('F')} von ${BB('f')}. Lest ab.`, w:[-1.4,6.4,-1.4,9.4], ls:LS1, ax:XY,
-  draw:(p,m,k)=>{ stdAxes(p,m); p.fn(Fgr,TK,4,-1.4,6.4); if(k){ diff(p,1,2,4,7,5.2,'5'); pkt(p,1,2,'(1 | 2)',-4,-22); pkt(p,4,7,'(4 | 7)',-46,-14); } },
+  draw:(p,m,k)=>{ stdAxes(p,m); p.fn(Fgr,TK,4,-1.4,6.4); if(k){ diff(p,1,2,4,7,5.2,'5'); pkt(p,1,2,'(1 | 2)',-34,-20); pkt(p,4,7,'(4 | 7)',-46,-14); } },
   heads:[['F(4) und F(1) ablesen',''],['Obere minus untere Grenze',''],['Integral','']],
   steps:['<div>F(4) = 7 &nbsp;und&nbsp; F(1) = 2</div>','<div>F(4) − F(1) = 7 − 2 = 5</div>',`<div>@I14@ = 5</div>`]}
 ],
