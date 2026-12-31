@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tafelbild · Flächen zwischen zwei Graphen</title>
+<meta name="claude:search" content="Interaktives Tafelbild zur Integralrechnung: Flächen zwischen zwei Graphen, Schnittstellen als Grenzen, obere minus untere Funktion, Teilflächen, Fläche mit x‑Achse, Tangente, Skaterampe und Logo, mit Stiften und Geodreieck.">
+<style>
+:root{--tuerkis:#00838F;--f:#1565C0;--d:#C62828;--tan:#E65100;--ht:#2E7D32;--fw:#6A1B9A;--up:#2E7D32;--down:#AD1457}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff;color:#000}
+header{display:flex;align-items:center;gap:16px;padding:10px 20px;border-bottom:3px solid var(--tuerkis)}
+header h1{font-size:26px;margin:0;flex:1}
+header small{display:block;font-size:13px;color:#555;font-weight:normal;letter-spacing:.5px;text-transform:uppercase}
+nav{display:flex;gap:6px;padding:10px 20px 0;flex-wrap:wrap}
+nav button{font:bold 16px Arial;padding:10px 18px;border:2px solid var(--tuerkis);border-bottom:none;border-radius:10px 10px 0 0;background:#fff;color:var(--tuerkis);cursor:pointer}
+nav button.active{background:var(--tuerkis);color:#fff}
+main{border-top:2px solid var(--tuerkis);padding:16px 20px;min-height:640px}
+.btn{font:bold 15px Arial;padding:9px 14px;border:2px solid #333;border-radius:8px;background:#fff;cursor:pointer;margin:3px 4px 3px 0}
+.btn:hover{background:#f2f2f2}
+.btn.on{background:#333;color:#fff}
+.btn.warn{border-color:#b71c1c;color:#b71c1c}
+.btn.warn.confirm{background:#b71c1c;color:#fff}
+.btn.sol{border-color:#C62828;color:#C62828;padding:5px 10px;font-size:14px;margin:0}
+.btn.sol.on{background:#C62828;color:#fff}
+.btn.ok{border-color:#2E7D32;background:#2E7D32;color:#fff}
+.btn.no{border-color:#AD1457;background:#AD1457;color:#fff}
+.row{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}
+.panel{flex:1;min-width:340px;max-width:540px}
+.box{border:2px solid #333;border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.box h3{margin:0 0 8px;font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fx{font-size:22px;font-weight:bold;margin:6px 0}
+.info{font-size:19px;line-height:1.6;min-height:60px}
+.cards{display:flex;flex-wrap:wrap;gap:8px}
+.card{border:2px dashed var(--tuerkis);border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:bold;color:var(--tuerkis);background:#fff;min-width:140px}
+.card:hover{background:#eef7f8}
+#popup{position:fixed;inset:0;background:rgba(255,255,255,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:50;cursor:pointer}
+#popup .inner{background:#fff;border:3px solid var(--tuerkis);border-radius:16px;padding:30px 40px;max-width:860px;font-size:27px;line-height:1.45;box-shadow:0 10px 40px rgba(0,0,0,.2);animation:pop .25s ease}
+#popup .inner b.t{display:block;font-size:20px;color:var(--tuerkis);letter-spacing:.5px;margin-bottom:8px}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.stack{display:flex;flex-direction:column}
+.cvlabel{font:bold 15px Arial;color:#555;margin:2px 0}
+.mode{margin-bottom:10px}
+.step{border:2px solid #333;border-radius:10px;margin-bottom:8px;overflow:hidden}
+.step .hd{display:flex;align-items:center;gap:10px;padding:7px 12px;background:#f3f3f3;font-weight:bold;font-size:17px;cursor:pointer}
+.step .hd .n{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--tuerkis);color:#fff;flex:none}
+.step .hd u{text-decoration-thickness:2px;text-underline-offset:4px}
+.step .hd .bed{color:#C62828;font-weight:bold;font-size:19px}
+.step .bd{padding:8px 14px 10px 50px;font-size:19px;line-height:1.7;min-height:40px}
+.step.closed .bd>*{visibility:hidden}
+.step.blank .bd{background:repeating-linear-gradient(#fff 0 33px,#e4e4e4 33px 34px)}
+.l{display:grid;grid-template-columns:auto 1fr;column-gap:22px;align-items:baseline}
+.l .h{color:#555;font-size:16px}
+.red{color:#C62828}
+.res{font-weight:bold}
+.hp{color:var(--ht);font-weight:bold}
+.sms{color:var(--up);font-weight:bold}
+.smf{color:var(--down);font-weight:bold}
+table.vzt{border-collapse:collapse;font-size:18px;margin:4px 0}
+table.vzt td,table.vzt th{border:2px solid #333;padding:4px 12px;text-align:center;white-space:nowrap}
+table.vzt th{background:#f3f3f3;text-align:left}
+.choice{display:flex;gap:12px;flex-wrap:wrap}
+.choice .opt{border:3px solid #ccc;border-radius:12px;padding:6px;cursor:pointer;text-align:center;font:bold 18px Arial;background:#fff}
+.choice .opt.ok{border-color:#2E7D32;background:#eef7ee}
+.choice .opt.no{border-color:#AD1457;background:#fbeef3}
+input[type=range]{width:100%;accent-color:#E65100;height:28px}
+footer{text-align:right;font-size:13px;color:#333;padding:10px 20px;border-top:1px solid #ccc}
+.hidden{display:none!important}
+
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 2px}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
+.fr.s{font-size:.75em}.fr.s>span:first-child{border-bottom-width:1.5px}
+.slrow{display:flex;align-items:center;gap:12px;font:bold 17px Arial;max-width:640px}
+.slrow input{flex:1}
+input.blue{accent-color:#1565C0}
+.u{background:#B2EBF2;color:#006064;font-weight:bold;padding:0 5px;border-radius:5px}
+.v{background:#FFE0B2;color:#BF360C;font-weight:bold;padding:0 5px;border-radius:5px}
+.inn{background:#DCEDC8;color:#33691E;font-weight:bold;padding:0 5px;border-radius:5px}
+.aus{background:#E3F2FD;color:#0D47A1;font-weight:bold;padding:0 5px;border-radius:5px}
+.mach{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:bold 17px Arial;margin:4px 0 8px;max-width:640px;min-height:40px}
+.mach .mb{border:2px solid #333;border-radius:8px;padding:6px 10px}
+.mach .ar{color:#777}
+.mach .mv{white-space:nowrap}
+.box h3 .btn.sol{flex:none}
+.stack{max-width:690px}
+.blk{font:bold 15px Arial;color:#00838F;letter-spacing:.5px;margin:10px 0 4px;border-bottom:2px solid #00838F;padding-bottom:2px}
+.pa{color:#00838F;font-weight:bold}
+.btn.ok .pa,.btn.no .pa{color:#fff}
+.asl{margin:6px 0}.asl input{accent-color:#00838F}
+table.wt{width:100%}table.wt th{width:42%}
+.eq{display:grid;grid-template-columns:auto auto auto 1fr;column-gap:8px;align-items:center}
+.eq>span:nth-child(4n+1){text-align:right}.eq .h{color:#555;font-size:16px;padding-left:14px}
+.panel.wide{max-width:680px;min-width:min(520px,100%)}
+.int{display:inline-flex;align-items:center;white-space:nowrap;vertical-align:middle;line-height:1}
+.int .iz{font:400 2.1em/1 "Times New Roman",serif;transform:scaleY(1.15)}
+.int .ig{display:inline-flex;flex-direction:column;justify-content:space-between;height:2.7em;font-size:.68em;margin:0 .45em 0 .3em}
+.int .ig .gu{margin-left:-.35em}
+.cas{border:2px solid #555;border-radius:8px;overflow:hidden;max-width:420px;background:#F7FAF7}.cas>div{padding:6px 12px}.cas .ch{background:#E0E0E0;font-size:14px;font-weight:bold;padding:3px 12px}.cas .ce{text-align:right;font-weight:bold;font-size:22px}
+sup{line-height:0;font-size:.68em;vertical-align:.5em}
+sup.hb{font-size:.6em;vertical-align:.8em;display:inline-block;line-height:1;margin-left:1px}
+sup.hb .fr{vertical-align:middle}sup.hb .fr>span:first-child{border-bottom-width:1.5px}
+input.tk{accent-color:#00838F}
+.infok{background:#FFF8DC;border-left:6px solid #D4A017;border-radius:6px;padding:10px 14px;font-size:17px;line-height:1.5;margin-bottom:12px}
+.kl{display:inline-flex;align-items:stretch;vertical-align:middle;white-space:nowrap}
+.kl .kb{border:2px solid currentColor;border-top:0;border-bottom:0;padding:5px 7px;position:relative;display:inline-flex;align-items:center}
+.kl .kb::before,.kl .kb::after{content:'';position:absolute;top:0;bottom:0;width:6px;border-top:2px solid currentColor;border-bottom:2px solid currentColor}
+.kl .kb::before{left:0}.kl .kb::after{right:0}
+.kl .kg{display:inline-flex;flex-direction:column;justify-content:space-between;font-size:.68em;line-height:1;margin-left:4px}
+.eq{row-gap:5px}
+.fx:has(.int){margin-bottom:14px}.fx .int,.box .int{margin:4px 0}
+.satz{font-size:27px;line-height:1.5;text-align:center}
+sub{line-height:0;font-size:.7em}
+.betr{display:inline-flex;align-items:center;vertical-align:middle;border-left:2px solid currentColor;border-right:2px solid currentColor;padding:1px 5px;margin:0 2px;white-space:nowrap}
+.h2{color:#555;font-size:16px}
+.cas .int{margin:4px 0}
+.step .bd .int{margin:3px 0}
+.fz{font-size:20px;line-height:1.6}
+.cas+.cas{margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1><small>Analysis · Integralrechnung · Woche 7 · Tafelbild</small><span style="color:var(--tuerkis)">Flächen zwischen zwei Graphen</span></h1>
+  <button class="btn warn" id="resetBtn">Alles löschen</button>
+</header>
+<nav id="tabs">
+  <button data-tab="1" class="active">① Der Fuchs-Sticker</button>
+  <button data-tab="2">② Obere minus untere Funktion</button>
+  <button data-tab="3">③ Flächen berechnen</button>
+  <button data-tab="4">④ Im Sachzusammenhang</button>
+</nav>
+<main>
+<section id="t1" class="row">
+  <div class="stack"><div id="msel1" class="mode"></div><div class="cvlabel" id="lab1"></div><canvas id="c1" width="640" height="460" style="width:640px;height:460px"></canvas><div id="ex1"></div></div>
+  <div class="panel wide"><div class="fx" id="fx1"></div><div id="schema1"></div><div id="ctrl1"></div>
+    <div class="cards" style="margin-top:8px"><div class="card" data-pop="Obere minus untere Funktion|Liegt f im Intervall über g, dann gilt:<br><br>@AF@<br><br>Die Grenzen sind die Schnittstellen.">Obere minus untere</div></div></div>
+</section>
+<section id="t2" class="row hidden">
+  <div class="stack"><div id="msel2" class="mode"></div><div class="cvlabel" id="lab2"></div><canvas id="c2" width="640" height="460" style="width:640px;height:460px"></canvas><div id="ex2"></div></div>
+  <div class="panel wide"><div class="fx" id="fx2"></div><div id="schema2"></div><div id="ctrl2"></div>
+    <div class="cards" style="margin-top:8px"><div class="card" data-pop="Obere minus untere Funktion|Liegt f im Intervall über g, dann gilt:<br><br>@AF@<br><br>Die Grenzen sind die Schnittstellen.">Obere minus untere</div><div class="card" data-pop="Vorgehen|1. Gleichsetzen: f(x) = g(x)<br>2. Schnittstellen berechnen, Grenzen festlegen<br>3. Prüfen, welche Funktion oben liegt (Skizze oder Testwert)<br>4. Differenz bilden und zusammenfassen<br>5. Jede Teilfläche einzeln integrieren, Beträge addieren<br>6. Mit dem CAS kontrollieren">Vorgehen</div><div class="card" data-pop="Fallen|<b class='red'>1. Schnittstellen sind die Grenzen, nicht die Nullstellen.</b><br><br><b class='red'>2. Klammer um die untere Funktion setzen.</b> 6 − x² − (x + 4) = 6 − x² − x − 4<br><br><b class='red'>3. Obere minus untere Funktion.</b> Sonst wird das Ergebnis negativ.<br><br><b class='red'>4. Nicht über eine Schnittstelle hinweg integrieren.</b> Dort wechseln oben und unten.">Fallen</div><div class="card" data-pop="p-q-Formel|x² + p · x + q = 0<br><br>@PQ@">p-q-Formel</div></div></div>
+</section>
+<section id="t3" class="row hidden">
+  <div class="stack"><div id="msel3" class="mode"></div><div class="cvlabel" id="lab3"></div><canvas id="c3" width="640" height="460" style="width:640px;height:460px"></canvas><div id="ex3"></div></div>
+  <div class="panel wide"><div class="fx" id="fx3"></div><div id="schema3"></div><div id="ctrl3"></div>
+    <div class="cards" style="margin-top:8px"><div class="card" data-pop="Obere minus untere Funktion|Liegt f im Intervall über g, dann gilt:<br><br>@AF@<br><br>Die Grenzen sind die Schnittstellen.">Obere minus untere</div><div class="card" data-pop="Vorgehen|1. Gleichsetzen: f(x) = g(x)<br>2. Schnittstellen berechnen, Grenzen festlegen<br>3. Prüfen, welche Funktion oben liegt (Skizze oder Testwert)<br>4. Differenz bilden und zusammenfassen<br>5. Jede Teilfläche einzeln integrieren, Beträge addieren<br>6. Mit dem CAS kontrollieren">Vorgehen</div><div class="card" data-pop="Fallen|<b class='red'>1. Schnittstellen sind die Grenzen, nicht die Nullstellen.</b><br><br><b class='red'>2. Klammer um die untere Funktion setzen.</b> 6 − x² − (x + 4) = 6 − x² − x − 4<br><br><b class='red'>3. Obere minus untere Funktion.</b> Sonst wird das Ergebnis negativ.<br><br><b class='red'>4. Nicht über eine Schnittstelle hinweg integrieren.</b> Dort wechseln oben und unten.">Fallen</div><div class="card" data-pop="p-q-Formel|x² + p · x + q = 0<br><br>@PQ@">p-q-Formel</div><div class="card" data-pop="Am ClassPad|<b>Main:</b> erst die Schnittstellen, dann das Integral<br><br>@CASS@<br>@CASB@<br><b class='red'>Ohne Betragsstriche heben sich Teilflächen auf.</b>">Am ClassPad</div></div></div>
+</section>
+<section id="t4" class="row hidden">
+  <div class="stack"><div id="msel4" class="mode"></div><div class="cvlabel" id="lab4"></div><canvas id="c4" width="640" height="460" style="width:640px;height:460px"></canvas><div id="ex4"></div></div>
+  <div class="panel wide"><div class="fx" id="fx4"></div><div id="schema4"></div><div id="ctrl4"></div>
+    <div class="cards" style="margin-top:8px"><div class="card" data-pop="Vorgehen|1. Gleichsetzen: f(x) = g(x)<br>2. Schnittstellen berechnen, Grenzen festlegen<br>3. Prüfen, welche Funktion oben liegt (Skizze oder Testwert)<br>4. Differenz bilden und zusammenfassen<br>5. Jede Teilfläche einzeln integrieren, Beträge addieren<br>6. Mit dem CAS kontrollieren">Vorgehen</div><div class="card" data-pop="Fallen|<b class='red'>1. Schnittstellen sind die Grenzen, nicht die Nullstellen.</b><br><br><b class='red'>2. Klammer um die untere Funktion setzen.</b> 6 − x² − (x + 4) = 6 − x² − x − 4<br><br><b class='red'>3. Obere minus untere Funktion.</b> Sonst wird das Ergebnis negativ.<br><br><b class='red'>4. Nicht über eine Schnittstelle hinweg integrieren.</b> Dort wechseln oben und unten.">Fallen</div><div class="card" data-pop="Einheiten|Im Integral stehen keine Einheiten. Das Ergebnis bekommt sie über den Einheiten-Check:<br><br>m · m = m² &nbsp;(Fläche)<br>m² · m = m³ &nbsp;(Volumen)">Einheiten</div><div class="card" data-pop="Am ClassPad|<b>Main:</b> erst die Schnittstellen, dann das Integral<br><br>@CASS@<br>@CASB@<br><b class='red'>Ohne Betragsstriche heben sich Teilflächen auf.</b>">Am ClassPad</div></div></div>
+</section>
+
+</main>
+<div id="popup"><div class="inner" id="popInner"></div></div>
+<footer>Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</footer>
+
+<script>
+/* ---------- Zahlformat ---------- */
+function num(v,dec=2){ v=Math.round(v*10**dec)/10**dec; if(Math.abs(v)<1e-9) v=0; return v; }
+function de(v,dec=2){ return String(num(v,dec)).replace('.',',').replace('-','−'); }
+const GR='#2E7D32', PK='#AD1457', BL='#1565C0', RD='#C62828', OR='#E65100';
+
+/* ---------- Zeichenhilfe ---------- */
+class Plot{
+  constructor(cv){ this.cv=cv; const r=window.devicePixelRatio||1; this.w=cv.width; this.h=cv.height;
+    cv.width=this.w*r; cv.height=this.h*r; this.c=cv.getContext('2d'); this.c.scale(r,r); }
+  win(x0,x1,y0,y1,pad=28){ Object.assign(this,{x0,x1,y0,y1,pad}); }
+  X(x){ return this.pad+(x-this.x0)/(this.x1-this.x0)*(this.w-2*this.pad); }
+  Y(y){ return this.h-this.pad-(y-this.y0)/(this.y1-this.y0)*(this.h-2*this.pad); }
+  iX(px){ return this.x0+(px-this.pad)/(this.w-2*this.pad)*(this.x1-this.x0); }
+  clear(){ const c=this.c; c.fillStyle='#fff'; c.fillRect(0,0,this.w,this.h); }
+  grid(sx,sy,col){ const c=this.c; c.strokeStyle=col; c.lineWidth=1; c.beginPath();
+    for(let x=Math.ceil(this.x0/sx)*sx;x<=this.x1+1e-9;x+=sx){ c.moveTo(this.X(x),this.Y(this.y0)); c.lineTo(this.X(x),this.Y(this.y1)); }
+    for(let y=Math.ceil(this.y0/sy)*sy;y<=this.y1+1e-9;y+=sy){ c.moveTo(this.X(this.x0),this.Y(y)); c.lineTo(this.X(this.x1),this.Y(y)); }
+    c.stroke(); }
+  axes({font='13px Arial',xl='x',yl='y',lsx=1,lsy=1}={}){ const c=this.c; c.strokeStyle='#000'; c.fillStyle='#000'; c.lineWidth=1.5;
+    c.beginPath(); c.moveTo(this.X(this.x0),this.Y(0)); c.lineTo(this.X(this.x1),this.Y(0)); c.moveTo(this.X(0),this.Y(this.y0)); c.lineTo(this.X(0),this.Y(this.y1)); c.stroke();
+    this.arrow(this.X(this.x1),this.Y(0),0); this.arrow(this.X(0),this.Y(this.y1),-Math.PI/2);
+    c.font='bold 16px Arial'; c.textAlign='right'; c.fillText(xl,this.X(this.x1)-4,this.Y(0)+(xl.length>2?-10:22)); c.textAlign='left'; c.fillText(yl,this.X(0)+10,this.Y(this.y1)+14);
+    c.lineWidth=1; c.font=font;
+    for(let x=Math.ceil(this.x0/lsx)*lsx;x<=this.x1-lsx/2;x+=lsx){ if(Math.abs(x)<1e-9) continue; c.beginPath(); c.moveTo(this.X(x),this.Y(0)-4); c.lineTo(this.X(x),this.Y(0)+4); c.stroke();
+      c.textAlign='center'; if(!(this.skip||[]).some(q=>Math.abs(q-x)<1e-6)) c.fillText(de(x),this.X(x),this.Y(0)+18); }
+    for(let y=Math.ceil(this.y0/lsy)*lsy;y<=this.y1-lsy/2;y+=lsy){ if(Math.abs(y)<1e-9) continue; c.beginPath(); c.moveTo(this.X(0)-4,this.Y(y)); c.lineTo(this.X(0)+4,this.Y(y)); c.stroke();
+      c.textAlign='right'; if(!(this.skipY||[]).includes(num(y))) c.fillText(de(y),this.X(0)-7,this.Y(y)+5); } }
+  arrow(x,y,a){ const c=this.c; c.save(); c.translate(x,y); c.rotate(a); c.beginPath(); c.moveTo(0,0); c.lineTo(-10,-5); c.lineTo(-10,5); c.closePath(); c.fill(); c.restore(); }
+  clip(){ const c=this.c; c.save(); c.beginPath(); c.rect(this.X(this.x0),this.Y(this.y1),this.X(this.x1)-this.X(this.x0),this.Y(this.y0)-this.Y(this.y1)); c.clip(); }
+  fn(f,col,lw=3,a=this.x0,b=this.x1,dash=[]){ const c=this.c; this.clip(); c.strokeStyle=col; c.lineWidth=lw; c.setLineDash(dash); c.lineCap='round'; c.beginPath();
+    const n=500; for(let i=0;i<=n;i++){ const x=a+(b-a)*i/n, y=f(x); const px=this.X(x), py=Math.max(-2000,Math.min(2000,this.Y(y))); if(i===0) c.moveTo(px,py); else c.lineTo(px,py); }
+    c.stroke(); c.restore(); }
+  fill(f,a,b,sgn,col){ // Fläche zwischen f und x‑Achse, nur wo sign(f)=sgn
+    const c=this.c; this.clip(); c.fillStyle=col; c.beginPath(); c.moveTo(this.X(a),this.Y(0));
+    const n=400; for(let i=0;i<=n;i++){ const x=a+(b-a)*i/n; let y=f(x); y = sgn>0?Math.max(0,y):Math.min(0,y); c.lineTo(this.X(x),Math.max(-2000,Math.min(2000,this.Y(y)))); }
+    c.lineTo(this.X(b),this.Y(0)); c.closePath(); c.fill(); c.restore(); }
+  seg(x1,y1,x2,y2,col,lw=2,dash=[]){ const c=this.c; this.clip(); c.strokeStyle=col; c.lineWidth=lw; c.setLineDash(dash); c.beginPath(); c.moveTo(this.X(x1),this.Y(y1)); c.lineTo(this.X(x2),this.Y(y2)); c.stroke(); c.restore(); }
+  vline(x,col,dash=[6,5]){ const c=this.c; c.save(); c.strokeStyle=col; c.lineWidth=1.5; c.setLineDash(dash); c.beginPath(); c.moveTo(this.X(x),this.Y(this.y1)); c.lineTo(this.X(x),this.Y(this.y0)); c.stroke(); c.restore(); }
+  dot(x,y,col,r=6){ const c=this.c; c.fillStyle=col; c.beginPath(); c.arc(this.X(x),this.Y(y),r,0,7); c.fill(); }
+  ptext(px,py,col,size=17){ /* P mit tiefgestelltem 'Sattel' */ const c=this.c,t1='P',t2='Sattel',t3='(0 | 0)';
+    c.font='bold '+size+'px Arial'; const w1=c.measureText(t1).width; c.font='bold '+Math.round(size*.62)+'px Arial'; const w2=c.measureText(t2).width; c.font='bold '+size+'px Arial'; const w3=c.measureText(t3).width;
+    const w=w1+w2+w3; let x0=px-w/2; c.fillStyle='rgba(255,255,255,.92)'; c.fillRect(x0-3,py-13,w+6,28); c.fillStyle=col; c.textBaseline='middle';
+    c.font='bold '+size+'px Arial'; c.textAlign='left'; c.fillText(t1,x0,py); c.font='bold '+Math.round(size*.62)+'px Arial'; c.fillText(t2,x0+w1,py+6); c.font='bold '+size+'px Arial'; c.fillText(t3,x0+w1+w2,py); c.textBaseline='alphabetic'; }
+  text(t,px,py,{col='#000',font='bold 18px Arial',align='left',bg=true}={}){ const c=this.c; c.font=font; c.textAlign=align; c.textBaseline='middle';
+    const w=c.measureText(t).width; let x0=align==='center'?px-w/2:align==='right'?px-w:px;
+    if(x0<2){ px+=2-x0; x0=2; } if(x0+w>this.w-2){ px-= x0+w-(this.w-2); x0=this.w-2-w; }
+    py=Math.max(13,Math.min(this.h-13,py));
+    if(bg){ c.fillStyle='rgba(255,255,255,.92)'; c.fillRect(x0-3,py-12,w+6,24); }
+    c.fillStyle=col; c.fillText(t,px,py); c.textBaseline='alphabetic'; }
+}
+
+const VI='#6A1B9A';
+function fr(a,b,cls=''){ return `<span class="fr ${cls}"><span>${a}</span><span>${b}</span></span>`; }
+function lin(m,n,v='x'){ // m·x + n als Text
+  let s=''; const mm=num(m,3), nn=num(n,3);
+  if(mm===0) return de(nn,3);
+  s = mm===1?v: mm===-1?'−'+v : de(mm,3)+v;
+  if(nn!==0) s += (nn>0?' + ':' − ')+de(Math.abs(nn),3);
+  return s;
+}
+function niceStep(r){ const raw=r/8, p=10**Math.floor(Math.log10(raw)), q=raw/p; return (q<1.5?1:q<3.5?2:q<7.5?5:10)*p; }
+
+const C=s=>s.replace(/@(\w+)@/g,(m,k)=>FORM[k]?FORM[k]():m);
+/* ---------- Popup ---------- */
+const popup=document.getElementById('popup');
+document.querySelectorAll('.card').forEach(k=>k.onclick=()=>{ const p=k.dataset.pop, i=p.indexOf('|'), t=p.slice(0,i), b=p.slice(i+1); document.getElementById('popInner').innerHTML='<b class="t">'+C(t)+'</b>'+C(b); popup.style.display='flex'; });
+popup.onclick=()=>popup.style.display='none';
+
+/* ---------- Tabs ---------- */
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(+b.dataset.tab));
+function setTab(t){ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',+b.dataset.tab===t));
+  [1,2,3,4].forEach(i=>document.getElementById('t'+i).classList.toggle('hidden',i!==t));
+  ({1:render1,2:render2,3:render3,4:render4})[t](); }
+
+/* Schritt-Schema (gemeinsam für Tab 2, 3, 4) */
+function schemaHTML(heads,m,st,key){
+  let h='';
+  if(m.jetzt) h+=`<div class="box" style="padding:8px 12px"><h3>${m.jetztTxt||'Jetzt ihr!'} <button class="btn sol${st.sol[st.mi]?' on':''}" id="sol${key}">${st.sol[st.mi]?'Lösung ausblenden':'Lösung zeigen'}</button></h3></div>`;
+  m.steps.forEach((s,i)=>{
+    const shown = m.jetzt ? st.sol[st.mi] : i<st.open[st.mi];
+    const hd=(m.heads||heads)[i];
+    h+=`<div class="step${shown?'':(m.jetzt?' blank closed':' closed')}" data-st${key}="${i}"><div class="hd"><span class="n">${i+1}</span><span><u>${hd[0]}</u>${hd[1]?`${hd[0].endsWith('?')?'':':'}&nbsp; <span class="bed">${hd[1]}</span>`:''}</span></div><div class="bd${m.jetzt?' red':''}">${s}</div></div>`;
+  });
+  return C(h);
+}
+function wireSchema(m,st,key,rer){
+  const ctrl=document.getElementById('ctrl'+key), n=m.steps.length;
+  ctrl.innerHTML = m.jetzt ? '' : `<button class="btn" id="nx${key}">Nächster Schritt</button><button class="btn" id="al${key}">Alle Schritte</button><button class="btn" id="zu${key}">Zudecken</button>`;
+  if(m.jetzt){ document.getElementById('sol'+key).onclick=()=>{ st.sol[st.mi]=!st.sol[st.mi]; rer(); }; }
+  else {
+    document.getElementById('nx'+key).onclick=()=>{ st.open[st.mi]=Math.min(n,st.open[st.mi]+1); rer(); };
+    document.getElementById('al'+key).onclick=()=>{ st.open[st.mi]=n; rer(); };
+    document.getElementById('zu'+key).onclick=()=>{ st.open[st.mi]=0; rer(); };
+    document.querySelectorAll(`[data-st${key}]`).forEach(d=>d.querySelector('.hd').onclick=()=>{ const i=+d.getAttribute('data-st'+key); st.open[st.mi]=Math.max(st.open[st.mi],i+1); rer(); });
+  }
+}
+
+
+
+
+
+const E=t=>`e<sup>${t}</sup>`, EX=E('x'), EM=E('−x');
+const L3=(a,b)=>`<div class="l">${a.map((s,i)=>`<span>${s}</span><span class="h">${b[i]||''}</span>`).join('')}</div>`;
+const RES=t=>`<span class="res">${t}</span>`;
+const LIM=(v,a,f='f(x)')=>`lim<sub>x→${v}</sub> ${f} = ${a}`;
+const SY='S<sub>y</sub>', SX=i=>`S<sub>x${i===undefined?'':i}</sub>`;
+const ex=Math.exp, GREY='#757575';
+const BLK={0:'A &nbsp;Ohne Ableitung',4:'B &nbsp;Mit Ableitungen',8:'C &nbsp;Zusammenfassen'};
+function exploreBox(html){ return `<div class="box" style="font-size:19px;line-height:1.6">${html}</div>`; }
+function sel(id,arr,st,key,rer){ document.getElementById(id).innerHTML=arr.map((m,i)=>`<button class="btn${i===st.mi?' on':''}" data-m${key}="${i}">${m.lab}</button>`).join('');
+  document.querySelectorAll(`[data-m${key}]`).forEach(b=>b.onclick=()=>{ st.mi=+b.getAttribute('data-m'+key); rer(); }); }
+function shown(m,st){ return m.jetzt?(st.sol[st.mi]?99:0):st.open[st.mi]; }
+/* Schema mit Blocküberschriften A/B/C */
+function schemaB(m,st,key){
+  let h=schemaHTML(null,m,st,key);
+  if(m.blocks){ const parts=h.split(/(?=<div class="step)/); h=parts.map((p,i)=>{ const j=i-(parts[0].startsWith('<div class="step')?0:1); return (BLK[j]&&p.startsWith('<div class="step')?`<div class="blk">${BLK[j]}</div>`:'')+p; }).join(''); }
+  return h;
+}
+/* Beschriftung mit tiefgestelltem Index: "S_x1(−2 | 0)", "W_2(…)" */
+function rlab(p,x,y,t,dx,dy,col=VI,align='center'){
+  const c=p.c, i=t.indexOf('_'), j=t.search(/[( ]/);
+  const A=i<0?t:t.slice(0,i), S=i<0?'':t.slice(i+1,j<0?undefined:j), R=i<0?'':(j<0?'':t.slice(j));
+  const fM='bold 17px Arial', fS='bold 12px Arial';
+  c.font=fM; const wA=c.measureText(A).width, wR=c.measureText(R).width; c.font=fS; const wS=S?c.measureText(S).width+1:0;
+  const W=wA+wS+wR; let px=p.X(x)+dx, py=p.Y(y)+dy; let x0=align==='center'?px-W/2:align==='right'?px-W:px;
+  x0=Math.max(3,Math.min(p.w-W-3,x0)); py=Math.max(14,Math.min(p.h-14,py));
+  c.fillStyle='rgba(255,255,255,.93)'; c.fillRect(x0-3,py-13,W+6,27); c.fillStyle=col; c.textAlign='left'; c.textBaseline='middle';
+  c.font=fM; c.fillText(A,x0,py); if(S){ c.font=fS; c.fillText(S,x0+wA+1,py+7); } c.font=fM; c.fillText(R,x0+wA+wS,py); c.textBaseline='alphabetic'; }
+/* Pfeil am Rand: Verhalten im Unendlichen (+1 nach oben, −1 nach unten, 0 zur x‑Achse) */
+function infArrow(p,side,dir){ const c=p.c, px=side<0?p.X(p.x0)+34:p.X(p.x1)-34;
+  c.save(); c.strokeStyle=GREY; c.fillStyle=GREY; c.lineWidth=5; c.lineCap='round';
+  let x1,y1,x2,y2;
+  if(dir){ x1=px+(side<0?16:-16); y1=dir>0?p.Y(p.y1)+78:p.Y(p.y0)-78; x2=px; y2=dir>0?p.Y(p.y1)+22:p.Y(p.y0)-22; }
+  else { x1=px+(side<0?60:-60); y1=p.Y(0)-(side<0?26:26); x2=px; y2=p.Y(0)-7; }
+  c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke();
+  const a=Math.atan2(y2-y1,x2-x1); c.translate(x2,y2); c.rotate(a); c.beginPath(); c.moveTo(4,0); c.lineTo(-12,-8); c.lineTo(-12,8); c.closePath(); c.fill(); c.restore(); }
+function wBand(p,lo,hi){ const c=p.c; p.clip(); c.fillStyle='rgba(106,27,154,.09)'; const yt=p.Y(Math.min(hi,p.y1)), yb=p.Y(Math.max(lo,p.y0)); c.fillRect(p.X(p.x0),yt,p.X(p.x1)-p.X(p.x0),yb-yt);
+  c.strokeStyle='rgba(106,27,154,.6)'; c.lineWidth=2; c.setLineDash([8,6]); c.beginPath(); if(lo>p.y0){ c.moveTo(p.X(p.x0),yb); c.lineTo(p.X(p.x1),yb); } if(hi<p.y1){ c.moveTo(p.X(p.x0),yt); c.lineTo(p.X(p.x1),yt); } c.stroke(); c.restore();
+  p.text('W',p.X(p.x1)-14,Math.max(yt+18,p.Y(p.y1)+18),{col:VI,font:'bold 22px Arial',align:'right'}); }
+function stdAxes(p,o){ p.win(...o.w,30); p.clear(); p.grid(o.ls[0]/2,o.ls[1]/2,'#e6e6e6'); p.axes({lsx:o.ls[0],lsy:o.ls[1],xl:o.ax?o.ax[0]:'x',yl:o.ax?o.ax[1]:'y'}); }
+/* Graph entsteht: m.inf=[ab Schritt, links, rechts] · m.pts=[ab Schritt, x, y, Text, dx, dy, Farbe] · m.curve=ab Schritt · m.band=[ab Schritt, lo, hi] · m.sym=[ab Schritt,'y'|'o'] */
+function build(p,m,k){
+  stdAxes(p,m); const c=p.c;
+  if(m.sym&&k>=m.sym[0]){ c.save(); c.strokeStyle='rgba(0,131,143,.55)'; c.lineWidth=3; c.setLineDash([10,7]);
+    if(m.sym[1]==='y'){ c.beginPath(); c.moveTo(p.X(0),p.Y(p.y0)); c.lineTo(p.X(0),p.Y(p.y1)); c.stroke(); }
+    else { c.setLineDash([]); c.beginPath(); c.arc(p.X(0),p.Y(0),11,0,7); c.stroke(); } c.restore(); }
+  if(m.band&&k>=m.band[0]) wBand(p,m.band[1],m.band[2]);
+  if(m.inf&&k>=m.inf[0]){ if(m.inf[1]!==null) infArrow(p,-1,m.inf[1]); if(m.inf[2]!==null) infArrow(p,1,m.inf[2]); }
+  if(k>=m.curve) p.fn(m.f,BL,3.5,m.a??p.x0,m.b??p.x1);
+  (m.pts||[]).forEach(([s,x,y,t,dx,dy,col])=>{ if(k>=s){ p.dot(x,y,col||VI,8); if(t) rlab(p,x,y,t,dx,dy,col||VI); } });
+}
+
+/* ---------- Integralrechnung Woche 1: Änderungsrate und Bestand ---------- */
+const $=id=>document.getElementById(id);
+const HALF=fr(1,2,'s'), OG='#E65100';
+const UP=t=>`<b style="color:${GR}">${t}</b>`, DN=t=>`<b style="color:${OG}">${t}</b>`, RR=t=>`<b style="color:${RD}">${t}</b>`, BB=t=>`<b style="color:${BL}">${t}</b>`;
+/* Gleichungen untereinander: [links, rechts, Hinweis] */
+const EQ=rows=>`<div class="eq">${rows.map(([l,r,h])=>`<span>${l}</span><span>=</span><span>${r}</span><span class="h">${h||''}</span>`).join('')}</div>`;
+/* Änderungsrate aus geraden Stücken: [von, bis, r am Anfang, r am Ende] */
+const gridOnly=(p,m)=>{ p.win(...m.w,30); p.clear(); p.grid(m.ls[0]/2,m.ls[1]/2,'#e6e6e6'); };
+const rAt=(pc,t)=>{ const s=pc.find(q=>t<=q[1]+1e-9)||pc[pc.length-1]; return s[2]+(s[3]-s[2])*(t-s[0])/(s[1]-s[0]); };
+const bAt=(pc,B0,t)=>{ let B=B0; for(const [a,b,u,v] of pc){ if(t<=a) break; const e=Math.min(t,b), m=(v-u)/(b-a); B+=u*(e-a)+m*(e-a)**2/2; } return B; };
+function area(p,pc,a,b){ const c=p.c; for(const [s,e,u,v] of pc){ let x0=Math.max(a,s), x1=Math.min(b,e); if(x1<=x0) continue; const f=t=>u+(v-u)*(t-s)/(e-s);
+    const cut=[x0]; if(f(x0)*f(x1)<-1e-9) cut.push(s-u*(e-s)/(v-u)); cut.push(x1);
+    for(let i=0;i<cut.length-1;i++){ const q=cut[i], w=cut[i+1], neg=f((q+w)/2)<0;
+      c.save(); c.beginPath(); c.moveTo(p.X(q),p.Y(0)); c.lineTo(p.X(q),p.Y(f(q))); c.lineTo(p.X(w),p.Y(f(w))); c.lineTo(p.X(w),p.Y(0)); c.closePath();
+      c.fillStyle=neg?'rgba(230,81,0,.16)':'rgba(46,125,50,.26)'; c.fill();
+      if(neg){ c.clip(); c.strokeStyle='rgba(230,81,0,.75)'; c.lineWidth=1.6; c.beginPath(); const X0=p.X(q)-400; for(let k=0;k<160;k++){ c.moveTo(X0+k*9,p.h); c.lineTo(X0+k*9+p.h,0); } c.stroke(); }
+      c.restore(); } } }
+function rate(p,pc,col=RD){ pc.forEach(([a,b,u,v],i)=>{ p.seg(a,u,b,v,col,4); const n=pc[i+1]; if(n&&Math.abs(n[2]-v)>1e-9) p.seg(b,v,b,n[2],col,1.5,[5,5]); }); }
+function alab(p,t,r,txt,col){ p.text(txt,p.X(t),p.Y(r),{col,font:'bold 20px Arial',align:'center'}); }
+/* m.pc Rate · m.fill=[[ab Schritt, von, bis]] · m.al=[[ab Schritt, t, r, Text, Farbe]] · m.B0/m.bw/m.bs=[[ab Schritt, bis t]] · m.bp=[[ab Schritt, t, Text, dx, dy]] */
+function drawR(p,m,k){ gridOnly(p,m); (m.fill||[]).forEach(([s,a,b])=>{ if(k>=s) area(p,m.pc,a,b); }); p.axes({lsx:m.ls[0],lsy:m.ls[1],xl:m.ax[0],yl:m.ax[1]});
+  if(m.band) m.band(p); rate(p,m.pc); (m.al||[]).forEach(([s,t,r,x,c])=>{ if(k>=s) alab(p,t,r,x,c); });
+  (m.rp||[]).forEach(([s,t,r,x,dx,dy])=>{ if(k>=s){ p.dot(t,r,VI,7); rlab(p,t,r,x,dx,dy); } }); }
+function drawB(p,m,k,T){ stdAxes(p,{w:m.bw,ls:m.bls,ax:m.bax}); let e=T??-1; (m.bs||[]).forEach(([s,t])=>{ if(k>=s) e=Math.max(e,t); });
+  if(m.bknown!==false){ p.dot(0,m.B0,BL,5); }
+  if(e>0) p.fn(t=>bAt(m.pc,m.B0,t),BL,4,0,e);
+  (m.bp||[]).forEach(([s,t,x,dx,dy])=>{ if(k>=s){ p.dot(t,bAt(m.pc,m.B0,t),VI,7); rlab(p,t,bAt(m.pc,m.B0,t),x,dx,dy); } }); }
+function hide(id,h){ $(id).classList.toggle('hidden',h); }
+function bcv(i,on){ hide('b'+i,!on); hide('bl'+i,!on); }
+const P_MIN=['t in min','r in Personen/min'], B_MIN=['t in min','B in Personen'];
+const taskBox=t=>t?`<div class="box" style="font-size:19px;line-height:1.5">${t}</div>`:'';
+/* ================= Integralrechnung Woche 3: Stammfunktionen ================= */
+const TK='#00838F', TT=t=>`<b style="color:${TK}">${t}</b>`;
+const XY=['x','y'], LS1=[1,1], F3=fr(1,3,'s'), Q=(a,b)=>fr(a,b,'s');
+const HB=(a,b)=>`<sup class="hb">${fr(a,b)}</sup>`; /* Bruch als Hochzahl */
+const H=t=>`<sup>${t}</sup>`;
+const JN=(id,s,rer)=>{ document.querySelectorAll(`section:not(.hidden) [data-${id}]`).forEach(b=>b.onclick=()=>{ const [i,j]=b.dataset[id].split(',').map(Number); s[id][i]=j; rer(); }); };
+const zudeck=(k,on,h,hh=48)=>`<td data-z="${k}" style="cursor:pointer;height:${hh}px;white-space:normal;text-align:left">${on?h:'&nbsp;'}</td>`;
+function wireZ(s,rer){ document.querySelectorAll('section:not(.hidden) [data-z]').forEach(b=>b.onclick=()=>{ const k=b.dataset.z; s.z[k]=!s.z[k]; rer(); }); }
+const achs=(p,m)=>stdAxes(p,m);
+const LF=BB('Graph von f'), LG=TT('Graph von F');
+/* zwei Kurven: f blau (ab Schritt fs), F türkis (ab Schritt Fs) */
+function zwei(p,m,k){ achs(p,m); const seg=(g,c,d)=>(m.iv||[[p.x0,p.x1]]).forEach(([a,b])=>p.fn(g,c,4,a,b,d||[])); if(k>=(m.fs||0)) seg(m.f,BL); if(k>=(m.Fs??99)) seg(m.F,TK,m.dash); }
+
+/* ================= Integralrechnung Woche 6: Flächen zwischen Graph und x‑Achse ================= */
+const TF='rgba(0,131,143,.24)', OF='rgba(230,81,0,.14)';
+const INT=(a,b,f,v='x')=>`<span class="int"><span class="iz">∫</span><span class="ig"><span class="go">${b}</span><span class="gu">${a}</span></span><span class="it">${f}&nbsp;d${v}</span></span>`;
+const KL=(F,a,b)=>`<span class="kl"><span class="kb"><span>${F}</span></span><span class="kg"><span>${b}</span><span>${a}</span></span></span>`;
+const BE=t=>`<span class="betr">${t}</span>`;           /* Betragsstriche */
+const A_=i=>`A<sub>${i}</sub>`, X_=i=>`x<sub>${i}</sub>`;
+const EZ=rows=>`<div class="eq">${rows.map(([l,z,r,h])=>`<span>${l}</span><span>${z}</span><span>${r}</span><span class="h">${h||''}</span>`).join('')}</div>`;
+const pkt=(p,x,y,t,dx,dy,col=VI)=>{ p.dot(x,y,col,8); if(t) rlab(p,x,y,t,dx,dy,col); };
+const casBox=(ein,aus)=>`<div class="cas"><div class="ch">Main</div><div>${ein}</div><div class="ce">${aus}</div></div>`;
+/* Quadratische Kästchen: Fenster und Zeichenhöhe so anpassen, dass ein Kästchen m.g=[x,y] ein Quadrat ist (Standard 0,5 LE) */
+function achsen(p,m){ const [a,b,c,d]=m.w, [gx,gy]=m.g||[.5,.5], W=p.w-60, nx=(b-a)/gx, ny=(d-c)/gy;
+  const h=Math.round(Math.max(m.paar?300:460,Math.min(m.hmax||700,W/nx*ny+60)));
+  if(h!==p.h){ const q=window.devicePixelRatio||1; p.h=h; p.cv.height=h*q; p.cv.style.height=h+'px'; p.c=p.cv.getContext('2d'); p.c.scale(q,q); }
+  const k=Math.min(W/nx,(h-60)/ny), ex=(W/k*gx-(b-a)), ey=((h-60)/k*gy-(d-c));
+  p.win(m.paar?a:a-ex/2, m.paar?b+ex:b+ex/2, c-ey/2, d+ey/2, 30); p.clear(); p.grid(gx,gy,'#e6e6e6'); p.axes({lsx:m.ls[0],lsy:m.ls[1],xl:m.ax[0],yl:m.ax[1]}); }
+/* Fläche: über der Achse türkis, unter der Achse orange und schraffiert */
+function fl(p,f,a,b){ if(b<=a) return; p.fill(f,a,b,1,TF); p.fill(f,a,b,-1,OF);
+  const c=p.c; p.clip(); c.beginPath(); c.moveTo(p.X(a),p.Y(0)); for(let i=0;i<=400;i++){ const x=a+(b-a)*i/400; c.lineTo(p.X(x),p.Y(Math.min(0,Math.max(p.y0-5,f(x))))); } c.lineTo(p.X(b),p.Y(0)); c.closePath(); c.clip();
+  c.strokeStyle='rgba(230,81,0,.75)'; c.lineWidth=1.6; c.beginPath(); for(let k=-60;k<160;k++){ c.moveTo(k*9,p.h); c.lineTo(k*9+p.h,0); } c.stroke(); c.restore(); }
+/* ================= Integralrechnung Woche 7: Flächen zwischen zwei Graphen ================= */
+const FF=t=>BB(t), GG=t=>RR(t);
+const NUL=()=>0;
+/* Fläche zwischen oben u und unten v: u über v türkis, sonst orange schraffiert; col überschreibt die Farbe */
+function zwf(p,u,v,a,b,col){ if(b<=a) return; const c=p.c, n=300, pts=[...Array(n+1)].map((_,i)=>a+(b-a)*i/n);
+  const weg=h=>{ c.beginPath(); pts.forEach((x,i)=>{ const X=p.X(x),Y=p.Y(h(x)); i?c.lineTo(X,Y):c.moveTo(X,Y); }); [...pts].reverse().forEach(x=>c.lineTo(p.X(x),p.Y(v(x)))); c.closePath(); };
+  p.clip(); weg(x=>Math.max(u(x),v(x))); c.fillStyle=col||TF; c.fill(); c.restore();
+  if(pts.some(x=>u(x)<v(x)-1e-6)){ p.clip(); weg(x=>Math.min(u(x),v(x))); c.fillStyle=OF; c.fill(); c.clip(); c.strokeStyle='rgba(230,81,0,.75)'; c.lineWidth=1.6; c.beginPath(); for(let k=-60;k<160;k++){ c.moveTo(k*9,p.h); c.lineTo(k*9+p.h,0); } c.stroke(); c.restore(); } }
+/* m.teile=[[ab Schritt,a,b,oben,unten,Farbe]] · m.ss=[ab Schritt,[Schnittstellen]] · m.nz=[ab,[Nullstellen]] · m.iv Intervall · m.al=[[ab,x,y,Text,'o']] · m.nf/m.ng=[x,y] Namen der Graphen */
+function gz(p,m,k){ const ss=(m.ss&&k>=m.ss[0]?m.ss[1]:[]), nz=(m.nz&&k>=m.nz[0]?m.nz[1]:[]), iv=m.iv||[];
+  const alle=[...Array(61)].map((_,i)=>i-30), eig=[...ss,...nz,...iv]; p.skip=alle; p.skipY=alle; achsen(p,{...m,g:null}); p.skip=p.skipY=[];
+  (m.teile||[]).forEach(([s,a,b,u,v,c,bis])=>{ if(k>=s&&k<(bis??999)) zwf(p,u||m.f,v||m.g,a,b,c); });
+  const trifft=(X,Y,bw,bh)=>[[m.f,m.fv,m.fb],[m.g,m.gv,m.gb]].some(([h,a,b])=>{ for(let i=0;i<=24;i++){ const x=p.iX(X-bw/2+bw*i/24); if(x<(a??-99)||x>(b??99)) continue; const y=p.Y(h(x)), y2=p.Y(h(p.iX(X-bw/2+bw*(i+1)/24))); if(Math.min(y,y2)<Y+bh/2&&Math.max(y,y2)>Y-bh/2) return true; } return false; });
+  const setz=(t,X,Y,L)=>{ const [dx,dy]=L.find(([a,b])=>!trifft(X+a,Y+b,t.length*8+5,15))||L[0]; p.text(t,X+dx,Y+dy,{font:'13px Arial',align:'center',bg:false}); };
+  for(let x=Math.ceil(p.x0);x<=p.x1-.6;x++) if(x&&!eig.some(q=>Math.abs(q-x)<(q%1?.5:.3))) setz(de(x),p.X(x),p.Y(0)+14,[[0,0],[12,0],[-12,0],[17,0],[-17,0],[10,-28],[-10,-28]]);
+  for(let y=Math.ceil(p.y0);y<=p.y1-.4;y++) if(y) setz(de(y),p.X(0)-14,p.Y(y)+1,[[0,0],[0,-13],[0,13],[0,-18],[0,18],[28,-12],[28,12]]);
+  if(m.nach) m.nach(p,k);
+  iv.forEach(x=>p.seg(x,p.y0,x,p.y1,GREY,2,[7,6]));
+  p.fn(m.f,BL,4,m.fv??p.x0,m.fb??p.x1); p.fn(m.g,RD,4,m.gv??p.x0,m.gb??p.x1);
+  if(m.nf) p.text('f',p.X(m.nf[0]),p.Y(m.nf[1]),{col:BL,font:'italic bold 22px Arial',align:'center'});
+  if(m.ng) p.text(m.gn||'g',p.X(m.ng[0]),p.Y(m.ng[1]),{col:RD,font:'italic bold 22px Arial',align:'center'});
+  ss.forEach(x=>{ if(Math.abs(m.f(x))>.05) p.seg(x,0,x,m.f(x),VI,2,[5,5]); p.dot(x,m.f(x),VI,7); });
+  nz.forEach(x=>p.dot(x,0,VI,7));
+  [...new Set([...ss,...nz,...iv])].filter(x=>Math.abs(x)>1e-9).forEach(x=>{ const y=ss.includes(x)?m.f(x):nz.includes(x)?1:0, d=(m.dx||{})[x]??(y<-.05||Math.abs(y)<=.05?14:0), o=y<-.05?-14:17; p.text(de(x),p.X(x)+d*(y<-.05?0:1),p.Y(0)+o,{font:'bold 15px Arial',align:'center',bg:false,col:ss.includes(x)||nz.includes(x)?VI:'#000'}); });
+  (m.al||[]).forEach(([s,x,y,t,c,bis])=>{ if(k>=s&&k<(bis??999)) p.text(t,p.X(x),p.Y(y),{col:c==='o'?OG:c==='f'?BL:c==='g'?RD:TK,font:'bold 19px Arial',align:'center'}); }); }
+
+const sf=x=>4-x*x/2, sg=x=>x*x/2;
+/* Fuchsauge auf dem Sticker (verschoben um a) */
+function auge(p,a=0){ const c=p.c, u=p.X(1)-p.X(0); p.clip(); c.beginPath(); for(let i=0;i<=80;i++){ const x=-2+4*i/80; c.lineTo(p.X(x),p.Y(sf(x)+a)); } for(let i=80;i>=0;i--){ const x=-2+4*i/80; c.lineTo(p.X(x),p.Y(sg(x)+a)); } c.closePath(); c.fillStyle='#FFF3DC'; c.fill(); c.clip();
+  const X=p.X(0),Y=p.Y(2+a), g=c.createRadialGradient(X,Y,u*.2,X,Y,u*1.35); g.addColorStop(0,'#FFD54F'); g.addColorStop(.65,'#F59A23'); g.addColorStop(1,'#B8560B');
+  c.fillStyle=g; c.beginPath(); c.arc(X,Y,u*1.35,0,7); c.fill(); c.fillStyle='#1b1b1b'; c.beginPath(); c.ellipse(X,Y,u*.3,u*1.05,0,0,7); c.fill();
+  c.fillStyle='rgba(255,255,255,.9)'; c.beginPath(); c.ellipse(X+u*.42,Y-u*.5,u*.17,u*.24,.5,0,7); c.fill(); c.restore(); }
+
+const FORM={
+ AF:()=>`A = ${INT(X_(1),X_(2),'('+FF('f(x)')+' − '+GG('g(x)')+')')}`,
+ A2:()=>`${A_(1)} = ${BE(INT(X_(1),X_(2),'('+FF('f(x)')+' − '+GG('g(x)')+')'))} &nbsp;&nbsp; ${A_(2)} = ${BE(INT(X_(2),X_(3),'('+FF('f(x)')+' − '+GG('g(x)')+')'))}`,
+ CASS:()=>casBox('solve(x³ − 2x = −x², x)','{x = −2, x = 0, x = 1}'),
+ CAS1:()=>casBox(INT('−2',1,'(x³ − 2x − (−x²))'),Q(9,4)),
+ CASB:()=>casBox(INT('−2',1,BE('x³ − 2x − (−x²)')),Q(37,12)),
+ PQ:()=>`x<sub>1,2</sub> = −${Q('p',2)} ± √( (${Q('p',2)})² − q )`};
+const SAGT=[
+ {q:()=>'„Die Nullstellen von f und g sind die Grenzen.“', r:1, h:'Die Grenzen sind die Schnittstellen. Dort treffen sich die Graphen.'},
+ {q:()=>'„Vertauscht man f und g, ändert sich beim Integral nur das Vorzeichen.“', r:0, h:'Deshalb rettet der Betrag, wenn man oben und unten verwechselt hat.'},
+ {q:()=>'„5x − x² − (x − 3) = 4x − x² − 3“', r:1, h:'Das Minus gilt für die ganze Klammer. Richtig ist 4x − x² + 3.'},
+ {q:()=>'„Zwei Graphen mit nur einer Schnittstelle schließen allein keine Fläche ein.“', r:0, h:'Dann braucht man noch eine Grenze, zum Beispiel ein Intervall oder eine Achse.'}];
+const RECH=[
+ {q:()=>FF('f(x) = 2x')+' und '+GG('g(x) = x²')+', eingeschlossene Fläche<br>', z:()=>INT(0,2,'(x² − 2x)')+' = −'+Q(4,3)+' &nbsp;→&nbsp; A = −'+Q(4,3)+' FE', r:1, h:'Untere minus obere Funktion gerechnet. Richtig ist A = '+Q(4,3)+' FE.'},
+ {q:()=>FF('f(x) = 4 − x²')+' und '+GG('g(x) = 3')+', eingeschlossene Fläche<br>', z:()=>'Ansatz: '+INT('−2',2,'(4 − x² − 3)'), r:1, h:'−2 und 2 sind Nullstellen von f. Die Schnittstellen sind −1 und 1, dann ist A = '+Q(4,3)+' FE.'},
+ {q:()=>FF('f(x) = √x')+' und '+GG('g(x) = '+HALF+'x')+', eingeschlossene Fläche<br>', z:()=>'Schnittstellen 0 und 4 &nbsp;→&nbsp; A = '+Q(16,3)+' FE − 4 FE = '+Q(4,3)+' FE', r:0, h:'Alles richtig. Zwischen 0 und 4 liegt die Wurzelfunktion oben.'},
+ {q:()=>FF('f(x) = x³')+' und '+GG('g(x) = x')+', eingeschlossene Fläche<br>', z:()=>INT('−1',1,'(x³ − x)')+' = 0 &nbsp;→&nbsp; A = 0 FE', r:1, h:'Über die Schnittstelle 0 hinweg integriert. Richtig ist '+Q(1,4)+' FE + '+Q(1,4)+' FE = '+HALF+' FE.'}];
+const ST='<span class="h2">', SE='</span>';
+const H5=[['Gleichsetzen, Schnittstellen berechnen',''],['Welche Funktion liegt oben?',''],['Differenz bilden',''],['Integrieren','']];
+const HT=[['Gleichsetzen, Schnittstellen berechnen',''],['Differenz und Stammfunktion',''],['Jede Teilfläche einzeln',''],['Addieren','']];
+const NF=(a,b)=>`${FF('f(x) = '+a)} &nbsp;und&nbsp; ${GG('g(x) = '+b)}`;
+const hx=HALF+'x²';
+const fB=x=>x**3-2*x, gB=x=>-x*x;
+const T={
+1:[
+ {lab:'Die Frage', custom:'frage', f:sf, g:sg, w:[-3.2,4.6,-.9,4.9], ls:LS1, ax:['x in cm','y in cm'], nf:[2.75,.85], ng:[2.75,4.35]},
+ {lab:'Zwei Flächen', name:NF('4 − '+hx,hx), f:sf, g:sg, w:[-3.2,4.6,-.9,4.9], ls:LS1, ax:['x in cm','y in cm'], nf:[2.75,.85], ng:[2.75,4.35], ss:[1,[-2,2]],
+  teile:[[2,-2,2,sf,NUL,'rgba(21,101,192,.20)',4],[3,-2,2,sg,NUL,'rgba(198,40,40,.38)',4],[4,-2,2]],
+  al:[[2,0,2.35,'unter f','f',4],[3,-1.45,.36,'unter g','g',4],[4,0,2,'Sticker','']],
+  heads:[['Wo beginnt und endet der Sticker?',''],['Fläche unter f',''],['Fläche unter g',''],['Sticker','']],
+  steps:[`<div>4 − ${hx} = ${hx} &nbsp;→&nbsp; x² = 4 &nbsp;→&nbsp; ${X_(1)} = −2, ${X_(2)} = 2</div>`,`<div>${INT('−2',2,'(4 − '+hx+')')} = ${KL('4x − '+Q(1,6)+' · x³','−2',2)} = ${Q(20,3)} − (−${Q(20,3)}) = ${Q(40,3)}</div>`,`<div>${INT('−2',2,hx)} = ${KL(Q(1,6)+' · x³','−2',2)} = ${Q(4,3)} − (−${Q(4,3)}) = ${Q(8,3)}</div>`,EZ([['A','=',`${Q(40,3)} cm² − ${Q(8,3)} cm²`],['','=',`<b>${Q(32,3)} cm²</b>`],['','≈','<b>10,67 cm²</b> &nbsp;Folie']])]},
+ {lab:'In einem Schritt', name:NF('4 − '+hx,hx), f:sf, g:sg, w:[-3.2,4.6,-.9,4.9], ls:LS1, ax:['x in cm','y in cm'], nf:[2.75,.85], ng:[2.75,4.35], ss:[0,[-2,2]], teile:[[1,-2,2]],
+  nach:(p,k)=>{ if(k>=2){ const c=p.c,x=-.8; c.save(); c.strokeStyle='#000'; c.lineWidth=3; c.beginPath(); c.moveTo(p.X(x),p.Y(sf(x))); c.lineTo(p.X(x),p.Y(sg(x))); c.stroke(); c.restore(); p.text('f(x) − g(x)',p.X(x)+12,p.Y(2),{font:'bold 18px Arial'}); } },
+  heads:[['Beide Integrale zusammenfassen',''],['Differenz bilden',''],['Integrieren',''],['Vergleichen','']],
+  steps:[`<div>${INT('−2',2,FF('f(x)'))} − ${INT('−2',2,GG('g(x)'))} = ${INT('−2',2,'('+FF('f(x)')+' − '+GG('g(x)')+')')}</div>`,`<div>${FF('f(x)')} − ${GG('g(x)')} = 4 − ${hx} − ${hx} = 4 − x²</div><div>So hoch ist der Sticker an der Stelle x.</div>`,`<div>${INT('−2',2,'(4 − x²)')} = ${KL('4x − '+F3+' · x³','−2',2)} = ${Q(16,3)} − (−${Q(16,3)}) = ${Q(32,3)}</div>`,`<div>A = <b>${Q(32,3)} cm²</b>, genau wie vorher, aber mit nur einem Integral.</div>`]},
+ {lab:'Regler', custom:'regler', f:sf, g:sg, w:[-3.4,3.4,-4.9,5.9], ls:LS1, ax:XY}
+],
+2:[
+ {lab:'Die Regel', custom:'merke', f:x=>-x*x/2+2*x+1, g:x=>x/2-1, w:[-2.2,5.2,-3.4,3.9], ls:LS1, ax:XY, nf:[3.4,2.75], ng:[4.8,.75], ss:[0,[-1,4]], teile:[[0,-1,4]], dx:{4:14}},
+ {lab:'Beispiel', name:NF('4 − x²','x + 2'), f:x=>4-x*x, g:x=>x+2, w:[-3.6,3.4,-1.9,5.4], ls:LS1, ax:XY, nf:[1.75,1.75], ng:[2.75,5.15], ss:[1,[-2,1]], teile:[[3,-2,1]], al:[[4,-.62,2.4,'4,5 FE','']], heads:H5,
+  steps:[`<div>4 − x² = x + 2 &nbsp;→&nbsp; x² + x − 2 = 0, &nbsp;p = 1, q = −2</div><div>x<sub>1,2</sub> = −0,5 ± √(0,25 + 2) = −0,5 ± 1,5 &nbsp;→&nbsp; ${X_(1)} = −2, ${X_(2)} = 1</div>`,`<div>Testwert 0: &nbsp;${FF('f(0) = 4')}, ${GG('g(0) = 2')} &nbsp;→&nbsp; f liegt oben</div>`,`<div>f(x) − g(x) = 4 − x² − (x + 2) = −x² − x + 2</div>`,`<div>${INT('−2',1,'(−x² − x + 2)')} = ${KL('−'+F3+' · x³ − '+HALF+' · x² + 2x','−2',1)}</div><div>= ${Q(7,6)} − (−${Q(10,3)}) = 4,5 &nbsp;→&nbsp; <b>A = 4,5 FE</b></div>`]},
+ {lab:'Stimmt das?', custom:'rech', items:SAGT, btn:['stimmt','stimmt nicht'], name:'Stimmt das?', nochmal:'Macht euch eine Skizze und prüft noch einmal.'},
+ {lab:'Jetzt ihr a', jetzt:true, name:NF('3 − x²','−2x'), f:x=>3-x*x, g:x=>-2*x, w:[-2.6,4.4,-7.2,4.4], ls:LS1, ax:XY, nf:[-2.1,-2.4], ng:[2.2,-5.2], ss:[9,[-1,3]], teile:[[9,-1,3]], dx:{'-1':-12},
+  heads:[['Schnittstellen',''],['Differenz (f liegt oben)',''],['Flächeninhalt','']], steps:[`<div>x² − 2x − 3 = 0 &nbsp;→&nbsp; ${X_(1)} = −1, ${X_(2)} = 3</div>`,'<div>f(x) − g(x) = −x² + 2x + 3</div>',`<div>${KL('−'+F3+' · x³ + x² + 3x','−1',3)} = 9 − (−${Q(5,3)}) = ${Q(32,3)}</div><div>A = ${Q(32,3)} FE ≈ 10,67 FE</div>`]},
+ {lab:'Jetzt ihr b', jetzt:true, name:NF('5 − x²','x² − 3'), f:x=>5-x*x, g:x=>x*x-3, w:[-3.4,3.4,-3.9,5.9], ls:LS1, ax:XY, nf:[-2.7,-1.2], ng:[2.65,2.9], ss:[9,[-2,2]], teile:[[9,-2,2]],
+  heads:[['Schnittstellen',''],['Differenz (f liegt oben)',''],['Flächeninhalt','']], steps:[`<div>5 − x² = x² − 3 &nbsp;→&nbsp; x² = 4 &nbsp;→&nbsp; ${X_(1)} = −2, ${X_(2)} = 2</div>`,'<div>f(x) − g(x) = 5 − x² − (x² − 3) = 8 − 2x²</div>',`<div>${KL('8x − '+Q(2,3)+' · x³','−2',2)} = ${Q(32,3)} − (−${Q(32,3)}) = ${Q(64,3)}</div><div>A = ${Q(64,3)} FE ≈ 21,33 FE</div>`]},
+ {lab:'Jetzt ihr c ★★', jetzt:true, karo:true, name:'Beide Graphen aus b werden um 5 nach unten verschoben. Was ändert sich, was bleibt gleich?',
+  heads:[['Neue Funktionen',''],['Schnittstellen',''],['Differenz und Flächeninhalt','']], steps:['<div>f(x) = −x² &nbsp;und&nbsp; g(x) = x² − 8</div>','<div>−x² = x² − 8 &nbsp;→&nbsp; wieder −2 und 2</div>',`<div>f(x) − g(x) = −x² − (x² − 8) = 8 − 2x²</div><div>Die Differenz ist gleich, also bleibt A = ${Q(64,3)} FE.</div>`]}
+],
+3:[
+ {lab:'Zwei Parabeln', name:NF('−x² + 2x + 5','x² − 4x + 5'), f:x=>-x*x+2*x+5, g:x=>x*x-4*x+5, w:[-1.4,4.6,-.9,6.9], ls:LS1, ax:XY, nf:[3.75,.5], ng:[4.15,6.45], ss:[1,[0,3]], teile:[[3,0,3]], al:[[4,1.4,3.6,'9 FE','']], heads:H5,
+  steps:[`<div>−x² + 2x + 5 = x² − 4x + 5 &nbsp;→&nbsp; 2x² − 6x = 0</div><div>2x · (x − 3) = 0 &nbsp;→&nbsp; ${X_(1)} = 0, ${X_(2)} = 3</div>`,`<div>Testwert 1: &nbsp;${FF('f(1) = 6')}, ${GG('g(1) = 2')} &nbsp;→&nbsp; f liegt oben</div>`,'<div>f(x) − g(x) = −x² + 2x + 5 − (x² − 4x + 5) = −2x² + 6x</div>',`<div>${INT(0,3,'(−2x² + 6x)')} = ${KL('−'+Q(2,3)+' · x³ + 3x²',0,3)} = 9 − 0 = 9</div><div><b>A = 9 FE</b></div>`]},
+ {lab:'Zwei Teilflächen', name:NF('x³ − 2x','−x²'), f:fB, g:gB, w:[-2.9,2.4,-4.9,2.4], ls:LS1, ax:XY, nf:[1.45,1.6], ng:[1.75,-1.85], ss:[1,[-2,0,1]], teile:[[3,-2,1]], al:[[3,-3.4,-.95,'A₁ = 2,67 FE',''],[3,2.4,-.62,'A₂ = 0,42 FE','o']], heads:HT, dx:{'-2':0},
+  steps:[`<div>x³ − 2x = −x² &nbsp;→&nbsp; x³ + x² − 2x = 0 &nbsp;${ST}| x ausklammern${SE}</div><div>x · (x² + x − 2) = 0 &nbsp;→&nbsp; ${X_(1)} = −2, ${X_(2)} = 0, ${X_(3)} = 1</div>`,`<div>f(x) − g(x) = x³ + x² − 2x</div><div>Stammfunktion: &nbsp;D(x) = ${Q(1,4)} · x⁴ + ${F3} · x³ − x²</div>`,EQ([[A_(1),BE('D(0) − D(−2)')+' FE = '+BE('0 − (−'+Q(8,3)+')')+' FE = '+Q(8,3)+' FE'],[A_(2),BE('D(1) − D(0)')+' FE = '+BE('−'+Q(5,12)+' − 0')+' FE = '+Q(5,12)+' FE']])+'<div class="red"><b>Zwischen 0 und 1 liegt g oben. Der Betrag gleicht das aus.</b></div>',`<div>A = ${Q(8,3)} FE + ${Q(5,12)} FE = <b>${Q(37,12)} FE</b> ≈ 3,08 FE</div>`]},
+ {lab:'Mit Intervall', name:NF(hx,HALF+'x + 1')+' &nbsp;von 0 bis 3', f:x=>x*x/2, g:x=>x/2+1, w:[-2.2,4.2,-.9,5.4], ls:LS1, ax:XY, nf:[-2.0,2.6], ng:[3.75,2.4], iv:[0,3], dx:{3:14}, ss:[1,[-1,2]], teile:[[3,0,3]], al:[[3,.95,2.25,'1,67 FE','o'],[3,3.62,3.55,'0,92 FE','']], heads:[['Schnittstellen berechnen',''],['Grenzen festlegen',''],['Jede Teilfläche einzeln',''],['Addieren','']],
+  steps:[`<div>${hx} = ${HALF}x + 1 &nbsp;→&nbsp; x² − x − 2 = 0 &nbsp;→&nbsp; ${X_(1)} = −1, ${X_(2)} = 2</div>`,'<div>Nur 2 liegt im Intervall: von 0 bis 2 und von 2 bis 3</div><div class="red"><b>−1 brauchen wir hier nicht.</b></div>',`<div>f(x) − g(x) = ${hx} − ${HALF}x − 1, &nbsp;D(x) = ${Q(1,6)} · x³ − ${Q(1,4)} · x² − x</div>`+EQ([[A_(1),BE('D(2) − D(0)')+' FE = '+BE('−'+Q(5,3)+' − 0')+' FE = '+Q(5,3)+' FE'],[A_(2),BE('D(3) − D(2)')+' FE = '+BE('−'+Q(3,4)+' − (−'+Q(5,3)+')')+' FE = '+Q(11,12)+' FE']]),`<div>A = ${Q(5,3)} FE + ${Q(11,12)} FE = <b>${Q(31,12)} FE</b> ≈ 2,58 FE</div>`]},
+ {lab:'Mit x‑Achse', name:NF('x²','6 − x')+' &nbsp;und die x‑Achse', f:x=>x*x, g:x=>6-x, w:[-1.4,7.2,-.9,6.6], ls:LS1, ax:XY, nf:[2.85,6.0], ng:[.75,4.65], fv:-1.4, ss:[1,[2]], nz:[2,[0,6]], dx:{6:-13}, teile:[[3,0,2,x=>x*x,NUL],[3,2,6,x=>6-x,NUL,'rgba(230,140,0,.24)']], al:[[3,1.5,.62,'A₁',''],[3,3.4,1.1,'A₂','o']], heads:[['Schnittstelle berechnen',''],['Nullstellen berechnen',''],['Stück für Stück',''],['Addieren','']],
+  steps:[`<div>x² = 6 − x &nbsp;→&nbsp; x² + x − 6 = 0 &nbsp;→&nbsp; ${X_(1)} = −3, ${X_(2)} = 2</div><div>−3 gehört nicht zu dieser Fläche.</div>`,'<div>f: x = 0 &nbsp;&nbsp;&nbsp; g: x = 6</div><div class="red"><b>Mit der x‑Achse zählen auch die Nullstellen.</b></div>',`<div>${INT(0,2,'x²')} = ${KL(F3+' · x³',0,2)} = ${Q(8,3)} &nbsp;→&nbsp; ${A_(1)} = ${Q(8,3)} FE</div><div>${INT(2,6,'(6 − x)')} = ${KL('6x − '+hx,2,6)} = 18 − 10 = 8 &nbsp;→&nbsp; ${A_(2)} = 8 FE</div>`,`<div>A = ${Q(8,3)} FE + 8 FE = <b>${Q(32,3)} FE</b> ≈ 10,67 FE</div>`]},
+ {lab:'Mit Tangente ★★', name:`${FF('f(x) = x²')}, &nbsp;Tangente bei x<sub>T</sub> = 2 &nbsp;und die y‑Achse`, f:x=>x*x, g:x=>4*x-4, gn:'t', w:[-2.4,3.4,-4.9,6.4], ls:LS1, ax:XY, nf:[-1.95,5.2], ng:[1.0,-2.2], ss:[0,[2]], teile:[[2,0,2]], al:[[3,-1.0,-.75,'2,67 FE','']], heads:[['Tangente aufstellen',''],['Grenzen und Differenz',''],['Integrieren','']],
+  steps:[`<div>f(2) = 4, &nbsp;f′(x) = 2x &nbsp;→&nbsp; m = f′(2) = 4</div><div>4 = 4 · 2 + n &nbsp;→&nbsp; n = −4 &nbsp;→&nbsp; ${GG('t(x) = 4x − 4')}</div>`,'<div>von 0 (y‑Achse) bis 2 (Berührstelle)</div><div>f(x) − t(x) = x² − (4x − 4) = x² − 4x + 4</div>',`<div>${INT(0,2,'(x² − 4x + 4)')} = ${KL(F3+' · x³ − 2x² + 4x',0,2)} = ${Q(8,3)}</div><div><b>A = ${Q(8,3)} FE</b> ≈ 2,67 FE</div>`]},
+ {lab:'Richtig gerechnet?', custom:'rech', items:RECH, btn:['richtig','falsch'], name:'Richtig gerechnet? Sucht die Fehler.', nochmal:'Rechnet noch einmal Schritt für Schritt nach.'},
+ {lab:'Jetzt ihr', jetzt:true, karo:true, viele:true, jetztTxt:'Jetzt ihr (ohne CAS)!', name:'Berechnet den Flächeninhalt.',
+  heads:[['a',NF(HALF+'x³','2x')],['b',NF(hx,'2')+' &nbsp;von 0 bis 3'],['c',NF('√x','6 − x')+' &nbsp;und die x‑Achse'],['d',FF('f(x) = 4 − x²')+', Tangente bei x<sub>T</sub> = 1 und die y‑Achse &nbsp;★★']],
+  steps:[`<div>Schnittstellen −2, 0, 2 &nbsp;→&nbsp; D(x) = ${Q(1,8)} · x⁴ − x²</div><div>A = 2 FE + 2 FE = 4 FE</div>`,`<div>Schnittstelle 2 (−2 liegt nicht im Intervall) &nbsp;→&nbsp; D(x) = ${Q(1,6)} · x³ − 2x</div><div>A = ${Q(8,3)} FE + ${Q(7,6)} FE = ${Q(23,6)} FE ≈ 3,83 FE</div>`,`<div>Schnittstelle 4, Nullstellen 0 und 6</div><div>A = ${Q(16,3)} FE + 2 FE = ${Q(22,3)} FE ≈ 7,33 FE</div>`,`<div>f(1) = 3, m = f′(1) = −2 &nbsp;→&nbsp; t(x) = −2x + 5</div><div>${INT(0,1,'(−2x + 5 − (4 − x²))')} = ${INT(0,1,'(x² − 2x + 1)')} = ${F3} &nbsp;→&nbsp; A = ${F3} FE</div>`]}
+],
+4:[
+ {lab:'Mit dem CAS', custom:'betrag', f:fB, g:gB, w:[-2.9,2.4,-4.9,2.4], ls:LS1, ax:XY, nf:[1.45,1.6], ng:[1.75,-1.85], ss:[0,[-2,0,1]], teile:[[0,-2,1]], dx:{'-2':0}},
+ {lab:'Musterbeispiel: Skaterampe', name:'Die Skaterampe am Hang', task:`Eine Rampe wird auf einen Hang betoniert. Fahrfläche: ${FF('f(x) = 0,8x − 0,15x²')}, Hang: ${GG('g(x) = 0,2x')} (x, f(x) und g(x) in m). Die Rampe ist <b>2,5 m</b> breit.<br><b>Wie viel Beton wird gebraucht?</b>`, f:x=>.8*x-.15*x*x, g:x=>.2*x, fv:0, fb:4, w:[-.7,5.2,-.9,2.4], ls:LS1, ax:['x in m','y in m'], nf:[2.2,1.38], ng:[4.7,.6], ss:[1,[0,4]], teile:[[2,0,4]], al:[[3,3.1,1.45,'1,6 m²','']],
+  heads:[['Schnittstellen berechnen',''],['Integral mit dem CAS',''],['Querschnitt',''],['Volumen',''],['Antwort','']],
+  steps:[`<div>0,8x − 0,15x² = 0,2x &nbsp;→&nbsp; ${X_(1)} = 0, ${X_(2)} = 4</div>`,`<div>${INT(0,4,'(0,8x − 0,15x² − 0,2x)')} = 1,6</div>`,'<div>m · m = m² &nbsp;→&nbsp; A = 1,6 m²</div>',EQ([['V','A · b'],['','1,6 m² · 2,5 m'],['','<b>4 m³</b>']]),'<div><b>Für die Rampe werden 4 m³ Beton gebraucht.</b></div>']},
+ {lab:'Musterbeispiel: Logo', name:'Das Logo „Haifischflosse“', task:`Ein Surfshop lässt sein Logo als Aufkleber drucken. Es liegt zwischen den Graphen von ${FF('f(x) = x + 2')} und ${GG('g(x) = '+E('0,5x'))} (x, f(x) und g(x) in cm).<br><b>Wie viel Folie braucht ein Aufkleber?</b>`, f:x=>x+2, g:x=>Math.exp(x/2), w:[-2.9,4.6,-.9,6.4], ls:LS1, ax:['x in cm','y in cm'], nf:[2.3,5.1], ng:[2.8,2.95], ss:[1,[-1.536,3.357]], dx:{'-1.536':0,'3.357':0}, teile:[[3,-1.536,3.357]], al:[[3,1.1,2.4,'4,45 cm²','']],
+  heads:[['Schnittstellen mit dem CAS',''],['Welche Funktion liegt oben?',''],['Integral mit dem CAS',''],['Antwort','']],
+  steps:[`<div>solve(x + 2 = ${E('0,5x')}, x)</div><div>${X_(1)} ≈ −1,54, ${X_(2)} ≈ 3,36</div>`,`<div>Testwert 0: &nbsp;${FF('f(0) = 2')}, ${GG('g(0) = 1')} &nbsp;→&nbsp; f liegt oben</div>`,`<div>${INT('−1,54','3,36','(x + 2 − '+E('0,5x')+')')} ≈ 4,45</div>`,'<div>cm · cm = cm² &nbsp;→&nbsp; <b>Ein Aufkleber braucht rund 4,45 cm² Folie.</b></div>']},
+ {lab:'Jetzt ihr', jetzt:true, jetztTxt:'Jetzt ihr (mit CAS)!', name:'Die Blumenwiese', task:`Im Schulgarten entsteht zwischen zwei Wegen eine Blumenwiese. Die Wege verlaufen wie ${FF('f(x) = 5 − 0,2x²')} und ${GG('g(x) = 1 + 0,05x²')} (x, f(x) und g(x) in m). Pro m² braucht man <b>3 g</b> Samen.<br><b>Wie viel Samen wird gebraucht?</b>`, f:x=>5-.2*x*x, g:x=>1+.05*x*x, w:[-5.4,7.4,-.9,6.4], ls:LS1, ax:['x in m','y in m'], nf:[1.9,4.95], ng:[2.4,.6], ss:[9,[-4,4]], teile:[[9,-4,4]], al:[[9,1.6,2.75,'21,33 m²','']],
+  heads:[['Schnittstellen',''],['Flächeninhalt',''],['Samen und Antwort','']], steps:[`<div>5 − 0,2x² = 1 + 0,05x² &nbsp;→&nbsp; ${X_(1)} = −4, ${X_(2)} = 4</div>`,`<div>${INT('−4',4,'(4 − 0,25x²)')} = ${Q(64,3)} &nbsp;→&nbsp; A = ${Q(64,3)} m² ≈ 21,33 m²</div>`,`<div>${Q(64,3)} m² · 3 g/m² = 64 g</div><div>Für die Wiese werden 64 g Samen gebraucht.</div>`]}
+]};
+
+const neu=t=>({mi:0,open:T[t].map(()=>0),sol:T[t].map(()=>false),z:{},wa:{},b:0,kl:false});
+const S={}, P={}; [1,2,3,4].forEach(t=>{ P[t]=new Plot($('c'+t)); S[t]=neu(t); });
+let keep=false;
+function setEx(ex,html){ if(!keep){ ex.innerHTML=html; return; } const d=document.createElement('div'); d.innerHTML=html; const A=ex.querySelectorAll('input,.val'),B=d.querySelectorAll('input,.val'); A.forEach((e,i)=>{ if(e.tagName==='INPUT') e.value=B[i].getAttribute('value'); else e.textContent=B[i].textContent; }); }
+function zieh(R){ keep=true; try{ R(); } finally{ keep=false; } }
+const slider=(id,l,v,a,b,st)=>`<div class="slrow" style="margin:8px 0"><span style="min-width:200px">${l}</span><input class="tk" type="range" id="${id}" min="${a}" max="${b}" step="${st}" value="${v}"><span class="val" style="min-width:52px;color:${TK}">${de(v)}</span></div>`;
+const zTab=(s,k,L,w=42,hh=60)=>`<table class="vzt" style="width:100%">${L.map((q,i)=>`<tr><th data-z="${k}${i}" style="width:${w}%;cursor:pointer;white-space:normal">${q[0]}</th>${zudeck(k+i,s.z[k+i],q[1],hh)}</tr>`).join('')}</table>`;
+
+function render(t){ const s=S[t], m=T[t][s.mi], R=()=>render(t); sel('msel'+t,T[t],s,String(t),R);
+  $('fx'+t).innerHTML=C(m.name||''); if(!keep) $('ex'+t).innerHTML=''; $('ctrl'+t).innerHTML=''; const sc=$('schema'+t), ex=$('ex'+t); hide('fx'+t,!m.name);
+  $('lab'+t).innerHTML=(m.karo||m.custom==='rech')?'<span style="color:#555">Platz zum Rechnen und Skizzieren</span>':`${FF('Graph von f')} &nbsp;und&nbsp; ${GG('Graph von '+(m.gn||'g'))}`;
+  if(m.custom==='frage'){
+    const L=[['Welcher Graph begrenzt den Sticker oben, welcher unten?',`oben ${FF('f')}, unten ${GG('g')}`],['Wo beginnt und endet der Sticker?','An den <b>Schnittstellen</b> der beiden Graphen.'],['Welche Flächen können wir schon berechnen?','Die Fläche unter f und die Fläche unter g.'],['Wie kommen wir damit zum Sticker?','Fläche unter f <b>minus</b> Fläche unter g']];
+    sc.innerHTML=`<div class="fx">${NF('4 − '+hx,hx)}</div><div class="box" style="font-size:21px;line-height:1.5">Der Fuchs lässt sein Auge als Sticker drucken. Es liegt genau zwischen zwei Graphen (Maße in cm).<br><b>Wie viel Folie braucht ein Sticker?</b></div><div class="box"><h3>Erst überlegen, dann antippen</h3>${zTab(s,'f',L,46,60)}</div>`; wireZ(s,R);
+  } else if(m.custom==='regler'){
+    setEx(ex,slider('sb','beide Graphen verschieben',s.b,-4.5,1.5,.5));
+    const v=s.b?(s.b>0?' + ':' − ')+de(Math.abs(s.b)):'', L=[['Was ändert sich?','Die Funktionswerte, die Nullstellen und die Lage zur x‑Achse.'],['Was bleibt gleich?','Die Schnittstellen −2 und 2 und die Differenz f(x) − g(x).'],['Was bedeutet das für die Fläche?',`Sie bleibt ${Q(32,3)} FE, auch wenn der Sticker unter der x‑Achse liegt.`]];
+    sc.innerHTML=`<div class="box fz"><div>${FF('f(x) = 4 − '+hx+v)}</div><div>${GG('g(x) = '+hx+v)}</div><div style="margin-top:6px">f(x) − g(x) = <b>4 − x²</b></div><div>A = <b style="color:${TK}">${Q(32,3)} FE</b> ≈ 10,67 FE</div></div><div class="box"><h3>Erst beschreiben, dann antippen</h3>${zTab(s,'g',L,38,62)}</div><div class="infok"><b>Aus der Geschichte:</b> Bonaventura Cavalieri erkannte 1635: Haben zwei Figuren an jeder Stelle x die gleiche Höhe, sind ihre Flächeninhalte gleich.</div>`;
+    $('sb').oninput=e=>{ s.b=+e.target.value; zieh(R); }; wireZ(s,R);
+  } else if(m.custom==='merke'){
+    const L=[['Welche Stellen sind die Grenzen?','die <b>Schnittstellen</b> von f und g'],['Was wird integriert?',`<b>obere minus untere</b> Funktion,<br>hier ${FF('f(x)')} − ${GG('g(x)')}`],['Wie findet man heraus, was oben liegt?','mit der Skizze oder einem <b>Testwert</b> zwischen den Schnittstellen'],['Welche Rolle spielt die x‑Achse?','<b>Keine.</b> Die Nullstellen brauchen wir nicht.']];
+    sc.innerHTML=`<div class="box"><h3>Zum Aufdecken antippen</h3>${zTab(s,'u',L,42,62)}</div>${L.every((_,i)=>s.z['u'+i])?`<div class="box satz" style="border-color:${TK};background:#EEF7F8;font-size:23px;line-height:1.9"><b style="font-size:17px;color:${TK}">MERKE</b><br>${C('@AF@')}<div style="font-size:19px">wenn f zwischen den Schnittstellen über g liegt</div></div>`:''}`; wireZ(s,R);
+  } else if(m.custom==='betrag'){
+    const L=[['Warum stimmen die beiden Ergebnisse nicht überein?','Zwischen 0 und 1 liegt g oben. Ohne Betragsstriche wird diese Teilfläche abgezogen.'],['Was machen die Betragsstriche?','Jede Teilfläche zählt plus, egal welche Funktion oben liegt.'],['Wofür nutzen wir das?','Zur Kontrolle und in Sachaufgaben mit dem CAS.']];
+    sc.innerHTML=`<div class="fx">${NF('x³ − 2x','−x²')}</div>${C('@CASS@')}<div style="height:8px"></div>${C(s.kl?'@CASB@':'@CAS1@')}<div style="margin:12px 0"><button class="btn${s.kl?' on':''}" id="klapp">${s.kl?'Betragsstriche entfernen':'Betragsstriche setzen'}</button></div><div class="box"><h3>Erst überlegen, dann antippen</h3>${zTab(s,'k',L,42,66)}</div>`; $('klapp').onclick=()=>{ s.kl=!s.kl; R(); }; wireZ(s,R);
+  } else if(m.custom==='rech'){
+    sc.innerHTML=m.items.map((q,i)=>{ const g=s.wa[i], f=g!==undefined; return `<div class="box" style="font-size:19px;line-height:1.6;padding:8px 14px"><div>${q.q()} ${q.z?q.z():''}</div>${m.btn.map((l,j)=>`<button class="btn${f&&g===j?(j===q.r?' ok':' no'):''}" data-wa="${i},${j}">${l}</button>`).join('')}<div style="min-height:32px">${f&&g===q.r?`<span style="color:${GR}">${q.h}</span>`:f?m.nochmal:''}</div></div>`; }).join(''); JN('wa',s,R);
+  } else { sc.innerHTML=taskBox(m.task)+schemaHTML(null,m,s,String(t)); wireSchema(m,s,String(t),R); if(m.viele) sc.querySelectorAll('.step .hd').forEach((h,i)=>{ h.innerHTML=`<span class="n">${'abcd'[i]}</span><span>${m.heads[i][1]}</span>`; }); }
+  zeichne(t); }
+
+function zeichne(t){ const s=S[t], m=T[t][s.mi], p=P[t], k=shown(m,s);
+  if(m.karo||m.custom==='rech'){ achsen(p,{w:[-1,1,-.5,.5],ls:LS1,ax:XY}); const c=p.c; p.clear(); c.strokeStyle='#dcdcdc'; c.lineWidth=1; c.beginPath(); for(let x=10;x<=630;x+=20){ c.moveTo(x,10); c.lineTo(x,450); } for(let y=10;y<=450;y+=20){ c.moveTo(10,y); c.lineTo(630,y); } c.stroke(); return; }
+  if(m.custom==='frage'){ gz(p,{...m,nach:q=>auge(q),ss:[0,s.z.f1?[-2,2]:[]]},0); return; }
+  if(m.custom==='regler'){ const a=s.b; gz(p,{...m,f:x=>sf(x)+a,g:x=>sg(x)+a,nach:q=>auge(q,a),ss:[0,[-2,2]],nf:[3.3,.2+a],ng:[2.15,4.5+a]},0); return; }
+  if(m.custom==='betrag'){ gz(p,{...m,al:s.kl?[[0,-2.75,-.95,'zählt plus',''],[0,2.2,-.62,'zählt plus','']]:[[0,-2.75,-.95,'zählt plus',''],[0,2.2,-.62,'zählt minus','o']]},0); return; }
+  gz(p,m,k); }
+function render1(){render(1)} function render2(){render(2)} function render3(){render(3)} function render4(){render(4)}
+
+/* ---------- Alles löschen ---------- */
+const rb=$('resetBtn'); let rbT;
+rb.onclick=()=>{ if(!rb.classList.contains('confirm')){ rb.classList.add('confirm'); rb.textContent='Wirklich löschen?'; rbT=setTimeout(()=>{rb.classList.remove('confirm'); rb.textContent='Alles löschen';},3000); return; }
+  clearTimeout(rbT); rb.classList.remove('confirm'); rb.textContent='Alles löschen'; [1,2,3,4].forEach(t=>S[t]=neu(t)); setTab(1); };
+setTab(1);
+</script>
+<style id="pen-style">
+.penbox{display:inline-flex;align-items:center;gap:4px;margin-left:8px}
+.penbox.float{position:fixed;left:10px;bottom:10px;z-index:9999;background:#fff;border:1.5px solid #00805F;border-radius:10px;padding:5px 7px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.penbox button{width:34px;height:34px;border-radius:50%;border:2px solid #bbb;background:#fff;cursor:pointer;padding:0;font-size:17px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.penbox button.c{background:var(--c)}
+.penbox button.c::after{content:'✎';color:#fff;font-size:15px}
+.penbox button.on{border-color:#E9B72B;box-shadow:0 0 0 3px #E9B72B}
+.penbox button.geo{width:auto;border-radius:8px;padding:0 8px;font-size:13px;font-weight:bold;gap:3px}
+.pen-host{position:relative}
+canvas.ink{position:absolute;left:0;top:0;pointer-events:none;z-index:30}
+body.pen-on canvas.ink{pointer-events:auto;touch-action:none;cursor:crosshair}
+body.pen-on.radier canvas.ink{cursor:cell}
+.geodr{position:absolute;left:0;top:0;width:0;height:0;z-index:40;transform-origin:0 0}
+.geodr svg{position:absolute;overflow:visible;pointer-events:none;font-family:Arial,sans-serif}
+.geodr .koerper{pointer-events:visiblePainted;cursor:move;touch-action:none}
+.geodr .dreh{pointer-events:visiblePainted;cursor:grab;touch-action:none}
+@media print{.penbox,canvas.ink,.geodr{display:none!important}}
+</style><script id="pen-script">(()=>{
+if(/schueler/.test(location.search))return;
+const FARBEN=[['#111','Schwarz'],['#C62828','Rot'],['#2E7D32','Grün'],['#1565C0','Blau']];
+let hosts=[...document.querySelectorAll('main>section')];
+if(!hosts.length)hosts=[document.querySelector('main')||document.body];
+let modus=null;
+const box=document.createElement('span');box.className='penbox';
+box.innerHTML=FARBEN.map(([c,n])=>`<button class="c" style="--c:${c}" data-m="${c}" title="Stift ${n}"></button>`).join('')
+ +'<button data-m="radier" title="Radiergummi">🧽</button><button class="geo" data-g="1" title="Geodreieck ein/aus: verschieben am Körper, drehen am Kreis, mit dem Stift an der langen Kante entlang zeichnen">📐 Geodreieck</button>';
+const kopf=document.querySelector('header');kopf.insertBefore(box,document.getElementById('resetBtn'));
+const bar=kopf;
+const knoepfe=()=>box.querySelectorAll('button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===modus));
+const setze=m=>{modus=(modus===m?null:m);document.body.classList.toggle('pen-on',!!modus);document.body.classList.toggle('radier',modus==='radier');knoepfe();};
+const sichtbar=()=>hosts.find(h=>h.classList.contains('on'))||hosts.find(h=>h.offsetParent!==null)||hosts[0];
+/* ---------- Geodreieck ---------- */
+const CM=28,L=16*CM,H=L/2,R=150;
+const G={cx:0,cy:0,a:0,an:false,host:null};
+const geo=document.createElement('div');geo.className='geodr';geo.style.display='none';
+(function(){let t='';
+ t+=`<polygon class="koerper" points="${-L/2},0 ${L/2},0 0,${-H}" fill="rgba(200,230,255,.55)" stroke="#0D47A1" stroke-width="1.6"/>`;
+ t+=`<line x1="0" y1="0" x2="0" y2="${-H}" stroke="#0D47A1" stroke-width=".8" stroke-dasharray="4 3"/>`;
+ for(let i=-15;i<=15;i++){const x=i*CM/2,gross=i%2===0;
+  t+=`<line x1="${x}" y1="0" x2="${x}" y2="${gross?-12:-7}" stroke="#0D47A1" stroke-width="1.2"/>`;
+  if(gross)t+=`<text x="${x}" y="-16" font-size="11" text-anchor="middle" fill="#0D47A1">${Math.abs(i/2)}</text>`;}
+ t+=`<path d="M${-R},0 A${R},${R} 0 0 1 ${R},0" fill="none" stroke="#0D47A1" stroke-width="1"/>`;
+ for(let d=10;d<180;d+=10){const r=d*Math.PI/180,c=Math.cos(r),s=Math.sin(r),r1=R-(d%30===0?12:6);
+  t+=`<line x1="${(R*c).toFixed(1)}" y1="${(-R*s).toFixed(1)}" x2="${(r1*c).toFixed(1)}" y2="${(-r1*s).toFixed(1)}" stroke="#0D47A1" stroke-width="1"/>`;
+  if(d%30===0)t+=`<text x="${((R-24)*c).toFixed(1)}" y="${(-(R-24)*s+4).toFixed(1)}" font-size="10" text-anchor="middle" fill="#0D47A1">${d}°</text>`;}
+ t+=`<text class="gw" x="0" y="-60" font-size="15" font-weight="bold" text-anchor="middle" fill="#0D47A1">0°</text>`;
+ t+=`<g class="dreh"><circle cx="${L/2-46}" cy="-18" r="14" fill="#0D47A1"/><text x="${L/2-46}" y="-12.5" font-size="16" text-anchor="middle" fill="#fff">↻</text></g>`;
+ geo.innerHTML=`<svg width="${L+20}" height="${H+20}" viewBox="${-L/2-10} ${-H-10} ${L+20} ${H+20}" style="left:${-L/2-10}px;top:${-H-10}px">${t}</svg>`;})();
+const gwText=geo.querySelector('.gw');
+function geoZeichne(){geo.style.transform=`translate(${G.cx}px,${G.cy}px) rotate(${G.a}deg)`;let w=((-G.a)%180+180)%180;gwText.textContent=Math.round(w)+'°';}
+function geoPlatz(h){const r=h.getBoundingClientRect();G.cx=Math.min(h.offsetWidth/2,Math.max(L/2+10,h.offsetWidth/2));
+ G.cy=Math.max(H+20,Math.min(h.scrollHeight-20,window.innerHeight*0.6-r.top));}
+function geoZeigen(an){G.an=an;const h=sichtbar();if(an){if(G.host!==h){h.appendChild(geo);G.host=h;geoPlatz(h);}geo.style.display='';geoZeichne();}else geo.style.display='none';
+ box.querySelector('.geo').classList.toggle('on',an);}
+const hp=(e,h)=>{const r=h.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
+let zug=null;
+geo.addEventListener('pointerdown',e=>{const k=e.target.closest('.koerper,.dreh');if(!k)return;e.preventDefault();e.stopPropagation();
+ geo.setPointerCapture(e.pointerId);const [x,y]=hp(e,G.host);
+ zug=k.classList.contains('dreh')?{dreh:true,w0:Math.atan2(y-G.cy,x-G.cx)*180/Math.PI-G.a}:{dx:x-G.cx,dy:y-G.cy};});
+geo.addEventListener('pointermove',e=>{if(!zug)return;e.preventDefault();const [x,y]=hp(e,G.host);
+ if(zug.dreh){let a=Math.atan2(y-G.cy,x-G.cx)*180/Math.PI-zug.w0;const n=Math.round(a/15)*15;if(Math.abs(a-n)<2.5)a=n;G.a=a;}
+ else{G.cx=x-zug.dx;G.cy=y-zug.dy;}geoZeichne();});
+const geoEnde=()=>{zug=null;};geo.addEventListener('pointerup',geoEnde);geo.addEventListener('pointercancel',geoEnde);
+function aufKante(x,y,immer){const a=G.a*Math.PI/180,c=Math.cos(a),s=Math.sin(a),dx=x-G.cx,dy=y-G.cy;
+ let lx=dx*c+dy*s;const ly=-dx*s+dy*c;if(!immer&&(Math.abs(ly)>26||Math.abs(lx)>L/2+6))return null;
+ lx=Math.max(-L/2,Math.min(L/2,lx));return [G.cx+lx*c,G.cy+lx*s];}
+/* ---------- Stifte ---------- */
+const flaechen=hosts.map(h=>{
+ h.classList.add('pen-host');
+ const cv=document.createElement('canvas');cv.className='ink';h.appendChild(cv);
+ const F={h,cv,ctx:cv.getContext('2d'),striche:[],w:1};
+ const groesse=()=>{const r=window.devicePixelRatio||1,w=h.offsetWidth,hh=h.scrollHeight;if(!w)return;
+  F.w=w;cv.style.width=w+'px';cv.style.height=hh+'px';cv.width=Math.round(w*r);cv.height=Math.round(hh*r);F.ctx.setTransform(r,0,0,r,0,0);male(F);};
+ F.groesse=groesse;
+ try{new ResizeObserver(groesse).observe(h);}catch(e){window.addEventListener('resize',groesse);}
+ groesse();
+ let akt=null;
+ const pkt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/F.w,(e.clientY-r.top)/F.w];};
+ cv.addEventListener('pointerdown',e=>{if(!modus)return;e.preventDefault();cv.setPointerCapture(e.pointerId);
+  if(modus==='radier'){radiere(F,pkt(e));akt={radier:true};return;}
+  const p=pkt(e),k=(G.an&&G.host===h)?aufKante(p[0]*F.w,p[1]*F.w,false):null;
+  if(k){const q=[k[0]/F.w,k[1]/F.w];akt={c:modus,p:[q,q.slice()],kante:true};}else akt={c:modus,p:[p]};
+  F.striche.push(akt);male(F);});
+ cv.addEventListener('pointermove',e=>{if(!akt)return;e.preventDefault();
+  if(akt.radier){radiere(F,pkt(e));return;}
+  if(akt.kante){const p=pkt(e),k=aufKante(p[0]*F.w,p[1]*F.w,true);akt.p[1]=[k[0]/F.w,k[1]/F.w];male(F);return;}
+  akt.p.push(pkt(e));male(F);});
+ const ende=()=>{akt=null;};
+ cv.addEventListener('pointerup',ende);cv.addEventListener('pointercancel',ende);
+ return F;
+});
+function male(F){const c=F.ctx;c.clearRect(0,0,F.cv.width,F.cv.height);c.lineCap='round';c.lineJoin='round';
+ for(const s of F.striche){c.strokeStyle=s.c;c.lineWidth=3;c.beginPath();
+  s.p.forEach(([x,y],i)=>{i?c.lineTo(x*F.w,y*F.w):c.moveTo(x*F.w,y*F.w);});
+  if(s.p.length===1){c.lineTo(s.p[0][0]*F.w+.1,s.p[0][1]*F.w);}c.stroke();}}
+function radiere(F,[x,y]){const r=14/F.w,vorher=F.striche.length;
+ F.striche=F.striche.filter(s=>!s.p.some(([a,b])=>Math.hypot(a-x,b-y)<r));if(F.striche.length!==vorher)male(F);}
+const leeren=F=>{F.striche=[];male(F);};
+box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.g){geoZeigen(!G.an);return;}
+ if(b.dataset.m)setze(b.dataset.m);});
+const rB=document.getElementById('resetBtn');rB.addEventListener('click',()=>{if(rB.classList.contains('confirm'))flaechen.forEach(leeren);},true);
+document.addEventListener('click',e=>{if(e.target.closest('.mode button,#sel4 button')){const F=flaechen.find(f=>f.h===sichtbar());if(F)leeren(F);}},true);
+const c1=null,cA=null;
+if(c1)c1.addEventListener('click',()=>{if(c1.classList.contains('warn')){const F=flaechen.find(f=>f.h===sichtbar());if(F)leeren(F);}},true);
+if(cA)cA.addEventListener('click',()=>{if(cA.classList.contains('warn'))flaechen.forEach(leeren);},true);
+document.querySelectorAll('#tabs button').forEach(t=>t.addEventListener('click',()=>setTimeout(()=>{flaechen.forEach(f=>f.groesse());if(G.an){G.host=null;geoZeigen(true);}},50)));
+})();</script></body>
+</html>
