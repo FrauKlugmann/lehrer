@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tafelbild · Wie schnell wächst das?</title>
+<meta name="claude:search" content="Interaktives Tafelbild „Wie schnell wächst das?“ zu Wachstum und Zerfall, Mathematik 11 gA, Differentialrechnung Woche 13: natürlicher Logarithmus, Modell aufstellen, Wachstumsgeschwindigkeit, Verdopplungs- und Halbwertszeit, Modellkritik.">
+<style>
+:root{--tuerkis:#00838F;--f:#1565C0;--d:#C62828;--tan:#E65100;--ht:#2E7D32;--fw:#6A1B9A;--up:#2E7D32;--down:#AD1457}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff;color:#000}
+header{display:flex;align-items:center;gap:16px;padding:10px 20px;border-bottom:3px solid var(--tuerkis)}
+header h1{font-size:26px;margin:0;flex:1}
+header small{display:block;font-size:13px;color:#555;font-weight:normal;letter-spacing:.5px;text-transform:uppercase}
+nav{display:flex;gap:6px;padding:10px 20px 0;flex-wrap:wrap}
+nav button{font:bold 16px Arial;padding:10px 18px;border:2px solid var(--tuerkis);border-bottom:none;border-radius:10px 10px 0 0;background:#fff;color:var(--tuerkis);cursor:pointer}
+nav button.active{background:var(--tuerkis);color:#fff}
+main{border-top:2px solid var(--tuerkis);padding:16px 20px;min-height:640px}
+.btn{font:bold 15px Arial;padding:9px 14px;border:2px solid #333;border-radius:8px;background:#fff;cursor:pointer;margin:3px 4px 3px 0}
+.btn:hover{background:#f2f2f2}
+.btn.on{background:#333;color:#fff}
+.btn.warn{border-color:#b71c1c;color:#b71c1c}
+.btn.warn.confirm{background:#b71c1c;color:#fff}
+.btn.sol{border-color:#C62828;color:#C62828;padding:5px 10px;font-size:14px;margin:0}
+.btn.sol.on{background:#C62828;color:#fff}
+.btn.ok{border-color:#2E7D32;background:#2E7D32;color:#fff}
+.btn.no{border-color:#AD1457;background:#AD1457;color:#fff}
+.row{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}
+.panel{flex:1;min-width:340px;max-width:540px}
+.box{border:2px solid #333;border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.box h3{margin:0 0 8px;font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fx{font-size:22px;font-weight:bold;margin:6px 0}
+.info{font-size:19px;line-height:1.6;min-height:60px}
+.cards{display:flex;flex-wrap:wrap;gap:8px}
+.card{border:2px dashed var(--tuerkis);border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:bold;color:var(--tuerkis);background:#fff;min-width:140px}
+.card:hover{background:#eef7f8}
+#popup{position:fixed;inset:0;background:rgba(255,255,255,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:50;cursor:pointer}
+#popup .inner{background:#fff;border:3px solid var(--tuerkis);border-radius:16px;padding:30px 40px;max-width:860px;font-size:27px;line-height:1.45;box-shadow:0 10px 40px rgba(0,0,0,.2);animation:pop .25s ease}
+#popup .inner b.t{display:block;font-size:20px;color:var(--tuerkis);letter-spacing:.5px;margin-bottom:8px}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.stack{display:flex;flex-direction:column}
+.cvlabel{font:bold 15px Arial;color:#555;margin:2px 0}
+.mode{margin-bottom:10px}
+.step{border:2px solid #333;border-radius:10px;margin-bottom:8px;overflow:hidden}
+.step .hd{display:flex;align-items:center;gap:10px;padding:7px 12px;background:#f3f3f3;font-weight:bold;font-size:17px;cursor:pointer}
+.step .hd .n{display:inline-flex;align-items:center;justify-content:center;min-width:28px;padding:0 6px;white-space:nowrap;height:28px;border-radius:14px;background:var(--tuerkis);color:#fff;flex:none}
+.step .hd u{text-decoration-thickness:2px;text-underline-offset:4px}
+.step .hd .bed{color:#C62828;font-weight:bold;font-size:19px}
+.step .bd{padding:8px 14px 10px 50px;font-size:19px;line-height:1.7;min-height:40px}
+.step.closed .bd>*{visibility:hidden}
+.step.blank .bd{background:repeating-linear-gradient(#fff 0 33px,#e4e4e4 33px 34px)}
+.l{display:grid;grid-template-columns:auto 1fr;column-gap:22px;align-items:baseline}
+.l .h{color:#555;font-size:16px}
+.red{color:#C62828}
+.res{font-weight:bold}
+.hp{color:var(--ht);font-weight:bold}
+.sms{color:var(--up);font-weight:bold}
+.smf{color:var(--down);font-weight:bold}
+table.vzt{border-collapse:collapse;font-size:18px;margin:4px 0}
+table.vzt td,table.vzt th{border:2px solid #333;padding:4px 12px;text-align:center;white-space:nowrap}
+table.vzt th{background:#f3f3f3;text-align:left}
+.choice{display:flex;gap:12px;flex-wrap:wrap}
+.choice .opt{border:3px solid #ccc;border-radius:12px;padding:6px;cursor:pointer;text-align:center;font:bold 18px Arial;background:#fff}
+.choice .opt.ok{border-color:#2E7D32;background:#eef7ee}
+.choice .opt.no{border-color:#AD1457;background:#fbeef3}
+input[type=range]{width:100%;accent-color:#E65100;height:28px}
+footer{text-align:right;font-size:13px;color:#333;padding:10px 20px;border-top:1px solid #ccc}
+.hidden{display:none!important}
+
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 2px}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
+.fr.s{font-size:.75em}.fr.s>span:first-child{border-bottom-width:1.5px}
+.slrow{display:flex;align-items:center;gap:12px;font:bold 17px Arial;max-width:640px}
+.slrow input{flex:1}
+input.blue{accent-color:#1565C0}
+.u{background:#B2EBF2;color:#006064;font-weight:bold;padding:0 5px;border-radius:5px}
+.v{background:#FFE0B2;color:#BF360C;font-weight:bold;padding:0 5px;border-radius:5px}
+.inn{background:#DCEDC8;color:#33691E;font-weight:bold;padding:0 5px;border-radius:5px}
+.aus{background:#E3F2FD;color:#0D47A1;font-weight:bold;padding:0 5px;border-radius:5px}
+.mach{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:bold 17px Arial;margin:4px 0 8px;max-width:640px;min-height:40px}
+.mach .mb{border:2px solid #333;border-radius:8px;padding:6px 10px}
+.mach .ar{color:#777}
+.mach .mv{white-space:nowrap}
+.box h3 .btn.sol{flex:none}
+.stack{max-width:690px}
+.blk{font:bold 15px Arial;color:#00838F;letter-spacing:.5px;margin:10px 0 4px;border-bottom:2px solid #00838F;padding-bottom:2px}
+.pa{color:#00838F;font-weight:bold}
+.btn.ok .pa,.btn.no .pa{color:#fff}
+.asl{margin:6px 0}.asl input{accent-color:#00838F}
+table.wt{width:100%}table.wt th{width:42%}
+.gls{display:inline-grid;grid-template-columns:auto auto auto;column-gap:7px;row-gap:3px;align-items:center}
+sub{font-size:.68em;line-height:0}sub.hz{vertical-align:-.55em;margin-left:1px;line-height:1}sub.hz .fr{line-height:1.05;margin:0}sub.hz .fr>span:first-child{border-bottom-width:1.5px;padding:0 2px}sup{line-height:0}
+.lim{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin-right:5px}.lim small{font-size:.68em}.gls .li{text-align:right}.gls .h{margin-left:14px}.jj{display:grid;grid-template-columns:130px 1fr;gap:8px}
+.hbf{color:#6A1B9A;font-weight:bold}.nbf{color:#E65100;font-weight:bold}.fx{font-size:21px;line-height:1.35}
+</style>
+</head>
+<body>
+<header>
+  <h1><small>Analysis · Woche 13 · Tafelbild</small>Wie schnell wächst das?</h1>
+  <button class="btn warn" id="resetBtn">Alles löschen</button>
+</header>
+<nav id="tabs">
+  <button data-tab="1" class="active">① Der ln</button>
+  <button data-tab="2">② Modell aufstellen</button>
+  <button data-tab="3">③ Geschwindigkeit, Verdoppeln, Halbieren</button>
+  <button data-tab="4">④ Stimmt das Modell?</button>
+</nav>
+<main>
+<section id="t1" class="row">
+  <div class="stack"><div id="msel1" class="mode"></div><div class="fx" id="fx1" style="max-width:660px"></div>
+    <canvas id="c1" width="640" height="440" style="width:640px;height:440px"></canvas><div id="ex1"></div>
+    <div class="box info" id="info1" style="margin-top:8px;max-width:640px"></div></div>
+  <div class="panel" style="max-width:680px"><div id="schema1"></div><div id="ctrl1"></div>
+    <div class="cards" style="margin-top:8px"><div class="card" data-pop="Merke|<span style='font-size:31px'><b>ln(b)</b> ist der Logarithmus von b zur Basis e.</span><br><b class='red'>„e hoch wie viel ergibt b?“</b><br>e<sup>x</sup> = b &emsp; → &emsp; x = ln(b)">ln</div><div class="card" data-pop="e und ln heben sich auf|ln(e<sup>x</sup>) = x &emsp;&emsp; e<sup>ln(b)</sup> = b<br>ln(1) = 0 &emsp; ln(e) = 1">Rechnen mit ln</div><div class="card" data-pop="Achtung, Falle|Steht eine Zahl vor dem e-Term, zuerst durch diese Zahl dividieren:<br>3 · e<sup>0,5x</sup> = 12 &emsp; → &emsp; e<sup>0,5x</sup> = 4 &emsp; → &emsp; 0,5x = ln(4)">Falle</div><div class="card" data-pop="Mit dem CAS|Taste <b>ln</b> auf der Tastatur Math1<br>ln(5) &emsp; → 1,609<br>solve(3·e^(0.5·x)=12,x) &emsp; → x = 2,77">CAS</div><div class="card" data-pop="Schon gewusst?|<span style='background:#FFF8D6;border-left:7px solid #E0A100;display:block;padding:10px 16px'>Schon 1668 schrieb der Mathematiker <b>Nikolaus Mercator</b> vom „logarithmus naturalis“. Die Abkürzung ln steht für diesen lateinischen Namen.</span>">Schon gewusst?</div></div></div>
+</section>
+<section id="t2" class="row hidden">
+  <div class="stack"><div id="msel2" class="mode"></div><div class="fx" id="fx2" style="max-width:660px"></div>
+    <canvas id="c2" width="640" height="440" style="width:640px;height:440px"></canvas><div id="ex2"></div>
+    <div class="box info" id="info2" style="margin-top:8px;max-width:640px"></div></div>
+  <div class="panel" style="max-width:680px"><div id="schema2"></div><div id="ctrl2"></div>
+    <div class="cards" style="margin-top:8px"><div class="card" data-pop="Wachstum und Zerfall|<span style='font-size:32px'>f(t) = <b style='color:#6A1B9A'>a</b> · e<sup><b style='color:#00838F'>k</b> · t</sup></span><br><b style='color:#6A1B9A'>a</b>: Anfangswert, a = f(0)<br><b style='color:#00838F'>k &gt; 0</b>: Wachstum &emsp; <b style='color:#00838F'>k &lt; 0</b>: Zerfall">Modell</div><div class="card" data-pop="Modell aufstellen in 5 Schritten|1. Variablen festlegen<br>2. Anfangswert a ablesen<br>3. Zweite Angabe einsetzen<br>4. Durch a dividieren, dann ln, nach k umstellen<br>5. Funktion angeben und Probe machen">Modell aufstellen</div><div class="card" data-pop="Achtung, Fallen|<span class='red'><b>k ist nicht der Prozentsatz:</b></span> +20 % → k = ln(1,2) ≈ 0,1823<br><span class='red'><b>k zu früh gerundet:</b></span> Clip nach 24 h mit k = 0,3: etwa 536&#8239;000 Aufrufe, mit k = 0,3054: etwa 610&#8239;000<br>Deshalb: k mit <b>4 Nachkommastellen</b>.">Fallen</div><div class="card" data-pop="Mit dem CAS|<b>Main:</b><br>solve(400·e^(3·k)=1000,k) &emsp; → k = 0,3054<br>Define a(t)=400·e^(0.3054·t)<br>solve(a(t)=10000,t) &emsp; → t = 10,54">CAS</div></div></div>
+</section>
+<section id="t3" class="row hidden">
+  <div class="stack"><div id="msel3" class="mode"></div><div class="fx" id="fx3" style="max-width:660px"></div>
+    <canvas id="c3" width="640" height="440" style="width:640px;height:440px"></canvas><div id="ex3"></div>
+    <div class="box info" id="info3" style="margin-top:8px;max-width:640px"></div></div>
+  <div class="panel" style="max-width:680px"><div id="schema3"></div><div id="ctrl3"></div>
+    <div class="cards" style="margin-top:8px"><div class="card" data-pop="Wachstumsgeschwindigkeit|<span style='font-size:32px'>f′(t) = <b style='color:#00838F'>k</b> · f(t)</span><br>Je größer der Bestand, desto schneller wächst er.">Geschwindigkeit</div><div class="card" data-pop="Verdopplungszeit und Halbwertszeit|Wachstum: <b>T<sub>2</sub> = <span class='fr'><span>ln(2)</span><span>k</span></span></b><br><br>Zerfall: <b>T<sub class='hz'><span class='fr'><span>1</span><span>2</span></span></sub> = −<span class='fr'><span>ln(2)</span><span>k</span></span></b> &emsp; (k ist negativ)">Beide Zeiten</div><div class="card" data-pop="Moment oder Durchschnitt?|<b style='color:#E65100'>Ableitung f′(t)</b>: Geschwindigkeit in diesem Moment (Anstieg der Tangente)<br><b style='color:#2E7D32'>Mittlere Änderungsrate</b> <span class='fr'><span>f(b) − f(a)</span><span>b − a</span></span>: Durchschnitt in einem Zeitraum">Moment oder Durchschnitt?</div><div class="card" data-pop="Mit dem CAS|<b>Main:</b><br>Define a(t)=400·e^(0.3054·t)<br>diff(a(t),t)|t=3 &emsp; → 305,4<br>solve(a(t)=800,t) &emsp; → t = 2,27">CAS</div></div></div>
+</section>
+<section id="t4" class="row hidden">
+  <div class="stack"><div id="msel4" class="mode"></div><div class="fx" id="fx4" style="max-width:660px"></div>
+    <canvas id="c4" width="640" height="440" style="width:640px;height:440px"></canvas><div id="ex4"></div>
+    <div class="box info" id="info4" style="margin-top:8px;max-width:640px"></div></div>
+  <div class="panel" style="max-width:680px"><div id="schema4"></div><div id="ctrl4"></div>
+    <div class="cards" style="margin-top:8px"><div class="card" data-pop="Passt das Modell?|<b>1.</b> Für welchen Zeitraum gelten die Messwerte?<br><b>2.</b> Gibt es eine Obergrenze (Menschen, Platz, Futter)?<br><b>3.</b> Nähert sich der Wert der 0 oder einem anderen Wert?<br><b>4.</b> Was hat das Modell weggelassen?">Modell prüfen</div><div class="card" data-pop="Merke|<span style='font-size:31px'>Exponentielles Wachstum passt meist nur für eine <b class='red'>begrenzte Zeit</b>.</span>">Merke</div></div></div>
+</section>
+</main>
+<div id="popup"><div class="inner" id="popInner"></div></div>
+<footer>Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</footer>
+
+<script>
+/* ---------- Zahlformat ---------- */
+function num(v,dec=2){ v=Math.round(v*10**dec)/10**dec; if(Math.abs(v)<1e-9) v=0; return v; }
+function de(v,dec=2){ return String(num(v,dec)).replace('.',',').replace('-','−'); }
+const GR='#2E7D32', PK='#AD1457', BL='#1565C0', RD='#C62828', OR='#E65100';
+
+/* ---------- Zeichenhilfe ---------- */
+class Plot{
+  constructor(cv){ this.cv=cv; const r=window.devicePixelRatio||1; this.w=cv.width; this.h=cv.height;
+    cv.width=this.w*r; cv.height=this.h*r; this.c=cv.getContext('2d'); this.c.scale(r,r); }
+  win(x0,x1,y0,y1,pad=28){ Object.assign(this,{x0,x1,y0,y1,pad}); }
+  X(x){ return this.pad+(x-this.x0)/(this.x1-this.x0)*(this.w-2*this.pad); }
+  Y(y){ return this.h-this.pad-(y-this.y0)/(this.y1-this.y0)*(this.h-2*this.pad); }
+  iX(px){ return this.x0+(px-this.pad)/(this.w-2*this.pad)*(this.x1-this.x0); }
+  clear(){ const c=this.c; c.fillStyle='#fff'; c.fillRect(0,0,this.w,this.h); }
+  grid(sx,sy,col){ const c=this.c; c.strokeStyle=col; c.lineWidth=1; c.beginPath();
+    for(let x=Math.ceil(this.x0/sx)*sx;x<=this.x1+1e-9;x+=sx){ c.moveTo(this.X(x),this.Y(this.y0)); c.lineTo(this.X(x),this.Y(this.y1)); }
+    for(let y=Math.ceil(this.y0/sy)*sy;y<=this.y1+1e-9;y+=sy){ c.moveTo(this.X(this.x0),this.Y(y)); c.lineTo(this.X(this.x1),this.Y(y)); }
+    c.stroke(); }
+  axes({font='13px Arial',xl='x',yl='y',lsx=1,lsy=1}={}){ const c=this.c; c.strokeStyle='#000'; c.fillStyle='#000'; c.lineWidth=1.5;
+    c.beginPath(); c.moveTo(this.X(this.x0),this.Y(0)); c.lineTo(this.X(this.x1),this.Y(0)); c.moveTo(this.X(0),this.Y(this.y0)); c.lineTo(this.X(0),this.Y(this.y1)); c.stroke();
+    this.arrow(this.X(this.x1),this.Y(0),0); this.arrow(this.X(0),this.Y(this.y1),-Math.PI/2);
+    c.font='bold 16px Arial'; c.textAlign='right'; c.fillText(xl,this.X(this.x1)-4,this.Y(0)+(xl.length>2?-10:22)); c.textAlign='left'; c.fillText(yl,this.X(0)+10,this.Y(this.y1)+14);
+    c.lineWidth=1; c.font=font;
+    for(let x=Math.ceil(this.x0/lsx)*lsx;x<=this.x1-lsx/2;x+=lsx){ if(Math.abs(x)<1e-9||(xl!=='x'&&x<0)) continue; c.beginPath(); c.moveTo(this.X(x),this.Y(0)-4); c.lineTo(this.X(x),this.Y(0)+4); c.stroke();
+      c.textAlign='center'; c.fillText(de(x),this.X(x),this.Y(0)+18); }
+    for(let y=Math.ceil(this.y0/lsy)*lsy;y<=this.y1-lsy/2;y+=lsy){ if(Math.abs(y)<1e-9||(xl!=='x'&&y<0)) continue; c.beginPath(); c.moveTo(this.X(0)-4,this.Y(y)); c.lineTo(this.X(0)+4,this.Y(y)); c.stroke();
+      c.textAlign='right'; c.fillText(typeof nf==='function'?nf(y,2):de(y),this.X(0)-7,this.Y(y)+5); } }
+  arrow(x,y,a){ const c=this.c; c.save(); c.translate(x,y); c.rotate(a); c.beginPath(); c.moveTo(0,0); c.lineTo(-10,-5); c.lineTo(-10,5); c.closePath(); c.fill(); c.restore(); }
+  clip(){ const c=this.c; c.save(); c.beginPath(); c.rect(this.X(this.x0),this.Y(this.y1),this.X(this.x1)-this.X(this.x0),this.Y(this.y0)-this.Y(this.y1)); c.clip(); }
+  fn(f,col,lw=3,a=this.x0,b=this.x1,dash=[]){ const c=this.c; this.clip(); c.strokeStyle=col; c.lineWidth=lw; c.setLineDash(dash); c.lineCap='round'; c.beginPath();
+    const n=500; for(let i=0;i<=n;i++){ const x=a+(b-a)*i/n, y=f(x); const px=this.X(x), py=Math.max(-2000,Math.min(2000,this.Y(y))); if(i===0) c.moveTo(px,py); else c.lineTo(px,py); }
+    c.stroke(); c.restore(); }
+  fill(f,a,b,sgn,col){ // Fläche zwischen f und x-Achse, nur wo sign(f)=sgn
+    const c=this.c; this.clip(); c.fillStyle=col; c.beginPath(); c.moveTo(this.X(a),this.Y(0));
+    const n=400; for(let i=0;i<=n;i++){ const x=a+(b-a)*i/n; let y=f(x); y = sgn>0?Math.max(0,y):Math.min(0,y); c.lineTo(this.X(x),Math.max(-2000,Math.min(2000,this.Y(y)))); }
+    c.lineTo(this.X(b),this.Y(0)); c.closePath(); c.fill(); c.restore(); }
+  seg(x1,y1,x2,y2,col,lw=2,dash=[]){ const c=this.c; this.clip(); c.strokeStyle=col; c.lineWidth=lw; c.setLineDash(dash); c.beginPath(); c.moveTo(this.X(x1),this.Y(y1)); c.lineTo(this.X(x2),this.Y(y2)); c.stroke(); c.restore(); }
+  vline(x,col,dash=[6,5]){ const c=this.c; c.save(); c.strokeStyle=col; c.lineWidth=1.5; c.setLineDash(dash); c.beginPath(); c.moveTo(this.X(x),this.Y(this.y1)); c.lineTo(this.X(x),this.Y(this.y0)); c.stroke(); c.restore(); }
+  dot(x,y,col,r=6){ const c=this.c; c.fillStyle=col; c.beginPath(); c.arc(this.X(x),this.Y(y),r,0,7); c.fill(); }
+  ptext(px,py,col,size=17){ /* P mit tiefgestelltem 'Sattel' */ const c=this.c,t1='P',t2='Sattel',t3='(0 | 0)';
+    c.font='bold '+size+'px Arial'; const w1=c.measureText(t1).width; c.font='bold '+Math.round(size*.62)+'px Arial'; const w2=c.measureText(t2).width; c.font='bold '+size+'px Arial'; const w3=c.measureText(t3).width;
+    const w=w1+w2+w3; let x0=px-w/2; c.fillStyle='rgba(255,255,255,.92)'; c.fillRect(x0-3,py-13,w+6,28); c.fillStyle=col; c.textBaseline='middle';
+    c.font='bold '+size+'px Arial'; c.textAlign='left'; c.fillText(t1,x0,py); c.font='bold '+Math.round(size*.62)+'px Arial'; c.fillText(t2,x0+w1,py+6); c.font='bold '+size+'px Arial'; c.fillText(t3,x0+w1+w2,py); c.textBaseline='alphabetic'; }
+  text(t,px,py,{col='#000',font='bold 18px Arial',align='left',bg=true}={}){ const c=this.c; c.font=font; c.textAlign=align; c.textBaseline='middle';
+    const w=c.measureText(t).width; let x0=align==='center'?px-w/2:align==='right'?px-w:px;
+    if(x0<2){ px+=2-x0; x0=2; } if(x0+w>this.w-2){ px-= x0+w-(this.w-2); x0=this.w-2-w; }
+    py=Math.max(13,Math.min(this.h-13,py));
+    if(bg){ c.fillStyle='rgba(255,255,255,.92)'; c.fillRect(x0-3,py-12,w+6,24); }
+    c.fillStyle=col; c.fillText(t,px,py); c.textBaseline='alphabetic'; }
+}
+
+const VI='#6A1B9A';
+function fr(a,b,cls=''){ return `<span class="fr ${cls}"><span>${a}</span><span>${b}</span></span>`; }
+function lin(m,n,v='x'){ // m·x + n als Text
+  let s=''; const mm=num(m,3), nn=num(n,3);
+  if(mm===0) return de(nn,3);
+  s = mm===1?v: mm===-1?'−'+v : de(mm,3)+v;
+  if(nn!==0) s += (nn>0?' + ':' − ')+de(Math.abs(nn),3);
+  return s;
+}
+function niceStep(r){ const raw=r/8, p=10**Math.floor(Math.log10(raw)), q=raw/p; return (q<1.5?1:q<3.5?2:q<7.5?5:10)*p; }
+
+/* ---------- Popup ---------- */
+const popup=document.getElementById('popup');
+document.querySelectorAll('.card').forEach(k=>k.onclick=()=>{ const p=k.dataset.pop, i=p.indexOf('|'), t=p.slice(0,i), b=p.slice(i+1); document.getElementById('popInner').innerHTML='<b class="t">'+C(t)+'</b>'+C(b); popup.style.display='flex'; });
+popup.onclick=()=>popup.style.display='none';
+
+/* ---------- Tabs ---------- */
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(+b.dataset.tab));
+function setTab(t){ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',+b.dataset.tab===t));
+  [1,2,3,4].forEach(i=>document.getElementById('t'+i).classList.toggle('hidden',i!==t));
+  ({1:render1,2:render2,3:render3,4:render4})[t](); }
+
+/* Schritt-Schema (gemeinsam für Tab 2, 3, 4) */
+function schemaHTML(heads,m,st,key){
+  let h='';
+  if(m.jetzt) h+=`<div class="box" style="padding:8px 12px"><h3>${m.jetztTxt||'Jetzt ihr!'} <button class="btn sol${st.sol[st.mi]?' on':''}" id="sol${key}">${st.sol[st.mi]?'Lösung ausblenden':'Lösung zeigen'}</button></h3></div>`;
+  m.steps.forEach((s,i)=>{
+    const shown = m.jetzt ? st.sol[st.mi] : i<st.open[st.mi];
+    const hd=(m.heads||heads)[i];
+    h+=`<div class="step${shown?'':(m.jetzt?' blank closed':' closed')}" data-st${key}="${i}"><div class="hd"><span class="n">${(m.nums||[])[i]||i+1}</span><span><u>${hd[0]}</u>${hd[1]?`${/\?$/.test(hd[0])?'':':'}&nbsp; <span class="bed">${hd[1]}</span>`:''}</span></div><div class="bd${m.jetzt?' red':''}">${s}</div></div>`;
+  });
+  return C(h);
+}
+function wireSchema(m,st,key,rer){
+  const ctrl=document.getElementById('ctrl'+key), n=m.steps.length;
+  ctrl.innerHTML = m.jetzt ? '' : `<button class="btn" id="nx${key}">Nächster Schritt</button><button class="btn" id="al${key}">Alle Schritte</button><button class="btn" id="zu${key}">Zudecken</button>`;
+  if(m.jetzt){ document.getElementById('sol'+key).onclick=()=>{ st.sol[st.mi]=!st.sol[st.mi]; rer(); }; }
+  else {
+    document.getElementById('nx'+key).onclick=()=>{ st.open[st.mi]=Math.min(n,st.open[st.mi]+1); rer(); };
+    document.getElementById('al'+key).onclick=()=>{ st.open[st.mi]=n; rer(); };
+    document.getElementById('zu'+key).onclick=()=>{ st.open[st.mi]=0; rer(); };
+    document.querySelectorAll(`[data-st${key}]`).forEach(d=>d.querySelector('.hd').onclick=()=>{ const i=+d.getAttribute('data-st'+key); st.open[st.mi]=Math.max(st.open[st.mi],i+1); rer(); });
+  }
+}
+
+
+
+
+
+const E=t=>`e<sup>${t}</sup>`, EX=E('x'), EM=E('−x');
+const L3=(a,b)=>`<div class="l">${a.map((s,i)=>`<span>${s}</span><span class="h">${b[i]||''}</span>`).join('')}</div>`;
+const RES=t=>`<span class="res">${t}</span>`;
+const LIM=(v,a,f='f(x)')=>`lim<sub>x→${v}</sub> ${f} = ${a}`;
+const SY='S<sub>y</sub>', SX=i=>`S<sub>x${i===undefined?'':i}</sub>`;
+const ex=Math.exp, GREY='#757575';
+const HA=[['Definitionsbereich',''],['Symmetrie','f(−x)'],['Verhalten im Unendlichen','höchste Potenz'],['Schnittpunkt mit der y-Achse','f(0)'],['Schnittpunkte mit der x-Achse','f(x) = 0']];
+const HP=[['Definitionsbereich',''],['Symmetrie','f(−x)'],['Verhalten im Unendlichen',''],['Schnittpunkte mit den Achsen',''],['Monotonie und Wertebereich','']];
+const HF=[['Definitionsbereich',''],['Symmetrie','f(−x)'],['Verhalten im Unendlichen',''],['Schnittpunkte mit den Achsen',''],
+  ['Ableitungen',''],['Extrempunkte','f′(x) = 0, f″(x<sub>E</sub>) ≠ 0'],['Monotonie','wechselt an H und T'],['Wendepunkte','f″(x) = 0, f‴(x<sub>W</sub>) ≠ 0'],['Wertebereich',''],['Graph skizzieren',''],['CAS-Kontrolle','']];
+const HFE=HF.map((h,i)=>i===7?['Wendepunkte','mit dem CAS']:h);
+const BLK={0:'A &nbsp;Aufstellen',3:'B &nbsp;Zielfunktion',4:'C &nbsp;Optimum'};
+function exploreBox(html){ return `<div class="box" style="font-size:19px;line-height:1.6">${html}</div>`; }
+function sel(id,arr,st,key,rer){ document.getElementById(id).innerHTML=arr.map((m,i)=>`<button class="btn${i===st.mi?' on':''}" data-m${key}="${i}">${m.lab}</button>`).join('');
+  document.querySelectorAll(`[data-m${key}]`).forEach(b=>b.onclick=()=>{ st.mi=+b.getAttribute('data-m'+key); rer(); }); }
+function shown(m,st){ return m.jetzt?(st.sol[st.mi]?99:0):st.open[st.mi]; }
+/* Schema mit Blocküberschriften A/B/C */
+function schemaB(m,st,key){
+  let h=schemaHTML(null,m,st,key);
+  if(m.blocks){ const parts=h.split(/(?=<div class="step)/); h=parts.map((p,i)=>{ const j=i-(parts[0].startsWith('<div class="step')?0:1); return (BLK[j]&&p.startsWith('<div class="step')?`<div class="blk">${BLK[j]}</div>`:'')+p; }).join(''); }
+  return h;
+}
+/* Beschriftung mit tiefgestelltem Index: "S_x1(−2 | 0)", "W_2(…)" */
+function rlab(p,x,y,t,dx,dy,col=VI,align='center'){
+  const c=p.c, i=t.indexOf('_'), j=t.search(/[( ]/);
+  const A=i<0?t:t.slice(0,i), S=i<0?'':t.slice(i+1,j<0?undefined:j), R=i<0?'':(j<0?'':t.slice(j));
+  const fM='bold 17px Arial', fS='bold 12px Arial';
+  c.font=fM; const wA=c.measureText(A).width, wR=c.measureText(R).width; c.font=fS; const wS=S?c.measureText(S).width+1:0;
+  const W=wA+wS+wR; let px=p.X(x)+dx, py=p.Y(y)+dy; let x0=align==='center'?px-W/2:align==='right'?px-W:px;
+  x0=Math.max(3,Math.min(p.w-W-3,x0)); py=Math.max(14,Math.min(p.h-14,py));
+  c.fillStyle='rgba(255,255,255,.93)'; c.fillRect(x0-3,py-13,W+6,27); c.fillStyle=col; c.textAlign='left'; c.textBaseline='middle';
+  c.font=fM; c.fillText(A,x0,py); if(S){ c.font=fS; c.fillText(S,x0+wA+1,py+7); } c.font=fM; c.fillText(R,x0+wA+wS,py); c.textBaseline='alphabetic'; }
+/* Pfeil am Rand: Verhalten im Unendlichen (+1 nach oben, −1 nach unten, 0 zur x-Achse) */
+function infArrow(p,side,dir){ const c=p.c, px=side<0?p.X(p.x0)+34:p.X(p.x1)-34;
+  c.save(); c.strokeStyle=GREY; c.fillStyle=GREY; c.lineWidth=5; c.lineCap='round';
+  let x1,y1,x2,y2;
+  if(dir){ x1=px+(side<0?16:-16); y1=dir>0?p.Y(p.y1)+78:p.Y(p.y0)-78; x2=px; y2=dir>0?p.Y(p.y1)+22:p.Y(p.y0)-22; }
+  else { x1=px+(side<0?60:-60); y1=p.Y(0)-(side<0?26:26); x2=px; y2=p.Y(0)-7; }
+  c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke();
+  const a=Math.atan2(y2-y1,x2-x1); c.translate(x2,y2); c.rotate(a); c.beginPath(); c.moveTo(4,0); c.lineTo(-12,-8); c.lineTo(-12,8); c.closePath(); c.fill(); c.restore(); }
+function wBand(p,lo,hi){ const c=p.c; p.clip(); c.fillStyle='rgba(106,27,154,.09)'; const yt=p.Y(Math.min(hi,p.y1)), yb=p.Y(Math.max(lo,p.y0)); c.fillRect(p.X(p.x0),yt,p.X(p.x1)-p.X(p.x0),yb-yt);
+  c.strokeStyle='rgba(106,27,154,.6)'; c.lineWidth=2; c.setLineDash([8,6]); c.beginPath(); if(lo>p.y0){ c.moveTo(p.X(p.x0),yb); c.lineTo(p.X(p.x1),yb); } if(hi<p.y1){ c.moveTo(p.X(p.x0),yt); c.lineTo(p.X(p.x1),yt); } c.stroke(); c.restore();
+  p.text('W',p.X(p.x1)-14,Math.max(yt+18,p.Y(p.y1)+18),{col:VI,font:'bold 22px Arial',align:'right'}); }
+function stdAxes(p,o){ p.win(...o.w,30); p.clear(); p.grid(o.ls[0]/2,o.ls[1]/2,'#e6e6e6'); p.axes({lsx:o.ls[0],lsy:o.ls[1],xl:o.ax?o.ax[0]:'x',yl:o.ax?o.ax[1]:'y'}); }
+/* Graph entsteht: m.inf=[ab Schritt, links, rechts] · m.pts=[ab Schritt, x, y, Text, dx, dy, Farbe] · m.curve=ab Schritt · m.band=[ab Schritt, lo, hi] · m.sym=[ab Schritt,'y'|'o'] */
+function build(p,m,k){
+  stdAxes(p,m); const c=p.c;
+  if(m.sym&&k>=m.sym[0]){ c.save(); c.strokeStyle='rgba(0,131,143,.55)'; c.lineWidth=3; c.setLineDash([10,7]);
+    if(m.sym[1]==='y'){ c.beginPath(); c.moveTo(p.X(0),p.Y(p.y0)); c.lineTo(p.X(0),p.Y(p.y1)); c.stroke(); }
+    else { c.setLineDash([]); c.beginPath(); c.arc(p.X(0),p.Y(0),11,0,7); c.stroke(); } c.restore(); }
+  if(m.band&&k>=m.band[0]) wBand(p,m.band[1],m.band[2]);
+  if(m.inf&&k>=m.inf[0]){ if(m.inf[1]!==null) infArrow(p,-1,m.inf[1]); if(m.inf[2]!==null) infArrow(p,1,m.inf[2]); }
+  if(k>=m.curve) p.fn(m.f,BL,3.5,m.a??p.x0,m.b??p.x1);
+  (m.pts||[]).forEach(([s,x,y,t,dx,dy,col])=>{ if(k>=s){ p.dot(x,y,col||VI,8); if(t) rlab(p,x,y,t,dx,dy,col||VI); } });
+}
+
+/* ---------- Woche 13: Wachstum und Zerfall ---------- */
+const TK='#00838F';
+function C(s){ return s.replace(/ \| /g,'&nbsp;|&nbsp;'); }
+const $=id=>document.getElementById(id);
+const GL=(R)=>`<div class="gls">${R.map(r=>`<span class="li">${r[0]}</span><span>${r[1][0]==='≈'?'≈ '+r[1].slice(1):'= '+r[1]}</span><span class="h">${r[2]||''}</span>`).join('')}</div>`;
+const RT=s=>`<span class="red">${s}</span>`, GN=s=>`<span class="hp">${s}</span>`, HB=s=>`<b class="hbf">${s}</b>`, NB=s=>`<b class="nbf">${s}</b>`, ZF=s=>`<b style="color:#1565C0">${s}</b>`;
+const ix=v=>v+'<sub>E</sub>';
+const LR=(v,a,f,w)=>`<span class="lim"><span>lim</span><small>${v} → ${a}</small></span>${f} = ${w}`;
+const PI=Math.PI;
+function sld(id,n,o,v,u){ return `<div class="slrow asl"><b class="pa">${n}</b><input type="range" id="${id}" min="${o[0]}" max="${o[1]}" step="${o[2]}" value="${v}" aria-label="${n}"><span id="${id}v" class="pa" style="min-width:120px">${n} = ${de(v)}${u||''}</span></div>`; }
+function wsld(id,n,u,cb){ $(id).oninput=e=>{ const v=+e.target.value; $(id+'v').textContent=n+' = '+de(v)+(u||''); cb(v); }; }
+/* Randwerttabelle: Spalten [Überschrift, x, Wert, gewinnt?] */
+const RTAB=(v,f,S)=>`<table class="vzt" style="margin:6px 0"><tr><th></th>${S.map(s=>`<th style="text-align:center;font-size:15px">${s[0]}</th>`).join('')}</tr><tr><th>${v}</th>${S.map(s=>`<td>${s[1]}</td>`).join('')}</tr><tr><th>${f}</th>${S.map(s=>`<td${s[3]?' style="background:#C8E6C9;font-weight:bold"':''}>${s[2]}</td>`).join('')}</tr></table>`;
+
+/* ---------- Woche 13: Zeichnungen ---------- */
+function T_(c,t,x,y,col='#000',size=18,al='center'){ c.font='bold '+size+'px Arial'; c.textAlign=al; c.textBaseline='middle'; const w=c.measureText(t).width, x0=al==='center'?x-w/2:al==='right'?x-w:x; c.fillStyle='rgba(255,255,255,.92)'; c.fillRect(x0-3,y-size*.62,w+6,size*1.24); c.fillStyle=col; c.fillText(t,x,y); c.textBaseline='alphabetic'; }
+function nf(v,d=0){ let s=de(v,d), [a,b]=s.split(','); a=a.replace(/\B(?=(\d{3})+(?!\d))/g,'\u202f'); if(a.replace(/\D/g,'').length<5) a=a.replace(/\u202f/g,''); return a+(b?','+b:''); }
+function big(v){ return v<1e6?nf(Math.round(v)):v<1e9?nf(v/1e6,v<1e7?1:0)+' Mio.':v<1e12?nf(v/1e9,1)+' Mrd.':nf(v/1e12,1)+' Billionen'; }
+const TH=`T<sub class="hz">${fr(1,2)}</sub>`, T2='T<sub>2</sub>', KA=s=>`<b style="color:#00838F">${s}</b>`, AA=s=>`<b style="color:#6A1B9A">${s}</b>`, E_=t=>`e<sup>${t}</sup>`;
+/* Text mit T und tiefgestelltem Bruch 1/2 im Bild */
+function thalb(p,px,py,rest,col=OR){ const c=p.c; c.font='bold 18px Arial'; const wT=c.measureText('T').width, wR=c.measureText(rest).width, W=wT+13+wR; let x=px-W/2; x=Math.max(4,Math.min(p.w-W-4,x));
+  c.fillStyle='rgba(255,255,255,.93)'; c.fillRect(x-3,py-13,W+6,31); c.fillStyle=col; c.textAlign='left'; c.textBaseline='middle'; c.fillText('T',x,py); c.fillText(rest,x+wT+13,py); c.font='bold 10px Arial'; c.textAlign='center'; c.fillText('1',x+wT+5,py+3); c.fillText('2',x+wT+5,py+13); c.fillRect(x+wT+1,py+7.5,9,1.4); c.textBaseline='alphabetic'; }
+const AK=Math.log(2.5)/3, AF=t=>400*ex(AK*t), LN=Math.log;
+/* Ablesen: von der y-Achse waagerecht zum Graphen und senkrecht nach unten */
+function ables(p,f,y,x,ly,lx,col=OR){ p.seg(0,y,x,y,col,3,[8,6]); p.seg(x,y,x,0,col,3,[8,6]); p.dot(x,y,col,8); if(ly) p.text(ly,p.X(x)+14,p.Y(y)-(p.Y(y)<50?-20:18),{col}); if(lx) p.text(lx,p.X(x),p.Y(0)+38,{col,align:'center'}); }
+const EA={w:[-3.2,3.4,-1.6,8.6],ls:[1,1]};
+function graph(p,o,f,col=BL,a,b){ stdAxes(p,o); p.fn(f,col,4,a??p.x0,b??p.x1); }
+function punkt(p,x,y,t,dx,dy,col=VI){ p.dot(x,y,col,8); rlab(p,x,y,t,dx,dy,col); }
+/* Tangente an der Stelle x0 */
+function tang(p,f,m,x0,d,col=OR){ const l=Math.min(d,x0); p.seg(x0-l,f(x0)-m*l,x0+d,f(x0)+m*d,col,4); p.dot(x0,f(x0),col,8); }
+/* Abschnitte gleicher Breite: Verdoppeln bzw. Halbieren */
+function stufen(p,f,T,n,u,k,lab){ for(let i=0;i<n;i++){ const a=i*T,b=(i+1)*T; p.seg(a,f(a),b,f(a),OR,3); p.seg(b,f(a),b,f(b),PK,3); p.dot(b,f(b),VI,7); } p.dot(0,f(0),VI,7); }
+
+function expo(p,x,y,a,b,col){ const c=p.c; c.fillStyle=col; c.textAlign='left'; c.textBaseline='middle'; c.font='bold 18px Arial'; c.fillText(a,x,y); const w=c.measureText(a).width; c.font='bold 13px Arial'; c.fillText(b,x+w+1,y-8); c.textBaseline='alphabetic'; }
+const HM=[['Variablen festlegen',''],['Anfangswert','f(0) = a'],['Zweite Angabe einsetzen',''],['Nach k umstellen','erst : a, dann ln'],['Funktion und Probe','']];
+const HG=[['e-Term allein stellen',''],['ln bilden','| ln'],['Nach x umstellen',''],['Probe','']];
+const WCLIP={w:[-1.3,13.4,-1300,13000],ls:[2,2000],ax:['t in h','A(t)']}, WC2={w:[-.75,7.6,-330,3300],ls:[1,500],ax:['t in h','A(t)']};
+const FOL=t=>250*ex(LN(1.6)/5*t), SCO=t=>500*ex(LN(.64)/2*t), KOF=t=>160*ex(-LN(2)/5*t), LUF=h=>1013*ex(-.125*h), KAK=t=>20+60*ex(-.05*t);
+const TAB={
+1:[{lab:'Einstieg: eˣ = 5', frei:1, name:'🔎 e hoch wie viel ergibt 5?', v:'b',u:'',r:[-1.5,8,.5],x0:2,
+   bild:(p,b)=>{ graph(p,EA,ex); if(b>0){ const x=LN(b); if(x>-3.2) ables(p,ex,b,x,'',b===1?'':'x ≈ '+de(x)); } else p.seg(-3.2,b,3.4,b,PK,3,[8,6]); p.text('f(x) = eˣ',p.X(-2.9),p.Y(7.6),{col:BL}); },
+   T:b=>b>0?`eˣ = ${de(b)} &emsp; → &emsp; x ${b===1?'= 0':'≈ <b style="color:'+OR+';font-size:23px">'+de(LN(b))+'</b>'}`:`eˣ = ${de(b)} &emsp; → &emsp; <b class="red">keine Lösung</b><br>eˣ ist immer positiv.`,
+   s:exploreBox(`<b>Das kennt ihr aus Klasse 10:</b><br>2<sup>x</sup> = 8 &emsp; → x = log<sub>2</sub>(8) = 3<br>10<sup>x</sup> = 1000 &emsp; → x = log<sub>10</sub>(1000) = 3<br><br><b>Und jetzt?</b><br>eˣ = 5 &emsp; → x = ?<br><br>Stellt b auf 5 und lest x am Graphen ab.<br><b>Was passiert bei b = 1, bei b = 0 und bei b = −1?</b>`)},
+  {lab:'Der natürliche Logarithmus', name:'📘 Der Logarithmus zur Basis e heißt <b>natürlicher Logarithmus</b>, kurz <b>ln</b>.', heads:[['Von Klasse 10 zu e',''],['Was bedeutet ln(b)?',''],['e und ln heben sich auf',''],['Im Kopf',''],['Was geht nicht?','']],
+   bild:(p,x,k)=>{ graph(p,EA,ex); p.text('f(x) = eˣ',p.X(-2.9),p.Y(7.6),{col:BL}); if(k>=2&&k<4) ables(p,ex,5,LN(5),'b = 5','ln(5) ≈ 1,61'); if(k>=4){ punkt(p,0,1,'(0 | 1)',46,20); punkt(p,1,ex(1),'(1 | e)',-44,-10); punkt(p,2,ex(2),'(2 | e²)',-48,0); punkt(p,-1,ex(-1),'(−1 | 0,37)',-26,-24); } if(k>=5) p.seg(-3.2,-1,3.4,-1,PK,3,[8,6]); },
+   steps:[GL([['2<sup>x</sup> = 8 → x','log<sub>2</sub>(8) = 3'],['eˣ = 5 → x','log<sub>e</sub>(5) = <b>ln(5)</b> ≈ 1,61']]),'<div><b>ln(b)</b> ist die Zahl, mit der man e potenzieren muss, um b zu erhalten.</div><div class="red"><b>„e hoch wie viel ergibt b?“</b></div>','<div>ln('+E_('x')+') = x &emsp;&emsp; '+E_('ln(b)')+' = b</div>','<div>ln(1) = 0 &emsp; ln(e) = 1 &emsp; ln(e²) = 2 &emsp; ln('+fr(1,'e')+') = −1</div>','<div>eˣ = −1 hat <b class="red">keine Lösung</b>. eˣ ist immer positiv.</div><div>ln(b) gibt es nur für <b>b &gt; 0</b>.</div>']},
+  {lab:'Musterbeispiel 1 (ohne CAS)', name:'✏️ Löst die Gleichung '+E_('2x')+' = 7.', heads:[['ln auf beiden Seiten bilden','| ln'],['Nach x umstellen',''],['Probe','']],
+   bild:(p,x,k)=>{ graph(p,EA,x=>ex(2*x)); expo(p,p.X(-2.9),p.Y(7.6),'f(x) = e','2x',BL); p.seg(-3.2,7,3.4,7,TK,2.5,[8,6]); p.text('y = 7',p.X(2.7),p.Y(7)-16,{col:TK}); if(k>=2) ables(p,0,7,LN(7)/2,'','x ≈ 0,97'); },
+   steps:[GL([[E_('2x'),'7','| ln'],['2x','ln(7)']]),GL([['2x','ln(7)','| : 2'],['x',fr('ln(7)',2)+' ≈ 0,97']]),'<div>'+E_('2 · 0,97')+' ≈ 6,96 ≈ 7 ✓</div><div style="color:#555;font-size:16px">Mit dem exakten Wert '+fr('ln(7)',2)+' kommt genau 7 heraus.</div>']},
+  {lab:'Musterbeispiel 2', name:'✏️ Löst die Gleichung 3 · '+E_('0,5x')+' = 12.', heads:HG,
+   bild:(p,x,k)=>{ graph(p,{w:[-2.6,4.4,-2.6,15.4],ls:[1,2]},x=>3*ex(.5*x)); expo(p,p.X(-2.4),p.Y(13.6),'f(x) = 3 · e','0,5x',BL); p.seg(-2.6,12,4.4,12,TK,2.5,[8,6]); p.text('y = 12',p.X(-1.9),p.Y(12)+18,{col:TK}); if(k>=3) ables(p,0,12,2*LN(4),'','x ≈ 2,77'); },
+   steps:[GL([['3 · '+E_('0,5x'),'12','| : 3'],[E_('0,5x'),'4']])+'<div>'+RT('<b>Falle:</b> Erst durch 3 dividieren, dann ln bilden.')+'</div>',GL([[E_('0,5x'),'4','| ln'],['0,5x','ln(4)']]),GL([['0,5x','ln(4)','| · 2'],['x','2 · ln(4) ≈ 2,77']]),'<div>3 · '+E_('0,5 · 2,77')+' ≈ 11,98 ≈ 12 ✓</div>']},
+  {lab:'Jetzt ihr (ohne CAS)', jetzt:true, jetztTxt:'Jetzt ihr: Gebt x mit ln an.', name:'✏️ a) '+E_('3x')+' = 6 &emsp;&emsp; b) 2 · eˣ = 18', heads:[['Gleichung a',''],['Gleichung b','']],
+   bild:(p,x,k)=>{ graph(p,EA,x=>ex(3*x)); p.fn(ex,TK,3); expo(p,p.X(-2.9),p.Y(7.6),'y = e','3x',BL); p.text('y = eˣ',p.X(-2.9),p.Y(6.7),{col:TK}); if(k){ punkt(p,LN(6)/3,6,'x ≈ 0,60',-56,0); } },
+   steps:[GL([[E_('3x'),'6','| ln'],['3x','ln(6)','| : 3'],['x',fr('ln(6)',3)+' ≈ 0,60']]),GL([['2 · eˣ','18','| : 2'],['eˣ','9','| ln'],['x','ln(9) ≈ 2,20']])]},
+  {lab:'Jetzt ihr ★', jetzt:true, jetztTxt:'Jetzt ihr ★: Eine Gleichung hat keine Lösung. Welche?', name:'✏️ a) 5 · '+E_('−x')+' = 1 &emsp; b) eˣ + 4 = 2 &emsp; c) eˣ + 4 = 5', heads:[['Gleichung a',''],['Gleichung b',''],['Gleichung c','']],
+   bild:(p,x,k)=>{ graph(p,EA,x=>ex(x)+4); p.text('y = eˣ + 4',p.X(-2.9),p.Y(7.6),{col:BL}); if(k){ p.seg(-3.2,2,3.4,2,PK,3,[8,6]); p.text('y = 2',p.X(2.6),p.Y(2)-16,{col:PK}); p.seg(-3.2,5,3.4,5,TK,2.5,[8,6]); punkt(p,0,5,'(0 | 5)',42,18,TK); } },
+   steps:[GL([['5 · '+E_('−x'),'1','| : 5'],[E_('−x'),'0,2','| ln'],['−x','ln(0,2)','| · (−1)'],['x','−ln(0,2) ≈ 1,61']]),GL([['eˣ + 4','2','| − 4'],['eˣ','−2']])+'<div><b>Keine Lösung</b>, denn eˣ ist immer positiv.</div>',GL([['eˣ + 4','5','| − 4'],['eˣ','1','| ln'],['x','ln(1) = 0']])]}],
+2:[{lab:'Einstieg: Der Clip', frei:1, name:'📱 Der Fuchs hat einen Clip hochgeladen. Beim Start der Messung sind es <b>400 Aufrufe</b>, 3 Stunden später schon <b>1000</b>.', v:'k',u:'',r:[.1,.5,.005],x0:.15,
+   bild:(p,k)=>{ graph(p,WC2,t=>400*ex(k*t),BL,0); punkt(p,0,400,'(0 | 400)',58,20); punkt(p,3,1000,'(3 | 1000)',-58,-14); },
+   T:k=>`A(t) = 400 · ${E_(de(k,3)+'t')}<br>Nach 3 h: <b style="font-size:23px;color:${Math.abs(400*ex(3*k)-1000)<9?GR:OR}">${nf(400*ex(3*k))} Aufrufe</b>${Math.abs(400*ex(3*k)-1000)<9?' ✓':''}`,
+   s:exploreBox(`Die Aufrufe wachsen exponentiell:<br><b style="font-size:23px">f(t) = ${AA('a')} · ${E_(KA('k')+' · t')}</b><br><br>${AA('a')}: Anfangswert<br>${KA('k')}: Wachstumskonstante<br><br><b>Welches k passt zum Clip?</b> Verändert k, bis der Graph durch beide Punkte geht.<br><br><b>Wann sind es 10&#8239;000 Aufrufe?</b> Schätzt!`)},
+  {lab:'Musterbeispiel: Clip', name:'📱 Beim Start 400 Aufrufe, nach 3 Stunden 1000 Aufrufe. Wann sind es 10&#8239;000?', heads:[...HM,['Frage beantworten','A(t) = 10 000']],
+   bild:(p,x,k)=>{ graph(p,WCLIP,k>=5?AF:()=>-9e9,BL,0,13); if(k>=2) punkt(p,0,400,'(0 | 400)',46,-26); if(k>=3) punkt(p,3,1000,'(3 | 1000)',48,16); if(k>=6) ables(p,0,10000,LN(25)/AK,'10 000','t ≈ 10,5'); },
+   steps:['<div>t: Zeit in h &emsp; A(t): Anzahl der Aufrufe</div>','<div>A(0) = 400 → '+AA('a = 400')+' → A(t) = '+AA('400')+' · '+E_('k · t')+'</div>','<div>A(3) = 1000 → 400 · '+E_('3k')+' = 1000</div>',
+    GL([['400 · '+E_('3k'),'1000','| : 400'],[E_('3k'),'2,5','| ln'],['3k','ln(2,5)','| : 3'],[KA('k'),fr('ln(2,5)',3)+' ≈ '+KA('0,3054')]]),'<div><b style="color:#1565C0">A(t) = 400 · '+E_('0,3054t')+'</b></div><div>Probe: A(3) = 400 · '+E_('0,3054 · 3')+' ≈ 1000 ✓</div>',
+    GL([['400 · '+E_('0,3054t'),'10&#8239;000','| : 400'],[E_('0,3054t'),'25','| ln'],['0,3054t','ln(25)','| : 0,3054'],['t','ln(25) : 0,3054 ≈ 10,5']])+'<div><b>Nach etwa 10,5 Stunden hat der Clip 10&#8239;000 Aufrufe.</b></div>']},
+  {lab:'Von bᵗ zu e', name:'📈 Ein Post hat 500 Likes. Es werden <b>20 % mehr pro Stunde</b>.', heads:[['Funktion aus Klasse 10','Wachstumsfaktor b'],['Umschreiben','b = e hoch ln(b)'],['Achtung, Falle','k ist nicht der Prozentsatz']],
+   bild:(p,x,k)=>{ graph(p,{w:[-2.2,24.8,-4300,43000],ls:[4,5000],ax:['t in h','Likes']},t=>500*1.2**t,BL,0); if(k>=3){ p.fn(t=>500*ex(.2*t),PK,3.5,0,24.8,[9,7]); p.text('k = 0,2 (falsch)',p.X(17.6),p.Y(39000),{col:PK,align:'right'}); } p.text(k>=2?'k = ln(1,2)':'500 · 1,2ᵗ',p.X(23.4),p.Y(k>=3?19000:26000),{col:BL,align:k>=3?'center':'right'}); },
+   steps:['<div>100 % + 20 % = 120 % → Wachstumsfaktor b = 1,2</div><div>L(t) = 500 · 1,2<sup>t</sup></div>',GL([['1,2',E_('ln(1,2)')],['L(t)','500 · 1,2<sup>t</sup> = 500 · '+E_('ln(1,2) · t')],['L(t)','500 · '+E_('0,1823t')]])+'<div><b>Merke:</b> '+KA('k = ln(b)')+'</div>','<div>20 % pro Stunde bedeutet '+RT('<b>nicht k = 0,2</b>')+', sondern k = ln(1,2) ≈ 0,1823.</div><div>Nach 24 h: richtig sind etwa '+nf(500*1.2**24)+' Likes, mit k = 0,2 wären es etwa '+nf(500*ex(4.8))+'.</div>']},
+  {lab:'Jetzt ihr', jetzt:true, jetztTxt:'Jetzt ihr: Stellt die Funktion auf.', name:'👥 Eine Tanzgruppe hat 250 Follower, 5 Wochen später sind es 400. Wann sind es 1000?', heads:[...HM.slice(0,2),['k berechnen',''],['Funktion und Probe',''],['Antwort','']],
+   bild:(p,x,k)=>{ graph(p,{w:[-1.9,19.6,-130,1320],ls:[2,200],ax:['t in Wochen','F(t)']},k?FOL:()=>-9e9,BL,0,19); punkt(p,0,250,'(0 | 250)',58,18); punkt(p,5,400,'(5 | 400)',56,20); if(k) ables(p,0,1000,LN(4)/(LN(1.6)/5),'1000','t ≈ 14,7'); },
+   steps:['<div>t: Zeit in Wochen &emsp; F(t): Anzahl der Follower</div>','<div>a = 250</div>',GL([['250 · '+E_('5k'),'400','| : 250'],[E_('5k'),'1,6','| ln'],['5k','ln(1,6)','| : 5'],['k','≈0,0940']]),'<div>F(t) = 250 · '+E_('0,0940t')+' &emsp; F(5) ≈ 400 ✓</div>',GL([['250 · '+E_('0,0940t'),'1000','| : 250'],[E_('0,0940t'),'4','| ln'],['t','ln(4) : 0,0940 ≈ 14,7']])+'<div>Nach etwa 15 Wochen hat die Gruppe 1000 Follower.</div>']},
+  {lab:'Jetzt ihr ★', jetzt:true, jetztTxt:'Jetzt ihr ★: Der Wert fällt. Was ist jetzt anders?', name:'🛴 Ein E-Scooter kostet neu 500&nbsp;€. Nach 2 Jahren ist er noch 320&nbsp;€ wert. Wie viel ist er nach 5 Jahren wert?', heads:[...HM.slice(0,2),['k berechnen',''],['Funktion und Probe',''],['Antwort','']],
+   bild:(p,x,k)=>{ graph(p,{w:[-.85,8.6,-60,620],ls:[1,100],ax:['t in Jahren','W(t) in €']},k?SCO:()=>-9e9,BL,0,8.4); punkt(p,0,500,'(0 | 500)',58,-12); punkt(p,2,320,'(2 | 320)',56,-14); if(k) punkt(p,5,SCO(5),'(5 | 164)',50,-20,OR); },
+   steps:['<div>t: Zeit in Jahren &emsp; W(t): Wert in €</div>','<div>a = 500</div>',GL([['500 · '+E_('2k'),'320','| : 500'],[E_('2k'),'0,64','| ln'],['2k','ln(0,64)','| : 2'],['k','≈−0,2231']])+'<div>k ist <b>negativ</b> → Zerfall</div>','<div>W(t) = 500 · '+E_('−0,2231t')+' &emsp; W(2) ≈ 320 ✓</div>','<div>W(5) = 500 · '+E_('−0,2231 · 5')+' ≈ 164</div><div>Nach 5 Jahren ist der E-Scooter noch etwa 164 € wert.</div>']}],
+3:[{lab:'Einstieg: Wie schnell?', frei:1, name:'📱 <b style="color:#1565C0">A(t) = 400 · '+E_('0,3054t')+'</b> &emsp; Wie schnell wachsen die Aufrufe gerade?', v:'t',u:' h',r:[0,7,.5],x0:1,
+   bild:(p,t)=>{ graph(p,WC2,AF,BL,0); tang(p,AF,AK*AF(t),t,1.3); },
+   T:t=>`<table class="vzt"><tr><th>Bestand A(${de(t)})</th><td style="color:${BL};font-weight:bold">${nf(AF(t))} Aufrufe</td></tr><tr><th>Geschwindigkeit A′(${de(t)})</th><td style="color:${RD};font-weight:bold">${nf(AK*AF(t))} Aufrufe pro Stunde</td></tr><tr><th>A′(${de(t)}) : A(${de(t)})</th><td><b>${de(AK*AF(t)/AF(t),3)}</b></td></tr></table>`,
+   s:exploreBox(`Der <b style="color:${OR}">Anstieg der Tangente</b> sagt, wie schnell die Aufrufe in diesem Moment wachsen.<br><br>Verändert t und beobachtet die Tabelle.<br><br><b>1. Was passiert mit der Geschwindigkeit?</b><br><b>2. Was fällt in der letzten Zeile auf?</b>`)},
+  {lab:'Geschwindigkeit', name:'📱 A(t) = 400 · '+E_('0,3054t')+' &emsp; Wie schnell wächst die Zahl der Aufrufe?', heads:[['Ableiten','Kettenregel'],['Was fällt auf?',''],['Momentane Geschwindigkeit','A′(t)'],['Mittlere Änderungsrate','von 0 h bis 3 h'],['Vergleichen','']],
+   bild:(p,x,k)=>{ graph(p,WC2,AF,BL,0); if(k>=3){ [0,3,6].forEach(t=>tang(p,AF,AK*AF(t),t,k>=4?.9:1.1)); p.text('305',p.X(3.55),p.Y(AF(3))+30,{col:OR}); p.text('764',p.X(6.15),p.Y(AF(6))+26,{col:OR}); p.text('122',p.X(.35),p.Y(400)+24,{col:OR}); } if(k>=4){ p.seg(0,400,3,1000,GR,4,[9,6]); p.text('im Mittel 200',p.X(1.35),p.Y(1000),{col:GR,align:'center'}); } },
+   steps:[GL([['A′(t)','400 · 0,3054 · '+E_('0,3054t')],['A′(t)','122,16 · '+E_('0,3054t')]]),'<div>A′(t) = 0,3054 · 400 · '+E_('0,3054t')+' = '+KA('k')+' · A(t)</div><div class="red"><b>Je größer der Bestand, desto schneller wächst er.</b></div>',
+    '<table class="vzt"><tr><th>t in h</th><td>0</td><td>3</td><td>6</td></tr><tr><th>A′(t)</th><td>122</td><td>305</td><td>764</td></tr></table><div>Nach 6 h kommen etwa 764 Aufrufe pro Stunde dazu.</div>','<div>'+fr('A(3) − A(0)','3 − 0')+' = '+fr('1000 − 400','3')+' = 200</div><div>In den ersten 3 h kamen <b>durchschnittlich</b> 200 Aufrufe pro Stunde dazu.</div>','<div>Am Anfang sind es weniger als 200 pro Stunde, nach 3 h schon mehr.</div><div><b>Ableitung: in diesem Moment. Mittlere Änderungsrate: im Durchschnitt.</b></div>']},
+  {lab:'Verdopplungszeit', name:'📱 Wie lange dauert es, bis sich die Aufrufe verdoppeln?', heads:[['Ansatz','doppelter Anfangswert'],['Nach t umstellen',''],['Formel',''],['Für den Clip','']],
+   bild:(p,x,k)=>{ const T=LN(2)/AK; graph(p,{w:[-.75,7.6,-360,3600],ls:[1,400],ax:['t in h','A(t)']},AF,BL,0); if(k>=1) stufen(p,AF,T,k>=4?3:1); if(k>=4) [0,1,2].forEach(i=>p.text('· 2',p.X((i+1)*T)+10,p.Y(AF(i*T)*1.5),{col:PK})); if(k>=3) rlab(p,T/2,400,k>=4?'T_2 ≈ 2,27 h':'T_2',0,20,OR); },
+   steps:['<div>a · '+E_('k · t')+' = 2a</div>',GL([['a · '+E_('k · t'),'2a','| : a'],[E_('k · t'),'2','| ln'],['k · t','ln(2)','| : k']])+'<div>a fällt weg: Der Anfangswert spielt keine Rolle!</div>','<div style="font-size:24px"><b>'+T2+' = '+fr('ln(2)','k')+'</b></div>','<div>'+T2+' = '+fr('ln(2)','0,3054')+' ≈ 2,27</div><div><b>Alle 2,27 Stunden verdoppeln sich die Aufrufe</b>, egal wann man anfängt zu messen.</div>']},
+  {lab:'Halbwertszeit', name:'🥤 Ein Energydrink (500 ml) enthält 160 mg Koffein. Alle 5 Stunden halbiert sich die Menge im Körper.', heads:[['Formel',''],['k berechnen','Zerfall: k < 0'],['Um 16 Uhr getrunken. Und um 22 Uhr?',''],['Wann sind es nur noch 20 mg?',''],['Wie schnell wird abgebaut?','K′(t) = k · K(t)']],
+   bild:(p,x,k)=>{ graph(p,{w:[-1.7,17.6,-20,205],ls:[1,20],ax:['t in h','K(t) in mg']},KOF,BL,0); if(k>=1){ stufen(p,KOF,5,k>=4?3:1); thalb(p,p.X(3.6),p.Y(160)-20,' = 5 h'); } if(k>=3) punkt(p,6,KOF(6),'(6 | 70)',-34,22,GR); if(k>=4) p.text('20 mg',p.X(16.4),p.Y(20)-26,{col:VI,align:'center'}); if(k>=5) tang(p,KOF,-22.18,0,3.2,RD); },
+   steps:['<div>a · '+E_('k · t')+' = '+fr(1,2)+'a → '+E_('k · t')+' = '+fr(1,2)+' → k · t = ln('+fr(1,2)+') = −ln(2)</div><div style="font-size:24px"><b>'+TH+' = −'+fr('ln(2)','k')+'</b></div>',GL([['5','−'+fr('ln(2)','k'),'| · k &nbsp; | : 5'],[KA('k'),'−'+fr('ln(2)','5')+' ≈ '+KA('−0,1386')]])+'<div><b style="color:#1565C0">K(t) = 160 · '+E_('−0,1386t')+'</b></div><div>'+RT('<b>Falle:</b> Beim Zerfall ist k negativ. Minus nicht vergessen!')+'</div>','<div>16 Uhr bis 22 Uhr sind 6 h: K(6) = 160 · '+E_('−0,1386 · 6')+' ≈ 70</div><div><b>Um 22 Uhr sind noch etwa 70 mg Koffein im Körper.</b></div>','<div>160 mg → 80 mg → 40 mg → 20 mg: 3 Halbwertszeiten</div><div>3 · 5 h = 15 h → <b>erst um 7 Uhr am nächsten Morgen</b></div>','<div>K′(0) = −0,1386 · 160 ≈ −22,2 &emsp; K′(5) = −0,1386 · 80 ≈ −11,1</div><div><b>Am Anfang nimmt die Menge um etwa 22 mg pro Stunde ab, nach 5 h nur noch um 11 mg pro Stunde.</b></div>']},
+  {lab:'Jetzt ihr', jetzt:true, jetztTxt:'Jetzt ihr: Verdopplungszeit und Geschwindigkeit', name:'👥 Follower der Tanzgruppe: F(t) = 250 · '+E_('0,094t')+' (t in Wochen)<br><span style="font-size:17px">a) Berechnet die Verdopplungszeit. b) Wie schnell wächst der Kanal am Anfang und nach 10 Wochen?</span>', heads:[['Verdopplungszeit',''],['Ableitung',''],['Geschwindigkeit','']],
+   bild:(p,x,k)=>{ const f=t=>250*ex(.094*t),T=LN(2)/.094; graph(p,{w:[-1.7,17.6,-130,1300],ls:[2,200],ax:['t in Wochen','F(t)']},f,BL,0,17); if(k){ stufen(p,f,T,2); [0,10].forEach(t=>tang(p,f,.094*f(t),t,2,RD)); rlab(p,T/2,250,'T_2 ≈ 7,4',0,20,OR); } },
+   steps:['<div>'+T2+' = '+fr('ln(2)','0,094')+' ≈ 7,37 → Alle 7,4 Wochen verdoppelt sich die Zahl der Follower.</div>','<div>F′(t) = 250 · 0,094 · '+E_('0,094t')+' = 23,5 · '+E_('0,094t')+'</div>','<div>F′(0) = 23,5 &emsp; F′(10) = 23,5 · '+E_('0,94')+' ≈ 60,2</div><div>Am Anfang kommen etwa 24 Follower pro Woche dazu, nach 10 Wochen etwa 60 pro Woche.</div>']},
+  {lab:'Jetzt ihr ★', jetzt:true, jetztTxt:'Jetzt ihr ★: Halbwertszeit und Wertverlust', name:'🛴 E-Scooter: W(t) = 500 · '+E_('−0,2231t')+' (t in Jahren, W in €)<br><span style="font-size:17px">a) Wann ist er nur noch die Hälfte wert? b) Vergleicht den Wertverlust am Anfang und nach 5 Jahren.</span>', heads:[['Halbwertszeit',''],['Ableitung',''],['Wertverlust','']],
+   bild:(p,x,k)=>{ graph(p,{w:[-.85,8.6,-60,620],ls:[1,100],ax:['t in Jahren','W(t) in €']},SCO,BL,0,8.4); if(k){ stufen(p,SCO,LN(2)/.22314,2); [0,5].forEach(t=>tang(p,SCO,-.22314*SCO(t),t,1.2,RD)); thalb(p,p.X(1.8),p.Y(500)-18,' ≈ 3,1'); } },
+   steps:['<div>'+TH+' = −'+fr('ln(2)','−0,2231')+' ≈ 3,11 → Nach etwa 3,1 Jahren ist er noch 250 € wert.</div>','<div>W′(t) = 500 · (−0,2231) · '+E_('−0,2231t')+' = −111,55 · '+E_('−0,2231t')+'</div>','<div>W′(0) ≈ −111,6 &emsp; W′(5) ≈ −36,6</div><div>Am Anfang verliert er etwa 112 € pro Jahr, nach 5 Jahren nur noch etwa 37 € pro Jahr.</div>']}],
+4:[{lab:'Wie lange passt das Modell?', frei:1, name:'📱 A(t) = 400 · '+E_('0,3054t')+' &emsp; Wir rechnen einfach weiter …', v:'t',u:' h',r:[0,72,1],x0:6,
+   bild:(p,t)=>meilen(p,t), T:t=>`Nach ${t} h: <b style="color:${AF(t)>8.3e9?PK:OR};font-size:25px">${big(AF(t))} Aufrufe</b>${AF(t)>8.3e9?'<br><b class="red">Mehr Aufrufe, als Menschen auf der Erde leben!</b>':''}`,
+   s:exploreBox(`Der Clip hat nach 3 h 1000 Aufrufe und nach 6 h 2500.<br><br><b>Kann es immer so weitergehen?</b> Verschiebt die Zeit.<br><br>1. Wann hätte jeder Mensch in Deutschland den Clip gesehen?<br>2. Ab wann ist das Modell unbrauchbar?<br>3. Was passiert in Wirklichkeit?`)},
+  {lab:'In Wirklichkeit', frei:1, name:'📱 Irgendwann kennt jeder den Clip, der ihn sehen will.', v:'t',u:' h',r:[0,30,1],x0:0,
+   bild:(p,t)=>{ const S=x=>20000/(1+49*ex(-AK*x)); stdAxes(p,{w:[-2.9,31,-2300,24000],ls:[5,5000],ax:['t in h','Aufrufe']}); p.fn(AF,'#90a4ae',3,0,Math.min(t,13.5),[9,7]); p.fn(S,BL,4.5,0,Math.max(t,.05)); p.dot(t,S(t),OR,8); if(t>=9) p.text('Modell',p.X(7.6),p.Y(17500),{col:'#607d8b',align:'right'}); if(t>=20){ p.text('Wirklichkeit',p.X(24),p.Y(16600),{col:BL,align:'center'}); p.seg(0,20000,31,20000,PK,2.5,[8,6]); } },
+   T:t=>`Nach ${t} h: Modell ${big(AF(t))}, Wirklichkeit ${big(20000/(1+49*ex(-AK*t)))}`,
+   s:exploreBox(`Lasst die Zeit laufen (t von 0 bis 30).<br><br>Am Anfang stimmen beide Kurven gut überein. Dann wird das Wachstum <b>langsamer</b>, die Kurve flacht ab.<br><br><b class="red">Merke:</b> Exponentielles Wachstum passt meist nur für eine begrenzte Zeit.<br><br><span style="color:#555;font-size:16px">Die blaue Kurve müsst ihr nicht berechnen.</span>`)},
+  {lab:'Luftdruck am Berg', name:'🏔️ Luftdruck in der Höhe h: p(h) = 1013 · '+E_('−0,125h')+' (h&nbsp;in&nbsp;km, p&nbsp;in&nbsp;hPa)', heads:[['Was bedeuten 1013 und −0,125?',''],['Luftdruck auf der Zugspitze (2,96 km)',''],['In welcher Höhe ist der Druck halb so groß?',''],['Modell bewerten','']],
+   bild:(p,x,k)=>{ graph(p,{w:[-1.05,10.4,-110,1130],ls:[1,200],ax:['h in km','p(h) in hPa']},LUF,BL,0); if(k>=1) punkt(p,0,1013,'(0 | 1013)',62,-6); if(k>=2) punkt(p,2.96,LUF(2.96),'Zugspitze: 700 hPa',90,-14,GR); if(k>=3){ ables(p,0,506.5,LN(2)/.125,'','5,5'); } if(k>=4) punkt(p,8.85,LUF(8.85),'Mount Everest: 335 hPa',-24,28,OR); },
+   steps:['<div>1013 hPa: Luftdruck auf Meereshöhe &emsp; −0,125: Der Druck nimmt mit der Höhe ab.</div><div>Zerfall geht auch <b>mit der Höhe</b> statt mit der Zeit.</div>','<div>p(2,96) = 1013 · '+E_('−0,125 · 2,96')+' ≈ 700 → etwa 700 hPa</div>','<div>−'+fr('ln(2)','−0,125')+' ≈ 5,5 → <b>In etwa 5,5 km Höhe ist der Luftdruck nur noch halb so groß.</b></div>','<div>Mount Everest (8,85 km): p(8,85) ≈ 335 hPa, ein Drittel des normalen Drucks</div><div>Das Modell rechnet überall mit derselben Temperatur. In Wirklichkeit ändert sich der Druck auch mit dem Wetter.</div>']},
+  {lab:'Kakao', name:'☕ Temperatur des Kakaos: T(t) = 20 + 60 · '+E_('−0,05t')+' (t&nbsp;in&nbsp;min, T&nbsp;in&nbsp;°C)', heads:[['Temperatur am Anfang und nach 10 min',''],['Wie schnell kühlt er am Anfang ab?','T′(t)'],['Wann hat er 40 °C?',''],['Wohin geht die Temperatur?','lim']],
+   bild:(p,x,k)=>{ graph(p,{w:[-6,67,-9,93],ls:[10,10],ax:['t in min','T(t) in °C']},KAK,BL,0); if(k>=1){ punkt(p,0,80,'(0 | 80)',46,-10); punkt(p,10,KAK(10),'(10 | 56)',54,-12); } if(k>=2) tang(p,KAK,-3,0,9,RD); if(k>=3) ables(p,0,40,22,'40 °C','22'); if(k>=4){ p.seg(0,20,67,20,GR,3,[9,6]); p.text('Zimmertemperatur 20 °C',p.X(48),p.Y(20)+19,{col:GR,align:'center'}); } },
+   steps:['<div>T(0) = 20 + 60 = 80 → 80 °C</div><div>T(10) = 20 + 60 · '+E_('−0,5')+' ≈ 56 → 56 °C</div>','<div>T′(t) = 60 · (−0,05) · '+E_('−0,05t')+' = −3 · '+E_('−0,05t')+'</div><div>T′(0) = −3 → <b>Am Anfang sinkt die Temperatur um 3 °C pro Minute.</b></div>',GL([['20 + 60 · '+E_('−0,05t'),'40','| − 20'],['60 · '+E_('−0,05t'),'20','| : 60'],[E_('−0,05t'),fr(1,3),'| ln'],['−0,05t','ln('+fr(1,3)+')','| : (−0,05)'],['t','≈22,0']])+'<div><b>Nach 22 Minuten hat der Kakao 40 °C.</b></div>','<div>'+LR('t','∞','T(t)','20')+'</div><div><b>Der Kakao kühlt auf Zimmertemperatur ab, nicht auf 0 °C.</b></div>']},
+  {lab:'Jetzt ihr', jetzt:true, jetztTxt:'Jetzt ihr: Wie hoch seid ihr?', name:'⌚ p(h) = 1013 · '+E_('−0,125h')+' &emsp; a) Wie groß ist der Luftdruck auf dem Brocken (1,14 km)?<br>b) Eure Sportuhr misst 800 hPa. Wie hoch seid ihr?', heads:[['Brocken',''],['Höhe bei 800 hPa','']],
+   bild:(p,x,k)=>{ graph(p,{w:[-.42,4.3,-110,1130],ls:[.5,200],ax:['h in km','p(h) in hPa']},LUF,BL,0); if(k){ punkt(p,1.14,LUF(1.14),'Brocken: 878 hPa',92,-14,GR); ables(p,0,800,LN(1013/800)/.125,'800','1,89'); } },
+   steps:['<div>p(1,14) = 1013 · '+E_('−0,125 · 1,14')+' ≈ 878 → etwa 878 hPa</div>',GL([['1013 · '+E_('−0,125h'),'800','| : 1013'],[E_('−0,125h'),'0,7897','| ln'],['−0,125h','ln(0,7897)','| : (−0,125)'],['h','≈1,89']])+'<div>Ihr seid auf etwa 1890 m Höhe.</div>']},
+  {lab:'Kann das stimmen?', karten:1, name:'🦊 Der Fuchs hat gerechnet. Kann das stimmen?', s:exploreBox('<b>Prüft jedes Ergebnis:</b><br>1. Passt die Größenordnung?<br>2. Passt das Vorzeichen von k?<br>3. Passt das Modell zu diesem Zeitraum?')}]};
+const KS=[['📱 „Mein Clip hat in 4 Tagen 2 Billiarden Aufrufe.“',0,'Rechnerisch richtig, aber unmöglich: Das Modell passt nur für die ersten Stunden.'],['🥤 „Koffein im Körper: K(t) = 160 · e<sup>0,1386t</sup>“',0,'Mit positivem k würde das Koffein immer mehr. Richtig ist k = −0,1386.'],['📈 „5 % Zinsen pro Jahr, also k = 0,05.“',0,'k = ln(1,05) ≈ 0,0488. Bei kleinen Prozentsätzen ist der Unterschied klein, aber falsch ist es trotzdem.'],['🥤 „Nach 2 Halbwertszeiten ist alles Koffein weg.“',0,'Nach 2 Halbwertszeiten ist noch ein Viertel da. Ganz auf 0 kommt das Modell nie.'],['☕ „Im Kühlschrank (6 °C) wird der Kakao irgendwann 6 °C kalt.“',1,'Er nähert sich der Temperatur seiner Umgebung an.']];
+/* Meilensteine auf der Zeitachse */
+function meilen(p,t){ const c=p.c; p.clear(); const X=h=>40+h/72*560, Y=235; c.strokeStyle='#000'; c.lineWidth=2; c.beginPath(); c.moveTo(40,Y); c.lineTo(612,Y); c.stroke(); c.fillStyle='#000'; c.beginPath(); c.moveTo(622,Y); c.lineTo(611,Y-5); c.lineTo(611,Y+5); c.closePath(); c.fill();
+  for(let h=0;h<=72;h+=12){ c.fillRect(X(h)-1,Y-5,2,10); T_(c,h+' h',X(h),Y+20,'#000',15); }
+  c.strokeStyle=OR; c.lineWidth=8; c.beginPath(); c.moveTo(X(0),Y); c.lineTo(X(t),Y); c.stroke(); c.fillStyle=OR; c.beginPath(); c.arc(X(t),Y,10,0,7); c.fill();
+  [['Arnstadt',28000,'ca. 28 000',-1],['Thüringen',2.1e6,'ca. 2,1 Mio.',1],['Deutschland',8.4e7,'ca. 84 Mio.',-1],['ganze Welt',8.3e9,'ca. 8,3 Mrd.',1]].forEach(([n,v,s,d])=>{ const h=LN(v/400)/AK, on=t>=h, y=d<0?Y-105:Y+110, col=on?GR:'#b0b0b0'; c.strokeStyle=col; c.lineWidth=2.5; c.setLineDash([5,5]); c.beginPath(); c.moveTo(X(h),Y+(d<0?-10:34)); c.lineTo(X(h),y+(d<0?34:-34)); c.stroke(); c.setLineDash([]); T_(c,n,X(h),y-10,col,19); T_(c,s+' Menschen',X(h),y+14,col,15); if(on) T_(c,'nach '+de(h,0)+' h',X(h),y+(d<0?-36:38),OR,16); }); }
+const init=n=>({mi:0,x:TAB[n].map(m=>m.x0??0),open:TAB[n].map(()=>0),sol:TAB[n].map(()=>false),w:KS.map(()=>null)});
+const ST={}, PL={}; [1,2,3,4].forEach(n=>{ ST[n]=init(n); PL[n]=new Plot($('c'+n)); });
+const sx=(id,h)=>{ $(id).classList.toggle('hidden',!h); };
+function rend(n){ const st=ST[n], L=TAB[n]; sel('msel'+n,L,st,''+n,()=>rend(n)); const m=L[st.mi]; $('fx'+n).innerHTML=C(m.name); $('ex'+n).innerHTML=''; $('info'+n).innerHTML='';
+  sx('c'+n,!m.karten); sx('info'+n,!!m.frei);
+  if(m.frei||m.karten){ $('schema'+n).innerHTML=C(m.s); $('ctrl'+n).innerHTML=''; } else { $('schema'+n).innerHTML=schemaHTML(null,m,st,''+n); wireSchema(m,st,''+n,()=>rend(n)); }
+  if(m.karten){ $('ex'+n).innerHTML=KS.map((q,i)=>`<div class="box" style="width:660px"><div style="font-size:20px;font-weight:bold;margin-bottom:6px">${q[0]}</div><button class="btn${st.w[i]===1?(q[1]?' ok':' no'):''}" data-q="${i}" data-a="1">stimmt</button><button class="btn${st.w[i]===0?(q[1]?' no':' ok'):''}" data-q="${i}" data-a="0">stimmt nicht</button><div style="font-size:18px;min-height:26px;margin-top:4px" class="${st.w[i]===null?'':'red'}">${st.w[i]===null?'':q[2]}</div></div>`).join('');
+    document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{ st.w[+b.dataset.q]=+b.dataset.a; rend(n); }); return; }
+  if(m.frei){ $('ex'+n).innerHTML=`<div class="slrow asl"><b class="pa">${m.v}</b><input type="range" id="r${n}" min="${m.r[0]}" max="${m.r[1]}" step="${m.r[2]}" value="${st.x[st.mi]}" aria-label="${m.v}"><span id="r${n}v" class="pa" style="min-width:110px"></span></div>`;
+    $('r'+n).oninput=e=>{ st.x[st.mi]=+e.target.value; drw(n); }; }
+  drw(n); }
+function drw(n){ const st=ST[n], m=TAB[n][st.mi], x=st.x[st.mi], k=m.frei?0:shown(m,st); if(m.frei){ m.bild(PL[n],x); $('info'+n).innerHTML=m.T(x); $('r'+n+'v').textContent=m.v+' = '+de(x,3)+m.u; } else m.bild(PL[n],x,k); }
+const render1=()=>rend(1), render2=()=>rend(2), render3=()=>rend(3), render4=()=>rend(4);
+
+/* ---------- Alles löschen ---------- */
+const rb=$('resetBtn'); let rbT;
+rb.onclick=()=>{ if(!rb.classList.contains('confirm')){ rb.classList.add('confirm'); rb.textContent='Wirklich löschen?'; rbT=setTimeout(()=>{rb.classList.remove('confirm'); rb.textContent='Alles löschen';},3000); return; }
+  clearTimeout(rbT); rb.classList.remove('confirm'); rb.textContent='Alles löschen'; [1,2,3,4].forEach(n=>Object.assign(ST[n],init(n))); setTab(1); };
+setTab(1);
+</script>
+<style id="pen-style">
+.penbox{display:inline-flex;align-items:center;gap:4px;margin-left:8px}
+.penbox.float{position:fixed;left:10px;bottom:10px;z-index:9999;background:#fff;border:1.5px solid #00805F;border-radius:10px;padding:5px 7px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.penbox button{width:34px;height:34px;border-radius:50%;border:2px solid #bbb;background:#fff;cursor:pointer;padding:0;font-size:17px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.penbox button.c{background:var(--c)}
+.penbox button.c::after{content:'✎';color:#fff;font-size:15px}
+.penbox button.on{border-color:#E9B72B;box-shadow:0 0 0 3px #E9B72B}
+.penbox button.geo{width:auto;border-radius:8px;padding:0 8px;font-size:13px;font-weight:bold;gap:3px}
+.pen-host{position:relative}
+canvas.ink{position:absolute;left:0;top:0;pointer-events:none;z-index:30}
+body.pen-on canvas.ink{pointer-events:auto;touch-action:none;cursor:crosshair}
+body.pen-on.radier canvas.ink{cursor:cell}
+.geodr{position:absolute;left:0;top:0;width:0;height:0;z-index:40;transform-origin:0 0}
+.geodr svg{position:absolute;overflow:visible;pointer-events:none;font-family:Arial,sans-serif}
+.geodr .koerper{pointer-events:visiblePainted;cursor:move;touch-action:none}
+.geodr .dreh{pointer-events:visiblePainted;cursor:grab;touch-action:none}
+@media print{.penbox,canvas.ink,.geodr{display:none!important}}
+</style><script id="pen-script">(()=>{
+if(/schueler/.test(location.search))return;
+const FARBEN=[['#111','Schwarz'],['#C62828','Rot'],['#2E7D32','Grün'],['#1565C0','Blau']];
+let hosts=[...document.querySelectorAll('main>section')];
+if(!hosts.length)hosts=[document.querySelector('main')||document.body];
+let modus=null;
+const box=document.createElement('span');box.className='penbox';
+box.innerHTML=FARBEN.map(([c,n])=>`<button class="c" style="--c:${c}" data-m="${c}" title="Stift ${n}"></button>`).join('')
+ +'<button data-m="radier" title="Radiergummi">🧽</button><button class="geo" data-g="1" title="Geodreieck ein/aus: verschieben am Körper, drehen am Kreis, mit dem Stift an der langen Kante entlang zeichnen">📐 Geodreieck</button>';
+const kopf=document.querySelector('header');kopf.insertBefore(box,document.getElementById('resetBtn'));
+const bar=kopf;
+const knoepfe=()=>box.querySelectorAll('button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===modus));
+const setze=m=>{modus=(modus===m?null:m);document.body.classList.toggle('pen-on',!!modus);document.body.classList.toggle('radier',modus==='radier');knoepfe();};
+const sichtbar=()=>hosts.find(h=>h.classList.contains('on'))||hosts.find(h=>h.offsetParent!==null)||hosts[0];
+/* ---------- Geodreieck ---------- */
+const CM=28,L=16*CM,H=L/2,R=150;
+const G={cx:0,cy:0,a:0,an:false,host:null};
+const geo=document.createElement('div');geo.className='geodr';geo.style.display='none';
+(function(){let t='';
+ t+=`<polygon class="koerper" points="${-L/2},0 ${L/2},0 0,${-H}" fill="rgba(200,230,255,.55)" stroke="#0D47A1" stroke-width="1.6"/>`;
+ t+=`<line x1="0" y1="0" x2="0" y2="${-H}" stroke="#0D47A1" stroke-width=".8" stroke-dasharray="4 3"/>`;
+ for(let i=-15;i<=15;i++){const x=i*CM/2,gross=i%2===0;
+  t+=`<line x1="${x}" y1="0" x2="${x}" y2="${gross?-12:-7}" stroke="#0D47A1" stroke-width="1.2"/>`;
+  if(gross)t+=`<text x="${x}" y="-16" font-size="11" text-anchor="middle" fill="#0D47A1">${Math.abs(i/2)}</text>`;}
+ t+=`<path d="M${-R},0 A${R},${R} 0 0 1 ${R},0" fill="none" stroke="#0D47A1" stroke-width="1"/>`;
+ for(let d=10;d<180;d+=10){const r=d*Math.PI/180,c=Math.cos(r),s=Math.sin(r),r1=R-(d%30===0?12:6);
+  t+=`<line x1="${(R*c).toFixed(1)}" y1="${(-R*s).toFixed(1)}" x2="${(r1*c).toFixed(1)}" y2="${(-r1*s).toFixed(1)}" stroke="#0D47A1" stroke-width="1"/>`;
+  if(d%30===0)t+=`<text x="${((R-24)*c).toFixed(1)}" y="${(-(R-24)*s+4).toFixed(1)}" font-size="10" text-anchor="middle" fill="#0D47A1">${d}°</text>`;}
+ t+=`<text class="gw" x="0" y="-60" font-size="15" font-weight="bold" text-anchor="middle" fill="#0D47A1">0°</text>`;
+ t+=`<g class="dreh"><circle cx="${L/2-46}" cy="-18" r="14" fill="#0D47A1"/><text x="${L/2-46}" y="-12.5" font-size="16" text-anchor="middle" fill="#fff">↻</text></g>`;
+ geo.innerHTML=`<svg width="${L+20}" height="${H+20}" viewBox="${-L/2-10} ${-H-10} ${L+20} ${H+20}" style="left:${-L/2-10}px;top:${-H-10}px">${t}</svg>`;})();
+const gwText=geo.querySelector('.gw');
+function geoZeichne(){geo.style.transform=`translate(${G.cx}px,${G.cy}px) rotate(${G.a}deg)`;let w=((-G.a)%180+180)%180;gwText.textContent=Math.round(w)+'°';}
+function geoPlatz(h){const r=h.getBoundingClientRect();G.cx=Math.min(h.offsetWidth/2,Math.max(L/2+10,h.offsetWidth/2));
+ G.cy=Math.max(H+20,Math.min(h.scrollHeight-20,window.innerHeight*0.6-r.top));}
+function geoZeigen(an){G.an=an;const h=sichtbar();if(an){if(G.host!==h){h.appendChild(geo);G.host=h;geoPlatz(h);}geo.style.display='';geoZeichne();}else geo.style.display='none';
+ box.querySelector('.geo').classList.toggle('on',an);}
+const hp=(e,h)=>{const r=h.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
+let zug=null;
+geo.addEventListener('pointerdown',e=>{const k=e.target.closest('.koerper,.dreh');if(!k)return;e.preventDefault();e.stopPropagation();
+ geo.setPointerCapture(e.pointerId);const [x,y]=hp(e,G.host);
+ zug=k.classList.contains('dreh')?{dreh:true,w0:Math.atan2(y-G.cy,x-G.cx)*180/Math.PI-G.a}:{dx:x-G.cx,dy:y-G.cy};});
+geo.addEventListener('pointermove',e=>{if(!zug)return;e.preventDefault();const [x,y]=hp(e,G.host);
+ if(zug.dreh){let a=Math.atan2(y-G.cy,x-G.cx)*180/Math.PI-zug.w0;const n=Math.round(a/15)*15;if(Math.abs(a-n)<2.5)a=n;G.a=a;}
+ else{G.cx=x-zug.dx;G.cy=y-zug.dy;}geoZeichne();});
+const geoEnde=()=>{zug=null;};geo.addEventListener('pointerup',geoEnde);geo.addEventListener('pointercancel',geoEnde);
+function aufKante(x,y,immer){const a=G.a*Math.PI/180,c=Math.cos(a),s=Math.sin(a),dx=x-G.cx,dy=y-G.cy;
+ let lx=dx*c+dy*s;const ly=-dx*s+dy*c;if(!immer&&(Math.abs(ly)>26||Math.abs(lx)>L/2+6))return null;
+ lx=Math.max(-L/2,Math.min(L/2,lx));return [G.cx+lx*c,G.cy+lx*s];}
+/* ---------- Stifte ---------- */
+const flaechen=hosts.map(h=>{
+ h.classList.add('pen-host');
+ const cv=document.createElement('canvas');cv.className='ink';h.appendChild(cv);
+ const F={h,cv,ctx:cv.getContext('2d'),striche:[],w:1};
+ const groesse=()=>{const r=window.devicePixelRatio||1,w=h.offsetWidth,hh=h.scrollHeight;if(!w)return;
+  F.w=w;cv.style.width=w+'px';cv.style.height=hh+'px';cv.width=Math.round(w*r);cv.height=Math.round(hh*r);F.ctx.setTransform(r,0,0,r,0,0);male(F);};
+ F.groesse=groesse;
+ try{new ResizeObserver(groesse).observe(h);}catch(e){window.addEventListener('resize',groesse);}
+ groesse();
+ let akt=null;
+ const pkt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/F.w,(e.clientY-r.top)/F.w];};
+ cv.addEventListener('pointerdown',e=>{if(!modus)return;e.preventDefault();cv.setPointerCapture(e.pointerId);
+  if(modus==='radier'){radiere(F,pkt(e));akt={radier:true};return;}
+  const p=pkt(e),k=(G.an&&G.host===h)?aufKante(p[0]*F.w,p[1]*F.w,false):null;
+  if(k){const q=[k[0]/F.w,k[1]/F.w];akt={c:modus,p:[q,q.slice()],kante:true};}else akt={c:modus,p:[p]};
+  F.striche.push(akt);male(F);});
+ cv.addEventListener('pointermove',e=>{if(!akt)return;e.preventDefault();
+  if(akt.radier){radiere(F,pkt(e));return;}
+  if(akt.kante){const p=pkt(e),k=aufKante(p[0]*F.w,p[1]*F.w,true);akt.p[1]=[k[0]/F.w,k[1]/F.w];male(F);return;}
+  akt.p.push(pkt(e));male(F);});
+ const ende=()=>{akt=null;};
+ cv.addEventListener('pointerup',ende);cv.addEventListener('pointercancel',ende);
+ return F;
+});
+function male(F){const c=F.ctx;c.clearRect(0,0,F.cv.width,F.cv.height);c.lineCap='round';c.lineJoin='round';
+ for(const s of F.striche){c.strokeStyle=s.c;c.lineWidth=3;c.beginPath();
+  s.p.forEach(([x,y],i)=>{i?c.lineTo(x*F.w,y*F.w):c.moveTo(x*F.w,y*F.w);});
+  if(s.p.length===1){c.lineTo(s.p[0][0]*F.w+.1,s.p[0][1]*F.w);}c.stroke();}}
+function radiere(F,[x,y]){const r=14/F.w,vorher=F.striche.length;
+ F.striche=F.striche.filter(s=>!s.p.some(([a,b])=>Math.hypot(a-x,b-y)<r));if(F.striche.length!==vorher)male(F);}
+const leeren=F=>{F.striche=[];male(F);};
+box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.g){geoZeigen(!G.an);return;}
+ if(b.dataset.m)setze(b.dataset.m);});
+const rB=document.getElementById('resetBtn');rB.addEventListener('click',()=>{if(rB.classList.contains('confirm'))flaechen.forEach(leeren);},true);
+document.addEventListener('click',e=>{if(e.target.closest('.mode button,[id^=sel] button,[id^=msel] button')){const F=flaechen.find(f=>f.h===sichtbar());if(F)leeren(F);}},true);
+const c1=null,cA=null;
+if(c1)c1.addEventListener('click',()=>{if(c1.classList.contains('warn')){const F=flaechen.find(f=>f.h===sichtbar());if(F)leeren(F);}},true);
+if(cA)cA.addEventListener('click',()=>{if(cA.classList.contains('warn'))flaechen.forEach(leeren);},true);
+let letzter=document.querySelector('#tabs button.active');
+document.querySelectorAll('#tabs button').forEach(t=>t.addEventListener('click',()=>{if(t===letzter)return;letzter=t;t._vor=sichtbar()},true));
+document.querySelectorAll('#tabs button').forEach(t=>t.addEventListener('click',()=>setTimeout(()=>{if(t._vor&&t._vor===sichtbar()){const F=flaechen.find(f=>f.h===t._vor);if(F)leeren(F);}t._vor=null;flaechen.forEach(f=>f.groesse());if(G.an){G.host=null;geoZeigen(true);}},50)));
+})();</script></body>
+</html>
