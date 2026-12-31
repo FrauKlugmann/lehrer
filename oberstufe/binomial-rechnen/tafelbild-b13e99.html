@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tafelbild · Rechnen mit der Binomialverteilung</title>
+<meta name="claude:search" content="Interaktives Tafelbild Stochastik gA Woche 3: höchstens, mindestens, von … bis, Gegenereignis, n oder p gesucht, mit Säulen zum Antippen, Stiften und Geodreieck.">
+<style>
+:root{--tuerkis:#00838F;--f:#1565C0;--d:#C62828;--tan:#E65100;--ht:#2E7D32;--fw:#6A1B9A;--up:#2E7D32;--down:#AD1457}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff;color:#000}
+header{display:flex;align-items:center;gap:16px;padding:10px 20px;border-bottom:3px solid var(--tuerkis)}
+header h1{font-size:26px;margin:0;flex:1}
+header small{display:block;font-size:13px;color:#555;font-weight:normal;letter-spacing:.5px;text-transform:uppercase}
+nav{display:flex;gap:6px;padding:10px 20px 0;flex-wrap:wrap}
+nav button{font:bold 16px Arial;padding:10px 18px;border:2px solid var(--tuerkis);border-bottom:none;border-radius:10px 10px 0 0;background:#fff;color:var(--tuerkis);cursor:pointer}
+nav button.active{background:var(--tuerkis);color:#fff}
+main{border-top:2px solid var(--tuerkis);padding:16px 20px;min-height:640px}
+.btn{font:bold 15px Arial;padding:9px 14px;border:2px solid #333;border-radius:8px;background:#fff;cursor:pointer;margin:3px 4px 3px 0}
+.btn:hover{background:#f2f2f2}
+.btn.on{background:#333;color:#fff}
+.btn.warn{border-color:#b71c1c;color:#b71c1c}
+.btn.warn.confirm{background:#b71c1c;color:#fff}
+.btn.sol{border-color:#C62828;color:#C62828;padding:5px 10px;font-size:14px;margin:0}
+.btn.sol.on{background:#C62828;color:#fff}
+.btn.ok{border-color:#2E7D32;background:#2E7D32;color:#fff}
+.btn.no{border-color:#AD1457;background:#AD1457;color:#fff}
+.row{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}
+.panel{flex:1;min-width:340px;max-width:540px}
+.box{border:2px solid #333;border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.box h3{margin:0 0 8px;font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fx{font-size:22px;font-weight:bold;margin:6px 0}
+.info{font-size:19px;line-height:1.6;min-height:60px}
+.cards{display:flex;flex-wrap:wrap;gap:8px}
+.card{border:2px dashed var(--tuerkis);border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:bold;color:var(--tuerkis);background:#fff;min-width:140px}
+.card:hover{background:#eef7f8}
+#popup{position:fixed;inset:0;background:rgba(255,255,255,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:50;cursor:pointer}
+#popup .inner{background:#fff;border:3px solid var(--tuerkis);border-radius:16px;padding:30px 40px;max-width:860px;font-size:27px;line-height:1.45;box-shadow:0 10px 40px rgba(0,0,0,.2);animation:pop .25s ease}
+#popup .inner b.t{display:block;font-size:20px;color:var(--tuerkis);letter-spacing:.5px;margin-bottom:8px}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.stack{display:flex;flex-direction:column}
+.cvlabel{font:bold 15px Arial;color:#555;margin:2px 0}
+.mode{margin-bottom:10px}
+.step{border:2px solid #333;border-radius:10px;margin-bottom:8px;overflow:hidden}
+.step .hd{display:flex;align-items:center;gap:10px;padding:7px 12px;background:#f3f3f3;font-weight:bold;font-size:17px;cursor:pointer}
+.step .hd .n{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--tuerkis);color:#fff;flex:none}
+.step .hd u{text-decoration-thickness:2px;text-underline-offset:4px}
+.step .hd .bed{color:#C62828;font-weight:bold;font-size:19px}
+.step .bd{padding:8px 14px 10px 50px;font-size:19px;line-height:1.7;min-height:40px}
+.step.closed .bd>*{visibility:hidden}
+.step.blank .bd{background:repeating-linear-gradient(#fff 0 33px,#e4e4e4 33px 34px)}
+.l{display:grid;grid-template-columns:auto 1fr;column-gap:22px;align-items:baseline}
+.l .h{color:#555;font-size:16px}
+.red{color:#C62828}
+.res{font-weight:bold}
+.hp{color:var(--ht);font-weight:bold}
+.sms{color:var(--up);font-weight:bold}
+.smf{color:var(--down);font-weight:bold}
+table.vzt{border-collapse:collapse;font-size:18px;margin:4px 0}
+table.vzt td,table.vzt th{border:2px solid #333;padding:4px 12px;text-align:center;white-space:nowrap}
+table.vzt th{background:#f3f3f3;text-align:left}
+.choice{display:flex;gap:12px;flex-wrap:wrap}
+.choice .opt{border:3px solid #ccc;border-radius:12px;padding:6px;cursor:pointer;text-align:center;font:bold 18px Arial;background:#fff}
+.choice .opt.ok{border-color:#2E7D32;background:#eef7ee}
+.choice .opt.no{border-color:#AD1457;background:#fbeef3}
+input[type=range]{width:100%;accent-color:#E65100;height:28px}
+footer{text-align:right;font-size:13px;color:#333;padding:10px 20px;border-top:1px solid #ccc}
+.hidden{display:none!important}
+
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 2px}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
+.fr.s{font-size:.75em}.fr.s>span:first-child{border-bottom-width:1.5px}
+.slrow{display:flex;align-items:center;gap:12px;font:bold 17px Arial;max-width:640px}
+.slrow input{flex:1}
+input.blue{accent-color:#1565C0}
+.u{background:#B2EBF2;color:#006064;font-weight:bold;padding:0 5px;border-radius:5px}
+.v{background:#FFE0B2;color:#BF360C;font-weight:bold;padding:0 5px;border-radius:5px}
+.inn{background:#DCEDC8;color:#33691E;font-weight:bold;padding:0 5px;border-radius:5px}
+.aus{background:#E3F2FD;color:#0D47A1;font-weight:bold;padding:0 5px;border-radius:5px}
+.mach{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:bold 17px Arial;margin:4px 0 8px;max-width:640px;min-height:40px}
+.mach .mb{border:2px solid #333;border-radius:8px;padding:6px 10px}
+.mach .ar{color:#777}
+.mach .mv{white-space:nowrap}
+.box h3 .btn.sol{flex:none}
+.stack{max-width:690px}
+.blk{font:bold 15px Arial;color:#00838F;letter-spacing:.5px;margin:10px 0 4px;border-bottom:2px solid #00838F;padding-bottom:2px}
+.pa{color:#00838F;font-weight:bold}
+.btn.ok .pa,.btn.no .pa{color:#fff}
+.asl{margin:6px 0}.asl input{accent-color:#00838F}
+table.wt{width:100%}table.wt th{width:42%}
+.eq{display:grid;grid-template-columns:auto auto auto 1fr;column-gap:8px;align-items:center}
+.eq>span:nth-child(4n+1){text-align:right}.eq .h{color:#555;font-size:16px;padding-left:14px}
+.panel.wide{max-width:680px;min-width:min(520px,100%)}
+.int{display:inline-flex;align-items:center;white-space:nowrap;vertical-align:middle;line-height:1}
+.int .iz{font:400 2.1em/1 "Times New Roman",serif;transform:scaleY(1.15)}
+.int .ig{display:inline-flex;flex-direction:column;justify-content:space-between;height:2.7em;font-size:.68em;margin:0 .45em 0 .3em}
+.int .ig .gu{margin-left:-.35em}
+.cas{border:2px solid #555;border-radius:8px;overflow:hidden;max-width:420px;background:#F7FAF7}.cas>div{padding:6px 12px}.cas .ch{background:#E0E0E0;font-size:14px;font-weight:bold;padding:3px 12px}.cas .ce{text-align:right;font-weight:bold;font-size:22px}
+sup{line-height:0;font-size:.68em;vertical-align:.5em}
+sup.hb{font-size:.6em;vertical-align:.8em;display:inline-block;line-height:1;margin-left:1px}
+sup.hb .fr{vertical-align:middle}sup.hb .fr>span:first-child{border-bottom-width:1.5px}
+input.tk{accent-color:#00838F}
+.infok{background:#FFF8DC;border-left:6px solid #D4A017;border-radius:6px;padding:10px 14px;font-size:17px;line-height:1.5;margin-bottom:12px}
+.kl{display:inline-flex;align-items:stretch;vertical-align:middle;white-space:nowrap}
+.kl .kb{border:2px solid currentColor;border-top:0;border-bottom:0;padding:5px 7px;position:relative;display:inline-flex;align-items:center}
+.kl .kb::before,.kl .kb::after{content:'';position:absolute;top:0;bottom:0;width:6px;border-top:2px solid currentColor;border-bottom:2px solid currentColor}
+.kl .kb::before{left:0}.kl .kb::after{right:0}
+.kl .kg{display:inline-flex;flex-direction:column;justify-content:space-between;font-size:.68em;line-height:1;margin-left:4px}
+.eq{row-gap:5px}
+.fx:has(.int){margin-bottom:14px}.fx .int,.box .int{margin:4px 0}
+.satz{font-size:27px;line-height:1.5;text-align:center}
+.ov{text-decoration:overline;text-decoration-thickness:2px}
+.stack{width:650px}.box h3{font-size:18px}
+.wz{font-size:1.25em;line-height:1;vertical-align:-.08em}.wu{border-top:2px solid currentColor;padding:1px 3px 0;display:inline-block;line-height:1.2;margin-left:-1px}header h1 small{text-transform:none}
+.step .hd{font-size:18px}.step .bd{padding-left:20px;font-size:20px}
+table.vf{border-collapse:collapse;font-size:26px;margin:10px 0 8px}
+table.vf th,table.vf td{border:2px solid #333;width:128px;height:66px;text-align:center}
+table.vf th{background:#f3f3f3;font-size:23px}table.vf td{font-weight:bold}table.vf td.mk{background:#FFF3C4}
+table.vf td i{display:inline-block;width:70px;height:36px;border:1.5px dashed #aaa;border-radius:5px}
+.leg{font-size:20px;line-height:1.6}
+table.vzt{width:100%}table.vzt th,table.vzt td{white-space:normal;text-align:left;cursor:pointer;font-size:18px;line-height:1.4;padding:6px 12px}
+table.wt{border-collapse:collapse;font-size:20px;width:auto;margin:4px 0}table.wt th,table.wt td{border:2px solid #333;padding:5px 14px;text-align:center}table.wt th{background:#f3f3f3;width:auto}
+.st{margin:8px 0 12px;display:grid;grid-template-columns:10cm auto;column-gap:14px;align-items:center}.stl{grid-column:1/3;font-size:17px;margin-bottom:3px}
+.stb{width:10cm;height:34px;border:2px solid #333;background:#fff}.stb>div{height:100%;background:#C2410C}.stw{font:bold 22px Arial;color:#C2410C}
+.slrow{margin:8px 0}.slrow>span:first-child{min-width:110px}.val{min-width:44px;color:#00838F;font-size:20px}
+.pl{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:6px 0 12px;max-width:640px}
+.so{border:3px solid #9E9E9E;border-radius:12px;height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:24px;color:#555;background:#FAFAFA}.so b{font-size:16px}.so small{font-size:15px;font-weight:bold}
+.so.ra{border-color:#C2410C;color:#C2410C;background:#FFF3EC}.so.an{box-shadow:0 0 0 5px #F2B705}
+.qz{font-size:20px;line-height:1.45}.qz>div:first-child{margin-bottom:6px}.hz{min-height:28px;font-size:18px;margin-top:4px}
+@media(max-width:700px){.stack{width:100%}.stack svg{width:100%;height:auto}}
+.bk{display:inline-flex;align-items:center;vertical-align:middle;line-height:1.05;margin:0 2px}
+.bk>i{font:400 2.1em/1 "Times New Roman",serif;transform:scaleY(1.1)}
+.bk>span{display:inline-flex;flex-direction:column;text-align:center;font-weight:bold}
+.wdh{display:flex;gap:8px;margin-bottom:8px}
+.so.weg{opacity:.28}.so.jetzt{box-shadow:0 0 0 5px #F2B705}
+table.pr{border-collapse:collapse;width:100%;font-size:18px}table.pr th,table.pr td{border:2px solid #333;padding:7px 6px;text-align:center;height:70px}
+table.pr th{background:#f3f3f3;font-size:16px}table.pr td:first-child{text-align:left;width:37%;line-height:1.3}
+table.pr td[data-z]{cursor:pointer;font-weight:bold;font-size:20px}table.pr .j{color:#2E7D32}table.pr .n{color:#C62828}
+.slot{display:flex;gap:12px;margin:8px 0 12px}.slot .so{flex:1;cursor:pointer;height:110px}
+.pf{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pf>div{border:2px dashed #aaa;border-radius:8px;height:58px;display:flex;align-items:center;justify-content:center;gap:5px}.pf>div.da{border:2px solid #333}
+.k{display:inline-flex;width:32px;height:32px;border-radius:7px;align-items:center;justify-content:center;font:bold 17px Arial;border:2px solid #9E9E9E;color:#555;background:#FAFAFA}.k.t{border-color:#C2410C;color:#C2410C;background:#FFF3EC}
+.fak{display:flex;gap:10px;align-items:stretch;margin:10px 0}.fak>div{flex:1;border:3px solid #333;border-radius:12px;text-align:center;padding:10px 6px;font-size:17px}.fak b.g{display:flex;align-items:center;justify-content:center;font-size:27px;min-height:64px}.fak>span{align-self:center;font:bold 28px Arial}
+.tkal{max-width:620px}.tkal table{border-collapse:collapse;width:100%;font-size:24px;background:#fff}.tkal th,.tkal td{border:1.5px solid #888;padding:6px 14px;text-align:right;height:44px}.tkal th{background:#E8E8E8;text-align:center;width:90px}.tkal tr.z td{background:#DCEDC8;font-weight:bold}.tkal .fo{font:bold 19px Arial;min-height:36px;border-top:2px solid #555}
+.kb.rund{border-radius:14px;border-top:0;border-bottom:0;padding:3px 7px}.kb.rund::before,.kb.rund::after{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1><small>Mathematik gA · Stochastik · Woche 3 · Tafelbild</small><span style="color:var(--tuerkis)">Rechnen mit der Binomialverteilung</span></h1>
+  <button class="btn warn" id="resetBtn">Alles löschen</button>
+</header>
+<nav id="tabs"><button data-tab="1" class=active>① Höchstens, mindestens, von … bis</button><button data-tab="2">② Gegenereignis</button><button data-tab="3">③ n gesucht</button><button data-tab="4">④ p gesucht</button></nav>
+<main>
+<section id="t1" class="row"><div class="stack"><div id="m1" class="mode"></div><div id="v1"></div></div><div class="panel wide"><div class="fx" id="f1"></div><div id="s1"></div><div class="cards" style="margin-top:8px"><div class="card" data-pop="Wörter und Zeichen|höchstens 3: P(X ≤ 3)<br>weniger als 3: P(X ≤ 2)<br>mindestens 3: P(X ≥ 3)<br>mehr als 3: P(X ≥ 4)<br>von 3 bis 6: P(3 ≤ X ≤ 6)">Wörter und Zeichen</div><div class="card" data-pop="ClassPad|binomialCDf(<b>von</b>,<b>bis</b>,@N@,@P@)<br><br>mindestens 3 von 10 → binomialCDf(3,10,10,p)<br><br><b class='red'>Kommazahlen mit Punkt eingeben</b>">ClassPad</div><div class="card" data-pop="Achtung, Falle|P(3 ≤ X ≤ 6) = P(X ≤ 6) − P(X ≤ 2)<br><br><b class='red'>Nicht P(X ≤ 3) abziehen, die 3 zählt mit.</b>">Achtung, Falle</div></div></div></section>
+<section id="t2" class="row hidden"><div class="stack"><div id="m2" class="mode"></div><div id="v2"></div></div><div class="panel wide"><div class="fx" id="f2"></div><div id="s2"></div><div class="cards" style="margin-top:8px"><div class="card" data-pop="Gegenereignis|P(X ≥ 3) = 1 − P(X ≤ 2)<br><br>Es gewinnt der Weg mit weniger Säulen.">Gegenereignis</div><div class="card" data-pop="Mindestens einer|P(X ≥ 1) = 1 − P(X = 0)<br><br>P(X ≥ 1) = 1 − (1 − @P@)<sup>@N@</sup>">Mindestens einer</div><div class="card" data-pop="Achtung, Falle|<b class='red'>Das Gegenteil von „mindestens 3“ ist „höchstens 2“</b>, nicht „höchstens 3“.<br><br><b class='red'>Das Gegenteil von „mindestens einer“ ist „keiner“</b>, nicht „alle“.">Achtung, Falle</div></div></div></section>
+<section id="t3" class="row hidden"><div class="stack"><div id="m3" class="mode"></div><div id="v3"></div></div><div class="panel wide"><div class="fx" id="f3"></div><div id="s3"></div><div class="cards" style="margin-top:8px"><div class="card" data-pop="So gehst du vor|1. Ansatz: 1 − (1 − @P@)<sup>@N@</sup> ≥ Ziel<br>2. Umformen: (1 − @P@)<sup>@N@</sup> ≤ 1 − Ziel<br>3. ClassPad: Tabellenkalkulation oder solve<br>4. Aufrunden">So gehst du vor</div><div class="card" data-pop="Tabellenkalkulation|Spalte A: 1, 2, 3, … für @N@<br>Zelle B1: =1-0.97^A1<br>Spalte B nach unten ausfüllen<br><br>Die erste Zeile suchen, in der das Ziel erreicht ist.">Tabellenkalkulation</div><div class="card" data-pop="Achtung, Falle|<b class='red'>Immer aufrunden.</b><br><br>Kontrolle: Mit einem Versuch weniger reicht es noch nicht.">Achtung, Falle</div></div></div></section>
+<section id="t4" class="row hidden"><div class="stack"><div id="m4" class="mode"></div><div id="v4"></div></div><div class="panel wide"><div class="fx" id="f4"></div><div id="s4"></div><div class="cards" style="margin-top:8px"><div class="card" data-pop="Drei Fälle|alle Treffer: @P@<sup>@N@</sup><br>kein Treffer: (1 − @P@)<sup>@N@</sup><br>mindestens einer: 1 − (1 − @P@)<sup>@N@</sup>">Drei Fälle</div><div class="card" data-pop="So gehst du vor|1. Ansatz aufschreiben<br>2. Wurzel ziehen<br>3. Bei „keiner“ und „mindestens einer“ noch @P@ aus 1 − @P@ berechnen">So gehst du vor</div><div class="card" data-pop="Achtung, Falle|<b class='red'>Nach dem Wurzelziehen steht bei „keiner“ links 1 − p, noch nicht p.</b>">Achtung, Falle</div></div></div></section>
+</main>
+<div id="popup"><div class="inner" id="popInner"></div></div>
+<footer>Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const num=(v,d=2)=>{v=Math.round(v*10**d)/10**d;return Math.abs(v)<1e-9?0:v;};
+const de=(v,d=2)=>String(num(v,d)).replace('.',',').replace('-','−');
+const CA='#C2410C',CB='#00838F',CP='#2E7D32',CM_='#6A1B9A',CS='#AD1457',GREY='#757575';
+const fr=(a,b,c='')=>`<span class="fr ${c}"><span>${a}</span><span>${b}</span></span>`;
+const Q=(a,b)=>fr(a,b,'s');
+const col=c=>t=>`<b style="color:${c}">${t}</b>`;
+const AA=col(CA),BB=col(CB),PP=col(CP),MU=col(CM_),SI=col(CS);
+const OV=t=>`<span class="ov">${t}</span>`;
+const EQ=rows=>`<div class="eq">${rows.map(([l,r,h,z])=>`<span>${l}</span><span>${z||'='}</span><span>${r}</span><span class="h">${h||''}</span>`).join('')}</div>`;
+const mu=MU('μ'),si=SI('σ');
+const uAB=AA('A')+' ∩ '+BB('B'), oAB=AA('A')+' ∪ '+BB('B');
+const W=t=>`<span class="wz">√</span><span class="wu">${t}</span>`;
+
+/* ---------- SVG-Helfer ---------- */
+const MC=document.createElement('canvas').getContext('2d');
+const tw=(t,s,b=1)=>{MC.font=(b?'bold ':'')+s+'px Arial';return MC.measureText(t).width;};
+/* Zeile aus Texten und Brüchen [Zähler,Nenner], x links, y Mitte */
+function zeile(x,y,parts,{s=19,c='#000',bg=false,mid=false}={}){
+  const f=s*.86,ws=parts.map(p=>Array.isArray(p)?Math.max(tw(String(p[0]),f),tw(String(p[1]),f))+8:tw(p,s)),w=ws.reduce((a,b)=>a+b,0);
+  let X=mid?x-w/2:x,h=bg?`<rect x="${X-3}" y="${y-(parts.some(Array.isArray)?s*1.08:s*.7)}" width="${w+6}" height="${parts.some(Array.isArray)?s*2.16:s*1.4}" fill="#fff" rx="3"/>`:'';
+  parts.forEach((p,i)=>{ if(Array.isArray(p)){ const m=X+ws[i]/2; h+=`<text x="${m}" y="${y-4}" font-size="${f}" font-weight="bold" text-anchor="middle" fill="${c}">${p[0]}</text><line x1="${X+2}" x2="${X+ws[i]-2}" y1="${y}" y2="${y}" stroke="${c}" stroke-width="2"/><text x="${m}" y="${y+f*.72+5}" font-size="${f}" font-weight="bold" text-anchor="middle" fill="${c}">${p[1]}</text>`; }
+    else h+=`<text x="${X}" y="${y+s*.36}" font-size="${s}" font-weight="bold" fill="${c}" xml:space="preserve">${p}</text>`; X+=ws[i]; });
+  return h; }
+/* ---------- Popup, Reiter, Schema ---------- */
+const CN='#1565C0',CK='#C2410C',N_=col(CN)('n'),P_=col(CP)('p'),K_=col(CK)('k'),nn=col(CN),pp=col(CP),kk=col(CK);
+const bk=(n,k)=>`<span class="bk"><i>(</i><span><span style="color:${CN}">${n}</span><span style="color:${CK}">${k}</span></span><i>)</i></span>`;
+const FORM={N:()=>N_,P:()=>P_,K:()=>K_,BNK:()=>bk('n','k'),BN0:()=>bk('n','0'),BNN:()=>bk('n','n'),BNNK:()=>bk('n','n − k'),B52:()=>bk(5,2),F52:()=>fr('5 · 4','2 · 1'),
+ BF:()=>`P(X = ${K_}) = ${bk('n','k')} · ${P_}<sup>${K_}</sup> · (1 − ${P_})<sup>${N_} − ${K_}</sup>`};
+const C=s=>s.replace(/@(\w+)@/g,(m,k)=>FORM[k]?FORM[k]():m);
+const popup=$('popup');
+document.querySelectorAll('.card').forEach(k=>k.onclick=()=>{const p=k.dataset.pop,i=p.indexOf('|');$('popInner').innerHTML='<b class="t">'+p.slice(0,i)+'</b>'+C(p.slice(i+1));popup.style.display='flex';});
+popup.onclick=()=>popup.style.display='none';
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(+b.dataset.tab));
+function setTab(t){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',+b.dataset.tab===t));[1,2,3,4].forEach(i=>$('t'+i).classList.toggle('hidden',i!==t));render(t);}
+function schema(m,st){ let h='';
+  if(m.jetzt) h+=`<div class="box" style="padding:8px 12px"><h3>${m.jt||'Jetzt ihr (ohne CAS)!'} <button class="btn sol${st.sol[st.mi]?' on':''}" data-sol>${st.sol[st.mi]?'Lösung ausblenden':'Lösung zeigen'}</button></h3></div>`;
+  m.steps.forEach((s,i)=>{const on=m.jetzt?st.sol[st.mi]:i<st.open[st.mi],d=m.heads[i];
+    h+=`<div class="step${on?'':(m.jetzt?' blank closed':' closed')}"><div class="hd" data-hd="${i}"><span class="n">${m.abc?'abcdef'[i]:i+1}</span><span>${m.abc?d:`<u>${d}</u>`}</span></div><div class="bd${m.jetzt?' red':''}">${s}</div></div>`;});
+  if(!m.jetzt) h+=`<div><button class="btn" data-nx>Nächster Schritt</button><button class="btn" data-al>Alle Schritte</button><button class="btn" data-zu>Zudecken</button></div>`;
+  return C(h);}
+const zTab=(s,k,L,w=42,hh=56)=>`<table class="vzt">${L.map((q,i)=>`<tr><th data-z="${k}${i}" style="width:${w}%">${q[0]}</th><td data-z="${k}${i}" style="height:${hh}px">${s.z[k+i]?C(q[1]):'&nbsp;'}</td></tr>`).join('')}</table>`;
+const quiz=(L,s)=>L.map((q,i)=>{const g=s.wa[i],f=g!==undefined;return `<div class="box qz"><div>${q.q}</div>${q.o.map((l,j)=>`<button class="btn${f&&g===j?(j===q.r?' ok':' no'):''}" data-wa="${i},${j}">${l}</button>`).join('')}<div class="hz">${f?(g===q.r?`<span style="color:${CP}">${C(q.h)}</span>`:'Überlegt noch einmal.'):''}</div></div>`;}).join('');
+const slider=(id,l,v,a,b,st,tx)=>`<div class="slrow"><span>${l}</span><input class="tk" type="range" id="${id}" min="${a}" max="${b}" step="${st}" value="${v}"><span class="val">${tx}</span></div>`;
+const aufg=t=>`<div class="box" style="font-size:20px;line-height:1.5">${t}</div>`;
+
+const ueber=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-i+1)/i;return Math.round(r);};
+const bin=(n,p,k)=>ueber(n,k)*p**k*(1-p)**(n-k);
+const streifen=(t,p,c)=>`<div class="st"><div class="stl">${t}</div><div class="stb"><div style="width:${p*100}%;background:${c}"></div></div><div class="stw" style="color:${c}">${de(p*100,2)} %</div></div>`;
+/* Säulen ohne Lücken: grün gezählt, übrige grau. o: n,p,g(k)=gezählt, pm,ps, a,b Ausschnitt, d Nachkommastellen, tap, rand(k), txt, leer */
+function sl(o){ const w=640,h=400,l=62,r=16,t=40,b=62,a=o.a||0,e=o.b===undefined?o.n:o.b,x0=a-.7,x1=e+.7,X=x=>l+(x-x0)/(x1-x0)*(w-l-r),Y=p=>h-b-p/o.pm*(h-t-b);
+  let s=`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" font-family="Arial">`;
+  for(let p=0;p<=o.pm+1e-9;p+=o.ps) s+=`<line x1="${l}" x2="${w-r}" y1="${Y(p)}" y2="${Y(p)}" stroke="#e0e0e0"/><text x="${l-8}" y="${Y(p)+5}" font-size="15" text-anchor="end">${de(p)}</text>`;
+  if(!o.leer) for(let k=a;k<=e;k++){const p=bin(o.n,o.p,k),g=o.g&&o.g(k),bx=X(k-.5),bw=X(k+.5)-X(k-.5);
+    s+=`<rect x="${bx}" y="${Y(p)}" width="${bw}" height="${Y(0)-Y(p)}" fill="${g?'rgba(46,125,50,.5)':'#E6E6E6'}" stroke="${g?CP:'#8a8a8a'}" stroke-width="2.2"/>`;
+    if(o.d&&(!o.dk||o.dk(k))) s+=zeile(X(k),Y(p)-13,[de(p,o.d)],{c:g?CP:'#444',mid:true,s:o.ds||16}); }
+  if(o.rand&&!o.leer){const K=[...Array(e-a+1).keys()].map(i=>i+a).filter(o.rand),x=X(K[0]-.5)-4,x2=X(K[K.length-1]+.5)+4;const li=K[0]===a;s+=`<rect x="${x}" y="${t+24}" width="${x2-x}" height="${Y(0)-t-22}" rx="6" fill="none" stroke="#C62828" stroke-width="3" stroke-dasharray="8 5"/><text x="${li?l+8:Math.min(x2,w-r)}" y="${t+16}" text-anchor="${li?'start':'end'}" font-size="18" font-weight="bold" fill="#C62828">${o.rt||'Gegenereignis'}</text>`;}
+  s+=`<line x1="${l}" x2="${w-6}" y1="${Y(0)}" y2="${Y(0)}" stroke="#000" stroke-width="2"/><line x1="${l}" x2="${l}" y1="${t-14}" y2="${Y(0)}" stroke="#000" stroke-width="2"/>`;
+  for(let k=a;k<=e;k++) if((k-a)%(o.xs||1)===0) s+=`<line x1="${X(k)}" x2="${X(k)}" y1="${Y(0)}" y2="${Y(0)+6}" stroke="#000"/><text x="${X(k)}" y="${Y(0)+23}" font-size="16" font-weight="bold" fill="${CK}" text-anchor="middle">${k}</text>`;
+  if(o.linie!==undefined){const x=X(o.linie+.5);s+=`<line x1="${x}" x2="${x}" y1="${t+4}" y2="${Y(0)}" stroke="#C62828" stroke-width="3" stroke-dasharray="7 5"/><text x="${x-8}" y="${t+16}" font-size="16" font-weight="bold" text-anchor="end" fill="#C62828">${o.lt}</text>`;}
+  s+=`<text x="${l+8}" y="${t-16}" font-size="16" font-weight="bold">P(X = k)</text><text x="${w-8}" y="${h-8}" font-size="16" font-weight="bold" text-anchor="end">${o.xl||'k: Anzahl der Treffer'}</text>`;
+  if(o.txt) s+=`<text x="${w-r}" y="${t-14}" font-size="20" font-weight="bold" text-anchor="end" fill="${CP}">${o.txt}</text>`;
+  if(o.tap) for(let k=a;k<=e;k++) s+=`<rect data-bar="${k}" x="${X(k-.5)}" y="${t}" width="${X(k+.5)-X(k-.5)}" height="${h-t-28}" fill="transparent" style="cursor:pointer"/>`;
+  return s+'</svg>'; }
+/* Punkte 1 − q^n über n */
+function pk(o){ const w=640,h=400,l=62,r=18,t=40,b=62,X=x=>l+x/o.nm*(w-l-r),Y=p=>h-b-p*(h-t-b),f=n=>1-o.q**n;
+  let s=`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" font-family="Arial">`;
+  for(let p=0;p<=10;p+=2) s+=`<line x1="${l}" x2="${w-r}" y1="${Y(p/10)}" y2="${Y(p/10)}" stroke="#e0e0e0"/><text x="${l-8}" y="${Y(p/10)+5}" font-size="15" text-anchor="end">${de(p/10)}</text>`;
+  if(o.on) for(let n=1;n<=o.nm;n++) s+=`<circle cx="${X(n)}" cy="${Y(f(n))}" r="${o.nm>60?2.2:4}" fill="${f(n)>=o.z?CP:'#8a8a8a'}"/>`;
+  s+=`<line x1="${l}" x2="${w-r}" y1="${Y(o.z)}" y2="${Y(o.z)}" stroke="#C62828" stroke-width="2.5" stroke-dasharray="8 5"/><text x="${l+10}" y="${Y(o.z)-7}" font-size="17" font-weight="bold" fill="#C62828">Ziel: ${de(o.z)}</text>`;
+  if(o.n){const x=X(o.n),y=Y(f(o.n));s+=`<path d="M${x} ${Y(0)}V${y}" stroke="${CN}" stroke-width="2.5" stroke-dasharray="6 5"/><circle cx="${x}" cy="${y}" r="8" fill="${f(o.n)>=o.z?CP:'#8a8a8a'}" stroke="#000" stroke-width="2"/>`;}
+  s+=`<line x1="${l}" x2="${w-6}" y1="${Y(0)}" y2="${Y(0)}" stroke="#000" stroke-width="2"/><line x1="${l}" x2="${l}" y1="${t-14}" y2="${Y(0)}" stroke="#000" stroke-width="2"/>`;
+  for(let n=0;n<=o.nm;n+=o.xs) s+=`<line x1="${X(n)}" x2="${X(n)}" y1="${Y(0)}" y2="${Y(0)+6}" stroke="#000"/><text x="${X(n)}" y="${Y(0)+23}" font-size="16" font-weight="bold" fill="${CN}" text-anchor="middle">${n}</text>`;
+  s+=`<text x="${l+8}" y="${t-16}" font-size="16" font-weight="bold">P(X ≥ 1)</text><text x="${w-8}" y="${h-8}" font-size="16" font-weight="bold" text-anchor="end">${o.xl}</text>`;
+  return s+'</svg>'; }
+const svg=(h,s)=>`<svg viewBox="0 0 640 ${h}" width="640" height="${h}" font-family="Arial">${s}</svg>`;
+const flaschen=k=>svg(290,[0,1,2,3,4,5].map(i=>{const x=60+i*104,c=k>0&&i===3;return `<path d="M${x-12} 44h24v42c0 20 20 26 20 52v96a12 12 0 0 1 -12 12h-40a12 12 0 0 1 -12 -12v-96c0-26 20-32 20-52z" fill="#E0F2F1" stroke="#333" stroke-width="2.5"/><path d="M${x-30.500} 160h61v72a10 10 0 0 1 -10 10h-41a10 10 0 0 1 -10 -10z" fill="#80CBC4"/><rect x="${x-15}" y="26" width="30" height="18" rx="4" fill="#C2410C" stroke="#333" stroke-width="2"/><text x="${x}" y="276" font-size="22" font-weight="bold" text-anchor="middle">?</text>`;}).join(''));
+const selfies=()=>svg(300,[0,1,2].map(i=>{const x=60+i*190;return `<rect x="${x}" y="14" width="140" height="270" rx="20" fill="#333"/><rect x="${x+9}" y="32" width="122" height="228" rx="6" fill="#E3F2FD"/><circle cx="${x+70}" cy="120" r="34" fill="${['#F1C27D','#C68642','#FFDBAC'][i]}" stroke="#333" stroke-width="2"/><circle cx="${x+58}" cy="114" r="3.500"/><circle cx="${x+82}" cy="114" r="3.500"/><path d="M${x+54} 130q16 14 32 0" fill="none" stroke="#333" stroke-width="3"/><path d="M${x+18} 259a52 72 0 0 1 104 0z" fill="${['#00838F','#C2410C','#6A1B9A'][i]}" stroke="#333" stroke-width="2"/><circle cx="${x+70}" cy="272" r="7" fill="#fff"/>`;}).join(''));
+const handys=()=>svg(300,[0,1].map(i=>{const x=130+i*230;return `<rect x="${x}" y="14" width="150" height="270" rx="20" fill="#333"/><rect x="${x+9}" y="32" width="132" height="228" rx="6" fill="#fff"/><text x="${x+75}" y="80" font-size="17" font-weight="bold" text-anchor="middle">Konzert</text><text x="${x+75}" y="104" font-size="17" font-weight="bold" text-anchor="middle">Tickets</text><circle cx="${x+75}" cy="160" r="26" fill="none" stroke="#ddd" stroke-width="7"/><path d="M${x+75} 134a26 26 0 0 1 26 26" fill="none" stroke="#00838F" stroke-width="7" stroke-linecap="round"/><text x="${x+75}" y="222" font-size="15" text-anchor="middle" fill="#555">Bitte warten</text>`;}).join(''));
+const lose=()=>svg(230,[0,1,2,3].map(i=>{const x=22+i*154;return `<path d="M${x} 50h134v38a18 18 0 0 0 0 36v38h-134v-38a18 18 0 0 0 0 -36z" fill="#FFF3EC" stroke="#C2410C" stroke-width="3"/><text x="${x+67}" y="92" font-size="17" font-weight="bold" text-anchor="middle">${i+1}. Verlosung</text><text x="${x+67}" y="138" font-size="19" font-weight="bold" text-anchor="middle" fill="#C62828">leer</text>`;}).join(''));
+/* Tabellenkalkulation des ClassPad */
+const tk=(R,fo,on)=>`<div class="cas tkal"><div class="ch">ClassPad · Tabellenkalkulation</div><table><tr><th></th><th>A</th><th>B</th></tr>${R.map(q=>q[0]==='…'?'<tr><th>⋮</th><td>⋮</td><td>⋮</td></tr>':`<tr${q[3]?' class="z"':''}><th>${q[0]}</th><td style="color:${CN}">${on?q[1]:'&nbsp;'}</td><td>${on?q[2]:'&nbsp;'}</td></tr>`).join('')}</table><div class="fo">B1: &nbsp;${on?fo:''}</div></div>`;
+const T1=(q,n)=>(1-q**n).toFixed(4),K2=n=>(1-.97**n-n*.03*.97**(n-1)).toFixed(4);
+const npk=(n,p)=>`<div>${N_} = ${nn(n)}, &nbsp; ${P_} = ${pp(p)}, &nbsp; 1 − ${P_} = ${pp(de(1-parseFloat(p.replace(',','.')),3))}</div>`;
+const PX=k=>`P(X = ${kk(k)})`,PLE=k=>`P(X ≤ ${kk(k)})`,PGE=k=>`P(X ≥ ${kk(k)})`,PVB=(a,b)=>`P(${kk(a)} ≤ X ≤ ${kk(b)})`;
+const cas=(a,b)=>`<div class="cas"><div class="ch">ClassPad · Main</div><div style="font-size:20px">${a}</div><div class="ce">${b}</div></div>`;
+const T={
+1:[
+ {lab:'Festival-Shuttle',custom:'shuttle'},
+ {lab:'Wörter übersetzen',custom:'woerter'},
+ {lab:'Beispiel 1: ohne CAS',name:'5 Reels, höchstens 1 ist Werbung',task:'Jedes zehnte Reel ist Werbung, unabhängig von den anderen. Du siehst 5 Reels.<br><b>X: Anzahl der Werbe-Reels</b>',v:k=>sl({n:5,p:.1,pm:.7,ps:.1,leer:k<2,g:i=>i<=1,d:k>=3?3:0,dk:i=>i<=1,xl:'k: Anzahl der Werbe-Reels',txt:k>=4?'P(X ≤ 1) ≈ 0,919':''}),
+  heads:['n und p angeben','In Zeichen übersetzen','Einzelne Säulen berechnen','Addieren'],
+  steps:[npk(5,'0,1'),`<div>höchstens 1 &nbsp;→&nbsp; ${PLE(1)} = ${PX(0)} + ${PX(1)}</div>`,EQ([[PX(0),`${pp('0,9')}<sup>5</sup> = 0,59049`],[PX(1),`5 · ${pp('0,1')} · ${pp('0,9')}<sup>4</sup> = 0,32805`]]),`<div>${PLE(1)} = 0,59049 + 0,32805 ≈ <b>0,919</b></div>`]},
+ {lab:'Beispiel 2: mit CAS',name:'Großer Shuttle-Bus: 45 bis 50 Personen kommen',task:'Der Bus hat 50 Plätze, es gibt 60 Reservierungen. Jeder kommt unabhängig mit 80&nbsp;%.<br><b>Wie wahrscheinlich kommen 45 bis 50 Personen?</b>',v:k=>sl({n:60,p:.8,a:36,b:60,xs:2,pm:.14,ps:.02,leer:k<2,g:i=>i>=45&&i<=50,xl:'k: Anzahl der Personen',txt:k>=3?'P(45 ≤ X ≤ 50) ≈ 0,656':''}),
+  heads:['n und p angeben','In Zeichen übersetzen','Mit dem ClassPad ausrechnen','Antwort'],
+  steps:[npk(60,'0,8'),`<div>${PVB(45,50)}, &nbsp; beide Grenzen zählen mit</div>`,cas(`binomialCDf(${kk(45)},${kk(50)},${nn(60)},${pp('0.8')})`,'0.6561617')+'<div class="red" style="margin-top:4px"><b>Reihenfolge: von, bis, n, p</b></div>','<div>Mit rund <b>65,6&nbsp;%</b> kommen 45 bis 50 Personen.</div>']},
+ {lab:'Jetzt ihr a',jetzt:true,jt:'Jetzt ihr!',name:'In Zeichen übersetzen',task:'Übersetzt und färbt die passenden Säulen (n = 10).',v:k=>sl({n:10,p:.5,pm:.3,ps:.05,g:i=>k>0&&(i<=4||i>=8)}),
+  heads:['weniger als 5','mehr als 7'],steps:['<div>P(X &lt; 5) = P(X ≤ 4)</div>','<div>P(X &gt; 7) = P(X ≥ 8)</div>']},
+ {lab:'Jetzt ihr b',jetzt:true,jt:'Jetzt ihr (mit CAS)!',name:'Siebenmeter',task:'Eine Handballerin verwandelt 75&nbsp;% ihrer Siebenmeter. Sie wirft 10-mal.<br><b>Wie wahrscheinlich trifft sie mindestens 8-mal?</b>',v:k=>sl({n:10,p:.75,pm:.3,ps:.05,leer:k<1,g:i=>i>=8,xl:'k: Anzahl der Tore',txt:k>0?'P(X ≥ 8) ≈ 0,526':''}),
+  heads:['n und p','In Zeichen','ClassPad','Antwort'],steps:['<div>n = 10, &nbsp; p = 0,75</div>','<div>P(X ≥ 8)</div>','<div>binomialCDf(8,10,10,0.75) ≈ 0,526</div>','<div>Mit rund 52,6&nbsp;% trifft sie mindestens 8-mal.</div>']},
+ {lab:'Jetzt ihr ★★',jetzt:true,jt:'Jetzt ihr! ★★',name:'P(4 ≤ X ≤ 7) als Differenz',task:'<span style="font-size:24px"><b>P(4 ≤ X ≤ 7) = P(X ≤ 7) − P(X ≤ ?)</b></span><br>Welche Zahl fehlt? Begründet mit den Säulen.',v:k=>sl({n:12,p:.5,pm:.25,ps:.05,g:i=>i>=4&&i<=7,rand:k>0?(i=>i<=3):null,rt:'abziehen'}),
+  heads:['Fehlende Zahl','Begründung'],steps:['<div>3</div>','<div>P(X ≤ 7) zählt die Säulen 0 bis 7. Weg müssen nur 0 bis 3, die 4 bleibt dabei.</div>']}],
+2:[
+ {lab:'Shuttle: weniger rechnen',name:'8 Plätze, 10 Reservierungen: Reichen sie?',task:'Jeder kommt unabhängig mit 80&nbsp;%. &nbsp; Gesucht ist <b>P(X ≤ 8)</b>.<br><b>Geht das schneller als mit neun Säulen?</b>',v:k=>sl({n:10,p:.8,pm:.35,ps:.05,g:i=>i<=8,rand:k>=2?(i=>i>=9):null,rt:'2 Säulen',d:k>=3?4:0,ds:13.5,dk:i=>i>=9,xl:'k: Anzahl der Personen'}),
+  heads:['Direkter Weg','Gegenereignis','Berechnen','Antwort'],
+  steps:[`<div>${PLE(8)} = ${PX(0)} + … + ${PX(8)}, &nbsp; das sind 9 Säulen</div>`,`<div>Das Gegenteil von „höchstens 8“ ist „mindestens 9“.</div><div>${PLE(8)} = 1 − ${PGE(9)}</div>`,EQ([[PX(9),`10 · ${pp('0,8')}<sup>9</sup> · ${pp('0,2')} ≈ 0,2684`],[PX(10),`${pp('0,8')}<sup>10</sup> ≈ 0,1074`],[PLE(8),'1 − 0,2684 − 0,1074 ≈ <b>0,624</b>']]),'<div>Mit rund <b>62,4&nbsp;%</b> reichen die Plätze. In rund 37,6&nbsp;% der Fälle bleibt jemand stehen.</div>']},
+ {lab:'Mindestens einer',name:'6 Flaschen, mindestens ein Gewinncode',task:'In jeder achten Flasche ist ein Gewinncode. Du kaufst 6 Flaschen.<br><b>X: Anzahl der Codes</b>',v:k=>k<3?flaschen(k):sl({n:6,p:.125,pm:.5,ps:.1,g:i=>i>=1,rand:i=>i<1,rt:'',xl:'k: Anzahl der Codes',txt:k>=4?'P(X ≥ 1) ≈ 0,551':''}),
+  heads:['n und p angeben','Gegenereignis','Einsetzen','Ausrechnen'],
+  steps:[`<div>${N_} = ${nn(6)}, &nbsp; ${P_} = ${Q(1,8)}, &nbsp; 1 − ${P_} = ${Q(7,8)}</div>`,`<div>Das Gegenteil von „mindestens einer“ ist „keiner“.</div><div>${PGE(1)} = 1 − ${PX(0)}</div>`,`<div>${PGE(1)} = 1 − <span class="kl"><span class="kb rund">${Q(7,8)}</span></span><sup style="vertical-align:1.3em">6</sup></div>`,`<div>${PGE(1)} ≈ <b>0,551</b>, &nbsp; also rund 55,1&nbsp;%</div>`]},
+ {lab:'Direkt oder Gegenereignis?',custom:'direkt'},
+ {lab:'Jetzt ihr a',jetzt:true,name:'Mit oder ohne Helm?',task:'<b>1.</b> Wie heißt das Gegenereignis zu „mindestens 4“?<br><b>2.</b> 40&nbsp;% tragen einen Fahrradhelm. Drei Radfahrer kommen unabhängig vorbei. Wie wahrscheinlich trägt mindestens einer einen Helm?',v:k=>sl({n:3,p:.4,pm:.5,ps:.1,leer:k<1,g:i=>i>=1,rand:i=>i<1,rt:'',xl:'k: Anzahl der Helme',txt:k>0?'P(X ≥ 1) = 0,784':''}),
+  heads:['Gegenereignis zu „mindestens 4“','Ansatz zu Aufgabe 2','Ausrechnen'],steps:['<div>„höchstens 3“</div>','<div>P(X ≥ 1) = 1 − P(X = 0) = 1 − 0,6<sup>3</sup></div>','<div>P(X ≥ 1) = 1 − 0,216 = 0,784, &nbsp; also 78,4&nbsp;%</div>']},
+ {lab:'Jetzt ihr b',jetzt:true,jt:'Jetzt ihr (mit CAS)!',name:'Spam im Postfach',task:'Ein Spamfilter lässt jede Spam-Mail mit 10&nbsp;% durch. Heute kommen 12 Spam-Mails.<br><b>Wie wahrscheinlich rutschen mindestens 2 durch?</b>',v:k=>sl({n:12,p:.1,pm:.45,ps:.05,leer:k<1,g:i=>i>=2,rand:i=>i<2,rt:'',xl:'k: Anzahl der durchgelassenen Mails',txt:k>0?'P(X ≥ 2) ≈ 0,341':''}),
+  heads:['Gegenereignis','Berechnen','Kontrolle'],steps:['<div>P(X ≥ 2) = 1 − P(X = 0) − P(X = 1)</div>','<div>P(X ≥ 2) ≈ 1 − 0,2824 − 0,3766 = 0,341</div>','<div>binomialCDf(2,12,12,0.1) ≈ 0,341</div>']},
+ {lab:'Jetzt ihr ★★',jetzt:true,jt:'Jetzt ihr (ohne CAS)! ★★',name:'n gesucht',task:'Bei einer Bernoulli-Kette ist <b>p = 0,5</b> und <b>P(X ≥ 1) = 0,875</b>.<br>Wie groß ist n?',v:k=>sl({n:3,p:.5,pm:.5,ps:.1,leer:k<1,g:i=>i>=1,rand:i=>i<1,rt:'',txt:k>0?'n = 3':''}),
+  heads:['Gegenereignis','n finden'],steps:['<div>P(X = 0) = 1 − 0,875 = 0,125</div>','<div>0,5<sup>n</sup> = 0,125, &nbsp; denn 0,5 · 0,5 · 0,5 = 0,125 &nbsp;→&nbsp; n = 3</div>']}],
+3:[
+ {lab:'Kisten öffnen',custom:'kisten'},
+ {lab:'Beispiel',name:'Wie viele Kisten für mindestens 95&nbsp;%?',task:'In 3&nbsp;% der Kisten steckt ein legendäres Item. Mit mindestens 95&nbsp;% soll mindestens eins dabei sein.',v:k=>k<3?pk({q:.97,z:.95,nm:150,xs:25,on:k>=1,xl:'n: Anzahl der Kisten'}):tk([[1,1,T1(.97,1)],[2,2,T1(.97,2)],['…'],[98,98,T1(.97,98)],[99,99,T1(.97,99),1],[100,100,T1(.97,100)]],'=1-0.97^A1',true),
+  heads:['Ansatz mit dem Gegenereignis','Umformen','Tabellenkalkulation','Kontrolle mit solve','Antwort'],
+  steps:[`<div>1 − ${pp('0,97')}<sup>${N_}</sup> ≥ 0,95</div>`,`<div>${pp('0,97')}<sup>${N_}</sup> ≤ 0,05</div>`,`<div>${N_} = ${nn(98)}: 0,9495 reicht noch nicht. &nbsp; ${N_} = ${nn(99)}: 0,9510 reicht.</div>`,cas('solve(0.97^n=0.05,n)','{n=98.35227246}')+'<div class="red" style="margin-top:4px"><b>Immer aufrunden: 99</b></div>','<div>Man muss mindestens <b>99 Kisten</b> öffnen.</div>']},
+ {lab:'Jetzt ihr',jetzt:true,jt:'Jetzt ihr (mit CAS)!',name:'Sternschnuppen-Nacht',task:'In einer Augustnacht sieht man in jeder Minute mit 8&nbsp;% eine Sternschnuppe.<br><b>Wie viele Minuten muss man schauen, um mit mindestens 90&nbsp;% eine zu sehen?</b>',v:k=>pk({q:.92,z:.9,nm:50,xs:5,on:k>0,n:k>0?28:0,xl:'n: Anzahl der Minuten'}),
+  heads:['Ansatz','Umformen','ClassPad','Antwort'],steps:['<div>1 − 0,92<sup>n</sup> ≥ 0,9</div>','<div>0,92<sup>n</sup> ≤ 0,1</div>','<div>n = 27: ≈ 0,895 &nbsp;&nbsp; n = 28: ≈ 0,903 &nbsp;&nbsp; (solve: n ≈ 27,6)</div>','<div>Man muss mindestens 28 Minuten schauen.</div>']},
+ {lab:'Jetzt ihr ★★',jetzt:true,jt:'Jetzt ihr (mit CAS)! ★★',name:'Mindestens zwei Items',task:'Wieder 3&nbsp;% je Kiste. Jetzt sollen mit mindestens 95&nbsp;% <b>mindestens zwei</b> legendäre Items dabei sein.<br><b>Wie viele Kisten sind nötig?</b>',v:k=>tk([[1,1,'0.0000'],[2,2,K2(2)],['…'],[156,156,K2(156)],[157,157,K2(157),1],[158,158,K2(158)]],'=1-0.97^A1-A1*0.03*0.97^(A1-1)',k>0),
+  heads:['Gegenereignis','Ansatz','Tabellenkalkulation'],steps:['<div>„keins oder genau eins“</div>','<div>1 − 0,97<sup>n</sup> − n · 0,03 · 0,97<sup>n − 1</sup> ≥ 0,95</div>','<div>n = 156: ≈ 0,9497 &nbsp;&nbsp; n = 157: ≈ 0,9509 &nbsp;→&nbsp; 157 Kisten</div>']}],
+4:[
+ {lab:'p verändern',custom:'preg'},
+ {lab:'Beispiel',name:'Viermal leer ausgegangen',task:'Ein Radiosender verlost an vier Tagen Karten. Mit <b>24,01&nbsp;%</b> geht man jedes Mal leer aus.<br><b>Wie groß ist die Gewinnchance p an einem Tag?</b>',v:lose,
+  heads:['Ansatz','Wurzel ziehen','p angeben','Probe'],
+  steps:[`<div>„keinmal gewonnen“: &nbsp; (1 − ${P_})<sup>4</sup> = 0,2401</div>`,`<div>(1 − ${P_})<sup>4</sup> = 0,2401 &nbsp;&nbsp; | <span class="wz"><sup style="font-size:.55em;margin-right:-.12em">4</sup>√</span></div><div>1 − ${P_} = 0,7</div>`,`<div>${P_} = <b>${pp('0,3')}</b>, &nbsp; also 30&nbsp;%</div>`,'<div>0,7 · 0,7 · 0,7 · 0,7 = 0,2401</div>']},
+ {lab:'Jetzt ihr a',jetzt:true,name:'Drei scharfe Selfies',task:'Du machst drei Selfies. Mit <b>51,2&nbsp;%</b> sind <b>alle drei</b> scharf.<br>Wie groß ist die Wahrscheinlichkeit p für ein scharfes Selfie?',v:selfies,
+  heads:['Ansatz','p angeben'],steps:['<div>p<sup>3</sup> = 0,512</div>','<div>p = 0,8, &nbsp; denn 0,8 · 0,8 · 0,8 = 0,512</div>']},
+ {lab:'Jetzt ihr b',jetzt:true,name:'Konzerttickets',task:'Zwei Freundinnen warten mit je einem Handy auf Tickets, unabhängig voneinander. Mit <b>84&nbsp;%</b> kommt <b>mindestens ein</b> Handy durch.<br>Wie groß ist p für ein einzelnes Handy?',v:handys,
+  heads:['Gegenereignis','Wurzel ziehen','p angeben'],steps:['<div>(1 − p)<sup>2</sup> = 1 − 0,84 = 0,16</div>','<div>1 − p = 0,4</div>','<div>p = 0,6</div>']}]
+};
+const WORT=[['höchstens 3',0,3,PLE(3)],['weniger als 3',0,2,`P(X &lt; ${kk(3)}) = ${PLE(2)}`],['mindestens 3',3,10,PGE(3)],['mehr als 3',4,10,`P(X &gt; ${kk(3)}) = ${PGE(4)}`],['von 3 bis 6',3,6,PVB(3,6)]];
+const DIR=[['mindestens 1',1,12,1,'1 Säule statt 12: 1 − P(X = 0)'],['höchstens 2',0,2,0,'3 Säulen statt 10: gleich addieren'],['mindestens 9',9,12,0,'4 Säulen statt 9: gleich addieren'],['höchstens 9',0,9,1,'3 Säulen statt 10: 1 − P(X ≥ 10)']];
+const neu=t=>({mi:0,open:T[t].map(()=>0),sol:T[t].map(()=>false),z:{},sel:[],w:0,ws:[],msg:null,q:0,wa:{},n:10,p:50});
+const S={};[1,2,3,4].forEach(t=>S[t]=neu(t));
+const tgl=(a,k)=>{const i=a.indexOf(k);i<0?a.push(k):a.splice(i,1);};
+function render(t){const s=S[t],m=T[t][s.mi],R=()=>render(t),v=$('v'+t),sc=$('s'+t);
+ $('m'+t).innerHTML=T[t].map((q,i)=>`<button class="btn${i===s.mi?' on':''}" data-mi="${i}">${q.lab}</button>`).join('');
+ $('f'+t).innerHTML=C(m.name||'');$('f'+t).classList.toggle('hidden',!m.name);
+ const k=m.jetzt?(s.sol[s.mi]?9:0):s.open[s.mi];
+ if(m.custom==='shuttle'){const u=s.sel.reduce((a,i)=>a+bin(10,.8,i),0);
+  v.innerHTML=`<div class="cvlabel">Tippt die Säulen an, bei denen alle einen Platz bekommen.</div>`+sl({n:10,p:.8,pm:.35,ps:.05,g:i=>s.sel.includes(i),tap:1,xl:'k: Anzahl der Personen, die kommen',d:3,dk:i=>s.sel.includes(i)&&i>3})+`<div class="box" style="font-size:22px;margin-top:6px">Summe der grünen Säulen: <b style="color:${CP}">${s.sel.length?'≈ '+de(u,3):'…'}</b> <button class="btn" data-grau style="margin-left:14px">Alle grau</button></div>`;
+  sc.innerHTML=`<div class="box" style="font-size:22px;line-height:1.45"><b>8 Plätze, 10 Reservierungen: Reichen die Plätze?</b><br>Jeder kommt unabhängig mit 80&nbsp;%. Erst schätzen!</div><div class="box"><h3>Erst überlegen, dann antippen</h3>${zTab(s,'a',[['Wann reichen die Plätze?','Wenn höchstens 8 Personen kommen.'],['In Zeichen',PLE(8)],['Wie wahrscheinlich ist das?','≈ 0,624, also in rund 62&nbsp;% der Fälle'],['Und wenn Freunde zusammen reservieren?','Dann sind sie nicht mehr unabhängig: Sagt einer ab, sagen oft auch die anderen ab. Das Ergebnis ist nur eine Näherung.']],40,54)}</div>`;}
+ else if(m.custom==='woerter'){const W_=WORT[s.w],ok=s.msg===true;
+  v.innerHTML=`<div>${WORT.map((q,i)=>`<button class="btn${i===s.w?' on':''}" data-wort="${i}">${q[0]}</button>`).join('')}</div>`+sl({n:10,p:.5,pm:.3,ps:.05,g:i=>s.ws.includes(i),tap:1})+`<div><button class="btn" data-pruef>Prüfen</button><button class="btn" data-grau>Alle grau</button> <b style="font-size:19px;color:${ok?CP:'#C62828'}">${ok?'Richtig!':s.msg===false?'Schaut noch einmal auf die Grenze.':''}</b></div>`;
+  sc.innerHTML=`<div class="box" style="font-size:23px;line-height:1.45">Färbt alle Säulen zu <b style="color:${CK}">„${W_[0]} Treffer“</b>.</div><div class="box"><h3>Und in Zeichen? Antippen</h3>${zTab(s,'w',WORT.map(q=>[q[0],q[3]]),38,46)}</div><div class="box red" style="border-color:#C62828;font-size:19px"><b>Zählt die Grenze mit?</b><br>höchstens, mindestens, von … bis: ja<br>weniger als, mehr als: nein</div>`;}
+ else if(m.custom==='direkt'){const d=DIR[s.q];
+  v.innerHTML=`<div>${DIR.map((q,i)=>`<button class="btn${i===s.q?' on':''}" data-q="${i}">${q[0]}</button>`).join('')}</div>`+sl({n:12,p:.5,pm:.25,ps:.05,g:i=>i>=d[1]&&i<=d[2]})+`<div class="box" style="font-size:20px;margin-top:6px">grün: <b style="color:${CP}">${d[2]-d[1]+1}</b> &nbsp;&nbsp; grau: <b>${13-(d[2]-d[1]+1)}</b></div>`;
+  sc.innerHTML=`<div class="box" style="font-size:22px;line-height:1.45"><b>Welcher Weg ist kürzer?</b> &nbsp; ${N_} = ${nn(12)}<br>Es gewinnt der Weg mit weniger Säulen.</div>${DIR.map((q,i)=>{const g=s.wa[i];return `<div class="box qz" style="padding:8px 14px"><div style="display:flex;align-items:center;gap:8px;margin:0;flex-wrap:wrap"><b style="min-width:128px">${q[0]}</b>${['direkt','Gegenereignis'].map((l,j)=>`<button class="btn${g===j?(j===q[3]?' ok':' no'):''}" data-dir="${i},${j}">${l}</button>`).join('')}</div><div class="hz" style="color:${CP}">${g===undefined?'':g===q[3]?q[4]:'<span style="color:#AD1457">Zählt die Säulen.</span>'}</div></div>`;}).join('')}`;}
+ else if(m.custom==='kisten'){const w=1-.97**s.n;
+  v.innerHTML=pk({q:.97,z:.95,nm:150,xs:25,on:true,n:s.n,xl:'n: Anzahl der Kisten'})+slider('rn3',`Kisten ${N_}`,s.n,1,150,1,nn(s.n))+`<div>${[33,66,100].map(x=>`<button class="btn${s.n===x?' on':''}" data-n="${x}">n = ${x}</button>`).join('')}</div>`;
+  sc.innerHTML=`<div class="box" style="font-size:22px;line-height:1.45"><b>In 3&nbsp;% der Kisten steckt ein legendäres Item.</b><br>Wie viele muss man öffnen, damit es fast sicher klappt? Erst schätzen!</div><div class="box" style="font-size:22px">${PGE(1)} = 1 − ${pp('0,97')}<sup>${nn(s.n)}</sup> ≈ <b>${de(w,3)}</b></div><div class="box"><h3>Erst überlegen, dann antippen</h3>${zTab(s,'k',[['„33 Kisten zu je 3&nbsp;%, das sind 99&nbsp;%.“','Falsch. Es sind nur rund 63&nbsp;%.'],['Wird es irgendwann ganz sicher?',`Nein. ${pp('0,97')}<sup>${N_}</sup> wird immer kleiner, aber nie 0.`],['„Nach 50 leeren Kisten ist jetzt endlich ein Item dran.“','Falsch. Auch die nächste Kiste hat nur 3&nbsp;%. Kisten haben kein Gedächtnis.']],46,62)}</div>`;
+  $('rn3').oninput=e=>{s.n=+e.target.value;zieh(t,'rn3',R);};}
+ else if(m.custom==='preg'){const p=s.p/100,q=1-p,z=x=>de(x*100,2)+' %';
+  v.innerHTML=slider('rp4',`${P_}`,s.p,0,100,5,pp(de(p)))+`<div style="margin-top:14px">${streifen('keinmal gewonnen',q**4,'#8a8a8a')}${streifen('mindestens einmal gewonnen',1-q**4,CP)}${streifen('jedes Mal gewonnen',p**4,CB)}</div>`;
+  sc.innerHTML=`<div class="box" style="font-size:22px;line-height:1.45"><b>Vier Verlosungen, jedes Mal Gewinnchance ${P_}.</b><br>Stellt p so ein, dass man mit rund 24&nbsp;% jedes Mal leer ausgeht.</div><div class="box"><h3>Welcher Term gehört dazu? Antippen</h3>${zTab(s,'p',[['keinmal gewonnen',`(1 − ${P_})<sup>4</sup>`],['mindestens einmal gewonnen',`1 − (1 − ${P_})<sup>4</sup>`],['jedes Mal gewonnen',`${P_}<sup>4</sup>`]],50,54)}</div>`;
+  $('rp4').oninput=e=>{s.p=+e.target.value;zieh(t,'rp4',R);};}
+ else{v.innerHTML=m.v(k);sc.innerHTML=(m.task?aufg(m.task):'')+schema(m,s);}
+ const sec=$('t'+t),on=(q,f)=>sec.querySelectorAll(q).forEach(b=>b.onclick=()=>{f(b);R();});
+ on('[data-mi]',b=>s.mi=+b.dataset.mi);on('[data-z]',b=>s.z[b.dataset.z]=!s.z[b.dataset.z]);
+ on('[data-bar]',b=>{tgl(m.custom==='shuttle'?s.sel:s.ws,+b.dataset.bar);s.msg=null;});on('[data-grau]',()=>{if(m.custom==='shuttle')s.sel=[];else s.ws=[];s.msg=null;});
+ on('[data-wort]',b=>{s.w=+b.dataset.wort;s.ws=[];s.msg=null;});on('[data-pruef]',()=>{const q=WORT[s.w];s.msg=s.ws.length===q[2]-q[1]+1&&s.ws.every(i=>i>=q[1]&&i<=q[2]);});
+ on('[data-q]',b=>s.q=+b.dataset.q);on('[data-dir]',b=>{const [i,j]=b.dataset.dir.split(',').map(Number);s.wa[i]=j;s.q=i;});on('[data-n]',b=>s.n=+b.dataset.n);
+ on('[data-sol]',()=>s.sol[s.mi]=!s.sol[s.mi]);on('[data-nx]',()=>s.open[s.mi]=Math.min(m.steps.length,s.open[s.mi]+1));on('[data-al]',()=>s.open[s.mi]=m.steps.length);on('[data-zu]',()=>s.open[s.mi]=0);
+ if(!m.jetzt)on('[data-hd]',b=>s.open[s.mi]=Math.max(s.open[s.mi],+b.dataset.hd+1));
+}
+
+/* Regler beim Ziehen im DOM behalten */
+function zieh(t,id,R){const alt=$(id),val=alt.value;R();const n=$(id),h=n.oninput;n.replaceWith(alt);alt.value=val;alt.oninput=h;alt.focus();}
+const rb=$('resetBtn');let rbT;
+rb.onclick=()=>{if(!rb.classList.contains('confirm')){rb.classList.add('confirm');rb.textContent='Wirklich löschen?';rbT=setTimeout(()=>{rb.classList.remove('confirm');rb.textContent='Alles löschen';},3000);return;}
+ clearTimeout(rbT);rb.classList.remove('confirm');rb.textContent='Alles löschen';[1,2,3,4].forEach(t=>S[t]=neu(t));setTab(1);};
+setTab(1);
+
+</script>
+<style id="pen-style">
+.penbox{display:inline-flex;align-items:center;gap:4px;margin-left:8px}
+.penbox.float{position:fixed;left:10px;bottom:10px;z-index:9999;background:#fff;border:1.5px solid #00805F;border-radius:10px;padding:5px 7px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.penbox button{width:34px;height:34px;border-radius:50%;border:2px solid #bbb;background:#fff;cursor:pointer;padding:0;font-size:17px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.penbox button.c{background:var(--c)}
+.penbox button.c::after{content:'✎';color:#fff;font-size:15px}
+.penbox button.on{border-color:#E9B72B;box-shadow:0 0 0 3px #E9B72B}
+.penbox button.geo{width:auto;border-radius:8px;padding:0 8px;font-size:13px;font-weight:bold;gap:3px}
+.pen-host{position:relative}
+canvas.ink{position:absolute;left:0;top:0;pointer-events:none;z-index:30}
+body.pen-on canvas.ink{pointer-events:auto;touch-action:none;cursor:crosshair}
+body.pen-on.radier canvas.ink{cursor:cell}
+.geodr{position:absolute;left:0;top:0;width:0;height:0;z-index:40;transform-origin:0 0}
+.geodr svg{position:absolute;overflow:visible;pointer-events:none;font-family:Arial,sans-serif}
+.geodr .koerper{pointer-events:visiblePainted;cursor:move;touch-action:none}
+.geodr .dreh{pointer-events:visiblePainted;cursor:grab;touch-action:none}
+@media print{.penbox,canvas.ink,.geodr{display:none!important}}
+</style><script id="pen-script">(()=>{
+if(/schueler/.test(location.search))return;
+const FARBEN=[['#111','Schwarz'],['#C62828','Rot'],['#2E7D32','Grün'],['#1565C0','Blau']];
+let hosts=[...document.querySelectorAll('main>section')];
+if(!hosts.length)hosts=[document.querySelector('main')||document.body];
+let modus=null;
+const box=document.createElement('span');box.className='penbox';
+box.innerHTML=FARBEN.map(([c,n])=>`<button class="c" style="--c:${c}" data-m="${c}" title="Stift ${n}"></button>`).join('')
+ +'<button data-m="radier" title="Radiergummi">🧽</button><button class="geo" data-g="1" title="Geodreieck ein/aus: verschieben am Körper, drehen am Kreis, mit dem Stift an der langen Kante entlang zeichnen">📐 Geodreieck</button>';
+const kopf=document.querySelector('header');kopf.insertBefore(box,document.getElementById('resetBtn'));
+const bar=kopf;
+const knoepfe=()=>box.querySelectorAll('button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===modus));
+const setze=m=>{modus=(modus===m?null:m);document.body.classList.toggle('pen-on',!!modus);document.body.classList.toggle('radier',modus==='radier');knoepfe();};
+const sichtbar=()=>hosts.find(h=>h.classList.contains('on'))||hosts.find(h=>h.offsetParent!==null)||hosts[0];
+/* ---------- Geodreieck ---------- */
+const CM=28,L=16*CM,H=L/2,R=150;
+const G={cx:0,cy:0,a:0,an:false,host:null};
+const geo=document.createElement('div');geo.className='geodr';geo.style.display='none';
+(function(){let t='';
+ t+=`<polygon class="koerper" points="${-L/2},0 ${L/2},0 0,${-H}" fill="rgba(200,230,255,.55)" stroke="#0D47A1" stroke-width="1.6"/>`;
+ t+=`<line x1="0" y1="0" x2="0" y2="${-H}" stroke="#0D47A1" stroke-width=".8" stroke-dasharray="4 3"/>`;
+ for(let i=-15;i<=15;i++){const x=i*CM/2,gross=i%2===0;
+  t+=`<line x1="${x}" y1="0" x2="${x}" y2="${gross?-12:-7}" stroke="#0D47A1" stroke-width="1.2"/>`;
+  if(gross)t+=`<text x="${x}" y="-16" font-size="11" text-anchor="middle" fill="#0D47A1">${Math.abs(i/2)}</text>`;}
+ t+=`<path d="M${-R},0 A${R},${R} 0 0 1 ${R},0" fill="none" stroke="#0D47A1" stroke-width="1"/>`;
+ for(let d=10;d<180;d+=10){const r=d*Math.PI/180,c=Math.cos(r),s=Math.sin(r),r1=R-(d%30===0?12:6);
+  t+=`<line x1="${(R*c).toFixed(1)}" y1="${(-R*s).toFixed(1)}" x2="${(r1*c).toFixed(1)}" y2="${(-r1*s).toFixed(1)}" stroke="#0D47A1" stroke-width="1"/>`;
+  if(d%30===0)t+=`<text x="${((R-24)*c).toFixed(1)}" y="${(-(R-24)*s+4).toFixed(1)}" font-size="10" text-anchor="middle" fill="#0D47A1">${d}°</text>`;}
+ t+=`<text class="gw" x="0" y="-60" font-size="15" font-weight="bold" text-anchor="middle" fill="#0D47A1">0°</text>`;
+ t+=`<g class="dreh"><circle cx="${L/2-46}" cy="-18" r="14" fill="#0D47A1"/><text x="${L/2-46}" y="-12.5" font-size="16" text-anchor="middle" fill="#fff">↻</text></g>`;
+ geo.innerHTML=`<svg width="${L+20}" height="${H+20}" viewBox="${-L/2-10} ${-H-10} ${L+20} ${H+20}" style="left:${-L/2-10}px;top:${-H-10}px">${t}</svg>`;})();
+const gwText=geo.querySelector('.gw');
+function geoZeichne(){geo.style.transform=`translate(${G.cx}px,${G.cy}px) rotate(${G.a}deg)`;let w=((-G.a)%180+180)%180;gwText.textContent=Math.round(w)+'°';}
+function geoPlatz(h){const r=h.getBoundingClientRect();G.cx=Math.min(h.offsetWidth/2,Math.max(L/2+10,h.offsetWidth/2));
+ G.cy=Math.max(H+20,Math.min(h.scrollHeight-20,window.innerHeight*0.6-r.top));}
+function geoZeigen(an){G.an=an;const h=sichtbar();if(an){if(G.host!==h){h.appendChild(geo);G.host=h;geoPlatz(h);}geo.style.display='';geoZeichne();}else geo.style.display='none';
+ box.querySelector('.geo').classList.toggle('on',an);}
+const hp=(e,h)=>{const r=h.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
+let zug=null;
+geo.addEventListener('pointerdown',e=>{const k=e.target.closest('.koerper,.dreh');if(!k)return;e.preventDefault();e.stopPropagation();
+ geo.setPointerCapture(e.pointerId);const [x,y]=hp(e,G.host);
+ zug=k.classList.contains('dreh')?{dreh:true,w0:Math.atan2(y-G.cy,x-G.cx)*180/Math.PI-G.a}:{dx:x-G.cx,dy:y-G.cy};});
+geo.addEventListener('pointermove',e=>{if(!zug)return;e.preventDefault();const [x,y]=hp(e,G.host);
+ if(zug.dreh){let a=Math.atan2(y-G.cy,x-G.cx)*180/Math.PI-zug.w0;const n=Math.round(a/15)*15;if(Math.abs(a-n)<2.5)a=n;G.a=a;}
+ else{G.cx=x-zug.dx;G.cy=y-zug.dy;}geoZeichne();});
+const geoEnde=()=>{zug=null;};geo.addEventListener('pointerup',geoEnde);geo.addEventListener('pointercancel',geoEnde);
+function aufKante(x,y,immer){const a=G.a*Math.PI/180,c=Math.cos(a),s=Math.sin(a),dx=x-G.cx,dy=y-G.cy;
+ let lx=dx*c+dy*s;const ly=-dx*s+dy*c;if(!immer&&(Math.abs(ly)>26||Math.abs(lx)>L/2+6))return null;
+ lx=Math.max(-L/2,Math.min(L/2,lx));return [G.cx+lx*c,G.cy+lx*s];}
+/* ---------- Stifte ---------- */
+const flaechen=hosts.map(h=>{
+ h.classList.add('pen-host');
+ const cv=document.createElement('canvas');cv.className='ink';h.appendChild(cv);
+ const F={h,cv,ctx:cv.getContext('2d'),striche:[],w:1};
+ const groesse=()=>{const r=window.devicePixelRatio||1,w=h.offsetWidth,hh=h.scrollHeight;if(!w)return;
+  F.w=w;cv.style.width=w+'px';cv.style.height=hh+'px';cv.width=Math.round(w*r);cv.height=Math.round(hh*r);F.ctx.setTransform(r,0,0,r,0,0);male(F);};
+ F.groesse=groesse;
+ try{new ResizeObserver(groesse).observe(h);}catch(e){window.addEventListener('resize',groesse);}
+ groesse();
+ let akt=null;
+ const pkt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/F.w,(e.clientY-r.top)/F.w];};
+ cv.addEventListener('pointerdown',e=>{if(!modus)return;e.preventDefault();cv.setPointerCapture(e.pointerId);
+  if(modus==='radier'){radiere(F,pkt(e));akt={radier:true};return;}
+  const p=pkt(e),k=(G.an&&G.host===h)?aufKante(p[0]*F.w,p[1]*F.w,false):null;
+  if(k){const q=[k[0]/F.w,k[1]/F.w];akt={c:modus,p:[q,q.slice()],kante:true};}else akt={c:modus,p:[p]};
+  F.striche.push(akt);male(F);});
+ cv.addEventListener('pointermove',e=>{if(!akt)return;e.preventDefault();
+  if(akt.radier){radiere(F,pkt(e));return;}
+  if(akt.kante){const p=pkt(e),k=aufKante(p[0]*F.w,p[1]*F.w,true);akt.p[1]=[k[0]/F.w,k[1]/F.w];male(F);return;}
+  akt.p.push(pkt(e));male(F);});
+ const ende=()=>{akt=null;};
+ cv.addEventListener('pointerup',ende);cv.addEventListener('pointercancel',ende);
+ return F;
+});
+function male(F){const c=F.ctx;c.clearRect(0,0,F.cv.width,F.cv.height);c.lineCap='round';c.lineJoin='round';
+ for(const s of F.striche){c.strokeStyle=s.c;c.lineWidth=3;c.beginPath();
+  s.p.forEach(([x,y],i)=>{i?c.lineTo(x*F.w,y*F.w):c.moveTo(x*F.w,y*F.w);});
+  if(s.p.length===1){c.lineTo(s.p[0][0]*F.w+.1,s.p[0][1]*F.w);}c.stroke();}}
+function radiere(F,[x,y]){const r=14/F.w,vorher=F.striche.length;
+ F.striche=F.striche.filter(s=>!s.p.some(([a,b])=>Math.hypot(a-x,b-y)<r));if(F.striche.length!==vorher)male(F);}
+const leeren=F=>{F.striche=[];male(F);};
+box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.g){geoZeigen(!G.an);return;}
+ if(b.dataset.m)setze(b.dataset.m);});
+const rB=document.getElementById('resetBtn');rB.addEventListener('click',()=>{if(rB.classList.contains('confirm'))flaechen.forEach(leeren);},true);
+document.addEventListener('click',e=>{if(e.target.closest('.mode button,#sel4 button')){const F=flaechen.find(f=>f.h===sichtbar());if(F)leeren(F);}},true);
+const c1=null,cA=null;
+if(c1)c1.addEventListener('click',()=>{if(c1.classList.contains('warn')){const F=flaechen.find(f=>f.h===sichtbar());if(F)leeren(F);}},true);
+if(cA)cA.addEventListener('click',()=>{if(cA.classList.contains('warn'))flaechen.forEach(leeren);},true);
+document.querySelectorAll('#tabs button').forEach(t=>t.addEventListener('click',()=>setTimeout(()=>{flaechen.forEach(f=>f.groesse());if(G.an){G.host=null;geoZeigen(true);}},50)));
+})();</script></body>
+</html>
