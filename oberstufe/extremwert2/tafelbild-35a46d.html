@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tafelbild · Wie geht es am sparsamsten?</title>
+<meta name="claude:search" content="Interaktives Tafelbild „Wie geht es am sparsamsten?“ zu Extremwertproblemen II, Mathematik 11 gA, Differentialrechnung Woche 12: Dose, Kiste, Gewinn, kürzester Weg und Modellkritik mit Messwerten.">
+<style>
+:root{--tuerkis:#00838F;--f:#1565C0;--d:#C62828;--tan:#E65100;--ht:#2E7D32;--fw:#6A1B9A;--up:#2E7D32;--down:#AD1457}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff;color:#000}
+header{display:flex;align-items:center;gap:16px;padding:10px 20px;border-bottom:3px solid var(--tuerkis)}
+header h1{font-size:26px;margin:0;flex:1}
+header small{display:block;font-size:13px;color:#555;font-weight:normal;letter-spacing:.5px;text-transform:uppercase}
+nav{display:flex;gap:6px;padding:10px 20px 0;flex-wrap:wrap}
+nav button{font:bold 16px Arial;padding:10px 18px;border:2px solid var(--tuerkis);border-bottom:none;border-radius:10px 10px 0 0;background:#fff;color:var(--tuerkis);cursor:pointer}
+nav button.active{background:var(--tuerkis);color:#fff}
+main{border-top:2px solid var(--tuerkis);padding:16px 20px;min-height:640px}
+.btn{font:bold 15px Arial;padding:9px 14px;border:2px solid #333;border-radius:8px;background:#fff;cursor:pointer;margin:3px 4px 3px 0}
+.btn:hover{background:#f2f2f2}
+.btn.on{background:#333;color:#fff}
+.btn.warn{border-color:#b71c1c;color:#b71c1c}
+.btn.warn.confirm{background:#b71c1c;color:#fff}
+.btn.sol{border-color:#C62828;color:#C62828;padding:5px 10px;font-size:14px;margin:0}
+.btn.sol.on{background:#C62828;color:#fff}
+.btn.ok{border-color:#2E7D32;background:#2E7D32;color:#fff}
+.btn.no{border-color:#AD1457;background:#AD1457;color:#fff}
+.row{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}
+.panel{flex:1;min-width:340px;max-width:540px}
+.box{border:2px solid #333;border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.box h3{margin:0 0 8px;font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fx{font-size:22px;font-weight:bold;margin:6px 0}
+.info{font-size:19px;line-height:1.6;min-height:60px}
+.cards{display:flex;flex-wrap:wrap;gap:8px}
+.card{border:2px dashed var(--tuerkis);border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:bold;color:var(--tuerkis);background:#fff;min-width:140px}
+.card:hover{background:#eef7f8}
+#popup{position:fixed;inset:0;background:rgba(255,255,255,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:50;cursor:pointer}
+#popup .inner{background:#fff;border:3px solid var(--tuerkis);border-radius:16px;padding:30px 40px;max-width:860px;font-size:27px;line-height:1.45;box-shadow:0 10px 40px rgba(0,0,0,.2);animation:pop .25s ease}
+#popup .inner b.t{display:block;font-size:20px;color:var(--tuerkis);letter-spacing:.5px;margin-bottom:8px}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.stack{display:flex;flex-direction:column}
+.cvlabel{font:bold 15px Arial;color:#555;margin:2px 0}
+.mode{margin-bottom:10px}
+.step{border:2px solid #333;border-radius:10px;margin-bottom:8px;overflow:hidden}
+.step .hd{display:flex;align-items:center;gap:10px;padding:7px 12px;background:#f3f3f3;font-weight:bold;font-size:17px;cursor:pointer}
+.step .hd .n{display:inline-flex;align-items:center;justify-content:center;min-width:28px;padding:0 6px;white-space:nowrap;height:28px;border-radius:14px;background:var(--tuerkis);color:#fff;flex:none}
+.step .hd u{text-decoration-thickness:2px;text-underline-offset:4px}
+.step .hd .bed{color:#C62828;font-weight:bold;font-size:19px}
+.step .bd{padding:8px 14px 10px 50px;font-size:19px;line-height:1.7;min-height:40px}
+.step.closed .bd>*{visibility:hidden}
+.step.blank .bd{background:repeating-linear-gradient(#fff 0 33px,#e4e4e4 33px 34px)}
+.l{display:grid;grid-template-columns:auto 1fr;column-gap:22px;align-items:baseline}
+.l .h{color:#555;font-size:16px}
+.red{color:#C62828}
+.res{font-weight:bold}
+.hp{color:var(--ht);font-weight:bold}
+.sms{color:var(--up);font-weight:bold}
+.smf{color:var(--down);font-weight:bold}
+table.vzt{border-collapse:collapse;font-size:18px;margin:4px 0}
+table.vzt td,table.vzt th{border:2px solid #333;padding:4px 12px;text-align:center;white-space:nowrap}
+table.vzt th{background:#f3f3f3;text-align:left}
+.choice{display:flex;gap:12px;flex-wrap:wrap}
+.choice .opt{border:3px solid #ccc;border-radius:12px;padding:6px;cursor:pointer;text-align:center;font:bold 18px Arial;background:#fff}
+.choice .opt.ok{border-color:#2E7D32;background:#eef7ee}
+.choice .opt.no{border-color:#AD1457;background:#fbeef3}
+input[type=range]{width:100%;accent-color:#E65100;height:28px}
+footer{text-align:right;font-size:13px;color:#333;padding:10px 20px;border-top:1px solid #ccc}
+.hidden{display:none!important}
+
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 2px}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
+.fr.s{font-size:.75em}.fr.s>span:first-child{border-bottom-width:1.5px}
+.slrow{display:flex;align-items:center;gap:12px;font:bold 17px Arial;max-width:640px}
+.slrow input{flex:1}
+input.blue{accent-color:#1565C0}
+.u{background:#B2EBF2;color:#006064;font-weight:bold;padding:0 5px;border-radius:5px}
+.v{background:#FFE0B2;color:#BF360C;font-weight:bold;padding:0 5px;border-radius:5px}
+.inn{background:#DCEDC8;color:#33691E;font-weight:bold;padding:0 5px;border-radius:5px}
+.aus{background:#E3F2FD;color:#0D47A1;font-weight:bold;padding:0 5px;border-radius:5px}
+.mach{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:bold 17px Arial;margin:4px 0 8px;max-width:640px;min-height:40px}
+.mach .mb{border:2px solid #333;border-radius:8px;padding:6px 10px}
+.mach .ar{color:#777}
+.mach .mv{white-space:nowrap}
+.box h3 .btn.sol{flex:none}
+.stack{max-width:690px}
+.blk{font:bold 15px Arial;color:#00838F;letter-spacing:.5px;margin:10px 0 4px;border-bottom:2px solid #00838F;padding-bottom:2px}
+.pa{color:#00838F;font-weight:bold}
+.btn.ok .pa,.btn.no .pa{color:#fff}
+.asl{margin:6px 0}.asl input{accent-color:#00838F}
+table.wt{width:100%}table.wt th{width:42%}
+.gls{display:inline-grid;grid-template-columns:auto auto auto;column-gap:7px;row-gap:3px;align-items:center}
+sub{font-size:.68em;line-height:0}
+.lim{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin-right:5px}.lim small{font-size:.68em}.gls .li{text-align:right}.gls .h{margin-left:14px}.jj{display:grid;grid-template-columns:130px 1fr;gap:8px}
+.hbf{color:#6A1B9A;font-weight:bold}.nbf{color:#E65100;font-weight:bold}.fx{font-size:21px;line-height:1.35}
+</style>
+</head>
+<body>
+<header>
+  <h1><small>Analysis · Woche 12 · Tafelbild</small>Wie geht es am sparsamsten?</h1>
+  <button class="btn warn" id="resetBtn">Alles löschen</button>
+</header>
+<nav id="tabs">
+  <button data-tab="1" class="active">① Kiste und Dose</button>
+  <button data-tab="2">② Gewinn</button>
+  <button data-tab="3">③ Abstand und Fläche</button>
+  <button data-tab="4">④ Stimmt das Modell?</button>
+</nav>
+<main>
+<section id="t1" class="row">
+  <div class="stack"><div id="msel1" class="mode"></div><div class="fx" id="fx1" style="max-width:660px"></div><div class="cvlabel" id="lab1"></div>
+    <canvas id="c1" width="640" height="400" style="width:640px;height:400px"></canvas><div id="ex1"></div>
+    <div class="box info" id="info1" style="margin-top:8px;max-width:640px"></div>
+    <div class="cvlabel" id="lab1b" style="color:var(--f)"></div><canvas id="c1b" width="600" height="340" style="width:600px;height:340px"></canvas></div>
+  <div class="panel" style="max-width:680px"><div id="schema1"></div><div id="ctrl1"></div>
+    <div class="cards" style="margin-top:8px">
+      <div class="card" data-pop="Lösungsplan in 7 Schritten|<b style='color:#00838F'>A Aufstellen</b><br>1. Skizze und Variablen &emsp; 2. <span class='hbf'>Hauptbedingung</span><br>3. <span class='nbf'>Nebenbedingung</span>, nach einer Variablen umstellen<br><b style='color:#00838F'>B Zielfunktion</b><br>4. Einsetzen, vereinfachen, Definitionsbereich angeben<br><b style='color:#00838F'>C Optimum</b><br>5. Extremstelle &emsp; 6. <span class='hp'>Randwerte</span> vergleichen<br>7. Zweite Größe berechnen, Antwortsatz">Lösungsplan</div>
+      <div class="card" data-pop="Kein fester Rand?|Bei <b class='hp'>D = (0; ∞)</b> können wir keine Randwerte einsetzen. Wir untersuchen mit <b>lim</b>, was am Rand passiert:<br>r → 0: Die Dose wird unendlich hoch → A(r) → ∞<br>r → ∞: Die Dose wird unendlich flach und breit → A(r) → ∞">Kein fester Rand?</div>
+      <div class="card" data-pop="Ein Bruch mit r im Nenner|<span class='fr'><span>660</span><span>r</span></span> = 660 · r<sup>−1</sup><br>Ableitung: 660 · (−1) · r<sup>−2</sup> = −<span class='fr'><span>660</span><span>r²</span></span>">1/r ableiten</div>
+      <div class="card" data-pop="Achtung, Fallen|<span class='red'><b>Einheiten:</b></span> 330 ml = 330 cm³ &emsp; 1 Liter = 1000 cm³ = 1 dm³<br><span class='red'><b>Deckel:</b></span> Ist die Verpackung offen oder geschlossen?<br><span class='red'><b>Ableitung:</b></span> 330 : r wird zu −330 : r²">Fallen</div>
+      <div class="card" data-pop="Mit dem CAS|<b>Main:</b><br>Define a(r)=2·π·r^2+660/r<br>solve(diff(a(r),r)=0,r) &emsp; → r ≈ 3,74<br>diff(a(r),r,2)|r=3.74 &emsp; → 37,8<br>a(3.74) &emsp; → 264,4<br><b>Kontrolle:</b> Grafik ▸ Analyse ▸ Grafische Lösung ▸ Minimum">CAS</div>
+    </div></div>
+</section>
+<section id="t2" class="row hidden">
+  <div class="stack"><div id="msel2" class="mode"></div><div class="fx" id="fx2" style="max-width:660px"></div><div class="cvlabel" id="lab2"></div>
+    <canvas id="c2" width="640" height="400" style="width:640px;height:400px"></canvas><div id="ex2"></div>
+    <div class="box info" id="info2" style="margin-top:8px;max-width:640px"></div>
+    <div class="cvlabel" id="lab2b" style="color:var(--f)"></div><canvas id="c2b" width="600" height="340" style="width:600px;height:340px"></canvas></div>
+  <div class="panel" style="max-width:680px"><div id="schema2"></div><div id="ctrl2"></div>
+    <div class="cards" style="margin-top:8px">
+      <div class="card" data-pop="Gewinn|<b class='hp'>Gewinn = Umsatz − Kosten</b><br>G(x) = U(x) − K(x)<br><span class='red'><b>Falle:</b></span> Die Kosten stehen in einer Klammer. Das Minus gilt für alle Teile.">Gewinn</div>
+      <div class="card" data-pop="Umsatz|<b>Umsatz = Preis · Stückzahl</b><br>30 € pro Stück und x Stück → U(x) = 30 · x">Umsatz</div>
+      <div class="card" data-pop="Merke|<span style='font-size:31px'>Der größte Wert liegt an einem <b style='color:#6A1B9A'>Hochpunkt</b> oder am <b class='hp'>Rand</b>.</span>">Merke</div>
+    </div></div>
+</section>
+<section id="t3" class="row hidden">
+  <div class="stack"><div id="msel3" class="mode"></div><div class="fx" id="fx3" style="max-width:660px"></div><div class="cvlabel" id="lab3"></div>
+    <canvas id="c3" width="640" height="400" style="width:640px;height:400px"></canvas><div id="ex3"></div>
+    <div class="box info" id="info3" style="margin-top:8px;max-width:640px"></div>
+    <div class="cvlabel" id="lab3b" style="color:var(--f)"></div><canvas id="c3b" width="600" height="340" style="width:600px;height:340px"></canvas></div>
+  <div class="panel" style="max-width:680px"><div id="schema3"></div><div id="ctrl3"></div>
+    <div class="cards" style="margin-top:8px">
+      <div class="card" data-pop="Abstand zweier Punkte|Mit dem Satz des Pythagoras:<br>P(a | b) und Q(x | y) → <b class='hbf'>d = √((x − a)² + (y − b)²)</b><br>Liegt Q auf einem Graphen, gilt <b class='nbf'>y = f(x)</b>.">Abstand</div>
+      <div class="card" data-pop="Trick mit der Wurzel ★★|Die Wurzel ist dort am kleinsten, wo der Term unter der Wurzel am kleinsten ist.<br><span class='red'><b>Falle:</b></span> Am Ende die Wurzel ziehen!">Trick mit der Wurzel ★★</div>
+      <div class="card" data-pop="Mit dem CAS|<b>Main:</b><br>Define d(x)=√(x^2−5·x+9)<br>solve(diff(d(x),x)=0,x) &emsp; → x = 2,5<br>diff(d(x),x,2)|x=2.5 &emsp; → 0,60<br>d(2.5) &emsp; → 1,66<br><b>Kontrolle:</b> Grafik ▸ Analyse ▸ Grafische Lösung ▸ Minimum">CAS</div>
+    </div></div>
+</section>
+<section id="t4" class="row hidden">
+  <div class="stack"><div id="msel4" class="mode"></div><div class="fx" id="fx4" style="max-width:640px"></div><div id="ex4"></div>
+    <canvas id="c4" width="640" height="430" style="width:640px;height:430px"></canvas>
+    <div class="box info" id="info4" style="margin-top:8px;max-width:640px"></div></div>
+  <div class="panel" style="max-width:660px"><div id="schema4"></div>
+    <div class="cards" style="margin-top:8px">
+      <div class="card" data-pop="Ergebnis prüfen|<b>1. Passt die Größenordnung?</b> Ist eine Dose mit 37 cm Radius möglich?<br><b>2. Passen Einheit und Zahl?</b> Halbe Powerbanks gibt es nicht.<br><b>3. Liegt der Wert in D?</b><br><b>4. Was hat das Modell weggelassen?</b>">Ergebnis prüfen</div>
+      <div class="card" data-pop="Modell|Ein <b>Modell</b> vereinfacht die Wirklichkeit.<br>Passt das Ergebnis nicht zur Wirklichkeit, ist meist nicht die Rechnung falsch, sondern eine <b class='red'>Annahme</b>. Dann verbessern wir das Modell.">Was ist ein Modell?</div>
+    </div></div>
+</section>
+</main>
+<div id="popup"><div class="inner" id="popInner"></div></div>
+<footer>Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</footer>
+
+<script>
+/* ---------- Zahlformat ---------- */
+function num(v,dec=2){ v=Math.round(v*10**dec)/10**dec; if(Math.abs(v)<1e-9) v=0; return v; }
+function de(v,dec=2){ return String(num(v,dec)).replace('.',',').replace('-','−'); }
+const GR='#2E7D32', PK='#AD1457', BL='#1565C0', RD='#C62828', OR='#E65100';
+
+/* ---------- Zeichenhilfe ---------- */
+class Plot{
+  constructor(cv){ this.cv=cv; const r=window.devicePixelRatio||1; this.w=cv.width; this.h=cv.height;
+    cv.width=this.w*r; cv.height=this.h*r; this.c=cv.getContext('2d'); this.c.scale(r,r); }
+  win(x0,x1,y0,y1,pad=28){ Object.assign(this,{x0,x1,y0,y1,pad}); }
+  X(x){ return this.pad+(x-this.x0)/(this.x1-this.x0)*(this.w-2*this.pad); }
+  Y(y){ return this.h-this.pad-(y-this.y0)/(this.y1-this.y0)*(this.h-2*this.pad); }
+  iX(px){ return this.x0+(px-this.pad)/(this.w-2*this.pad)*(this.x1-this.x0); }
+  clear(){ const c=this.c; c.fillStyle='#fff'; c.fillRect(0,0,this.w,this.h); }
+  grid(sx,sy,col){ const c=this.c; c.strokeStyle=col; c.lineWidth=1; c.beginPath();
+    for(let x=Math.ceil(this.x0/sx)*sx;x<=this.x1+1e-9;x+=sx){ c.moveTo(this.X(x),this.Y(this.y0)); c.lineTo(this.X(x),this.Y(this.y1)); }
+    for(let y=Math.ceil(this.y0/sy)*sy;y<=this.y1+1e-9;y+=sy){ c.moveTo(this.X(this.x0),this.Y(y)); c.lineTo(this.X(this.x1),this.Y(y)); }
+    c.stroke(); }
+  axes({font='13px Arial',xl='x',yl='y',lsx=1,lsy=1}={}){ const c=this.c; c.strokeStyle='#000'; c.fillStyle='#000'; c.lineWidth=1.5;
+    c.beginPath(); c.moveTo(this.X(this.x0),this.Y(0)); c.lineTo(this.X(this.x1),this.Y(0)); c.moveTo(this.X(0),this.Y(this.y0)); c.lineTo(this.X(0),this.Y(this.y1)); c.stroke();
+    this.arrow(this.X(this.x1),this.Y(0),0); this.arrow(this.X(0),this.Y(this.y1),-Math.PI/2);
+    c.font='bold 16px Arial'; c.textAlign='right'; c.fillText(xl,this.X(this.x1)-4,this.Y(0)+(xl.length>2?-10:22)); c.textAlign='left'; c.fillText(yl,this.X(0)+10,this.Y(this.y1)+14);
+    c.lineWidth=1; c.font=font;
+    for(let x=Math.ceil(this.x0/lsx)*lsx;x<=this.x1-lsx/2;x+=lsx){ if(Math.abs(x)<1e-9) continue; c.beginPath(); c.moveTo(this.X(x),this.Y(0)-4); c.lineTo(this.X(x),this.Y(0)+4); c.stroke();
+      c.textAlign='center'; c.fillText(de(x),this.X(x),this.Y(0)+18); }
+    for(let y=Math.ceil(this.y0/lsy)*lsy;y<=this.y1-lsy/2;y+=lsy){ if(Math.abs(y)<1e-9) continue; c.beginPath(); c.moveTo(this.X(0)-4,this.Y(y)); c.lineTo(this.X(0)+4,this.Y(y)); c.stroke();
+      c.textAlign='right'; c.fillText(de(y),this.X(0)-7,this.Y(y)+5); } }
+  arrow(x,y,a){ const c=this.c; c.save(); c.translate(x,y); c.rotate(a); c.beginPath(); c.moveTo(0,0); c.lineTo(-10,-5); c.lineTo(-10,5); c.closePath(); c.fill(); c.restore(); }
+  clip(){ const c=this.c; c.save(); c.beginPath(); c.rect(this.X(this.x0),this.Y(this.y1),this.X(this.x1)-this.X(this.x0),this.Y(this.y0)-this.Y(this.y1)); c.clip(); }
+  fn(f,col,lw=3,a=this.x0,b=this.x1,dash=[]){ const c=this.c; this.clip(); c.strokeStyle=col; c.lineWidth=lw; c.setLineDash(dash); c.lineCap='round'; c.beginPath();
+    const n=500; for(let i=0;i<=n;i++){ const x=a+(b-a)*i/n, y=f(x); const px=this.X(x), py=Math.max(-2000,Math.min(2000,this.Y(y))); if(i===0) c.moveTo(px,py); else c.lineTo(px,py); }
+    c.stroke(); c.restore(); }
+  fill(f,a,b,sgn,col){ // Fläche zwischen f und x-Achse, nur wo sign(f)=sgn
+    const c=this.c; this.clip(); c.fillStyle=col; c.beginPath(); c.moveTo(this.X(a),this.Y(0));
+    const n=400; for(let i=0;i<=n;i++){ const x=a+(b-a)*i/n; let y=f(x); y = sgn>0?Math.max(0,y):Math.min(0,y); c.lineTo(this.X(x),Math.max(-2000,Math.min(2000,this.Y(y)))); }
+    c.lineTo(this.X(b),this.Y(0)); c.closePath(); c.fill(); c.restore(); }
+  seg(x1,y1,x2,y2,col,lw=2,dash=[]){ const c=this.c; this.clip(); c.strokeStyle=col; c.lineWidth=lw; c.setLineDash(dash); c.beginPath(); c.moveTo(this.X(x1),this.Y(y1)); c.lineTo(this.X(x2),this.Y(y2)); c.stroke(); c.restore(); }
+  vline(x,col,dash=[6,5]){ const c=this.c; c.save(); c.strokeStyle=col; c.lineWidth=1.5; c.setLineDash(dash); c.beginPath(); c.moveTo(this.X(x),this.Y(this.y1)); c.lineTo(this.X(x),this.Y(this.y0)); c.stroke(); c.restore(); }
+  dot(x,y,col,r=6){ const c=this.c; c.fillStyle=col; c.beginPath(); c.arc(this.X(x),this.Y(y),r,0,7); c.fill(); }
+  ptext(px,py,col,size=17){ /* P mit tiefgestelltem 'Sattel' */ const c=this.c,t1='P',t2='Sattel',t3='(0 | 0)';
+    c.font='bold '+size+'px Arial'; const w1=c.measureText(t1).width; c.font='bold '+Math.round(size*.62)+'px Arial'; const w2=c.measureText(t2).width; c.font='bold '+size+'px Arial'; const w3=c.measureText(t3).width;
+    const w=w1+w2+w3; let x0=px-w/2; c.fillStyle='rgba(255,255,255,.92)'; c.fillRect(x0-3,py-13,w+6,28); c.fillStyle=col; c.textBaseline='middle';
+    c.font='bold '+size+'px Arial'; c.textAlign='left'; c.fillText(t1,x0,py); c.font='bold '+Math.round(size*.62)+'px Arial'; c.fillText(t2,x0+w1,py+6); c.font='bold '+size+'px Arial'; c.fillText(t3,x0+w1+w2,py); c.textBaseline='alphabetic'; }
+  text(t,px,py,{col='#000',font='bold 18px Arial',align='left',bg=true}={}){ const c=this.c; c.font=font; c.textAlign=align; c.textBaseline='middle';
+    const w=c.measureText(t).width; let x0=align==='center'?px-w/2:align==='right'?px-w:px;
+    if(x0<2){ px+=2-x0; x0=2; } if(x0+w>this.w-2){ px-= x0+w-(this.w-2); x0=this.w-2-w; }
+    py=Math.max(13,Math.min(this.h-13,py));
+    if(bg){ c.fillStyle='rgba(255,255,255,.92)'; c.fillRect(x0-3,py-12,w+6,24); }
+    c.fillStyle=col; c.fillText(t,px,py); c.textBaseline='alphabetic'; }
+}
+
+const VI='#6A1B9A';
+function fr(a,b,cls=''){ return `<span class="fr ${cls}"><span>${a}</span><span>${b}</span></span>`; }
+function lin(m,n,v='x'){ // m·x + n als Text
+  let s=''; const mm=num(m,3), nn=num(n,3);
+  if(mm===0) return de(nn,3);
+  s = mm===1?v: mm===-1?'−'+v : de(mm,3)+v;
+  if(nn!==0) s += (nn>0?' + ':' − ')+de(Math.abs(nn),3);
+  return s;
+}
+function niceStep(r){ const raw=r/8, p=10**Math.floor(Math.log10(raw)), q=raw/p; return (q<1.5?1:q<3.5?2:q<7.5?5:10)*p; }
+
+/* ---------- Popup ---------- */
+const popup=document.getElementById('popup');
+document.querySelectorAll('.card').forEach(k=>k.onclick=()=>{ const p=k.dataset.pop, i=p.indexOf('|'), t=p.slice(0,i), b=p.slice(i+1); document.getElementById('popInner').innerHTML='<b class="t">'+C(t)+'</b>'+C(b); popup.style.display='flex'; });
+popup.onclick=()=>popup.style.display='none';
+
+/* ---------- Tabs ---------- */
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(+b.dataset.tab));
+function setTab(t){ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',+b.dataset.tab===t));
+  [1,2,3,4].forEach(i=>document.getElementById('t'+i).classList.toggle('hidden',i!==t));
+  ({1:render1,2:render2,3:render3,4:render4})[t](); }
+
+/* Schritt-Schema (gemeinsam für Tab 2, 3, 4) */
+function schemaHTML(heads,m,st,key){
+  let h='';
+  if(m.jetzt) h+=`<div class="box" style="padding:8px 12px"><h3>${m.jetztTxt||'Jetzt ihr!'} <button class="btn sol${st.sol[st.mi]?' on':''}" id="sol${key}">${st.sol[st.mi]?'Lösung ausblenden':'Lösung zeigen'}</button></h3></div>`;
+  m.steps.forEach((s,i)=>{
+    const shown = m.jetzt ? st.sol[st.mi] : i<st.open[st.mi];
+    const hd=(m.heads||heads)[i];
+    h+=`<div class="step${shown?'':(m.jetzt?' blank closed':' closed')}" data-st${key}="${i}"><div class="hd"><span class="n">${(m.nums||[])[i]||i+1}</span><span><u>${hd[0]}</u>${hd[1]?`:&nbsp; <span class="bed">${hd[1]}</span>`:''}</span></div><div class="bd${m.jetzt?' red':''}">${s}</div></div>`;
+  });
+  return C(h);
+}
+function wireSchema(m,st,key,rer){
+  const ctrl=document.getElementById('ctrl'+key), n=m.steps.length;
+  ctrl.innerHTML = m.jetzt ? '' : `<button class="btn" id="nx${key}">Nächster Schritt</button><button class="btn" id="al${key}">Alle Schritte</button><button class="btn" id="zu${key}">Zudecken</button>`;
+  if(m.jetzt){ document.getElementById('sol'+key).onclick=()=>{ st.sol[st.mi]=!st.sol[st.mi]; rer(); }; }
+  else {
+    document.getElementById('nx'+key).onclick=()=>{ st.open[st.mi]=Math.min(n,st.open[st.mi]+1); rer(); };
+    document.getElementById('al'+key).onclick=()=>{ st.open[st.mi]=n; rer(); };
+    document.getElementById('zu'+key).onclick=()=>{ st.open[st.mi]=0; rer(); };
+    document.querySelectorAll(`[data-st${key}]`).forEach(d=>d.querySelector('.hd').onclick=()=>{ const i=+d.getAttribute('data-st'+key); st.open[st.mi]=Math.max(st.open[st.mi],i+1); rer(); });
+  }
+}
+
+
+
+
+
+const E=t=>`e<sup>${t}</sup>`, EX=E('x'), EM=E('−x');
+const L3=(a,b)=>`<div class="l">${a.map((s,i)=>`<span>${s}</span><span class="h">${b[i]||''}</span>`).join('')}</div>`;
+const RES=t=>`<span class="res">${t}</span>`;
+const LIM=(v,a,f='f(x)')=>`lim<sub>x→${v}</sub> ${f} = ${a}`;
+const SY='S<sub>y</sub>', SX=i=>`S<sub>x${i===undefined?'':i}</sub>`;
+const ex=Math.exp, GREY='#757575';
+const HA=[['Definitionsbereich',''],['Symmetrie','f(−x)'],['Verhalten im Unendlichen','höchste Potenz'],['Schnittpunkt mit der y-Achse','f(0)'],['Schnittpunkte mit der x-Achse','f(x) = 0']];
+const HP=[['Definitionsbereich',''],['Symmetrie','f(−x)'],['Verhalten im Unendlichen',''],['Schnittpunkte mit den Achsen',''],['Monotonie und Wertebereich','']];
+const HF=[['Definitionsbereich',''],['Symmetrie','f(−x)'],['Verhalten im Unendlichen',''],['Schnittpunkte mit den Achsen',''],
+  ['Ableitungen',''],['Extrempunkte','f′(x) = 0, f″(x<sub>E</sub>) ≠ 0'],['Monotonie','wechselt an H und T'],['Wendepunkte','f″(x) = 0, f‴(x<sub>W</sub>) ≠ 0'],['Wertebereich',''],['Graph skizzieren',''],['CAS-Kontrolle','']];
+const HFE=HF.map((h,i)=>i===7?['Wendepunkte','mit dem CAS']:h);
+const BLK={0:'A &nbsp;Aufstellen',3:'B &nbsp;Zielfunktion',4:'C &nbsp;Optimum'};
+function exploreBox(html){ return `<div class="box" style="font-size:19px;line-height:1.6">${html}</div>`; }
+function sel(id,arr,st,key,rer){ document.getElementById(id).innerHTML=arr.map((m,i)=>`<button class="btn${i===st.mi?' on':''}" data-m${key}="${i}">${m.lab}</button>`).join('');
+  document.querySelectorAll(`[data-m${key}]`).forEach(b=>b.onclick=()=>{ st.mi=+b.getAttribute('data-m'+key); rer(); }); }
+function shown(m,st){ return m.jetzt?(st.sol[st.mi]?99:0):st.open[st.mi]; }
+/* Schema mit Blocküberschriften A/B/C */
+function schemaB(m,st,key){
+  let h=schemaHTML(null,m,st,key);
+  if(m.blocks){ const parts=h.split(/(?=<div class="step)/); h=parts.map((p,i)=>{ const j=i-(parts[0].startsWith('<div class="step')?0:1); return (BLK[j]&&p.startsWith('<div class="step')?`<div class="blk">${BLK[j]}</div>`:'')+p; }).join(''); }
+  return h;
+}
+/* Beschriftung mit tiefgestelltem Index: "S_x1(−2 | 0)", "W_2(…)" */
+function rlab(p,x,y,t,dx,dy,col=VI,align='center'){
+  const c=p.c, i=t.indexOf('_'), j=t.search(/[( ]/);
+  const A=i<0?t:t.slice(0,i), S=i<0?'':t.slice(i+1,j<0?undefined:j), R=i<0?'':(j<0?'':t.slice(j));
+  const fM='bold 17px Arial', fS='bold 12px Arial';
+  c.font=fM; const wA=c.measureText(A).width, wR=c.measureText(R).width; c.font=fS; const wS=S?c.measureText(S).width+1:0;
+  const W=wA+wS+wR; let px=p.X(x)+dx, py=p.Y(y)+dy; let x0=align==='center'?px-W/2:align==='right'?px-W:px;
+  x0=Math.max(3,Math.min(p.w-W-3,x0)); py=Math.max(14,Math.min(p.h-14,py));
+  c.fillStyle='rgba(255,255,255,.93)'; c.fillRect(x0-3,py-13,W+6,27); c.fillStyle=col; c.textAlign='left'; c.textBaseline='middle';
+  c.font=fM; c.fillText(A,x0,py); if(S){ c.font=fS; c.fillText(S,x0+wA+1,py+7); } c.font=fM; c.fillText(R,x0+wA+wS,py); c.textBaseline='alphabetic'; }
+/* Pfeil am Rand: Verhalten im Unendlichen (+1 nach oben, −1 nach unten, 0 zur x-Achse) */
+function infArrow(p,side,dir){ const c=p.c, px=side<0?p.X(p.x0)+34:p.X(p.x1)-34;
+  c.save(); c.strokeStyle=GREY; c.fillStyle=GREY; c.lineWidth=5; c.lineCap='round';
+  let x1,y1,x2,y2;
+  if(dir){ x1=px+(side<0?16:-16); y1=dir>0?p.Y(p.y1)+78:p.Y(p.y0)-78; x2=px; y2=dir>0?p.Y(p.y1)+22:p.Y(p.y0)-22; }
+  else { x1=px+(side<0?60:-60); y1=p.Y(0)-(side<0?26:26); x2=px; y2=p.Y(0)-7; }
+  c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke();
+  const a=Math.atan2(y2-y1,x2-x1); c.translate(x2,y2); c.rotate(a); c.beginPath(); c.moveTo(4,0); c.lineTo(-12,-8); c.lineTo(-12,8); c.closePath(); c.fill(); c.restore(); }
+function wBand(p,lo,hi){ const c=p.c; p.clip(); c.fillStyle='rgba(106,27,154,.09)'; const yt=p.Y(Math.min(hi,p.y1)), yb=p.Y(Math.max(lo,p.y0)); c.fillRect(p.X(p.x0),yt,p.X(p.x1)-p.X(p.x0),yb-yt);
+  c.strokeStyle='rgba(106,27,154,.6)'; c.lineWidth=2; c.setLineDash([8,6]); c.beginPath(); if(lo>p.y0){ c.moveTo(p.X(p.x0),yb); c.lineTo(p.X(p.x1),yb); } if(hi<p.y1){ c.moveTo(p.X(p.x0),yt); c.lineTo(p.X(p.x1),yt); } c.stroke(); c.restore();
+  p.text('W',p.X(p.x1)-14,Math.max(yt+18,p.Y(p.y1)+18),{col:VI,font:'bold 22px Arial',align:'right'}); }
+function stdAxes(p,o){ p.win(...o.w,30); p.clear(); p.grid(o.ls[0]/2,o.ls[1]/2,'#e6e6e6'); p.axes({lsx:o.ls[0],lsy:o.ls[1],xl:o.ax?o.ax[0]:'x',yl:o.ax?o.ax[1]:'y'}); }
+/* Graph entsteht: m.inf=[ab Schritt, links, rechts] · m.pts=[ab Schritt, x, y, Text, dx, dy, Farbe] · m.curve=ab Schritt · m.band=[ab Schritt, lo, hi] · m.sym=[ab Schritt,'y'|'o'] */
+function build(p,m,k){
+  stdAxes(p,m); const c=p.c;
+  if(m.sym&&k>=m.sym[0]){ c.save(); c.strokeStyle='rgba(0,131,143,.55)'; c.lineWidth=3; c.setLineDash([10,7]);
+    if(m.sym[1]==='y'){ c.beginPath(); c.moveTo(p.X(0),p.Y(p.y0)); c.lineTo(p.X(0),p.Y(p.y1)); c.stroke(); }
+    else { c.setLineDash([]); c.beginPath(); c.arc(p.X(0),p.Y(0),11,0,7); c.stroke(); } c.restore(); }
+  if(m.band&&k>=m.band[0]) wBand(p,m.band[1],m.band[2]);
+  if(m.inf&&k>=m.inf[0]){ if(m.inf[1]!==null) infArrow(p,-1,m.inf[1]); if(m.inf[2]!==null) infArrow(p,1,m.inf[2]); }
+  if(k>=m.curve) p.fn(m.f,BL,3.5,m.a??p.x0,m.b??p.x1);
+  (m.pts||[]).forEach(([s,x,y,t,dx,dy,col])=>{ if(k>=s){ p.dot(x,y,col||VI,8); if(t) rlab(p,x,y,t,dx,dy,col||VI); } });
+}
+
+/* ---------- Woche 12: Extremwertprobleme II ---------- */
+const TK='#00838F';
+function C(s){ return s.replace(/ \| /g,'&nbsp;|&nbsp;'); }
+const $=id=>document.getElementById(id);
+const GL=(R)=>`<div class="gls">${R.map(r=>`<span class="li">${r[0]}</span><span>= ${r[1]}</span><span class="h">${r[2]||''}</span>`).join('')}</div>`;
+const RT=s=>`<span class="red">${s}</span>`, GN=s=>`<span class="hp">${s}</span>`, HB=s=>`<b class="hbf">${s}</b>`, NB=s=>`<b class="nbf">${s}</b>`, ZF=s=>`<b style="color:#1565C0">${s}</b>`;
+const ix=v=>v+'<sub>E</sub>';
+const LR=(v,a,f,w)=>`<span class="lim"><span>lim</span><small>${v} → ${a}</small></span>${f} = ${w}`;
+const PI=Math.PI;
+function sld(id,n,o,v,u){ return `<div class="slrow asl"><b class="pa">${n}</b><input type="range" id="${id}" min="${o[0]}" max="${o[1]}" step="${o[2]}" value="${v}" aria-label="${n}"><span id="${id}v" class="pa" style="min-width:120px">${n} = ${de(v)}${u||''}</span></div>`; }
+function wsld(id,n,u,cb){ $(id).oninput=e=>{ const v=+e.target.value; $(id+'v').textContent=n+' = '+de(v)+(u||''); cb(v); }; }
+/* Randwerttabelle: Spalten [Überschrift, x, Wert, gewinnt?] */
+const RTAB=(v,f,S)=>`<table class="vzt" style="margin:6px 0"><tr><th></th>${S.map(s=>`<th style="text-align:center;font-size:15px">${s[0]}</th>`).join('')}</tr><tr><th>${v}</th>${S.map(s=>`<td>${s[1]}</td>`).join('')}</tr><tr><th>${f}</th>${S.map(s=>`<td${s[3]?' style="background:#C8E6C9;font-weight:bold"':''}>${s[2]}</td>`).join('')}</tr></table>`;
+
+/* ---------- Zeichnungen ---------- */
+function T_(c,t,x,y,col='#000',size=18,al='center'){ c.font='bold '+size+'px Arial'; c.textAlign=al; c.textBaseline='middle'; const w=c.measureText(t).width, x0=al==='center'?x-w/2:al==='right'?x-w:x; c.fillStyle='rgba(255,255,255,.92)'; c.fillRect(x0-3,y-size*.62,w+6,size*1.24); c.fillStyle=col; c.fillText(t,x,y); c.textBaseline='alphabetic'; }
+function line(c,x1,y1,x2,y2,col,w=3,d=[]){ c.save(); c.strokeStyle=col; c.lineWidth=w; c.setLineDash(d); c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke(); c.restore(); }
+function mass(c,x1,y1,x2,y2,t,col,off){ line(c,x1,y1,x2,y2,col,2); const a=Math.atan2(y2-y1,x2-x1); [[x1,y1,a+Math.PI],[x2,y2,a]].forEach(([x,y,b])=>{ c.save(); c.translate(x,y); c.rotate(b); c.fillStyle=col; c.beginPath(); c.moveTo(0,0); c.lineTo(-9,-5); c.lineTo(-9,5); c.closePath(); c.fill(); c.restore(); }); T_(c,t,(x1+x2)/2+(off?off[0]:0),(y1+y2)/2+(off?off[1]:0),col); }
+/* Dose oder offener Becher als Schrägbild: Mittelachse X, Boden Y, Maßstab k px pro cm */
+function can(c,X,Y,k,r,h,tr,th,o={}){ const R=r*k,H=h*k,e=R*.28, g=c.createLinearGradient(X-R,0,X+R,0);
+  (o.col||['#9aa7b4','#f4f7fa','#b7c2cd','#7f8c99']).forEach((q,i,A)=>g.addColorStop(i/(A.length-1),q));
+  c.save(); c.strokeStyle='#37474F'; c.lineWidth=2.5; c.fillStyle=g; c.beginPath(); c.moveTo(X-R,Y-H); c.lineTo(X-R,Y); c.ellipse(X,Y,R,e,0,PI,0,true); c.lineTo(X+R,Y-H); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle=o.offen?'#cfd8dc':'#e7edf2'; c.beginPath(); c.ellipse(X,Y-H,R,e,0,0,2*PI); c.fill(); c.stroke();
+  if(!o.offen&&R>22){ c.lineWidth=1.5; c.beginPath(); c.ellipse(X,Y-H,R*.86,e*.8,0,0,2*PI); c.stroke(); }
+  c.restore();
+  if(tr){ mass(c,X,Y-H-e-14,X+R,Y-H-e-14,tr,TK,[0,-15]); line(c,X,Y-H-e-20,X,Y-H,TK,1.5,[4,3]); line(c,X+R,Y-H-e-20,X+R,Y-H,TK,1.5,[4,3]); }
+  if(th) mass(c,X+R+18,Y-H,X+R+18,Y,th,TK,[th.length>2?42:16,0]); }
+function dose(p,r,h,txt,o){ const k=12.5; p.clear(); can(p.c,p.w/2-20,p.h-34,k,r,h,txt?'r = '+de(r,1)+' cm':'r',txt?de(h,1)+' cm':'h',o); }
+/* offene Kiste mit quadratischer Grundfläche */
+function kiste(p,a,h,txt,q,u){ const c=p.c; p.clear(); const A=a*q,H=h*q,d=A*.5*.707,BX=(p.w-A-d)/2-10,BY=p.h-52;
+  const P=(x,y,z)=>[BX+x*A+y*d, BY-z*H-y*d]; const poly=(L,f)=>{ c.fillStyle=f; c.strokeStyle='#5d4037'; c.lineWidth=2.5; c.beginPath(); L.forEach((z,i)=>i?c.lineTo(...z):c.moveTo(...z)); c.closePath(); c.fill(); c.stroke(); };
+  poly([P(0,0,0),P(1,0,0),P(1,1,0),P(0,1,0)],'#E9CFA3'); poly([P(0,1,0),P(1,1,0),P(1,1,1),P(0,1,1)],'#EBD3AA'); poly([P(0,0,0),P(0,1,0),P(0,1,1),P(0,0,1)],'#DDBE8C'); poly([P(1,0,0),P(1,1,0),P(1,1,1),P(1,0,1)],'#D2AE78'); poly([P(0,0,0),P(1,0,0),P(1,0,1),P(0,0,1)],'#F1DCB6');
+  const f=P(0,0,0),g=P(1,0,0),b=P(1,1,0); mass(c,f[0],f[1]+16,g[0],g[1]+16,txt?de(a,1)+u:'a',TK,[0,17]); mass(c,g[0]+12,g[1]+6,b[0]+12,b[1]+6,txt?de(a,1)+u:'a',TK,[txt?44:16,10]); mass(c,f[0]-14,f[1],f[0]-14,P(0,0,1)[1],txt?de(h,1)+u:'h',TK,[txt?-42:-13,0]); }
+const UM=x=>30*x, KO=x=>x**3-6*x*x+15*x+20, GW=x=>UM(x)-KO(x), UM2=x=>20*x, KO2=x=>x*x+4*x+15, GW2=x=>UM2(x)-KO2(x);
+function uk(p,U,K,w,ls,b,x,unt){ stdAxes(p,{w,ls,ax:['x','']}); p.fn(U,TK,3.5,0,b); p.fn(K,RD,3.5,0,b); const u=U(x),k=K(x); p.seg(x,u,x,k,u>=k?GR:PK,7); p.dot(x,u,TK,6); p.dot(x,k,RD,6);
+  p.text('U(x)',p.X(b)+6,p.Y(U(b)),{col:TK}); p.text('K(x)',p.X(b)+6,p.Y(K(b))+(Math.abs(p.Y(U(b))-p.Y(K(b)))<24?(U(b)>K(b)?22:-22):0),{col:RD}); if(unt) p.text((u>=k?'Gewinn ':'Verlust ')+de(Math.abs(u-k)),p.X(x)+(x<b*.3?0:-10),p.Y(Math.max(u,k))-22,{col:u>=k?GR:PK,align:x<b*.3?'center':'right'}); }
+/* Weg vom Punkt P(a|0) zum Bach y = √x */
+function weg(p,a,x,txt){ stdAxes(p,{w:[-.6,6.4,-.7,3.4],ls:[1,1]}); const y=Math.sqrt(x); p.fn(Math.sqrt,BL,5,0,6.3); p.seg(a,0,x,y,OR,4); if(!txt&&Math.abs(x-a)>.3){ p.seg(a,0,x,0,VI,2.5,[7,5]); p.seg(x,0,x,y,VI,2.5,[7,5]); }
+  p.dot(a,0,PK,8); p.dot(x,y,OR,8); rlab(p,a,0,`P(${a} | 0)`,0,41,PK); rlab(p,x,y,txt?`Q(${de(x)} | ${de(y)})`:'Q(x | y)',x>4.8?-30:0,-24,OR); p.c.font='26px Arial'; p.c.textAlign='center'; p.c.fillText('⛺',p.X(a)+34,p.Y(0)-10); p.text('Bach',p.X(5.7),p.Y(Math.sqrt(5.7))+24,{col:BL}); }
+const EF=x=>Math.exp(-.5*x);
+function erect(p,x,txt){ stdAxes(p,{w:[-.6,7.4,-.13,1.25],ls:[1,.5]}); p.fn(EF,BL,4,0,7.3); const c=p.c,y=EF(x); c.fillStyle='rgba(106,27,154,.22)'; c.fillRect(p.X(0),p.Y(y),p.X(x)-p.X(0),p.Y(0)-p.Y(y)); c.strokeStyle=VI; c.lineWidth=3; c.strokeRect(p.X(0),p.Y(y),p.X(x)-p.X(0),p.Y(0)-p.Y(y)); p.dot(x,y,OR,8); rlab(p,x,y,txt?`P(${de(x)} | ${de(y)})`:'P(x | f(x))',56,-18,OR); }
+/* Graph der Zielfunktion auf D mit Rand- und Extrempunkt */
+function zgraph(p,o,k,xs){ stdAxes(p,o); const [a,b]=o.D; if(o.rest&&k>=1) p.fn(o.f,'#b8c4d6',2.5,o.rest[0],o.rest[1],[7,6]); if(k>=1) p.fn(o.f,BL,4,a,b);
+  const c=p.c; if(k>=2){ c.save(); c.strokeStyle=GR; c.lineWidth=7; c.beginPath(); c.moveTo(p.X(a),p.Y(0)); c.lineTo(p.X(b),p.Y(0)); c.stroke(); c.restore(); T_(c,o.Dt,p.X(o.Dx||(a+b)/2),p.Y(0)-20,GR,17); }
+  if(xs!=null&&k<3){ const q=o.f(xs); if(q<=o.w[3]){ p.dot(xs,q,OR,8); rlab(p,xs,q,`(${de(xs)} | ${de(q,o.dz??2)})`,0,-22,OR); } }
+  if(k>=3&&o.E){ const [x,t,dx,dy]=o.E, inn=x>=a&&x<=b; p.dot(x,o.f(x),inn?VI:'#9e9e9e',8); rlab(p,x,o.f(x),t,dx,dy,inn?VI:'#757575'); }
+  if(k>=4){ (o.R||[]).forEach(([x,t,dx,dy])=>{ p.dot(x,o.f(x),GR,8); rlab(p,x,o.f(x),t,dx,dy,GR); }); (o.L||[]).forEach(([x,y,t])=>T_(c,t,p.X(x),p.Y(y),GR,17)); } }
+const sx=(id,h)=>{ $(id).classList.toggle('hidden',!h); };
+
+/* ---------- gemeinsamer Aufbau für ① bis ③ ---------- */
+const H7=(f,m)=>[['Skizze und Variablen',''],['Hauptbedingung','Was soll möglichst '+m+' werden?'],['Nebenbedingung','Was ist vorgegeben?'],['Zielfunktion und D','NB in HB'],['Extremstelle',f+' = 0'],['Randwerte','vergleichen'],['Antwort','zweite Größe berechnen']];
+const H3=(f)=>[['Extremstelle',f+' = 0'],['Randwerte','vergleichen'],['Antwort','zweite Größe berechnen']];
+const HJ=[['Bedingungen','Variablen, HB, NB'],['Zielfunktion und D',''],['Extremstelle',''],['Ränder und Antwort','']];
+const A3=r=>2*PI*r*r+660/r, h3=r=>330/(PI*r*r);
+const ZD={f:A3,D:[.0001,8],rest:null,Dt:'D = (0; ∞)',w:[-.8,8.6,-60,540],ls:[1,100],ax:['r','A(r)'],dz:1,E:[3.745,'T(3,74 | 264,4)',0,26],L:[[1.95,500,'A → ∞'],[7.05,500,'A → ∞']]};
+const TAB={
+1:[{lab:'Einstieg: Die Dose', frei:1, name:'🥤 In die Dose sollen genau <b>330 ml</b> passen. Bei welcher Form braucht man am wenigsten Blech?', v:'r',u:' cm',r:[2,7.5,.1],x0:2.5,
+   bild:(p,r)=>dose(p,r,h3(r),true), z:{...ZD}, pts:[2,2.5,3,3.5,4,4.5,5,5.5,6,6.5,7,7.5], lg:'Blechverbrauch A in cm² für jeden Radius r in cm',
+   T:r=>`Radius ${de(r)} cm, Höhe ${de(h3(r),1)} cm &emsp; Blech: <b style="color:${OR};font-size:23px">${de(A3(r),1)} cm²</b><br>Inhalt: immer <b>330 cm³</b> = 330 ml`,
+   s:exploreBox(`Die Dose wird schlank oder flach, der Inhalt bleibt gleich.<br><b>Was vermutet ihr: Welche Form ist am sparsamsten?</b><br><br>${NB('Fest:')} 330 ml = 330 cm³<br>${HB('Möglichst klein:')} Oberflächeninhalt der Dose`)},
+  {lab:'Musterbeispiel: Dose', blocks:1, name:'🥤 Dose mit 330 ml, möglichst wenig Blech', heads:H7('A′(r)','klein'), v:'r',u:' cm',r:[2,7.5,.1],x0:3, bild:(p,r,k)=>dose(p,r,h3(r),false), z:{...ZD},
+   T:r=>`r = ${de(r)} cm → A(${de(r)}) ≈ ${de(A3(r),1)}`,
+   steps:['<div>r: Radius in cm &emsp; h: Höhe in cm</div>','<div>'+HB('A = 2π · r² + 2π · r · h')+'</div><div style="color:#555;font-size:16px">Deckel und Boden + Mantel</div>',GL([[NB('π · r² · h'),NB('330'),'| : (π · r²)'],['h',fr('330','π · r²')]]),
+    GL([['A(r)','2π · r² + 2π · r · '+fr('330','π · r²')],['A(r)','2π · r² + '+fr(660,'r')]])+'<div>r &gt; 0, nach oben keine Grenze → '+GN('D = (0; ∞)')+'</div>',
+    GL([['A′(r)','4π · r − '+fr(660,'r²')],['4π · r − '+fr(660,'r²'),'0','CAS: solve']])+'<div>'+ix('r')+' ≈ 3,74</div><div>A″(r) = 4π + '+fr(1320,'r³')+' → A″(3,74) ≈ 37,8 &gt; 0 → <b>Tiefpunkt</b></div>',
+    '<div>'+LR('r',0,'A(r)','∞')+' &emsp; '+LR('r','∞','A(r)','∞')+'</div>'+RTAB('r','A(r)',[['Rand','→ 0','→ ∞'],['Extremstelle','3,74','264,4',1],['Rand','→ ∞','→ ∞']]),
+    '<div>h = '+fr('330 cm³','π · (3,74 cm)²')+' ≈ 7,5 cm</div><div><b>Radius 3,7 cm, Höhe 7,5 cm, 264 cm² Blech. Die sparsamste Dose ist genauso hoch wie breit.</b></div>']},
+  {lab:'Slim-Dose', name:'🥤 Der Getränkehalter im Auto ist schmal: Der Radius darf höchstens 2,9 cm betragen.<br>'+ZF('A(r) = 2π · r² + '+fr(660,'r','s')), nums:[5,6,7], heads:H3('A′(r)'), v:'r',u:' cm',r:[2,2.9,.1],x0:2.5, bild:(p,r)=>dose(p,r,h3(r),true),
+   z:{...ZD,D:[.0001,2.9],rest:[2.9,8],Dt:'D = (0; 2,9]',Dx:1.45,E:[3.745,'r ≈ 3,74 nicht in D',70,28],R:[[2.9,'A(2,9) ≈ 280,4',30,-28]],L:[[1.95,500,'A → ∞']]}, gk:[2,3,4,4], T:r=>`r = ${de(r)} cm → h ≈ ${de(h3(r),1)} cm, A ≈ ${de(A3(r),1)} cm²`,
+   steps:['<div>'+ix('r')+' ≈ 3,74 &emsp; '+RT('<b>3,74 liegt nicht in D!</b>')+' → In D gibt es keinen Tiefpunkt.</div>',RTAB('r','A(r)',[['Rand','→ 0','→ ∞'],['Rand','2,9','280,4',1]]),'<div>h = '+fr('330 cm³','π · (2,9 cm)²')+' ≈ 12,5 cm</div><div><b>Die Slim-Dose hat den Radius 2,9 cm und ist 12,5 cm hoch. Sie braucht 280 cm² Blech, also etwa 6 % mehr. Der kleinste Wert liegt am Rand.</b></div>']},
+  {lab:'Kiste (ohne CAS)', blocks:1, name:'📦 Offene Kiste mit quadratischer Grundfläche: 4 Liter Inhalt, möglichst wenig Pappe', heads:H7('A′(a)','klein'), v:'a',u:' cm',r:[10,40,1],x0:14, bild:(p,a)=>kiste(p,a,4000/a/a,false,6.6,' cm'),
+   z:{f:a=>a*a+16000/a,D:[.001,44],Dt:'D = (0; ∞)',w:[-4,46,-280,2600],ls:[10,500],ax:['a','A(a)'],dz:0,E:[20,'T(20 | 1200)',0,26],L:[[12.5,2400,'A → ∞'],[37,2350,'A → ∞']]}, T:a=>`a = ${de(a)} cm → A(${de(a)}) ≈ ${de(a*a+16000/a,0)}`,
+   steps:['<div>a: Seite der Grundfläche in cm &emsp; h: Höhe in cm</div>','<div>'+HB('A = a² + 4 · a · h')+'</div><div style="color:#555;font-size:16px">Boden + 4 Seitenflächen, '+RT('kein Deckel')+'</div>','<div>4 Liter = 4000 cm³</div>'+GL([[NB('a² · h'),NB('4000'),'| : a²'],['h',fr(4000,'a²')]]),
+    GL([['A(a)','a² + 4 · a · '+fr(4000,'a²')],['A(a)','a² + '+fr(16000,'a')]])+'<div>'+GN('D = (0; ∞)')+'</div>',
+    GL([['A′(a)','2a − '+fr(16000,'a²')],['2a − '+fr(16000,'a²'),'0','| · a²'],['2a³ − 16000','0','| + 16000'],['2a³','16000','| : 2'],['a³','8000','| ³√'],[ix('a'),'20']])+'<div>A″(a) = 2 + '+fr(32000,'a³')+' → A″(20) = 6 &gt; 0 → <b>Tiefpunkt</b></div>',
+    '<div>'+LR('a',0,'A(a)','∞')+' &emsp; '+LR('a','∞','A(a)','∞')+'</div>'+RTAB('a','A(a)',[['Rand','→ 0','→ ∞'],['Extremstelle',20,1200,1],['Rand','→ ∞','→ ∞']]),
+    '<div>h = '+fr('4000 cm³','(20 cm)²')+' = 10 cm</div><div><b>Die Grundfläche ist 20 cm × 20 cm groß, die Kiste ist 10 cm hoch. Sie braucht 1200 cm² Pappe.</b></div>']},
+  {lab:'Jetzt ihr (ohne CAS)', jetzt:true, jetztTxt:'Jetzt ihr (ohne CAS): Welche Kiste braucht am wenigsten Holz?', name:'🪵 Offene Holzkiste mit quadratischer Grundfläche und 32 dm³ Inhalt', heads:HJ, v:'a',u:' dm',r:[2,8,.5],x0:3, bild:(p,a)=>kiste(p,a,32/a/a,false,33,' dm'),
+   z:{f:a=>a*a+128/a,D:[.001,8.8],Dt:'D = (0; ∞)',w:[-.8,9.2,-12,105],ls:[1,20],ax:['a','A(a)'],E:[4,'T(4 | 48)',0,26],L:[[2.5,96,'A → ∞'],[7.7,98,'A → ∞']]}, T:a=>`a = ${de(a)} dm → A(${de(a)}) ≈ ${de(a*a+128/a,1)}`,
+   steps:['<div>A = a² + 4 · a · h &emsp; a² · h = 32 → h = '+fr(32,'a²')+'</div>','<div>A(a) = a² + '+fr(128,'a')+' &emsp; D = (0; ∞)</div>','<div>A′(a) = 2a − '+fr(128,'a²')+' = 0 → a³ = 64 → '+ix('a')+' = 4</div><div>A″(a) = 2 + '+fr(256,'a³')+' → A″(4) = 6 &gt; 0 → Tiefpunkt</div>','<div>An beiden Rändern: A(a) → ∞</div><div>h = 32 dm³ : (4 dm)² = 2 dm → Grundfläche 4 dm × 4 dm, Höhe 2 dm, 48 dm² Holz</div>']},
+  {lab:'Jetzt ihr ★', jetzt:true, jetztTxt:'Jetzt ihr ★: Welcher Becher braucht am wenigsten Material?', name:'🥛 Zylinderförmiger Becher ohne Deckel mit 250 ml Inhalt', heads:HJ, v:'r',u:' cm',r:[2,7.5,.1],x0:2.6, bild:(p,r)=>dose(p,r,250/PI/r/r,false,{offen:1,col:['#ffcc80','#fff8e1','#ffe0b2','#ffb74d']}),
+   z:{f:r=>PI*r*r+500/r,D:[.0001,8],Dt:'D = (0; ∞)',w:[-.8,8.6,-40,370],ls:[1,50],ax:['r','A(r)'],dz:1,E:[4.301,'T(4,30 | 174,4)',0,26],L:[[2.3,335,'A → ∞'],[7.3,335,'A → ∞']]}, T:r=>`r = ${de(r)} cm → A(${de(r)}) ≈ ${de(PI*r*r+500/r,1)}`,
+   steps:['<div>A = π · r² + 2π · r · h &emsp; π · r² · h = 250 → h = '+fr(250,'π · r²')+'</div>','<div>A(r) = π · r² + '+fr(500,'r')+' &emsp; D = (0; ∞)</div>','<div>A′(r) = 2π · r − '+fr(500,'r²')+' = 0 → (CAS) '+ix('r')+' ≈ 4,30</div><div>A″(4,30) ≈ 18,9 &gt; 0 → Tiefpunkt</div>','<div>An beiden Rändern: A(r) → ∞</div><div>h ≈ 4,3 cm → Radius und Höhe sind gleich groß, etwa 174 cm² Material</div>']}],
+2:[{lab:'Einstieg: Umsatz und Kosten', frei:1, name:'🔋 Eine Schülerfirma verkauft Powerbanks für 30 € pro Stück. Lohnt es sich, immer mehr zu produzieren?', v:'x',u:'',r:[0,8,.5],x0:2, bild:(p,x)=>uk(p,UM,KO,[-.8,9.4,-32,300],[1,50],8,x,true), lab1:'x in 100 Stück, U(x) und K(x) in 100 €', z:{f:GW,D:[0,8],w:[-.8,9,-45,100],ls:[1,20],ax:['x','G(x)']}, pts:[0,1,2,3,4,5,6,7,8], lg:'Gewinn G(x) in 100 €',
+   T:x=>`${de(x*100)} Stück: Umsatz ${de(UM(x)*100,0)} €, Kosten ${de(KO(x)*100,0)} €<br>→ <b style="font-size:23px;color:${GW(x)>=0?GR:PK}">${GW(x)>=0?'Gewinn':'Verlust'} ${de(Math.abs(GW(x))*100,0)} €</b>`,
+   s:exploreBox(`<b style="color:${TK}">Umsatz U:</b> alle Einnahmen<br><b class="red">Kosten K:</b> Material, Strom, Löhne …<br><b class="hp">Gewinn G = U − K</b><br><br>Wo ist die Lücke zwischen den beiden Graphen am größten?`)},
+  {lab:'Musterbeispiel', name:'🔋 '+`U(x) = 30x &emsp; K(x) = x³ − 6x² + 15x + 20<br><span style="font-size:17px">Es können höchstens 800 Powerbanks hergestellt werden.</span>`, nums:['1–3',4,5,6,7], heads:[['Variablen und Bedingungen','Gewinn möglichst groß'],['Zielfunktion und D',''],['Extremstelle','G′(x) = 0'],['Randwerte','vergleichen'],['Antwort','']], v:'x',u:'',r:[0,8,.5],x0:3, bild:(p,x)=>uk(p,UM,KO,[-.8,9.4,-32,300],[1,50],8,x), lab1:'x in 100 Stück, U(x) und K(x) in 100 €',
+   z:{f:GW,D:[0,8],Dt:'D = [0; 8]',Dx:3,w:[-.8,9,-45,105],ls:[1,20],ax:['x','G(x)'],E:[5,'H(5 | 80)',0,-22],R:[[0,'G(0) = −20',66,12],[8,'G(8) = −28',-66,8]]}, gk:[0,0,2,3,4,4], T:x=>`x = ${de(x)} → G(${de(x)}) = ${de(GW(x))}`,
+   steps:['<div>x: Stückzahl in 100 &emsp; Geld in 100 €</div><div>'+HB('G = U − K')+' &emsp; '+NB('U(x) und K(x) sind gegeben')+'</div>',GL([['G(x)','30x − (x³ − 6x² + 15x + 20)'],['G(x)','−x³ + 6x² + 15x − 20']])+'<div>'+GN('D = [0; 8]')+' &emsp; '+RT('Klammer nicht vergessen!')+'</div>',
+    GL([['G′(x)','−3x² + 12x + 15'],['−3x² + 12x + 15','0','| : (−3)'],['x² − 4x − 5','0','p-q-Formel']])+'<div>x₁ = 5 &emsp; x₂ = −1 (liegt nicht in D)</div><div>G″(x) = −6x + 12 → G″(5) = −18 &lt; 0 → <b>Hochpunkt</b></div>',RTAB('x','G(x)',[['Rand',0,'−20'],['Extremstelle',5,80,1],['Rand',8,'−28']]),'<div><b>Bei 500 Powerbanks ist der Gewinn am größten: 8000 €.</b></div><div>Bei 800 Stück macht die Firma sogar 2800 € Verlust.</div>']},
+  {lab:'Jetzt ihr (ohne CAS)', jetzt:true, jetztTxt:'Jetzt ihr (ohne CAS): Bei welcher Stückzahl ist der Gewinn am größten?', name:'📱 Handyhüllen: U(x) = 20x &emsp; K(x) = x² + 4x + 15 &emsp; D = [0; 10]<br><span style="font-size:17px">x in 10 Stück, Geld in 10 €</span>', nums:[4,5,6,7], heads:[['Zielfunktion',''],['Extremstelle',''],['Randwerte',''],['Antwort','']], v:'x',u:'',r:[0,10,1],x0:3, bild:(p,x)=>uk(p,UM2,KO2,[-1,11.8,-24,225],[1,50],10,x), lab1:'x in 10 Stück, U(x) und K(x) in 10 €',
+   z:{f:GW2,D:[0,10],Dt:'D = [0; 10]',Dx:4,w:[-1,11.4,-26,66],ls:[1,10],ax:['x','G(x)'],E:[8,'H(8 | 49)',0,-22],R:[[0,'G(0) = −15',66,6],[10,'G(10) = 45',6,28]]}, T:x=>`x = ${de(x)} → G(${de(x)}) = ${de(GW2(x))}`,
+   steps:['<div>G(x) = 20x − (x² + 4x + 15) = −x² + 16x − 15</div>','<div>G′(x) = −2x + 16 = 0 → '+ix('x')+' = 8 &emsp; G″(8) = −2 &lt; 0 → Hochpunkt</div>',RTAB('x','G(x)',[['Rand',0,'−15'],['Extremstelle',8,49,1],['Rand',10,45]]),'<div>Bei 80 Handyhüllen ist der Gewinn am größten: 490 €.</div>']},
+  {lab:'Jetzt ihr ★', jetzt:true, jetztTxt:'Jetzt ihr ★: Was ist jetzt die beste Stückzahl?', name:'🔋 Lieferprobleme: Es gibt nur Akkus für höchstens 400 Powerbanks.<br>G(x) = −x³ + 6x² + 15x − 20', nums:[4,5,6,7], heads:[['Definitionsbereich',''],['Extremstelle',''],['Randwerte',''],['Antwort','']], v:'x',u:'',r:[0,4,.5],x0:1, bild:(p,x)=>uk(p,UM,KO,[-.5,5.4,-15,140],[1,20],4,x), lab1:'x in 100 Stück, U(x) und K(x) in 100 €',
+   z:{f:GW,D:[0,4],rest:[4,8],Dt:'D = [0; 4]',Dx:2.6,w:[-.8,9,-45,105],ls:[1,20],ax:['x','G(x)'],E:[5,'x = 5 nicht in D',74,-22],R:[[0,'G(0) = −20',66,12],[4,'G(4) = 72',-62,-8]]}, T:x=>`x = ${de(x)} → G(${de(x)}) = ${de(GW(x))}`,
+   steps:['<div>D = [0; 4]</div>','<div>x₁ = 5 und x₂ = −1 liegen beide nicht in D → kein Hochpunkt in D</div>',RTAB('x','G(x)',[['Rand',0,'−20'],['Rand',4,72,1]]),'<div>Die Firma sollte alle 400 Powerbanks bauen. Der Gewinn beträgt dann 7200 €. Der größte Wert liegt am Rand.</div>']}],
+3:[{lab:'Kürzester Weg', blocks:1, name:'⛺ Vom Zelt P(3 | 0) soll ein möglichst kurzer Weg zum Bach f(x)&nbsp;=&nbsp;√x führen. (1 LE = 100 m)', heads:H7('d′(x)','klein'), v:'x',u:'',r:[0,6,.1],x0:.8, bild:(p,x,k)=>weg(p,3,x,k<1),
+   z:{f:x=>Math.sqrt(x*x-5*x+9),D:[0,6.6],Dt:'D = [0; ∞)',w:[-.6,7,-.5,4.8],ls:[1,1],ax:['x','d(x)'],E:[2.5,'T(2,5 | 1,66)',0,26],R:[[0,'d(0) = 3',52,-14]],L:[[5.6,4.3,'d → ∞']]}, T:x=>`x = ${de(x)} → d(${de(x)}) ≈ ${de(Math.sqrt(x*x-5*x+9))}`, info0:x=>`Q(${de(x)} | ${de(Math.sqrt(x))}) → Weg: <b style="color:${OR};font-size:23px">${de(Math.sqrt(x*x-5*x+9)*100,0)} m</b><br>Verschiebt Q am Bach entlang.`,
+   steps:['<div>Q(x | y): Punkt am Bach &emsp; d: Abstand von P und Q</div>','<div>Pythagoras im violetten Dreieck: '+HB('d = √((x − 3)² + y²)')+'</div>','<div>Q liegt auf dem Graphen: '+NB('y = √x')+'</div>',
+    GL([['d(x)','√((x − 3)² + x)'],['d(x)','√(x² − 6x + 9 + x)'],['d(x)','√(x² − 5x + 9)']])+'<div>'+GN('D = [0; ∞)')+'</div>','<div>CAS: solve(diff(d(x),x)=0,x) → '+ix('x')+' = 2,5</div><div>d″(2,5) ≈ 0,60 &gt; 0 → <b>Tiefpunkt</b></div>',
+    '<div>'+LR('x','∞','d(x)','∞')+'</div>'+RTAB('x','d(x)',[['Rand',0,3],['Extremstelle','2,5','1,66',1],['Rand','→ ∞','→ ∞']]),'<div>y = √2,5 ≈ 1,58 → Q(2,5 | 1,58)</div><div>1,66 · 100 m = 166 m</div><div><b>Der kürzeste Weg führt zum Punkt Q(2,5 | 1,58) und ist etwa 166 m lang.</b></div>']},
+  {lab:'Trick ohne CAS ★★', name:'⛺ d(x) = √(x² − 5x + 9): Geht das auch ohne CAS?', nums:['a','b','c'], heads:[['Idee','Wann ist die Wurzel am kleinsten?'],['Extremstelle','q′(x) = 0'],['Zurück zum Abstand','Wurzel ziehen!']], v:'x',u:'',r:[0,6,.1],x0:1, bild:(p,x)=>weg(p,3,x,true),
+   z:{f:x=>x*x-5*x+9,D:[0,6],Dt:'D = [0; ∞)',Dx:5,w:[-.6,7,-1.4,13],ls:[1,2],ax:['x','q(x)'],E:[2.5,'T(2,5 | 2,75)',0,26]}, gk:[0,2,3,3], T:x=>`q(${de(x)}) = ${de(x*x-5*x+9)} &emsp; d(${de(x)}) ≈ ${de(Math.sqrt(x*x-5*x+9))}`,
+   steps:['<div>Eine Wurzel ist genau dort am kleinsten, wo der <b>Term unter der Wurzel</b> am kleinsten ist.</div><div>'+ZF('q(x) = x² − 5x + 9')+'</div>',GL([['q′(x)','2x − 5'],['2x − 5','0','| + 5'],['2x','5','| : 2'],[ix('x'),'2,5']])+'<div>q″(x) = 2 &gt; 0 → <b>Tiefpunkt</b></div>','<div>q(2,5) = 2,75</div><div>'+RT('Achtung: 2,75 ist noch nicht der Abstand!')+'</div><div>d = √2,75 ≈ 1,66 → 166 m</div>']},
+  {lab:'Jetzt ihr', jetzt:true, jetztTxt:'Jetzt ihr: Wo führt der kürzeste Weg zum Bach?', name:'⛺ Das Zelt steht jetzt bei P(4 | 0), der Bach verläuft weiter entlang f(x) = √x. (1 LE = 100 m)', heads:HJ, v:'x',u:'',r:[0,6,.1],x0:1, bild:(p,x)=>weg(p,4,x,false),
+   z:{f:x=>Math.sqrt(x*x-7*x+16),D:[0,6.6],Dt:'D = [0; ∞)',w:[-.6,7,-.5,5],ls:[1,1],ax:['x','d(x)'],E:[3.5,'T(3,5 | 1,94)',0,26],R:[[0,'d(0) = 4',52,-10]],L:[[6.2,4.3,'d → ∞']]}, T:x=>`x = ${de(x)} → d(${de(x)}) ≈ ${de(Math.sqrt(x*x-7*x+16))}`,
+   steps:['<div>d = √((x − 4)² + y²) &emsp; y = √x</div>','<div>d(x) = √((x − 4)² + x) = √(x² − 7x + 16) &emsp; D = [0; ∞)</div>','<div>CAS: '+ix('x')+' = 3,5 &emsp; d″(3,5) ≈ 0,52 &gt; 0 → Tiefpunkt</div><div>★★ ohne CAS: q(x) = x² − 7x + 16 → q′(x) = 2x − 7 = 0</div>','<div>d(0) = 4 und d(x) → ∞ für x → ∞</div><div>y = √3,5 ≈ 1,87 → Q(3,5 | 1,87), Weg: 1,94 · 100 m = 194 m</div>']},
+  {lab:'Fläche ★★', blocks:1, name:'📐 Rechteck unter f(x) = e<sup>−0,5x</sup>: Zwei Seiten liegen auf den Achsen, die Ecke P liegt auf dem Graphen.', heads:H7('A′(x)','groß'), v:'x',u:'',r:[0,7,.1],x0:.8, bild:(p,x,k)=>erect(p,x,k<1),
+   z:{f:x=>x*EF(x),D:[0,7],Dt:'D = [0; ∞)',Dx:5.6,w:[-.6,7.5,-.1,.98],ls:[1,.2],ax:['x','A(x)'],E:[2,'H(2 | 0,74)',0,-22],R:[[0,'A(0) = 0',58,-28]],L:[[6.3,.42,'A → 0']]}, T:x=>`x = ${de(x)} → A(${de(x)}) ≈ ${de(x*EF(x))}`, info0:x=>`Breite ${de(x)}, Höhe ${de(EF(x))} → A ≈ <b style="color:${OR};font-size:23px">${de(x*EF(x))}</b><br>Schmal und hoch oder breit und flach?`,
+   steps:['<div>P(x | y): rechte obere Ecke</div>','<div>'+HB('A = x · y')+'</div>','<div>'+NB('y = e<sup>−0,5x</sup>')+'</div>','<div>A(x) = x · e<sup>−0,5x</sup> &emsp; '+GN('D = [0; ∞)')+'</div>',
+    '<div>Produktregel und Kettenregel (Woche 7):</div>'+GL([['A′(x)','1 · e<sup>−0,5x</sup> + x · (−0,5) · e<sup>−0,5x</sup>'],['A′(x)','(1 − 0,5x) · e<sup>−0,5x</sup>'],['1 − 0,5x','0']])+'<div>'+ix('x')+' = 2 &emsp; A″(2) ≈ −0,18 &lt; 0 → <b>Hochpunkt</b></div>','<div>'+LR('x','∞','A(x)','0')+'</div>'+RTAB('x','A(x)',[['Rand',0,0],['Extremstelle',2,'0,74',1],['Rand','→ ∞','→ 0']]),'<div>y = e<sup>−1</sup> ≈ 0,37</div><div><b>Das größte Rechteck ist 2 LE breit, etwa 0,37 LE hoch und hat etwa 0,74 FE.</b></div>']}]};
+const init=n=>({mi:0,x:TAB[n].map(m=>m.x0),pts:TAB[n].map(()=>[]),open:TAB[n].map(()=>0),sol:TAB[n].map(()=>false)});
+const ST={1:init(1),2:init(2),3:init(3)}, PL={}, PB={}; [1,2,3].forEach(n=>{ PL[n]=new Plot($('c'+n)); PB[n]=new Plot($('c'+n+'b')); });
+function rend(n){ const st=ST[n], E_=TAB[n]; sel('msel'+n,E_,st,''+n,()=>rend(n)); const m=E_[st.mi]; $('fx'+n).innerHTML=m.name; $('lab'+n).textContent=m.lab1||'';
+  if(m.frei){ $('schema'+n).innerHTML=m.s; $('ctrl'+n).innerHTML=''; } else { $('schema'+n).innerHTML=schemaB(m,st,''+n); wireSchema(m,st,''+n,()=>rend(n)); }
+  $('ex'+n).innerHTML=sld('r'+n,m.v,m.r,st.x[st.mi],m.u)+(m.frei?`<button class="btn" id="mk${n}">Punkt eintragen</button><button class="btn" id="al_${n}">Alle Punkte</button><button class="btn" id="lo${n}">Punkte löschen</button>`:'');
+  wsld('r'+n,m.v,m.u,v=>{ st.x[st.mi]=v; drw(n); });
+  if(m.frei){ $('mk'+n).onclick=()=>{ const x=st.x[st.mi]; if(!st.pts[st.mi].includes(x)) st.pts[st.mi].push(x); drw(n); }; $('al_'+n).onclick=()=>{ st.pts[st.mi]=[...m.pts]; drw(n); }; $('lo'+n).onclick=()=>{ st.pts[st.mi]=[]; drw(n); }; }
+  drw(n); }
+function drw(n){ const st=ST[n], m=TAB[n][st.mi], x=st.x[st.mi], k=m.frei?0:shown(m,st); m.bild(PL[n],x,k); const inf=$('info'+n);
+  if(m.frei){ const p=PB[n]; stdAxes(p,m.z); st.pts[st.mi].forEach(q=>p.dot(q,m.z.f(q),BL,6)); if(m.z.f(x)<=m.z.w[3]) p.dot(x,m.z.f(x),OR,8); $('lab'+n+'b').textContent=m.lg; inf.innerHTML=m.T(x); return; }
+  const g=m.jetzt?(k?4:0):m.gk?m.gk[k]:k<4?0:k-2>4?4:k-2, on=g>=1; if(on) zgraph(PB[n],m.z,g,g<3?x:null); sx('c'+n+'b',on); $('lab'+n+'b').textContent=on?'Graph der Zielfunktion':'';
+  inf.innerHTML=on?m.T(x):(m.info0?m.info0(x):`Verändert ${m.v}: Was passiert?`); }
+const render1=()=>rend(1), render2=()=>rend(2), render3=()=>rend(3);
+
+/* ================= TAB 4: Stimmt das Modell? ================= */
+const p4=new Plot($('c4'));
+const E4=[{lab:'Echte Dose messen'},{lab:'Warum so schlank?'},{lab:'Modell verbessern'},{lab:'Kann das stimmen?'}];
+const GRD=[['Boden und Deckel sind dicker','Deckel und Boden müssen den Druck der Kohlensäure aushalten. Im Modell ist das Blech überall gleich dick.'],['Die Dose muss in die Hand passen','Eine schlanke Dose lässt sich besser greifen. Das Modell kennt nur das Blech.'],['Echte Dosen sind keine Zylinder','Oben wird die Dose schmaler, der Boden ist nach innen gewölbt.'],['Oben bleibt etwas Luft','In die Dose passt mehr als 330 ml, damit sie beim Öffnen nicht überläuft.']];
+const KS=[['🥤 „Die sparsamste 330-ml-Dose hat den Radius 37 cm.“',0,'Eine Dose mit 74 cm Durchmesser ist so groß wie ein Tisch. Hier ist das Komma verrutscht: 3,7 cm.'],['📦 „Die offene Kiste mit 20 cm × 20 cm Grundfläche und 10 cm Höhe braucht 1200 cm² Pappe.“',1,'20 cm · 20 cm + 4 · 20 cm · 10 cm = 400 cm² + 800 cm² = 1200 cm²'],['🔋 „Am günstigsten sind 372,19 Powerbanks.“',0,'Es gibt nur ganze Powerbanks: Wir vergleichen 372 und 373 Stück.'],['🔋 „Je mehr Powerbanks, desto größer der Gewinn.“',0,'Ab 500 Stück wird der Gewinn wieder kleiner, bei 800 Stück entsteht Verlust.'],['⛺ „Der kürzeste Weg zum Bach ist 2,75 · 100 m = 275 m lang.“',0,'Wurzel vergessen: √2,75 ≈ 1,66 → 166 m']];
+const s4i=()=>({mi:0,d:'',h:'',aus:false,g:GRD.map(()=>0),f:1,w:KS.map(()=>null)}), s4=s4i();
+const zahl=t=>{ t=String(t).trim().replace(',','.'); return t===''||isNaN(t)?null:+t; };
+function render4(){ sel('msel4',E4,s4,'4',render4); const ex=$('ex4'), sc=$('schema4'); ex.innerHTML=''; sc.innerHTML=''; sx('c4',s4.mi!==3&&s4.mi!==1); sx('info4',s4.mi!==3&&s4.mi!==1);
+  if(s4.mi===0){ $('fx4').innerHTML='🥤 Messt eine echte 330-ml-Dose. Ist sie so sparsam wie möglich?';
+    ex.innerHTML=`<div class="slrow" style="flex-wrap:wrap;margin:6px 0">Durchmesser <input class="mess" id="md" inputmode="decimal" style="width:90px;flex:none;font:bold 20px Arial;padding:6px;text-align:center;border:2px solid #333;border-radius:6px" value="${s4.d}"> cm &emsp; Höhe <input class="mess" id="mh" inputmode="decimal" style="width:90px;flex:none;font:bold 20px Arial;padding:6px;text-align:center;border:2px solid #333;border-radius:6px" value="${s4.h}"> cm</div><button class="btn${s4.aus?' on':''}" id="aus">${s4.aus?'Auswertung ausblenden':'Auswerten'}</button>`;
+    $('md').oninput=e=>{ s4.d=e.target.value; mess(); }; $('mh').oninput=e=>{ s4.h=e.target.value; mess(); }; $('aus').onclick=()=>{ s4.aus=!s4.aus; render4(); };
+    mess(); return; }
+  if(s4.mi===1){ $('fx4').innerHTML='🥤 Unser Modell sagt: genauso hoch wie breit. Echte Dosen sind schlanker. Warum?'; ex.innerHTML=GRD.map((g,i)=>`<div class="box" style="width:660px;cursor:pointer;min-height:84px" data-g="${i}"><b style="font-size:20px">${s4.g[i]?g[0]:'Grund '+(i+1)}</b><div style="font-size:19px;margin-top:4px">${s4.g[i]?g[1]:'<span style="color:#777">antippen, wenn ihr einen Grund gefunden habt</span>'}</div></div>`).join('');
+    document.querySelectorAll('[data-g][class=box]').forEach(b=>b.onclick=()=>{ s4.g[+b.dataset.g]^=1; render4(); });
+    sc.innerHTML=exploreBox('<b>Unsere Annahmen im Modell:</b><br>1. Die Dose ist ein perfekter Zylinder.<br>2. Das Blech ist überall gleich dick.<br>3. Die Dose ist bis zum Rand gefüllt.<br>4. Wichtig ist nur der Blechverbrauch.<br><br>Welche Annahme passt nicht zur Wirklichkeit?'); return; }
+  if(s4.mi===2){ $('fx4').innerHTML='🥤 Modell 2: Deckel und Boden sind dicker und zählen deshalb mehrfach.'; ex.innerHTML=sld('r4','Faktor',[1,3,.25],s4.f,''); wsld('r4','Faktor','',v=>{ s4.f=v; mod2(); }); 
+    sc.innerHTML=exploreBox(`<b>Rechnung für Faktor 2 (★★):</b><br>`+GL([['A(r)','2 · 2π · r² + '+fr(660,'r')],['A(r)','4π · r² + '+fr(660,'r')],['A′(r)','8π · r − '+fr(660,'r²')]])+'<div>A′(r) = 0 → (CAS) '+ix('r')+' ≈ 2,97</div><div>A″(2,97) ≈ 75,5 &gt; 0 → Tiefpunkt</div><div>h = '+fr('330 cm³','π · (2,97 cm)²')+' ≈ 11,9 cm</div><div><b>Die Dose wird schlanker, so wie im Supermarkt.</b></div>'); mod2(); return; }
+  $('fx4').innerHTML='Kann das stimmen? Entscheidet und begründet.'; ex.innerHTML=KS.map((z,i)=>`<div class="box" style="width:660px;padding:8px 12px"><b style="font-size:19px">${z[0]}</b><br><button class="btn${s4.w[i]===1?(z[1]?' ok':' no'):''}" data-w="${i},1">kann stimmen</button><button class="btn${s4.w[i]===0?(z[1]?' no':' ok'):''}" data-w="${i},0">kann nicht stimmen</button><div style="font-size:18px;min-height:26px">${s4.w[i]===z[1]?z[2]:''}</div></div>`).join('');
+  document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{ const [i,n]=b.dataset.w.split(',').map(Number); s4.w[i]=n; render4(); });
+  sc.innerHTML=exploreBox('<b>Prüft jedes Ergebnis:</b><br>1. Passt die Größenordnung?<br>2. Passen Einheit und Zahl?<br>3. Liegt der Wert in D?<br>4. Was hat das Modell weggelassen?'); }
+function mess(){ const d=zahl(s4.d), h=zahl(s4.h), c=p4.c, inf=$('info4'), ok=d>0&&h>0; p4.clear();
+  if(!ok){ T_(c,'Tragt zuerst eure Messwerte ein.',320,200,'#777',22); inf.innerHTML='Durchmesser und Höhe mit dem Lineal messen, auf Millimeter genau.'; $('schema4').innerHTML=''; return; }
+  const r=d/2, V=PI*r*r*h, A=2*PI*r*r+2*PI*r*h, ro=Math.cbrt(V/2/PI), ho=2*ro, Ao=2*PI*ro*ro+2*PI*ro*ho, k=Math.min(20,300/Math.max(h+d*.14,ho+ro*.28),260/(2*Math.max(r,ro)));
+  can(c,170,p4.h-60,k,r,h,null,de(h,1)+' cm'); T_(c,'eure Dose: '+de(d,1)+' cm breit',180,p4.h-10,'#000',17);
+  if(s4.aus){ can(c,460,p4.h-60,k,ro,ho,null,de(ho,1)+' cm',{col:['#80cbc4','#e0f2f1','#b2dfdb','#4db6ac']}); T_(c,'sparsamste Dose: '+de(2*ro,1)+' cm breit',470,p4.h-10,TK,17); }
+  const pr=(A/Ao-1)*100; inf.innerHTML=s4.aus?`Gleicher Inhalt, aber eure Dose braucht <b style="color:${OR};font-size:23px">${de(pr,1)} %</b> mehr Blech als die sparsamste.`:'Berechnet zuerst selbst: Inhalt und Blechverbrauch eurer Dose.';
+  $('schema4').innerHTML=s4.aus?exploreBox(`<b>Eure Dose als Zylinder:</b><br>r = ${de(d)} cm : 2 = ${de(r)} cm<br>V = π · r² · h = π · (${de(r)} cm)² · ${de(h)} cm ≈ ${de(V,0)} cm³<br>A = 2π · r² + 2π · r · h<br>A = 2π · (${de(r)} cm)² + 2π · ${de(r)} cm · ${de(h)} cm ≈ ${de(A,0)} cm²<br><br><b>Sparsamste Dose mit ${de(V,0)} cm³:</b><br>r ≈ ${de(ro)} cm, h ≈ ${de(ho,1)} cm, A ≈ ${de(Ao,0)} cm²${Math.abs(V-330)>8?`<br><br><b class="red">V ist nicht genau 330 cm³. Woran kann das liegen?</b>`:''}`):exploreBox('<b>Rechnet mit euren Messwerten:</b><br>V = π · r² · h<br>A = 2π · r² + 2π · r · h<br><br>Achtung: Gemessen habt ihr den Durchmesser.'); }
+function mod2(){ const f=s4.f, r=Math.cbrt(660/(4*PI*f)), h=h3(r), c=p4.c; p4.clear(); const ro=Math.cbrt(660/4/PI); can(c,170,p4.h-50,17,ro,2*ro,null,de(2*ro,1)+' cm'); T_(c,'Modell 1: '+de(2*ro,1)+' cm breit',180,p4.h-12,'#000',17); can(c,460,p4.h-50,17,r,h,null,de(h,1)+' cm',{col:['#80cbc4','#e0f2f1','#b2dfdb','#4db6ac']}); T_(c,'Modell 2: '+de(2*r,1)+' cm breit',470,p4.h-12,TK,17);
+  $('info4').innerHTML=`Faktor ${de(f)}: r ≈ ${de(r)} cm, h ≈ ${de(h,1)} cm<br><b>Die sparsamste Dose ist jetzt ${de(f)}-mal so hoch wie breit.</b>`; }
+
+/* ---------- Alles löschen ---------- */
+const rb=$('resetBtn'); let rbT;
+rb.onclick=()=>{ if(!rb.classList.contains('confirm')){ rb.classList.add('confirm'); rb.textContent='Wirklich löschen?'; rbT=setTimeout(()=>{rb.classList.remove('confirm'); rb.textContent='Alles löschen';},3000); return; }
+  clearTimeout(rbT); rb.classList.remove('confirm'); rb.textContent='Alles löschen'; [1,2,3].forEach(n=>Object.assign(ST[n],init(n))); Object.assign(s4,s4i()); setTab(1); };
+setTab(1);
+</script>
+<style id="pen-style">
+.penbox{display:inline-flex;align-items:center;gap:4px;margin-left:8px}
+.penbox.float{position:fixed;left:10px;bottom:10px;z-index:9999;background:#fff;border:1.5px solid #00805F;border-radius:10px;padding:5px 7px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.penbox button{width:34px;height:34px;border-radius:50%;border:2px solid #bbb;background:#fff;cursor:pointer;padding:0;font-size:17px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.penbox button.c{background:var(--c)}
+.penbox button.c::after{content:'✎';color:#fff;font-size:15px}
+.penbox button.on{border-color:#E9B72B;box-shadow:0 0 0 3px #E9B72B}
+.penbox button.geo{width:auto;border-radius:8px;padding:0 8px;font-size:13px;font-weight:bold;gap:3px}
+.pen-host{position:relative}
+canvas.ink{position:absolute;left:0;top:0;pointer-events:none;z-index:30}
+body.pen-on canvas.ink{pointer-events:auto;touch-action:none;cursor:crosshair}
+body.pen-on.radier canvas.ink{cursor:cell}
+.geodr{position:absolute;left:0;top:0;width:0;height:0;z-index:40;transform-origin:0 0}
+.geodr svg{position:absolute;overflow:visible;pointer-events:none;font-family:Arial,sans-serif}
+.geodr .koerper{pointer-events:visiblePainted;cursor:move;touch-action:none}
+.geodr .dreh{pointer-events:visiblePainted;cursor:grab;touch-action:none}
+@media print{.penbox,canvas.ink,.geodr{display:none!important}}
+</style><script id="pen-script">(()=>{
+if(/schueler/.test(location.search))return;
+const FARBEN=[['#111','Schwarz'],['#C62828','Rot'],['#2E7D32','Grün'],['#1565C0','Blau']];
+let hosts=[...document.querySelectorAll('main>section')];
+if(!hosts.length)hosts=[document.querySelector('main')||document.body];
+let modus=null;
+const box=document.createElement('span');box.className='penbox';
+box.innerHTML=FARBEN.map(([c,n])=>`<button class="c" style="--c:${c}" data-m="${c}" title="Stift ${n}"></button>`).join('')
+ +'<button data-m="radier" title="Radiergummi">🧽</button><button class="geo" data-g="1" title="Geodreieck ein/aus: verschieben am Körper, drehen am Kreis, mit dem Stift an der langen Kante entlang zeichnen">📐 Geodreieck</button>';
+const kopf=document.querySelector('header');kopf.insertBefore(box,document.getElementById('resetBtn'));
+const bar=kopf;
+const knoepfe=()=>box.querySelectorAll('button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===modus));
+const setze=m=>{modus=(modus===m?null:m);document.body.classList.toggle('pen-on',!!modus);document.body.classList.toggle('radier',modus==='radier');knoepfe();};
+const sichtbar=()=>hosts.find(h=>h.classList.contains('on'))||hosts.find(h=>h.offsetParent!==null)||hosts[0];
+/* ---------- Geodreieck ---------- */
+const CM=28,L=16*CM,H=L/2,R=150;
+const G={cx:0,cy:0,a:0,an:false,host:null};
+const geo=document.createElement('div');geo.className='geodr';geo.style.display='none';
+(function(){let t='';
+ t+=`<polygon class="koerper" points="${-L/2},0 ${L/2},0 0,${-H}" fill="rgba(200,230,255,.55)" stroke="#0D47A1" stroke-width="1.6"/>`;
+ t+=`<line x1="0" y1="0" x2="0" y2="${-H}" stroke="#0D47A1" stroke-width=".8" stroke-dasharray="4 3"/>`;
+ for(let i=-15;i<=15;i++){const x=i*CM/2,gross=i%2===0;
+  t+=`<line x1="${x}" y1="0" x2="${x}" y2="${gross?-12:-7}" stroke="#0D47A1" stroke-width="1.2"/>`;
+  if(gross)t+=`<text x="${x}" y="-16" font-size="11" text-anchor="middle" fill="#0D47A1">${Math.abs(i/2)}</text>`;}
+ t+=`<path d="M${-R},0 A${R},${R} 0 0 1 ${R},0" fill="none" stroke="#0D47A1" stroke-width="1"/>`;
+ for(let d=10;d<180;d+=10){const r=d*Math.PI/180,c=Math.cos(r),s=Math.sin(r),r1=R-(d%30===0?12:6);
+  t+=`<line x1="${(R*c).toFixed(1)}" y1="${(-R*s).toFixed(1)}" x2="${(r1*c).toFixed(1)}" y2="${(-r1*s).toFixed(1)}" stroke="#0D47A1" stroke-width="1"/>`;
+  if(d%30===0)t+=`<text x="${((R-24)*c).toFixed(1)}" y="${(-(R-24)*s+4).toFixed(1)}" font-size="10" text-anchor="middle" fill="#0D47A1">${d}°</text>`;}
+ t+=`<text class="gw" x="0" y="-60" font-size="15" font-weight="bold" text-anchor="middle" fill="#0D47A1">0°</text>`;
+ t+=`<g class="dreh"><circle cx="${L/2-46}" cy="-18" r="14" fill="#0D47A1"/><text x="${L/2-46}" y="-12.5" font-size="16" text-anchor="middle" fill="#fff">↻</text></g>`;
+ geo.innerHTML=`<svg width="${L+20}" height="${H+20}" viewBox="${-L/2-10} ${-H-10} ${L+20} ${H+20}" style="left:${-L/2-10}px;top:${-H-10}px">${t}</svg>`;})();
+const gwText=geo.querySelector('.gw');
+function geoZeichne(){geo.style.transform=`translate(${G.cx}px,${G.cy}px) rotate(${G.a}deg)`;let w=((-G.a)%180+180)%180;gwText.textContent=Math.round(w)+'°';}
+function geoPlatz(h){const r=h.getBoundingClientRect();G.cx=Math.min(h.offsetWidth/2,Math.max(L/2+10,h.offsetWidth/2));
+ G.cy=Math.max(H+20,Math.min(h.scrollHeight-20,window.innerHeight*0.6-r.top));}
+function geoZeigen(an){G.an=an;const h=sichtbar();if(an){if(G.host!==h){h.appendChild(geo);G.host=h;geoPlatz(h);}geo.style.display='';geoZeichne();}else geo.style.display='none';
+ box.querySelector('.geo').classList.toggle('on',an);}
+const hp=(e,h)=>{const r=h.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
+let zug=null;
+geo.addEventListener('pointerdown',e=>{const k=e.target.closest('.koerper,.dreh');if(!k)return;e.preventDefault();e.stopPropagation();
+ geo.setPointerCapture(e.pointerId);const [x,y]=hp(e,G.host);
+ zug=k.classList.contains('dreh')?{dreh:true,w0:Math.atan2(y-G.cy,x-G.cx)*180/Math.PI-G.a}:{dx:x-G.cx,dy:y-G.cy};});
+geo.addEventListener('pointermove',e=>{if(!zug)return;e.preventDefault();const [x,y]=hp(e,G.host);
+ if(zug.dreh){let a=Math.atan2(y-G.cy,x-G.cx)*180/Math.PI-zug.w0;const n=Math.round(a/15)*15;if(Math.abs(a-n)<2.5)a=n;G.a=a;}
+ else{G.cx=x-zug.dx;G.cy=y-zug.dy;}geoZeichne();});
+const geoEnde=()=>{zug=null;};geo.addEventListener('pointerup',geoEnde);geo.addEventListener('pointercancel',geoEnde);
+function aufKante(x,y,immer){const a=G.a*Math.PI/180,c=Math.cos(a),s=Math.sin(a),dx=x-G.cx,dy=y-G.cy;
+ let lx=dx*c+dy*s;const ly=-dx*s+dy*c;if(!immer&&(Math.abs(ly)>26||Math.abs(lx)>L/2+6))return null;
+ lx=Math.max(-L/2,Math.min(L/2,lx));return [G.cx+lx*c,G.cy+lx*s];}
+/* ---------- Stifte ---------- */
+const flaechen=hosts.map(h=>{
+ h.classList.add('pen-host');
+ const cv=document.createElement('canvas');cv.className='ink';h.appendChild(cv);
+ const F={h,cv,ctx:cv.getContext('2d'),striche:[],w:1};
+ const groesse=()=>{const r=window.devicePixelRatio||1,w=h.offsetWidth,hh=h.scrollHeight;if(!w)return;
+  F.w=w;cv.style.width=w+'px';cv.style.height=hh+'px';cv.width=Math.round(w*r);cv.height=Math.round(hh*r);F.ctx.setTransform(r,0,0,r,0,0);male(F);};
+ F.groesse=groesse;
+ try{new ResizeObserver(groesse).observe(h);}catch(e){window.addEventListener('resize',groesse);}
+ groesse();
+ let akt=null;
+ const pkt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/F.w,(e.clientY-r.top)/F.w];};
+ cv.addEventListener('pointerdown',e=>{if(!modus)return;e.preventDefault();cv.setPointerCapture(e.pointerId);
+  if(modus==='radier'){radiere(F,pkt(e));akt={radier:true};return;}
+  const p=pkt(e),k=(G.an&&G.host===h)?aufKante(p[0]*F.w,p[1]*F.w,false):null;
+  if(k){const q=[k[0]/F.w,k[1]/F.w];akt={c:modus,p:[q,q.slice()],kante:true};}else akt={c:modus,p:[p]};
+  F.striche.push(akt);male(F);});
+ cv.addEventListener('pointermove',e=>{if(!akt)return;e.preventDefault();
+  if(akt.radier){radiere(F,pkt(e));return;}
+  if(akt.kante){const p=pkt(e),k=aufKante(p[0]*F.w,p[1]*F.w,true);akt.p[1]=[k[0]/F.w,k[1]/F.w];male(F);return;}
+  akt.p.push(pkt(e));male(F);});
+ const ende=()=>{akt=null;};
+ cv.addEventListener('pointerup',ende);cv.addEventListener('pointercancel',ende);
+ return F;
+});
+function male(F){const c=F.ctx;c.clearRect(0,0,F.cv.width,F.cv.height);c.lineCap='round';c.lineJoin='round';
+ for(const s of F.striche){c.strokeStyle=s.c;c.lineWidth=3;c.beginPath();
+  s.p.forEach(([x,y],i)=>{i?c.lineTo(x*F.w,y*F.w):c.moveTo(x*F.w,y*F.w);});
+  if(s.p.length===1){c.lineTo(s.p[0][0]*F.w+.1,s.p[0][1]*F.w);}c.stroke();}}
+function radiere(F,[x,y]){const r=14/F.w,vorher=F.striche.length;
+ F.striche=F.striche.filter(s=>!s.p.some(([a,b])=>Math.hypot(a-x,b-y)<r));if(F.striche.length!==vorher)male(F);}
+const leeren=F=>{F.striche=[];male(F);};
+box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.g){geoZeigen(!G.an);return;}
+ if(b.dataset.m)setze(b.dataset.m);});
+const rB=document.getElementById('resetBtn');rB.addEventListener('click',()=>{if(rB.classList.contains('confirm'))flaechen.forEach(leeren);},true);
+document.addEventListener('click',e=>{if(e.target.closest('.mode button,[id^=sel] button,[id^=msel] button')){const F=flaechen.find(f=>f.h===sichtbar());if(F)leeren(F);}},true);
+const c1=null,cA=null;
+if(c1)c1.addEventListener('click',()=>{if(c1.classList.contains('warn')){const F=flaechen.find(f=>f.h===sichtbar());if(F)leeren(F);}},true);
+if(cA)cA.addEventListener('click',()=>{if(cA.classList.contains('warn'))flaechen.forEach(leeren);},true);
+let letzter=document.querySelector('#tabs button.active');
+document.querySelectorAll('#tabs button').forEach(t=>t.addEventListener('click',()=>{if(t===letzter)return;letzter=t;t._vor=sichtbar()},true));
+document.querySelectorAll('#tabs button').forEach(t=>t.addEventListener('click',()=>setTimeout(()=>{if(t._vor&&t._vor===sichtbar()){const F=flaechen.find(f=>f.h===t._vor);if(F)leeren(F);}t._vor=null;flaechen.forEach(f=>f.groesse());if(G.an){G.host=null;geoZeigen(true);}},50)));
+})();</script></body>
+</html>
