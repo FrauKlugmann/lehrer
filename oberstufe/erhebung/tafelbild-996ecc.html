@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tafelbild · Eigene Erhebung und gemischte Aufgaben</title>
+<meta name="claude:search" content="Interaktives Tafelbild Stochastik gA Woche 8: eine Erhebung planen, eigene Daten eintragen, eine Vermutung mit der 2σ-Regel beurteilen und bei gemischten Aufgaben das passende Verfahren wählen, mit Stiften und Geodreieck.">
+<style>
+:root{--tuerkis:#00838F;--f:#1565C0;--d:#C62828;--tan:#E65100;--ht:#2E7D32;--fw:#6A1B9A;--up:#2E7D32;--down:#AD1457}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff;color:#000}
+header{display:flex;align-items:center;gap:16px;padding:10px 20px;border-bottom:3px solid var(--tuerkis)}
+header h1{font-size:26px;margin:0;flex:1}
+header small{display:block;font-size:13px;color:#555;font-weight:normal;letter-spacing:.5px;text-transform:uppercase}
+nav{display:flex;gap:6px;padding:10px 20px 0;flex-wrap:wrap}
+nav button{font:bold 16px Arial;padding:10px 18px;border:2px solid var(--tuerkis);border-bottom:none;border-radius:10px 10px 0 0;background:#fff;color:var(--tuerkis);cursor:pointer}
+nav button.active{background:var(--tuerkis);color:#fff}
+main{border-top:2px solid var(--tuerkis);padding:16px 20px;min-height:640px}
+.btn{font:bold 15px Arial;padding:9px 14px;border:2px solid #333;border-radius:8px;background:#fff;cursor:pointer;margin:3px 4px 3px 0}
+.btn:hover{background:#f2f2f2}
+.btn.on{background:#333;color:#fff}
+.btn.warn{border-color:#b71c1c;color:#b71c1c}
+.btn.warn.confirm{background:#b71c1c;color:#fff}
+.btn.sol{border-color:#C62828;color:#C62828;padding:5px 10px;font-size:14px;margin:0}
+.btn.sol.on{background:#C62828;color:#fff}
+.btn.ok{border-color:#2E7D32;background:#2E7D32;color:#fff}
+.btn.no{border-color:#AD1457;background:#AD1457;color:#fff}
+.row{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}
+.panel{flex:1;min-width:340px;max-width:540px}
+.box{border:2px solid #333;border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.box h3{margin:0 0 8px;font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fx{font-size:22px;font-weight:bold;margin:6px 0}
+.info{font-size:19px;line-height:1.6;min-height:60px}
+.cards{display:flex;flex-wrap:wrap;gap:8px}
+.card{border:2px dashed var(--tuerkis);border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:bold;color:var(--tuerkis);background:#fff;min-width:140px}
+.card:hover{background:#eef7f8}
+#popup{position:fixed;inset:0;background:rgba(255,255,255,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:50;cursor:pointer}
+#popup .inner{background:#fff;border:3px solid var(--tuerkis);border-radius:16px;padding:30px 40px;max-width:860px;font-size:27px;line-height:1.45;box-shadow:0 10px 40px rgba(0,0,0,.2);animation:pop .25s ease}
+#popup .inner b.t{display:block;font-size:20px;color:var(--tuerkis);letter-spacing:.5px;margin-bottom:8px}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.stack{display:flex;flex-direction:column}
+.cvlabel{font:bold 15px Arial;color:#555;margin:2px 0}
+.mode{margin-bottom:10px}
+.step{border:2px solid #333;border-radius:10px;margin-bottom:8px;overflow:hidden}
+.step .hd{display:flex;align-items:center;gap:10px;padding:7px 12px;background:#f3f3f3;font-weight:bold;font-size:17px;cursor:pointer}
+.step .hd .n{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--tuerkis);color:#fff;flex:none}
+.step .hd u{text-decoration-thickness:2px;text-underline-offset:4px}
+.step .hd .bed{color:#C62828;font-weight:bold;font-size:19px}
+.step .bd{padding:8px 14px 10px 50px;font-size:19px;line-height:1.7;min-height:40px}
+.step.closed .bd>*{visibility:hidden}
+.step.blank .bd{background:repeating-linear-gradient(#fff 0 33px,#e4e4e4 33px 34px)}
+.l{display:grid;grid-template-columns:auto 1fr;column-gap:22px;align-items:baseline}
+.l .h{color:#555;font-size:16px}
+.red{color:#C62828}
+.res{font-weight:bold}
+.hp{color:var(--ht);font-weight:bold}
+.sms{color:var(--up);font-weight:bold}
+.smf{color:var(--down);font-weight:bold}
+table.vzt{border-collapse:collapse;font-size:18px;margin:4px 0}
+table.vzt td,table.vzt th{border:2px solid #333;padding:4px 12px;text-align:center;white-space:nowrap}
+table.vzt th{background:#f3f3f3;text-align:left}
+.choice{display:flex;gap:12px;flex-wrap:wrap}
+.choice .opt{border:3px solid #ccc;border-radius:12px;padding:6px;cursor:pointer;text-align:center;font:bold 18px Arial;background:#fff}
+.choice .opt.ok{border-color:#2E7D32;background:#eef7ee}
+.choice .opt.no{border-color:#AD1457;background:#fbeef3}
+input[type=range]{width:100%;accent-color:#E65100;height:28px}
+footer{text-align:right;font-size:13px;color:#333;padding:10px 20px;border-top:1px solid #ccc}
+.hidden{display:none!important}
+
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 2px}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
+.fr.s{font-size:.75em}.fr.s>span:first-child{border-bottom-width:1.5px}
+.slrow{display:flex;align-items:center;gap:12px;font:bold 17px Arial;max-width:640px}
+.slrow input{flex:1}
+input.blue{accent-color:#1565C0}
+.u{background:#B2EBF2;color:#006064;font-weight:bold;padding:0 5px;border-radius:5px}
+.v{background:#FFE0B2;color:#BF360C;font-weight:bold;padding:0 5px;border-radius:5px}
+.inn{background:#DCEDC8;color:#33691E;font-weight:bold;padding:0 5px;border-radius:5px}
+.aus{background:#E3F2FD;color:#0D47A1;font-weight:bold;padding:0 5px;border-radius:5px}
+.mach{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:bold 17px Arial;margin:4px 0 8px;max-width:640px;min-height:40px}
+.mach .mb{border:2px solid #333;border-radius:8px;padding:6px 10px}
+.mach .ar{color:#777}
+.mach .mv{white-space:nowrap}
+.box h3 .btn.sol{flex:none}
+.stack{max-width:690px}
+.blk{font:bold 15px Arial;color:#00838F;letter-spacing:.5px;margin:10px 0 4px;border-bottom:2px solid #00838F;padding-bottom:2px}
+.pa{color:#00838F;font-weight:bold}
+.btn.ok .pa,.btn.no .pa{color:#fff}
+.asl{margin:6px 0}.asl input{accent-color:#00838F}
+table.wt{width:100%}table.wt th{width:42%}
+.eq{display:grid;grid-template-columns:auto auto auto 1fr;column-gap:8px;align-items:center}
+.eq>span:nth-child(4n+1){text-align:right}.eq .h{color:#555;font-size:16px;padding-left:14px}
+.panel.wide{max-width:680px;min-width:min(520px,100%)}
+.int{display:inline-flex;align-items:center;white-space:nowrap;vertical-align:middle;line-height:1}
+.int .iz{font:400 2.1em/1 "Times New Roman",serif;transform:scaleY(1.15)}
+.int .ig{display:inline-flex;flex-direction:column;justify-content:space-between;height:2.7em;font-size:.68em;margin:0 .45em 0 .3em}
+.int .ig .gu{margin-left:-.35em}
+.cas{border:2px solid #555;border-radius:8px;overflow:hidden;max-width:420px;background:#F7FAF7}.cas>div{padding:6px 12px}.cas .ch{background:#E0E0E0;font-size:14px;font-weight:bold;padding:3px 12px}.cas .ce{text-align:right;font-weight:bold;font-size:22px}
+sup{line-height:0;font-size:.68em;vertical-align:.5em}
+sup.hb{font-size:.6em;vertical-align:.8em;display:inline-block;line-height:1;margin-left:1px}
+sup.hb .fr{vertical-align:middle}sup.hb .fr>span:first-child{border-bottom-width:1.5px}
+input.tk{accent-color:#00838F}
+.infok{background:#FFF8DC;border-left:6px solid #D4A017;border-radius:6px;padding:10px 14px;font-size:17px;line-height:1.5;margin-bottom:12px}
+.kl{display:inline-flex;align-items:stretch;vertical-align:middle;white-space:nowrap}
+.kl .kb{border:2px solid currentColor;border-top:0;border-bottom:0;padding:5px 7px;position:relative;display:inline-flex;align-items:center}
+.kl .kb::before,.kl .kb::after{content:'';position:absolute;top:0;bottom:0;width:6px;border-top:2px solid currentColor;border-bottom:2px solid currentColor}
+.kl .kb::before{left:0}.kl .kb::after{right:0}
+.kl .kg{display:inline-flex;flex-direction:column;justify-content:space-between;font-size:.68em;line-height:1;margin-left:4px}
+.eq{row-gap:5px}
+.fx:has(.int){margin-bottom:14px}.fx .int,.box .int{margin:4px 0}
+.satz{font-size:27px;line-height:1.5;text-align:center}
+.ov{text-decoration:overline;text-decoration-thickness:2px}
+.stack{width:650px}.box h3{font-size:18px}
+.wz{font-size:1.25em;line-height:1;vertical-align:-.08em}.wu{border-top:2px solid currentColor;padding:1px 3px 0;display:inline-block;line-height:1.2;margin-left:-1px}header h1 small{text-transform:none}
+.step .hd{font-size:18px}.step .bd{padding-left:20px;font-size:20px}
+table.vf{border-collapse:collapse;font-size:26px;margin:10px 0 8px}
+table.vf th,table.vf td{border:2px solid #333;width:128px;height:66px;text-align:center}
+table.vf th{background:#f3f3f3;font-size:23px}table.vf td{font-weight:bold}table.vf td.mk{background:#FFF3C4}
+table.vf td i{display:inline-block;width:70px;height:36px;border:1.5px dashed #aaa;border-radius:5px}
+.leg{font-size:20px;line-height:1.6}
+table.vzt{width:100%}table.vzt th,table.vzt td{white-space:normal;text-align:left;cursor:pointer;font-size:18px;line-height:1.4;padding:6px 12px}
+table.wt{border-collapse:collapse;font-size:20px;width:auto;margin:4px 0}table.wt th,table.wt td{border:2px solid #333;padding:5px 14px;text-align:center}table.wt th{background:#f3f3f3;width:auto}
+.st{margin:8px 0 12px;display:grid;grid-template-columns:10cm auto;column-gap:14px;align-items:center}.stl{grid-column:1/3;font-size:17px;margin-bottom:3px}
+.stb{width:10cm;height:34px;border:2px solid #333;background:#fff}.stb>div{height:100%;background:#C2410C}.stw{font:bold 22px Arial;color:#C2410C}
+.slrow{margin:8px 0}.slrow>span:first-child{min-width:110px}.val{min-width:44px;color:#00838F;font-size:20px}
+.pl{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:6px 0 12px;max-width:640px}
+.so{border:3px solid #9E9E9E;border-radius:12px;height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:24px;color:#555;background:#FAFAFA}.so b{font-size:16px}.so small{font-size:15px;font-weight:bold}
+.so.ra{border-color:#C2410C;color:#C2410C;background:#FFF3EC}.so.an{box-shadow:0 0 0 5px #F2B705}
+.qz{font-size:20px;line-height:1.45}.qz>div:first-child{margin-bottom:6px}.hz{min-height:28px;font-size:18px;margin-top:4px}
+@media(max-width:700px){.stack{width:100%}.stack svg{width:100%;height:auto}}
+.bk{display:inline-flex;align-items:center;vertical-align:middle;line-height:1.05;margin:0 2px}
+.bk>i{font:400 2.1em/1 "Times New Roman",serif;transform:scaleY(1.1)}
+.bk>span{display:inline-flex;flex-direction:column;text-align:center;font-weight:bold}
+.wdh{display:flex;gap:8px;margin-bottom:8px}
+.so.weg{opacity:.28}.so.jetzt{box-shadow:0 0 0 5px #F2B705}
+table.pr{border-collapse:collapse;width:100%;font-size:18px}table.pr th,table.pr td{border:2px solid #333;padding:7px 6px;text-align:center;height:70px}
+table.pr th{background:#f3f3f3;font-size:16px}table.pr td:first-child{text-align:left;width:37%;line-height:1.3}
+table.pr td[data-z]{cursor:pointer;font-weight:bold;font-size:20px}table.pr .j{color:#2E7D32}table.pr .n{color:#C62828}
+.slot{display:flex;gap:12px;margin:8px 0 12px}.slot .so{flex:1;cursor:pointer;height:110px}
+.pf{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pf>div{border:2px dashed #aaa;border-radius:8px;height:58px;display:flex;align-items:center;justify-content:center;gap:5px}.pf>div.da{border:2px solid #333}
+.k{display:inline-flex;width:32px;height:32px;border-radius:7px;align-items:center;justify-content:center;font:bold 17px Arial;border:2px solid #9E9E9E;color:#555;background:#FAFAFA}.k.t{border-color:#C2410C;color:#C2410C;background:#FFF3EC}
+.fak{display:flex;gap:10px;align-items:stretch;margin:10px 0}.fak>div{flex:1;border:3px solid #333;border-radius:12px;text-align:center;padding:10px 6px;font-size:17px}.fak b.g{display:flex;align-items:center;justify-content:center;font-size:27px;min-height:64px}.fak>span{align-self:center;font:bold 28px Arial}
+.tkal{max-width:620px}.tkal table{border-collapse:collapse;width:100%;font-size:24px;background:#fff}.tkal th,.tkal td{border:1.5px solid #888;padding:6px 14px;text-align:right;height:44px}.tkal th{background:#E8E8E8;text-align:center;width:90px}.tkal tr.z td{background:#DCEDC8;font-weight:bold}.tkal .fo{font:bold 19px Arial;min-height:36px;border-top:2px solid #555}
+.kb.rund{border-radius:14px;border-top:0;border-bottom:0;padding:3px 7px}.kb.rund::before,.kb.rund::after{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1><small>Mathematik gA · Stochastik · Woche 8 · Tafelbild</small><span style="color:var(--tuerkis)">Eigene Erhebung und gemischte Aufgaben</span></h1>
+  <button class="btn warn" id="resetBtn">Alles löschen</button>
+</header>
+<nav id="tabs"><button data-tab="1" class=active>① Erhebung planen</button><button data-tab="2">② Vermutung beurteilen</button><button data-tab="3">③ Welches Verfahren?</button><button data-tab="4">④ Rechnen und erklären</button></nav>
+<main>
+<section id="t1" class="row"><div class="stack"><div id="m1" class="mode"></div><div id="v1"></div></div><div class="panel wide"><div class="fx" id="f1"></div><div id="s1"></div><div class="cards" style="margin-top:8px"><div class="card" data-pop="So gehst du vor|1. Vermutung aufschreiben<br>2. @P@ beim reinen Zufall festlegen<br>3. @N@ wählen, sodass @SI@ &gt; 3 gilt<br>4. Intervall berechnen<br>5. erst dann Daten sammeln<br>6. vergleichen und beurteilen">So gehst du vor</div><div class="card" data-pop="Achtung, Falle|<b class='red'>Erst die Vermutung, dann die Daten!</b><br><br>Auch das Intervall steht vorher fest.">Achtung, Falle</div><div class="card" data-pop="Achtung, zu klein!|<b class='red'>Ist @SI@ nicht größer als 3, ist @N@ zu klein.</b><br><br>Dann ist die 2σ-Regel nicht verlässlich.">Achtung, zu klein!</div><div class="card" data-pop="Achtung, mitgehört!|<b class='red'>Wer die Antworten der anderen hört, antwortet nicht unabhängig.</b><br><br>Deshalb verdeckt und gleichzeitig aufschreiben.">Achtung, mitgehört!</div></div></div></section>
+<section id="t2" class="row hidden"><div class="stack"><div id="m2" class="mode"></div><div id="v2"></div></div><div class="panel wide"><div class="fx" id="f2"></div><div id="s2"></div><div class="cards" style="margin-top:8px"><div class="card" data-pop="So gehst du vor|1. Vermutung aufschreiben<br>2. @P@ beim reinen Zufall festlegen<br>3. @N@ wählen, sodass @SI@ &gt; 3 gilt<br>4. Intervall berechnen<br>5. erst dann Daten sammeln<br>6. vergleichen und beurteilen">So gehst du vor</div><div class="card" data-pop="Antwortsätze|<b>über dem Intervall:</b> „Das sind auffällig viele. Das spricht gegen reinen Zufall und für die Vermutung, ist aber kein Beweis.“<br><br><b>im Intervall:</b> „Das ist mit reinem Zufall verträglich. Die Daten stützen die Vermutung nicht.“<br><br><b>unter dem Intervall:</b> „Das sind auffällig wenige. Das spricht gegen die Vermutung.“">Antwortsätze</div><div class="card" data-pop="Achtung, Falle|<b class='red'>„Mit reinem Zufall verträglich“ heißt nicht, dass es reiner Zufall ist.</b><br><br>Vielleicht war @N@ nur zu klein.">Achtung, Falle</div></div></div></section>
+<section id="t3" class="row hidden"><div class="stack"><div id="m3" class="mode"></div><div id="v3"></div></div><div class="panel wide"><div class="fx" id="f3"></div><div id="s3"></div><div class="cards" style="margin-top:8px"><div class="card" data-pop="Erste Frage|Was ist gesucht?<br><br>eine Wahrscheinlichkeit, eine Anzahl @N@, eine Vorhersage oder ein Urteil?">Erste Frage</div><div class="card" data-pop="Achtung, Falle|<b class='red'>Nicht gleich losrechnen!</b><br><br>Prüfe erst, ob das Modell passt: gleiches @P@ für alle, unabhängig voneinander.">Achtung, Falle</div></div></div></section>
+<section id="t4" class="row hidden"><div class="stack"><div id="m4" class="mode"></div><div id="v4"></div></div><div class="panel wide"><div class="fx" id="f4"></div><div id="s4"></div><div class="cards" style="margin-top:8px"><div class="card" data-pop="ClassPad|genau @K@: binomialPDf(k,n,p)<br>von a bis b: binomialCDf(a,b,n,p)<br><br>mindestens @K@: binomialCDf(k,n,n,p)">ClassPad</div><div class="card" data-pop="Mindestens einmal|P(X ≥ 1) = 1 − (1 − @P@)<sup>@N@</sup><br><br>Das Gegenereignis heißt „keiner“.">Mindestens einmal</div><div class="card" data-pop="Achtung, Falle|<b class='red'>Ergebnis immer deuten!</b><br><br>Schreibe einen Antwortsatz und prüfe, ob das Modell passt.">Achtung, Falle</div></div></div></section>
+</main>
+<div id="popup"><div class="inner" id="popInner"></div></div>
+<footer>Erstellt von Marion Klugmann (Januar 2027) mit freundlicher Unterstützung von Claude.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const num=(v,d=2)=>{v=Math.round(v*10**d)/10**d;return Math.abs(v)<1e-9?0:v;};
+const de=(v,d=2)=>String(num(v,d)).replace('.',',').replace('-','−');
+const CA='#C2410C',CB='#00838F',CP='#2E7D32',CM_='#6A1B9A',CS='#AD1457',GREY='#757575';
+const fr=(a,b,c='')=>`<span class="fr ${c}"><span>${a}</span><span>${b}</span></span>`;
+const Q=(a,b)=>fr(a,b,'s');
+const col=c=>t=>`<b style="color:${c}">${t}</b>`;
+const AA=col(CA),BB=col(CB),PP=col(CP),MU=col(CM_),SI=col(CS);
+const OV=t=>`<span class="ov">${t}</span>`;
+const EQ=rows=>`<div class="eq">${rows.map(([l,r,h,z])=>`<span>${l}</span><span>${z||'='}</span><span>${r}</span><span class="h">${h||''}</span>`).join('')}</div>`;
+const mu=MU('μ'),si=SI('σ');
+const uAB=AA('A')+' ∩ '+BB('B'), oAB=AA('A')+' ∪ '+BB('B');
+const W=t=>`<span class="wz">√</span><span class="wu">${t}</span>`;
+
+/* ---------- SVG-Helfer ---------- */
+const MC=document.createElement('canvas').getContext('2d');
+const tw=(t,s,b=1)=>{MC.font=(b?'bold ':'')+s+'px Arial';return MC.measureText(t).width;};
+/* Zeile aus Texten und Brüchen [Zähler,Nenner], x links, y Mitte */
+function zeile(x,y,parts,{s=19,c='#000',bg=false,mid=false}={}){
+  const f=s*.86,ws=parts.map(p=>Array.isArray(p)?Math.max(tw(String(p[0]),f),tw(String(p[1]),f))+8:tw(p,s)),w=ws.reduce((a,b)=>a+b,0);
+  let X=mid?x-w/2:x,h=bg?`<rect x="${X-3}" y="${y-(parts.some(Array.isArray)?s*1.08:s*.7)}" width="${w+6}" height="${parts.some(Array.isArray)?s*2.16:s*1.4}" fill="#fff" rx="3"/>`:'';
+  parts.forEach((p,i)=>{ if(Array.isArray(p)){ const m=X+ws[i]/2; h+=`<text x="${m}" y="${y-4}" font-size="${f}" font-weight="bold" text-anchor="middle" fill="${c}">${p[0]}</text><line x1="${X+2}" x2="${X+ws[i]-2}" y1="${y}" y2="${y}" stroke="${c}" stroke-width="2"/><text x="${m}" y="${y+f*.72+5}" font-size="${f}" font-weight="bold" text-anchor="middle" fill="${c}">${p[1]}</text>`; }
+    else h+=`<text x="${X}" y="${y+s*.36}" font-size="${s}" font-weight="bold" fill="${c}" xml:space="preserve">${p}</text>`; X+=ws[i]; });
+  return h; }
+/* ---------- Popup, Reiter, Schema ---------- */
+const CN='#1565C0',CK='#C2410C',N_=col(CN)('n'),P_=col(CP)('p'),K_=col(CK)('k'),nn=col(CN),pp=col(CP),kk=col(CK);
+const bk=(n,k)=>`<span class="bk"><i>(</i><span><span style="color:${CN}">${n}</span><span style="color:${CK}">${k}</span></span><i>)</i></span>`;
+const FORM={N:()=>N_,P:()=>P_,K:()=>K_,BNK:()=>bk('n','k'),BN0:()=>bk('n','0'),BNN:()=>bk('n','n'),BNNK:()=>bk('n','n − k'),B52:()=>bk(5,2),F52:()=>fr('5 · 4','2 · 1'),
+ BF:()=>`P(X = ${K_}) = ${bk('n','k')} · ${P_}<sup>${K_}</sup> · (1 − ${P_})<sup>${N_} − ${K_}</sup>`};
+const C=s=>s.replace(/@(\w+)@/g,(m,k)=>FORM[k]?FORM[k]():m);
+const popup=$('popup');
+document.querySelectorAll('.card').forEach(k=>k.onclick=()=>{const p=k.dataset.pop,i=p.indexOf('|');$('popInner').innerHTML='<b class="t">'+p.slice(0,i)+'</b>'+C(p.slice(i+1));popup.style.display='flex';});
+popup.onclick=()=>popup.style.display='none';
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(+b.dataset.tab));
+function setTab(t){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',+b.dataset.tab===t));[1,2,3,4].forEach(i=>$('t'+i).classList.toggle('hidden',i!==t));render(t);}
+function schema(m,st){ let h='';
+  if(m.jetzt) h+=`<div class="box" style="padding:8px 12px"><h3>${m.jt||'Jetzt ihr (ohne CAS)!'} <button class="btn sol${st.sol[st.mi]?' on':''}" data-sol>${st.sol[st.mi]?'Lösung ausblenden':'Lösung zeigen'}</button></h3></div>`;
+  m.steps.forEach((s,i)=>{const on=m.jetzt?st.sol[st.mi]:i<st.open[st.mi],d=m.heads[i];
+    h+=`<div class="step${on?'':(m.jetzt?' blank closed':' closed')}"><div class="hd" data-hd="${i}"><span class="n">${m.abc?'abcdef'[i]:i+1}</span><span>${m.abc?d:`<u>${d}</u>`}</span></div><div class="bd${m.jetzt?' red':''}">${s}</div></div>`;});
+  if(!m.jetzt) h+=`<div><button class="btn" data-nx>Nächster Schritt</button><button class="btn" data-al>Alle Schritte</button><button class="btn" data-zu>Zudecken</button></div>`;
+  return C(h);}
+const zTab=(s,k,L,w=42,hh=56)=>`<table class="vzt">${L.map((q,i)=>`<tr><th data-z="${k}${i}" style="width:${w}%">${q[0]}</th><td data-z="${k}${i}" style="height:${hh}px">${s.z[k+i]?C(q[1]):'&nbsp;'}</td></tr>`).join('')}</table>`;
+const quiz=(L,s)=>L.map((q,i)=>{const g=s.wa[i],f=g!==undefined;return `<div class="box qz"><div>${q.q}</div>${q.o.map((l,j)=>`<button class="btn${f&&g===j?(j===q.r?' ok':' no'):''}" data-wa="${i},${j}">${l}</button>`).join('')}<div class="hz">${f?(g===q.r?`<span style="color:${CP}">${C(q.h)}</span>`:'Überlegt noch einmal.'):''}</div></div>`;}).join('');
+const slider=(id,l,v,a,b,st,tx)=>`<div class="slrow"><span>${l}</span><input class="tk" type="range" id="${id}" min="${a}" max="${b}" step="${st}" value="${v}"><span class="val">${tx}</span></div>`;
+const aufg=t=>`<div class="box" style="font-size:20px;line-height:1.5">${t}</div>`;
+
+const ueber=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-i+1)/i;return Math.round(r);};
+const bin=(n,p,k)=>ueber(n,k)*p**k*(1-p)**(n-k);
+const streifen=(t,p,c)=>`<div class="st"><div class="stl">${t}</div><div class="stb"><div style="width:${p*100}%;background:${c}"></div></div><div class="stw" style="color:${c}">${de(p*100,2)} %</div></div>`;
+const svg=(h,s)=>`<svg viewBox="0 0 640 ${h}" width="640" height="${h}" font-family="Arial">${s}</svg>`;
+const npk=(n,p)=>`<div>${N_} = ${nn(n)}, &nbsp; ${P_} = ${pp(p)}, &nbsp; 1 − ${P_} = ${pp(de(1-parseFloat(p.replace(',','.')),3))}</div>`;
+FORM.MU=()=>mu;FORM.SI=()=>si;FORM.FM=()=>`${mu} = ${N_} · ${P_}`;FORM.FS=()=>`${si} = ${W(`${N_} · ${P_} · (1 − ${P_})`)}`;
+const FS=(n,p,q)=>W(`${nn(n)} · ${pp(p)} · ${pp(q)}`);
+const sig=(n,p)=>Math.sqrt(n*p*(1-p));
+const IV=(m,d,a,b)=>`<div>[${mu} − 2${si}; ${mu} + 2${si}]</div><div>= [${m} − ${d}; ${m} + ${d}] = <b>[${a}; ${b}]</b></div>`;
+FORM.IV=()=>`<b>[${mu} − 2${si}; ${mu} + 2${si}]</b>`;
+/* Säulen mit μ-Linie und Band von μ − 2σ bis μ + 2σ (d: eigener Abstand, bis: höchstens). o: n,p,a,b,xs,pm,ps,mu,band,mk,leer,xl,h,titel,wenig */
+function sb(o){const w=640,h=o.h||400,l=62,r=16,t=o.titel?66:44,b=58,a=o.a||0,e=o.b===undefined?o.n:o.b,x0=a-.7,x1=e+.7,m=o.n*o.p,s_=o.d||2*sig(o.n,o.p),X=x=>l+(x-x0)/(x1-x0)*(w-l-r),Y=p=>h-b-p/o.pm*(h-t-b),bw=X(1)-X(0),dn=bw>14;
+ let s=`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" font-family="Arial">`;
+ if(o.titel) s+=`<text x="${l}" y="20" font-size="19" font-weight="bold">${o.titel}</text>`;
+ for(let p=0;p<=o.pm+1e-9;p+=o.ps) s+=`<line x1="${l}" x2="${w-r}" y1="${Y(p)}" y2="${Y(p)}" stroke="#e0e0e0"/><text x="${l-8}" y="${Y(p)+5}" font-size="15" text-anchor="end">${de(p)}</text>`;
+ if(o.d)o.band=1;
+ if(o.band) s+=`<rect x="${X(m-s_)}" y="${t}" width="${X(m+s_)-X(m-s_)}" height="${Y(0)-t}" fill="rgba(173,20,87,.12)"/>`;
+ if(!o.leer) for(let k=Math.max(a,0);k<=Math.min(e,o.n);k++){const p=bin(o.n,o.p,k),g=o.ab!==undefined?k>=o.ab:o.bis!==undefined?k<=o.bis:o.band&&(o.aus?k>=Math.floor(m-s_+1e-9)&&k<=Math.ceil(m+s_-1e-9):k>=m-s_-1e-9&&k<=m+s_+1e-9),mk=o.mk===k;
+  s+=`<rect x="${X(k-.5)}" y="${Y(p)}" width="${bw}" height="${Y(0)-Y(p)}" fill="${mk?CK:g?'rgba(46,125,50,.5)':'#E6E6E6'}" stroke="${g?CP:'#8a8a8a'}" stroke-width="${dn?2.2:bw>5?1:.5}"/>`;}
+ s+=`<line x1="${l}" x2="${w-6}" y1="${Y(0)}" y2="${Y(0)}" stroke="#000" stroke-width="2"/><line x1="${l}" x2="${l}" y1="${t-14}" y2="${Y(0)}" stroke="#000" stroke-width="2"/>`;
+ for(let k=a;k<=e;k++) if((k-a)%(o.xs||1)===0) s+=`<line x1="${X(k)}" x2="${X(k)}" y1="${Y(0)}" y2="${Y(0)+6}" stroke="#000"/><text x="${X(k)}" y="${Y(0)+23}" font-size="16" font-weight="bold" fill="${CK}" text-anchor="middle">${String(k).replace("-","−")}</text>`;
+ if(o.nl) s+=[0,o.n].map(v=>`<line x1="${X(v)}" x2="${X(v)}" y1="${t+40}" y2="${Y(0)}" stroke="${CN}" stroke-width="2.5"/><text x="${X(v)+(v?7:-9)}" y="${t+56}" font-size="17" font-weight="bold" fill="${CN}" stroke="#fff" stroke-width="5" paint-order="stroke" text-anchor="${v?"start":"end"}">${v?"n = "+v:0}</text>`).join("");
+ if(o.band){for(const v of [m-s_,m+s_]) s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${t}" y2="${Y(0)}" stroke="${CS}" stroke-width="2" stroke-dasharray="6 5"/>`;
+  if(X(m+s_)-X(m)>30){const y=t+24;for(const v of [-1,1]){const p=X(m),q=X(m+v*s_);s+=`<path d="M${p+v*3} ${y}H${q-v*2}M${q-v*9} ${y-5}L${q-v*2} ${y}L${q-v*9} ${y+5}" fill="none" stroke="${CS}" stroke-width="2.5"/><text x="${(p+q)/2}" y="${y-7}" font-size="18" font-weight="bold" fill="${CS}" text-anchor="middle">${o.d?o.d:'2σ'}</text>`;}}
+  if(!o.d&&!o.ohneg&&X(m)-X(m-s_)>78) for(const v of [m-s_,m+s_]) if(X(v)>l+18&&X(v)<w-20) s+=`<text x="${X(v)}" y="${t-9}" font-size="18" font-weight="bold" fill="${CS}" text-anchor="middle">${de(v)}</text>`;}
+ if(o.mu) s+=`<line x1="${X(m)}" x2="${X(m)}" y1="${t-2}" y2="${Y(0)}" stroke="${CM_}" stroke-width="3.5"/><text x="${Math.max(l+40,X(m))}" y="${t-9}" font-size="19" font-weight="bold" fill="${CM_}" text-anchor="middle">μ = ${de(m)}</text>`;
+ if(o.mk!==undefined){const x=X(o.mk);s+=`<path d="M${x} ${Y(bin(o.n,o.p,o.mk))-6}l-9 -16h6v-26h6v26h6z" fill="${CK}" stroke="#000" stroke-width="1.2"/>`;}
+ s+=`<text x="${l+8}" y="${t-28}" font-size="16" font-weight="bold">P(X = k)</text><text x="${w-8}" y="${h-7}" font-size="16" font-weight="bold" text-anchor="end">${o.xl||'k: Anzahl der Treffer'}</text>`;
+ return s+'</svg>';}
+const pfeil=(x,y)=>`<path d="M${x} ${y}l-9 -16h6v-26h6v26h6z" fill="${CK}" stroke="#000" stroke-width="1.2"/>`;
+const zieheStp=(n,p)=>{let x=0;for(let i=0;i<n;i++)x+=Math.random()<p;return x;};
+const pz=(v,d=2)=>de(v,d)+' %';
+const tx=(x,y,t,o={})=>`<text x="${x}" y="${y}" font-size="${o.s||17}" font-weight="${o.w||'bold'}" fill="${o.c||'#000'}" text-anchor="${o.a||'middle'}"${o.hof?' stroke="#fff" stroke-width="6" paint-order="stroke" stroke-linejoin="round"':''}>${t}</text>`;
+/* Balken untereinander auf einer Achse. o: a,b,xs,ein('%'|''),p,rows:[{t,lo,hi,an,nr}],xl,h */
+function balken(o){const w=640,l=o.l||118,r=26,X=v=>l+(v-o.a)/(o.b-o.a)*(w-l-r),st=o.st||78,y0=46+o.rows.length*st+(st<70?10:0),c=o.c||CP;let q='';
+ for(let v=o.a;v<=o.b+1e-9;v+=o.xs)q+=`<line x1="${X(v)}" x2="${X(v)}" y1="38" y2="${y0}" stroke="#e0e0e0"/><line x1="${X(v)}" x2="${X(v)}" y1="${y0}" y2="${y0+7}" stroke="#000" stroke-width="2"/>`+tx(X(v),y0+26,de(v)+(o.ein?' '+o.ein:''),{s:16});
+ if(o.p!==undefined)q+=`<line x1="${X(o.p)}" x2="${X(o.p)}" y1="30" y2="${y0}" stroke="${o.pc||CP}" stroke-width="3" stroke-dasharray="8 6"/>`+tx(X(o.p),22,o.pt||`p = ${pz(o.p)}`,{s:18,c:o.pc||CP});
+ o.rows.forEach((z,i)=>{const y=46+i*st+st/2-4;q+=tx(l-12,y+6,z.t,{a:'end',c:z.tc||CN});
+  if(z.an!==false){q+=`<rect x="${X(z.lo)}" y="${y-13}" width="${Math.max(3,X(z.hi)-X(z.lo))}" height="26" rx="6" fill="${z.c||c}" fill-opacity=".55" stroke="${z.c||c}" stroke-width="2.5"/>`;
+   if(z.tx)q+=`<rect x="${Math.min(w-r-tw(z.tx,17)/2,Math.max(l+4+tw(z.tx,17)/2,(X(z.lo)+X(z.hi))/2))-tw(z.tx,17)/2-3}" y="${y+18}" width="${tw(z.tx,17)+6}" height="20" fill="#fff"/><text x="${Math.min(w-r-tw(z.tx,17)/2,Math.max(l+4+tw(z.tx,17)/2,(X(z.lo)+X(z.hi))/2))}" y="${y+33}" font-size="17" font-weight="bold" text-anchor="middle" stroke="#fff" stroke-width="5" paint-order="stroke">${z.tx}</text>`;
+   if(z.mk!==undefined)q+=pfeil(X(z.mk),y-14);}});
+ q+=`<line x1="${l}" x2="${w-10}" y1="${y0}" y2="${y0}" stroke="#000" stroke-width="2.5"/>`+tx(w-10,y0+50,o.xl,{a:'end',s:16});
+ return svg(y0+60,q);}
+/* 100 Stichproben als Punkte. o: D,a,e,lo,hi,xs,f(Beschriftung),xl,h,titel,st,mitte,mt */
+function punkte(o){const w=640,h=o.h||400,l=24,r=24,b=58,X=x=>l+(x-o.a)/(o.e-o.a)*(w-l-r),y0=h-b,c={},top=o.titel?58:34;let mx=1;
+ o.D.forEach(d=>{d=Math.max(o.a,Math.min(o.e,d));const k=o.gr?Math.floor((d-o.lo)/o.gr+1e-6)*o.gr+o.lo+(o.gm||0):d;(c[k]=c[k]||[]).push(d);mx=Math.max(mx,c[k].length);});
+ const st=Math.min(12,(y0-top-16)/mx);let q=o.titel?tx(l,20,o.titel,{a:'start',s:19,c:CN}):'';
+ q+=`<rect x="${X(o.lo)}" y="${top}" width="${X(o.hi)-X(o.lo)}" height="${y0-top}" fill="rgba(46,125,50,.14)"/>`+[o.lo,o.hi].map(v=>`<line x1="${X(v)}" x2="${X(v)}" y1="${top}" y2="${y0}" stroke="${CP}" stroke-width="2.5" stroke-dasharray="6 5"/>`+tx(X(v),top-7,o.f(v),{s:18,c:CP})).join('');
+ q+=`<line x1="${X(o.mitte)}" x2="${X(o.mitte)}" y1="${top}" y2="${y0}" stroke="${o.mc||CM_}" stroke-width="2.5"/>`+tx(X(o.mitte),top-7,o.mt,{s:18,c:o.mc||CM_});
+ for(const k in c)c[k].sort((a,b)=>Math.abs(a-o.mitte)-Math.abs(b-o.mitte)).forEach((d,i)=>{q+=`<circle cx="${X(+k).toFixed(1)}" cy="${(y0-6-i*st).toFixed(1)}" r="5" fill="${d<o.lo-1e-9||d>o.hi+1e-9?'#C62828':'#00838F'}" stroke="#004D54"/>`;});
+ q+=`<line x1="${l-8}" x2="${w-6}" y1="${y0}" y2="${y0}" stroke="#000" stroke-width="2"/>`;
+ for(let v=o.a;v<=o.e+1e-9;v+=o.xs)q+=`<line x1="${X(v)}" x2="${X(v)}" y1="${y0}" y2="${y0+6}" stroke="#000"/>`+tx(X(v),y0+23,o.f(v),{s:16});
+ return svg(h,q+tx(w-8,h-7,o.xl,{a:'end',s:16}));}
+
+/* ---------- Bilder Woche 8 ---------- */
+const RED='#C62828';
+/* Punktfolge über n mit waagerechter Grenze. o: a,b,xs,f,ym,ys,g,gt,zeig,hit,yl,pr */
+function kurve(o){const w=640,h=390,l=66,r=20,t=46,b=58,X=n=>l+(n-o.a)/(o.b-o.a)*(w-l-r),Y=v=>h-b-v/o.ym*(h-t-b),f=v=>o.pr?de(v*100,0)+' %':de(v);let q='';
+ for(let v=0;v<=o.ym+1e-9;v+=o.ys)q+=`<line x1="${l}" x2="${w-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e0e0e0"/>`+tx(l-8,Y(v)+5,f(v),{s:15,w:'normal',a:'end'});
+ for(let n=o.a;n<=o.b;n+=o.xs)q+=`<line x1="${X(n)}" x2="${X(n)}" y1="${Y(0)}" y2="${Y(0)+6}" stroke="#000"/>`+tx(X(n),Y(0)+24,n,{s:16,c:CN});
+ if(o.zeig)for(let n=Math.max(1,o.a);n<=o.b;n++){const v=o.f(n),g=n>=o.hit;q+=`<circle cx="${X(n)}" cy="${Y(v)}" r="${n===o.hit?7:3.6}" fill="${g?CP:'#9E9E9E'}"${n===o.hit?' stroke="#000" stroke-width="1.5"':''}/>`;}
+ q+=`<line x1="${l}" x2="${w-r}" y1="${Y(o.g)}" y2="${Y(o.g)}" stroke="${RED}" stroke-width="2.5" stroke-dasharray="8 6"/>`+tx(l+10,Y(o.g)-9,o.gt,{s:18,c:RED,a:'start',hof:1});
+ if(o.zeig)q+=`<line x1="${X(o.hit)}" x2="${X(o.hit)}" y1="${Y(o.f(o.hit))+8}" y2="${Y(0)}" stroke="${CP}" stroke-width="2.5" stroke-dasharray="5 5"/>`+tx(X(o.hit)+10,Y(0)-14,'n = '+o.hit,{s:19,c:CP,a:'start',hof:1});
+ q+=`<line x1="${l}" x2="${w-6}" y1="${Y(0)}" y2="${Y(0)}" stroke="#000" stroke-width="2"/><line x1="${l}" x2="${l}" y1="${t-16}" y2="${Y(0)}" stroke="#000" stroke-width="2"/>`;
+ return svg(h,q+tx(l+8,t-24,o.yl,{s:16,a:'start'})+tx(w-8,h-7,o.xl||'n: Anzahl der Befragten',{s:16,a:'end'}));}
+/* Säulen der gezählten Antworten mit waagerechtem Band für das Intervall. o: L (Anzahlen), N (Namen), lo,hi,mu,band,ziel,leer */
+function zaehl(o){const w=640,h=400,l=60,r=92,t=26,b=58,n=o.L.length,mx=Math.max(8,...o.L,o.hi||0)*1.14,sp=[1,2,5,10,20,25,50,100,200,500,1000].find(s=>mx/s<=8)||2000,X=i=>l+(i+.5)*(w-l-r)/n,Y=v=>h-b-v/mx*(h-t-b),bw=(w-l-r)/n*.56;let q='';
+ for(let v=0;v<=mx;v+=sp)q+=`<line x1="${l}" x2="${w-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e0e0e0"/>`+tx(l-8,Y(v)+5,v,{s:15,w:'normal',a:'end'});
+ if(o.band)q+=`<rect x="${l}" y="${Y(o.hi)}" width="${w-l-r}" height="${Y(o.lo)-Y(o.hi)}" fill="rgba(46,125,50,.17)"/>`;
+ if(!o.leer)o.L.forEach((v,i)=>{const z=i===o.ziel;q+=`<rect x="${X(i)-bw/2}" y="${Y(v)}" width="${bw}" height="${Y(0)-Y(v)}" fill="${z?CK:'#B0BEC5'}" stroke="${z?'#7A2400':'#607D8B'}" stroke-width="2"/>`;});
+ if(o.band){for(const v of [o.lo,o.hi])q+=`<line x1="${l}" x2="${w-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${CP}" stroke-width="2.5" stroke-dasharray="7 5"/>`+tx(w-r+8,Y(v)+6,v,{s:19,c:CP,a:'start'});
+  if(Y(o.lo)-Y(o.hi)>54)q+=tx(w-r+8,Y(o.mu)+6,'μ = '+de(o.mu),{s:17,c:CM_,a:'start'});q+=`<line x1="${l}" x2="${w-r}" y1="${Y(o.mu)}" y2="${Y(o.mu)}" stroke="${CM_}" stroke-width="2.5"/>`;}
+ if(!o.leer)o.L.forEach((v,i)=>{q+=tx(X(i),Y(v)-8,v,{s:21,c:i===o.ziel?CK:'#37474F',hof:1});});
+ o.N.forEach((s,i)=>{q+=tx(X(i),Y(0)+27,s,{s:22,c:i===o.ziel?CK:'#000'});});
+ q+=`<line x1="${l}" x2="${w-r}" y1="${Y(0)}" y2="${Y(0)}" stroke="#000" stroke-width="2.5"/><line x1="${l}" x2="${l}" y1="${t-10}" y2="${Y(0)}" stroke="#000" stroke-width="2"/>`;
+ return svg(h,q+tx(l+8,t-8,'Anzahl der Antworten',{s:16,a:'start'})+tx(w-r,h-7,o.xl||'gewählte Zahl',{s:16,a:'end'}));}
+/* vier Zahlenkarten zum Einstieg */
+function karten(st){let q=tx(320,40,'Denk dir eine Zahl von 1 bis 4!',{s:31,c:'#00838F'});
+ [1,2,3,4].forEach((z,i)=>{const x=34+i*146;q+=`<rect x="${x}" y="68" width="134" height="172" rx="16" fill="#fff" stroke="#00838F" stroke-width="5"/>`+tx(x+67,188,z,{s:96,c:'#00838F'});});
+ return svg(300,q+tx(320,280,'Aufschreiben, umdrehen, nichts verraten.',{s:21}));}
+/* 100 Zufalls-Erhebungen als Kästchen: s.Z = [[a,b,c,d], …] */
+const AU=v=>v<18||v>36;
+function gitter(Z){let q=tx(20,24,Z.length?'100 Erhebungen, bei allen wurde rein zufällig gewählt':'Noch keine Erhebung',{s:19,a:'start'});
+ for(let i=0;i<100;i++){const x=20+(i%10)*60,y=40+Math.floor(i/10)*34,d=Z[i],a=d&&AU(d[2]),b=d&&!a&&d.some(AU);
+  q+=`<rect x="${x}" y="${y}" width="54" height="28" rx="6" fill="${a?CK:b?'#FFD54F':d?'#ECEFF1':'#fff'}" stroke="${a?'#7A2400':b?'#B8860B':'#B0BEC5'}" stroke-width="2"/>`;
+  if(d)q+=tx(x+27,y+20,a?'3':b?d.map((v,j)=>AU(v)?j+1:'').filter(x=>x).join(', '):'',{s:17,c:a?'#fff':'#000'});}
+ return svg(390,q);}
+/* 20 Personen, t davon mit Powerbank */
+function leute(n,t,c,txt){let q='';for(let i=0;i<n;i++){const x=46+(i%10)*61,y=42+Math.floor(i/10)*128,g=t.includes(i);
+  q+=`<circle cx="${x}" cy="${y}" r="17" fill="${g?'#FFCC80':'#ECEFF1'}" stroke="#455A64" stroke-width="2"/><path d="M${x-21} ${y+66}v-22q0 -20 21 -20t21 20v22z" fill="${g?'#FFCC80':'#ECEFF1'}" stroke="#455A64" stroke-width="2"/>`;
+  if(g)q+=`<rect x="${x-9}" y="${y+33}" width="18" height="28" rx="4" fill="${c}" stroke="#000" stroke-width="1.5"/><path d="M${x+2} ${y+37}l-6 11h4l-2 9l6 -11h-4z" fill="#fff"/>`;}
+ return svg(290,q+tx(320,278,txt,{s:19}));}
+const H_=col(CK)('h'),hh=col(CK);FORM.H=()=>H_;
+const THIRD=Q(1,3),ZWEID=Q(2,3),GUT=t=>`<b style="color:${CP}">${t}</b>`,ROT=t=>`<b class="red">${t}</b>`;
+const VIELE=ROT('Das sind auffällig viele. Das spricht gegen reinen Zufall und für die Vermutung, ist aber kein Beweis.'),
+ NORMAL=GUT('Das ist mit reinem Zufall verträglich. Die Daten stützen die Vermutung nicht.'),
+ WENIGE=ROT('Das sind auffällig wenige. Das spricht gegen die Vermutung.');
+const BSP=[14,29,43,22],NM=['1','2','3','4'],b95=(p,h)=>({a:0,b:40,xs:5,f:n=>1-(1-p)**n,ym:1,ys:.2,g:.95,gt:'95 %',hit:h,yl:'P(mindestens einer)',pr:1});
+const PB={n:20,p:.1,a:0,b:9,xs:1,pm:.3,ps:.05,xl:'k: Jugendliche mit Powerbank'},MUS={n:12,p:.3,a:0,b:12,xs:1,pm:.3,ps:.05,xl:'k: Jugendliche, die mit Musik einschlafen'};
+const STEIN={n:72,p:1/3,a:8,b:40,xs:4,pm:.12,ps:.02,xl:'k: Spieler, die mit Stein beginnen'};
+const T={
+1:[
+ {lab:'Denk dir eine Zahl!',custom:'denk'},
+ {lab:'Reicht unser Kurs?',custom:'nwahl'},
+ {lab:'Beispiel 1 (ohne CAS)',name:'Erst planen, dann fragen',task:'Vermutung: „Die 3 wird häufiger gewählt als beim reinen Zufall.“ 108 Leute sollen befragt werden.<br><b>Legt fest, ab wann es auffällig viele sind.</b>',v:k=>sb({n:108,p:.25,a:8,b:46,xs:2,pm:.1,ps:.02,leer:k<2,mu:k>=2,band:k>=3,xl:'k: Anzahl der Antworten „3“'}),
+  heads:['Was gilt beim reinen Zufall?','μ und σ','Intervall','Auffällig viele ab …'],
+  steps:[`<div>Alle vier Zahlen sind gleich wahrscheinlich: ${P_} = ${pp('0,25')}</div>`,`<div>@FM@ = ${nn(108)} · ${pp('0,25')} = <b>27</b></div><div>@FS@ = ${FS(108,'0,25','0,75')} = ${W('20,25')} = <b>4,5</b> &gt; 3</div>`,IV('27','9','18','36'),`<div><b>Ab 37-mal die 3</b> sind es auffällig viele.</div><div>Erst jetzt wird gefragt!</div>`]},
+ {lab:'Beispiel 2 (mit CAS)',name:'Wie viele Leute müssen wir fragen?',task:'Die 2σ-Regel ist nur verlässlich, wenn σ &gt; 3 gilt.<br><b>Wie viele Antworten braucht ihr bei p = 0,25 mindestens?</b>',v:k=>kurve({a:0,b:100,xs:10,f:n=>sig(n,.25),ym:5,ys:1,g:3,gt:'σ = 3',zeig:k>=3,hit:49,yl:'σ'}),
+  heads:['Bedingung aufschreiben','Beide Seiten quadrieren','Nach n umstellen'],
+  steps:[`<div>${W(`${N_} · ${pp('0,25')} · ${pp('0,75')}`)} &gt; 3</div>`,`<div>${N_} · 0,1875 &gt; 9 &nbsp;&nbsp; | : 0,1875</div>`,`<div>${N_} &gt; 48</div><div>Ihr braucht <b>mindestens 49 Antworten</b>. Euer Kurs allein reicht nicht.</div>`]},
+ {lab:'Jetzt ihr a',jetzt:true,name:'Schere, Stein, Papier',task:'Vermutung: „Stein kommt zuerst am häufigsten.“ 72 Leute werden beobachtet.<br><b>Ab wie vielen „Stein“ sind es auffällig viele?</b>',v:k=>sb({...STEIN,leer:k<1,mu:k>0,band:k>0}),
+  heads:['p beim reinen Zufall','μ und σ','Intervall und Grenze'],steps:[`<div>p = ${THIRD}</div>`,`<div style="margin-bottom:10px">μ = 72 · ${THIRD} = 24</div><div>σ = ${W(`72 · ${THIRD} · ${ZWEID}`)} = ${W('16')} = 4 &gt; 3</div>`,'<div>[24 − 8; 24 + 8] = [16; 32]</div><div>Ab 33-mal Stein sind es auffällig viele.</div>']},
+ {lab:'Jetzt ihr b',jetzt:true,jt:'Jetzt ihr!',name:'Findet den Fehler im Plan',task:'Der Fuchs plant: „Wir gehen in die Nachbarklasse. Alle rufen ihre Zahl der Reihe nach laut durch den Raum. Ich führe die Strichliste.“<br><b>Was ist daran schlecht? Verbessert den Plan.</b>',v:k=>leute(20,[],CK,'Wer schon eine „3“ gehört hat, sagt vielleicht lieber etwas anderes.').replace(/>Wer schon[^<]*</,k?'$&':'>Der Reihe nach, laut durch den Raum<'),
+  heads:['Der Fehler','Besserer Plan'],steps:['<div>Jeder hört die Antworten der anderen. Die Antworten sind <b>nicht unabhängig</b>.</div>','<div>Alle schreiben ihre Zahl gleichzeitig und verdeckt auf einen Zettel, ohne Namen.</div>']},
+ {lab:'Jetzt ihr ★★',jetzt:true,jt:'Jetzt ihr (mit CAS)! ★★',name:'Mindestens wie viele Spiele?',task:'Schere, Stein, Papier: Beim reinen Zufall gilt p = '+THIRD+'.<br><b>Wie viele Spieler müsst ihr mindestens beobachten, damit σ &gt; 3 gilt?</b>',v:k=>kurve({a:0,b:100,xs:10,f:n=>sig(n,1/3),ym:5,ys:1,g:3,gt:'σ = 3',zeig:k>0,hit:41,yl:'σ',xl:'n: Anzahl der Spieler'}),
+  heads:['Ansatz','Umstellen','Antwort'],steps:[`<div>${W(`n · ${THIRD} · ${ZWEID}`)} &gt; 3</div>`,`<div>n · ${Q(2,9)} &gt; 9 &nbsp;&nbsp; | : ${Q(2,9)}</div><div>n &gt; 40,5</div>`,'<div>Mindestens 41 Spieler.</div>']}],
+2:[
+ {lab:'Unsere Erhebung',custom:'eigene'},
+ {lab:'Beispiel 1 (ohne CAS)',name:'Die Zahlen des Fuchses',task:'108 Antworten: die 1 kam 14-mal, die 2 kam 29-mal, die <b>3 kam 43-mal</b>, die 4 kam 22-mal. <small>(erfundene Beispieldaten)</small><br><b>Hält die Vermutung „Die 3 wird häufiger gewählt“?</b>',v:k=>k>=3?sb({n:108,p:.25,a:8,b:46,xs:2,pm:.1,ps:.02,mu:1,band:1,mk:43,xl:'k: Anzahl der Antworten „3“'}):zaehl({L:BSP,N:NM,ziel:2,mu:27,lo:18,hi:36,band:k>=2}),
+  heads:['Relative Häufigkeit','Intervall aus dem Plan','Vergleichen','Beurteilen'],
+  steps:[`<div>${H_} = ${fr(hh(43),nn(108))} ≈ <b>39,8&nbsp;%</b> &nbsp; (beim reinen Zufall: ${pp('25&nbsp;%')})</div>`,`<div>${mu} = 27, &nbsp; ${si} = 4,5 &nbsp; → &nbsp; <b>18 bis 36</b></div>`,`<div>${hh(43)} liegt <b>über</b> dem Intervall.</div>`,`<div>${VIELE}</div>`]},
+ {lab:'Beispiel 2 (mit CAS)',name:'Kopf oder Zahl?',task:'Vermutung: „Die meisten sagen spontan <i>Kopf</i>.“ Von 90 Befragten sagen es 54, das sind 60&nbsp;%.<br><b>Beurteilt die Vermutung.</b>',v:k=>sb({n:90,p:.5,a:28,b:62,xs:2,pm:.1,ps:.02,leer:k<1,mu:k>=1,band:k>=2,aus:1,mk:k>=3?54:undefined,xl:'k: Anzahl der Antworten „Kopf“'}),
+  heads:['μ und σ beim reinen Zufall','Intervall','Vergleichen','Beurteilen'],
+  steps:[`<div>@FM@ = ${nn(90)} · ${pp('0,5')} = <b>45</b></div><div>@FS@ = ${FS(90,'0,5','0,5')} ≈ <b>4,74</b> &gt; 3</div>`,IV('45','9,49','35,51','54,49')+'<div>nach außen gerundet: <b>35 bis 55</b></div>',`<div>${hh(54)} liegt <b>im</b> Intervall.</div>`,`<div>${NORMAL}</div><div>60&nbsp;% klingt viel, bei nur 90 Befragten kommt das aber auch zufällig vor.</div>`]},
+ {lab:'Erst die Daten, dann die Vermutung?',custom:'hinterher'},
+ {lab:'Jetzt ihr a',jetzt:true,name:'34-mal Stein',task:'Vermutung: „Stein kommt zuerst am häufigsten.“ Von 72 Spielern beginnen <b>34</b> mit Stein.<br><b>Beurteilt die Vermutung.</b>',v:k=>sb({...STEIN,leer:k<1,mu:k>0,band:k>0,mk:k>0?34:undefined}),
+  heads:['Intervall','Vergleichen','Beurteilen'],steps:[`<div>p = ${THIRD}, &nbsp; μ = 24, &nbsp; σ = 4 &nbsp; → &nbsp; [16; 32]</div>`,'<div>34 liegt über dem Intervall.</div>','<div>Das sind auffällig viele. Das spricht für die Vermutung, ist aber kein Beweis.</div>']},
+ {lab:'Jetzt ihr b',jetzt:true,jt:'Jetzt ihr (mit CAS)!',name:'Nenne spontan einen Wochentag!',task:'Vermutung: „Der Freitag wird bevorzugt.“ 24 von 100 Befragten sagen „Freitag“.<br><b>Beurteilt die Vermutung.</b>',v:k=>sb({n:100,p:1/7,a:2,b:28,xs:2,pm:.14,ps:.02,leer:k<1,mu:k>0,band:k>0,aus:1,mk:k>0?24:undefined,xl:'k: Anzahl der Antworten „Freitag“'}),
+  heads:['μ und σ beim reinen Zufall','Intervall','Beurteilen'],steps:[`<div style="margin-bottom:10px">p = ${Q(1,7)}, &nbsp; μ = 100 · ${Q(1,7)} ≈ 14,29</div><div>σ = ${W(`100 · ${Q(1,7)} · ${Q(6,7)}`)} ≈ 3,50 &gt; 3</div>`,'<div>[7,29; 21,28] → 7 bis 22</div>','<div>24 liegt über dem Intervall. Das sind auffällig viele. Das spricht für die Vermutung, ist aber kein Beweis.</div>']},
+ {lab:'Jetzt ihr ★★',jetzt:true,jt:'Jetzt ihr (mit CAS)! ★★',name:'Beide Male 40 % Stein',task:'Gruppe A: <b>18 von 45</b> beginnen mit Stein. Gruppe B: <b>180 von 450</b>. Das sind beide Male 40&nbsp;%.<br><b>Welche Gruppe darf sagen: „Unsere Vermutung hält“?</b>',v:k=>balken({a:15,b:50,xs:5,ein:'%',p:100/3,pt:'reiner Zufall: 33,3 %',xl:'Anteil „Stein“',st:110,rows:[{t:'n = 45',lo:800/45,hi:2200/45,tx:'8 bis 22',an:k>0,mk:40},{t:'n = 450',lo:13000/450,hi:17000/450,tx:'130 bis 170',an:k>0,mk:40}]}),
+  heads:['Gruppe A','Gruppe B','Urteil'],steps:['<div>μ = 15, &nbsp; σ ≈ 3,16, &nbsp; [8,68; 21,32] → 8 bis 22. 18 ist verträglich.</div>','<div>μ = 150, &nbsp; σ = 10, &nbsp; [130; 170]. 180 liegt darüber.</div>','<div>Nur Gruppe B. Bei kleinem n kommen 40&nbsp;% auch zufällig leicht vor.</div>']}],
+3:[
+ {lab:'Eine Situation, fünf Fragen',custom:'fragen'},
+ {lab:'Passt das Modell?',custom:'modell'}],
+4:[
+ {lab:'Beispiel 1 (mit CAS)',name:'Genau, höchstens, mindestens',task:'10&nbsp;% der Jugendlichen haben eine Powerbank dabei. Ihr fragt 20 zufällig ausgewählte Jugendliche.<br><b>Wie wahrscheinlich sind a) genau 2, b) höchstens 2, c) mindestens eine Powerbank?</b>',v:k=>sb({...PB,leer:k<1,...(k===1?{ab:99,mk:2}:k===2?{bis:2}:k>=3?{ab:1}:{})}),
+  heads:['genau 2','höchstens 2','mindestens eine'],
+  steps:[`<div>P(X = ${kk(2)}) = ${bk(20,2)} · ${pp('0,1')}<sup>${kk(2)}</sup> · ${pp('0,9')}<sup>18</sup> ≈ <b>28,5&nbsp;%</b></div><div>binomialPDf(2,20,0.1)</div>`,`<div>P(X ≤ ${kk(2)}) ≈ <b>67,7&nbsp;%</b></div><div>binomialCDf(0,2,20,0.1)</div>`,`<div>Gegenereignis „keine“:</div><div>P(X ≥ ${kk(1)}) = 1 − ${pp('0,9')}<sup>20</sup> ≈ <b>87,8&nbsp;%</b></div>`]},
+ {lab:'Beispiel 2 (mit CAS)',name:'Der Akku ist leer!',task:'10&nbsp;% der Jugendlichen haben eine Powerbank dabei.<br><b>Wie viele muss man fragen, um mit mindestens 95&nbsp;% Wahrscheinlichkeit eine zu finden?</b>',v:k=>kurve({...b95(.1,29),zeig:k>=3}),
+  heads:['Ansatz mit dem Gegenereignis','Umstellen','n mit dem CAS finden'],
+  steps:[`<div>1 − ${pp('0,9')}<sup>n</sup> ≥ 0,95</div>`,`<div>${pp('0,9')}<sup>n</sup> ≤ 0,05</div>`,`<div>${pp('0,9')}<sup>28</sup> ≈ 0,0523 &nbsp;&nbsp;&nbsp; ${pp('0,9')}<sup>29</sup> ≈ 0,0471</div><div>Man muss <b>mindestens 29 Jugendliche</b> fragen.</div>`]},
+ {lab:'Beispiel 3 (ohne CAS)',name:'900 Jugendliche',task:'10&nbsp;% der Jugendlichen haben eine Powerbank dabei.<br><b>a) Wie viele sind es vermutlich unter 900 zufällig Befragten? &nbsp; b) Gezählt werden 113. Passt das noch?</b>',v:k=>sb({n:900,p:.1,a:60,b:120,xs:5,pm:.05,ps:.01,leer:k<1,mu:k>=1,band:k>=2,mk:k>=3?113:undefined,xl:'k: Jugendliche mit Powerbank'}),
+  heads:['μ und σ','Prognoseintervall','Vergleichen'],
+  steps:[`<div>@FM@ = ${nn(900)} · ${pp('0,1')} = <b>90</b></div><div>@FS@ = ${FS(900,'0,1','0,9')} = ${W('81')} = <b>9</b> &gt; 3</div>`,IV('90','18','72','108')+'<div>Es sind vermutlich 72 bis 108 Jugendliche.</div>',`<div>${hh(113)} liegt außerhalb. Das sind auffällig viele, aber kein Beweis gegen ${P_} = 0,1.</div>`]},
+ {lab:'Jetzt ihr a',jetzt:true,jt:'Jetzt ihr (mit CAS)!',name:'Einschlafen mit Musik',task:'30&nbsp;% der Jugendlichen schlafen mit Musik ein. 12 zufällig ausgewählte Jugendliche werden gefragt.<br><b>Wählt zuerst das Verfahren: a) genau 4 &nbsp;&nbsp; b) mindestens 5</b>',v:k=>sb({...MUS,leer:k<1,ab:k>0?5:undefined,mk:k>0?4:undefined}),
+  heads:['genau 4','mindestens 5'],steps:['<div>Bernoulli-Formel: P(X = 4) = binomialPDf(4,12,0.3) ≈ 23,1&nbsp;%</div>','<div>Binomialverteilung: P(X ≥ 5) = binomialCDf(5,12,12,0.3) ≈ 27,6&nbsp;%</div>']},
+ {lab:'Jetzt ihr b',jetzt:true,jt:'Jetzt ihr (mit CAS)!',name:'Wer schläft mit Musik ein?',task:'30&nbsp;% der Jugendlichen schlafen mit Musik ein.<br><b>Wie viele müsst ihr fragen, um mit mindestens 95&nbsp;% Wahrscheinlichkeit jemanden zu finden?</b>',v:k=>kurve({...b95(.3,9),b:20,xs:2,zeig:k>0}),
+  heads:['Verfahren und Ansatz','n bestimmen'],steps:['<div>Gegenereignis „keiner“: &nbsp; 1 − 0,7<sup>n</sup> ≥ 0,95, also 0,7<sup>n</sup> ≤ 0,05</div>','<div>0,7<sup>8</sup> ≈ 0,0576 &nbsp;&nbsp; 0,7<sup>9</sup> ≈ 0,0404</div><div>Mindestens 9 Jugendliche.</div>']},
+ {lab:'Jetzt ihr ★★',jetzt:true,jt:'Jetzt ihr! ★★',name:'Erfindet eine Frage',task:'30&nbsp;% der Jugendlichen schlafen mit Musik ein.<br><b>Erfindet eine Frage, die man mit dem Prognoseintervall löst. Tauscht und rechnet.</b>',v:k=>k?sb({n:189,p:.3,a:36,b:78,xs:3,pm:.08,ps:.01,mu:1,band:1,aus:1,xl:'k: Jugendliche, die mit Musik einschlafen'}):leute(20,[1,4,8,12,13,17],'#00838F','30 % schlafen mit Musik ein'),
+  heads:['So könnte eure Frage heißen','Lösung'],steps:['<div>„189 Jugendliche werden zufällig befragt. Wie viele schlafen vermutlich mit Musik ein?“</div>',`<div>μ = 56,7 &nbsp;&nbsp; σ = ${W('189 · 0,3 · 0,7')} = 6,3 &gt; 3</div><div>[44,1; 69,3] → vermutlich 44 bis 70 Jugendliche</div>`]},
+ {lab:'Partneraufgabe',custom:'partner'}]
+};
+/* Zuordnung Frage → Verfahren */
+const VF=['Baumdiagramm oder Vierfeldertafel','Bernoulli-Formel','Binomialverteilung (Summe)','Gegenereignis, n gesucht','Prognoseintervall','2σ-Regel, vergleichen'];
+const FR=[['Ihr fragt 20 Jugendliche. Wie wahrscheinlich haben <b>genau 2</b> eine Powerbank dabei?',1,'genau k Treffer'],
+ ['Ihr fragt 20 Jugendliche. Wie wahrscheinlich haben <b>höchstens 2</b> eine Powerbank dabei?',2,'höchstens, mindestens, von … bis'],
+ ['<b>Wie viele</b> Jugendliche müsst ihr fragen, um mit mindestens 95&nbsp;% eine Powerbank zu finden?',3,'n ist gesucht'],
+ ['Ihr wollt 900 Jugendliche fragen. <b>Was wird die Stichprobe</b> vermutlich <b>zeigen</b>?',4,'p ist bekannt, die Stichprobe kommt erst noch'],
+ ['113 von 900 haben eine Powerbank dabei. <b>Passt das</b> noch zu 10&nbsp;%?',5,'ein Ergebnis liegt vor und wird beurteilt']];
+const PA=[['60&nbsp;% der Hunde kommen sofort, wenn man sie ruft. 15 Hunde werden gerufen. Wie wahrscheinlich kommen mindestens 10?','P(X ≥ 10) = binomialCDf(10,15,15,0.6) ≈ <b>40,3&nbsp;%</b>','mindestens: Binomialverteilung (Summe)'],
+ ['35&nbsp;% trinken ihren Kakao kalt. 12 Leute bestellen Kakao. Wie wahrscheinlich wollen genau 5 ihn kalt?','P(X = 5) = binomialPDf(5,12,0.35) ≈ <b>20,4&nbsp;%</b>','genau: Bernoulli-Formel'],
+ ['64&nbsp;% schauen Serien mit Untertiteln. Wie viele sind es vermutlich unter 225 zufällig Befragten?','μ = 144, σ = 7,2 &gt; 3, [129,6; 158,4] → vermutlich <b>129 bis 159</b>','Prognoseintervall'],
+ ['In 5&nbsp;% der Wundertüten steckt ein goldener Aufkleber. Wie viele Tüten braucht man, um mit mindestens 90&nbsp;% einen zu bekommen?','0,95<sup>n</sup> ≤ 0,1 → n = <b>45</b> Tüten','Gegenereignis, n gesucht']];
+const PW_=[[Q(1,2),.5],[Q(1,3),1/3],['0,25',.25],['0,2',.2],['0,1',.1]];
+const iv=(n,p)=>{const m=n*p,g=2*sig(n,p);return {m,s:g/2,lo:Math.floor(m-g+1e-9),hi:Math.ceil(m+g-1e-9)};};
+const neu=t=>({mi:0,open:T[t].map(()=>0),sol:T[t].map(()=>false),z:{},Z:[],st:[0,0,0,0],wa:{},n:15,pi:2,L:['','','',''],bsp:false,band:false,urt:false,mod:0,ei:{n:'',p:'',k:''},fi:0,fw:{},pa:0,pl:false});
+const S={};[1,2,3,4].forEach(t=>S[t]=neu(t));
+function render(t){const s=S[t],m=T[t][s.mi],R=()=>render(t),v=$('v'+t),sc=$('s'+t);
+ $('m'+t).innerHTML=T[t].map((q,i)=>`<button class="btn${i===s.mi?' on':''}" data-mi="${i}">${q.lab}</button>`).join('');
+ $('f'+t).innerHTML=C(m.name||'');$('f'+t).classList.toggle('hidden',!m.name);
+ const k=m.jetzt?(s.sol[s.mi]?9:0):s.open?s.open[s.mi]:0,frage=h=>`<div class="box" style="font-size:22px;line-height:1.45">${h}</div>`,denk=(key,L,a,b,tt)=>`<div class="box"><h3>${tt||'Erst überlegen, dann antippen'}</h3>${zTab(s,key,L,a,b)}</div>`;
+ if(m.custom==='denk'){
+  v.innerHTML=karten()+`<div class="box" style="margin-top:8px"><h3>Abstimmung: Welche Zahl wird am häufigsten gewählt?</h3>${NM.map((q,i)=>`<button class="btn" data-st="${i}" style="font-size:20px;min-width:120px">${q} &nbsp; <span style="color:#00838F">${s.st[i]}</span></button>`).join('')}<div style="font-size:16px;color:#555;margin-top:4px">Nur tippen, die eigene Zahl noch nicht verraten!</div></div>`;
+  sc.innerHTML=frage('<b>Wählen Menschen wirklich zufällig?</b><br>Plant eine Erhebung, mit der ihr das prüfen könnt.')+denk('a',[['1. Welche Vermutung habt ihr?','Zum Beispiel: „Die 3 wird häufiger gewählt als beim reinen Zufall.“'],[`2. Was gilt beim reinen Zufall?`,`Jede Zahl ist gleich wahrscheinlich:<br>${P_} = 0,25`],['3. Wie viele müsst ihr fragen?',`So viele, dass ${si} &gt; 3 gilt`],['4. Ab wann ist es auffällig?','Intervall berechnen, <b>bevor</b> ihr die Daten kennt'],['5. Wie fragt ihr?','verdeckt, ohne Namen, immer mit demselben Satz']],42,58,'Unser Plan: erst überlegen, dann antippen');}
+ else if(m.custom==='nwahl'){const p=PW_[s.pi][1],d=iv(s.n,p),ok=d.s>3+1e-9,mx=Math.max(...Array.from({length:s.n+1},(_,i)=>bin(s.n,p,i))),ps=mx>.25?.1:mx>.12?.05:.02,pm=Math.ceil(mx*1.15/ps)*ps,br=Math.max(6,Math.ceil(4*d.s)),sw=2*br>60?10:2*br>34?5:2*br>16?2:1,a=Math.max(0,Math.floor((d.m-br)/sw)*sw),b=Math.min(s.n,Math.ceil(d.m+br));
+  v.innerHTML=sb({n:s.n,p,a,b,xs:sw,pm,ps,mu:1,band:1,aus:1,ohneg:1})+slider('rn',N_,s.n,5,160,1,nn(s.n))+`<div style="font:bold 17px Arial">${P_} = ${PW_.map((q,i)=>`<button class="btn${i===s.pi?' on':''}" data-pi="${i}">${q[0]}</button>`).join('')}</div><div class="box" style="font-size:22px;line-height:1.6;margin-top:6px">${si} ${Math.abs(d.s-num(d.s))<1e-9?'=':'≈'} <b>${de(d.s)}</b> → <b style="color:${ok?CP:RED}">${ok?'größer als 3, n reicht':'nicht größer als 3, n ist zu klein'}</b></div>`;
+  sc.innerHTML=frage(`<b>Reicht es, wenn nur euer Kurs mitmacht?</b><br>Stellt ${N_} auf eure Kursgröße. Schiebt dann weiter, bis ${si} groß genug ist.`)+denk('n',[[`${N_} = 15`,`${si} ≈ 1,68, zu klein`],[`${N_} = 48`,`${si} = 3, das reicht nicht, ${si} muss <b>größer</b> als 3 sein`],[`${N_} = 49`,`${si} ≈ 3,03, das reicht`],['Was heißt das für euch?','Ihr müsst auch andere Klassen befragen.']],30,56,'Für p = 0,25: erst ausprobieren, dann antippen');
+  $('rn').oninput=e=>{s.n=+e.target.value;zieh(t,'rn',R);};}
+ else if(m.custom==='eigene'){const fe=(id,l,val,br=86)=>`<label style="display:inline-flex;flex-direction:column;align-items:center;font:bold 18px Arial;gap:3px">${l}<input id="${id}" inputmode="decimal" autocomplete="off" value="${val}" style="width:${br}px;height:48px;font:bold 22px Arial;text-align:center;border:2px solid #333;border-radius:8px"></label>`;
+  v.innerHTML=`<div><button class="btn${s.mod?'':' on'}" data-mod="0">Zahl von 1 bis 4</button><button class="btn${s.mod?' on':''}" data-mod="1">Andere Erhebung</button></div>`
+   +(s.mod?`<div style="display:flex;gap:16px;margin:8px 0;align-items:end">${fe('en',N_+' (Befragte)',s.ei.n,120)}${fe('ep',P_+' beim Zufall',s.ei.p,120)}${fe('ek',K_+' (Treffer)',s.ei.k,120)}</div><div style="font-size:16px;color:#555">p als Dezimalzahl, Bruch oder Prozent, zum Beispiel 0,25 oder 1/3 oder 20 %</div>`
+    :`<div style="display:flex;gap:12px;margin:8px 0;align-items:end;flex-wrap:wrap">${NM.map((q,i)=>fe('el'+i,i===2?hh('Zahl 3'):'Zahl '+q,s.L[i])).join('')}<button class="btn" data-a="bsp">Beispieldaten</button><button class="btn" data-a="leer">Leeren</button></div>`)
+   +'<div id="eb"></div>';
+  sc.innerHTML=frage(s.mod?'<b>Hält eure Vermutung?</b><br>Tragt ein, wie viele ihr befragt habt, welches p beim reinen Zufall gilt und wie viele Treffer ihr gezählt habt.':'<b>Hält unsere Vermutung „Die 3 wird häufiger gewählt“?</b><br>Zählt eure Zettel aus und tragt die Anzahlen ein.')+'<div id="eu"></div>';
+  const zahl=x=>{x=String(x).trim();return /^\d+$/.test(x)?+x:NaN;},pro=x=>{x=String(x).trim().replace(/\s/g,'').replace(',','.');let q;if(q=x.match(/^(\d+(?:\.\d+)?)[/:](\d+(?:\.\d+)?)$/))return q[1]/q[2];if(q=x.match(/^(\d+(?:\.\d+)?)%$/))return q[1]/100;return /^\d*\.?\d+$/.test(x)?+x:NaN;};
+  const male_=()=>{let n,p,kk_,L=null,hin='';
+   if(s.mod){n=zahl(s.ei.n);p=pro(s.ei.p);kk_=zahl(s.ei.k);if(s.ei.p&&!(p>0&&p<1))hin='p muss zwischen 0 und 1 liegen.';else if(n>5000)hin='Bitte höchstens n = 5000 eintragen.';else if(kk_>n)hin='Es kann nicht mehr Treffer als Befragte geben.';}
+   else{L=s.L.map(x=>x===''?0:zahl(x));if(L.some(isNaN))hin='Bitte nur ganze Zahlen eintragen.';n=L.reduce((a,b)=>a+b,0);p=.25;kk_=L[2];if(n>5000)hin='Bitte höchstens 5000 Antworten eintragen.';}
+   const da=!hin&&n>0&&p>0&&p<1,d=da?iv(n,p):null,vk=da&&!isNaN(kk_),ok=da&&d.s>3+1e-9;
+   if(s.mod){if(da){/* große n: Summen über Logarithmen */
+      const br=Math.max(6,Math.ceil(4.6*d.s)),a=Math.max(0,Math.min(Math.floor(d.m-br),vk?kk_-2:1e9)),b=Math.min(n,Math.max(Math.ceil(d.m+br),vk?kk_+2:0));$('eb').innerHTML=balken({a:0,b:100,xs:20,ein:'%',p:p*100,pt:'reiner Zufall: '+pz(p*100,1),xl:'Anteil der Treffer',st:140,rows:[{t:'n = '+n,lo:Math.max(0,d.lo)/n*100,hi:Math.min(n,d.hi)/n*100,tx:`${Math.max(0,d.lo)} bis ${Math.min(n,d.hi)}`,an:s.band,c:CP,mk:vk?kk_/n*100:undefined}]});}
+     else $('eb').innerHTML=balken({a:0,b:100,xs:20,ein:'%',xl:'Anteil der Treffer',st:140,rows:[{t:'n = …',an:false}]});}
+   else $('eb').innerHTML=zaehl({L:da?L:[0,0,0,0],N:NM,ziel:2,leer:!da,band:da&&s.band,lo:da?Math.max(0,d.lo):0,hi:da?d.hi:0,mu:da?d.m:0})+(s.bsp?'<div style="font-size:16px;color:#555">Beispieldaten, vom Fuchs frei erfunden</div>':'');
+   const gl=x=>Math.abs(x-num(x))<1e-9?'=':'≈';
+   $('eu').innerHTML=(hin?`<div class="box red" style="font-size:19px">${hin}</div>`:'')+`<div class="box" style="font-size:21px;line-height:1.7"><h3>Auswertung</h3><div>${N_} = ${da?nn(n):'…'}, &nbsp; ${P_} = ${s.mod?(da?pp(s.ei.p.trim().replace('.',',').replace(/^([\d,]+)\s*[/:]\s*([\d,]+)$/,(_,a,b)=>Q(a,b))):'…'):pp('0,25')}</div>${da?`<div>${mu} ${gl(d.m)} <b>${de(d.m)}</b>, &nbsp; ${si} ${gl(d.s)} <b>${de(d.s)}</b> ${ok?GUT('&gt; 3'):ROT('nicht größer als 3')}</div>`:''}
+    <div><button class="btn" data-e="band">${s.band?'Intervall ausblenden':'Intervall zeigen'}</button><button class="btn" data-e="urt">${s.urt?'Urteil ausblenden':'Urteil zeigen'}</button></div>
+    ${da&&s.band?`<div>verträglich: <b style="color:${CP}">${Math.max(0,d.lo)} bis ${Math.min(n,d.hi)}</b>${vk?`, &nbsp; gezählt: ${hh(kk_)} (${H_} ${gl(kk_/n*100)} ${pz(kk_/n*100,1)})`:''}</div>`:''}
+    ${da&&s.urt&&vk?`<div style="line-height:1.45">${ok?(kk_>d.hi?VIELE:kk_<d.lo?WENIGE:NORMAL):ROT('Die 2σ-Regel ist hier nicht verlässlich. Ihr braucht mehr Antworten.')}</div>`:''}</div>`;
+   $('eu').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{s[b.dataset.e]=!s[b.dataset.e];male_();});};
+  if(s.mod)[['en','n'],['ep','p'],['ek','k']].forEach(([i,q])=>$(i).oninput=e=>{s.ei[q]=e.target.value;male_();});
+  else NM.forEach((_,i)=>$('el'+i).oninput=e=>{s.L[i]=e.target.value.trim();s.bsp=false;male_();});
+  male_();}
+ else if(m.custom==='hinterher'){const Z=s.Z,a=Z.filter(d=>AU(d[2])).length,b=Z.filter(d=>d.some(AU)).length;
+  v.innerHTML=gitter(Z)+`<div><button class="btn" data-a="z100">100 Erhebungen auslosen</button><button class="btn" data-a="z0">Neu beginnen</button></div><div class="box" style="font-size:20px;line-height:1.6;margin-top:6px"><span style="background:${CK};color:#fff;padding:0 8px;border-radius:5px;font-weight:bold">orange</span> die 3 ist auffällig: <b style="color:${CK}">${Z.length?a:'…'}</b><br><span style="background:#FFD54F;padding:0 8px;border-radius:5px;font-weight:bold">gelb</span> nur eine andere Zahl ist auffällig: <b>${Z.length?b-a:'…'}</b></div>`;
+  sc.innerHTML=frage('<b>Beim Fuchs kam die 1 nur 14-mal. Er ruft: „Und die 1 wird gemieden, das ist auch auffällig!“ Darf er das so sagen?</b><br>In jedem Kästchen wählen 108 Leute rein zufällig. Auffällig ist alles außerhalb von 18 bis 36.')+denk('h',[['Wie oft ist die vorher festgelegte 3 auffällig?','Nur in rund 3 von 100 Erhebungen'],['Wie oft ist irgendeine der vier Zahlen auffällig?','In rund 12 von 100 Erhebungen, also viel öfter'],['Was ist das Problem?','Wer hinterher sucht, findet viel leichter etwas Auffälliges, auch wenn alles Zufall ist.'],['Was muss der Fuchs tun?','Neue Vermutung aufschreiben und dafür <b class="red">neue Daten</b> sammeln']],44,60);}
+ else if(m.custom==='fragen'){const q=FR[s.fi],g=s.fw[s.fi],ok=g===q[1];
+  v.innerHTML=`<div class="box" style="font-size:21px;line-height:1.45;background:#FFF8E1">🔋 <b>10&nbsp;% der Jugendlichen haben eine Powerbank dabei.</b></div><div>${FR.map((_,i)=>`<button class="btn${i===s.fi?' on':s.fw[i]===FR[i][1]?' ok':''}" data-fi="${i}" style="min-width:58px;font-size:18px">${'abcde'[i]}${s.fw[i]===FR[i][1]?' ✓':''}</button>`).join('')}</div><div class="box" style="font-size:24px;line-height:1.45;min-height:128px;margin-top:6px">${q[0]}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${VF.map((x,j)=>`<button class="btn${g===j?(ok?' ok':' no'):''}" data-fw="${j}" style="margin:0;font-size:18px;min-height:58px">${x}</button>`).join('')}</div><div class="hz" style="font-size:21px;margin-top:10px">${g===undefined?'Noch nicht rechnen, erst das Verfahren wählen.':ok?GUT('Richtig: '+q[2]+'.'):'Überlegt noch einmal: Was ist gesucht?'}</div>`;
+  sc.innerHTML=denk('v',[['zwei Merkmale, Anteil unter den …','Baumdiagramm oder Vierfeldertafel'],['genau k Treffer','Bernoulli-Formel, binomialPDf'],['höchstens, mindestens, von … bis','binomialCDf, manchmal Gegenereignis'],['Wie oft mindestens, damit …?','Gegenereignis „keiner“, n gesucht'],['Wie viele sind zu erwarten?',`@FM@`],['Wie stark schwankt es?',`@FS@`],['Was wird die Stichprobe zeigen?','Prognoseintervall'],['Passt das Ergebnis zu p?','2σ-Regel, vergleichen']],48,46,'Entscheidungshilfe: Welche Frage, welches Verfahren?');}
+ else if(m.custom==='modell'){
+  v.innerHTML=leute(20,[3,15],CP,'Binomialverteilung: gleiches p für alle, unabhängig voneinander')+'<div class="infok" style="margin-top:8px">Bernoulli-Kette: Es gibt nur Treffer oder keinen Treffer, p bleibt immer gleich, und die Versuche sind unabhängig.</div>';
+  sc.innerHTML=quiz([{q:'<b>20 Freunde fahren zelten und sprechen ab, wer die Powerbank mitnimmt.</b> Darf man mit n = 20 und p = 0,1 rechnen?',o:['ja','nein'],r:1,h:'Richtig, nein. Wer abspricht, entscheidet nicht unabhängig.'},{q:'<b>In der Fußgängerzone werden 20 zufällig ausgewählte Jugendliche gefragt.</b> Darf man rechnen?',o:['ja','nein'],r:0,h:'Richtig, ja. Die Antworten hängen nicht voneinander ab, p ist für alle ungefähr gleich.'},{q:'<b>Auf einem Gaming-Festival werden 20 Jugendliche gefragt.</b> Darf man p = 0,1 nehmen?',o:['ja','nein'],r:1,h:'Richtig, nein. Dort haben vermutlich viel mehr eine Powerbank dabei, p ist ein anderes.'}],s);}
+ else if(m.custom==='partner'){const q=PA[s.pa];
+  v.innerHTML=`<div>${PA.map((_,i)=>`<button class="btn${i===s.pa?' on':''}" data-pa="${i}">Aufgabe ${i+1}</button>`).join('')}</div><div class="box" style="font-size:26px;line-height:1.5;min-height:190px;margin-top:6px">${q[0]}</div><div class="box"><h3>Kontrolle <button class="btn sol${s.pl?' on':''}" data-a="pl">${s.pl?'Lösung ausblenden':'Lösung zeigen'}</button></h3><div class="red" style="font-size:20px;line-height:1.6;min-height:70px">${s.pl?`<div>${q[2]}</div><div>${q[1]}</div>`:''}</div></div>`;
+  sc.innerHTML=frage('<b>Erkläre deinen Lösungsweg!</b><br>1. Jeder löst eine andere Aufgabe allein.<br>2. Einer erklärt, der andere stellt die drei Fragen.<br>3. Dann wird getauscht.')+['Was war gesucht?','Warum dieses Verfahren?','Passt das Modell?'].map((x,i)=>`<div class="box" style="font-size:26px;font-weight:bold;display:flex;gap:14px;align-items:center;padding:16px"><span style="display:inline-flex;width:42px;height:42px;border-radius:50%;background:#00838F;color:#fff;align-items:center;justify-content:center;flex:none">${i+1}</span>${x}</div>`).join('');}
+ else{v.innerHTML=m.v(k);sc.innerHTML=(m.task?aufg(m.task):'')+schema(m,s);}
+ const sec=$('t'+t),on=(q,f)=>sec.querySelectorAll(q).forEach(b=>b.onclick=()=>{f(b);R();});
+ const A={bsp:()=>{s.L=BSP.map(String);s.bsp=true;},leer:()=>{s.L=['','','',''];s.bsp=false;s.band=s.urt=false;},z100:()=>s.Z=Array.from({length:100},()=>{const c=[0,0,0,0];for(let i=0;i<108;i++)c[Math.floor(Math.random()*4)]++;return c;}),z0:()=>s.Z=[],pl:()=>s.pl=!s.pl};
+ on('[data-mi]',b=>{s.mi=+b.dataset.mi;s.Z=[];});on('[data-z]',b=>s.z[b.dataset.z]=!s.z[b.dataset.z]);on('[data-a]',b=>A[b.dataset.a]());on('[data-st]',b=>s.st[+b.dataset.st]++);
+ on('[data-pi]',b=>s.pi=+b.dataset.pi);on('[data-mod]',b=>{s.mod=+b.dataset.mod;s.band=s.urt=false;});on('[data-fi]',b=>s.fi=+b.dataset.fi);on('[data-fw]',b=>s.fw[s.fi]=+b.dataset.fw);on('[data-pa]',b=>{s.pa=+b.dataset.pa;s.pl=false;});
+ on('[data-wa]',b=>{const [i,j]=b.dataset.wa.split(',').map(Number);s.wa[i]=j;});
+ on('[data-sol]',()=>s.sol[s.mi]=!s.sol[s.mi]);on('[data-nx]',()=>s.open[s.mi]=Math.min(m.steps.length,s.open[s.mi]+1));on('[data-al]',()=>s.open[s.mi]=m.steps.length);on('[data-zu]',()=>s.open[s.mi]=0);
+ if(!m.jetzt)on('[data-hd]',b=>s.open[s.mi]=Math.max(s.open[s.mi],+b.dataset.hd+1));
+}
+
+/* Regler beim Ziehen im DOM behalten */
+function zieh(t,id,R){const alt=$(id),val=alt.value;R();const n=$(id),h=n.oninput;n.replaceWith(alt);alt.value=val;alt.oninput=h;alt.focus();}
+const rb=$('resetBtn');let rbT;
+rb.onclick=()=>{if(!rb.classList.contains('confirm')){rb.classList.add('confirm');rb.textContent='Wirklich löschen?';rbT=setTimeout(()=>{rb.classList.remove('confirm');rb.textContent='Alles löschen';},3000);return;}
+ clearTimeout(rbT);rb.classList.remove('confirm');rb.textContent='Alles löschen';[1,2,3,4].forEach(t=>S[t]=neu(t));setTab(1);};
+setTab(1);
+
+</script>
+<style id="pen-style">
+.penbox{display:inline-flex;align-items:center;gap:4px;margin-left:8px}
+.penbox.float{position:fixed;left:10px;bottom:10px;z-index:9999;background:#fff;border:1.5px solid #00805F;border-radius:10px;padding:5px 7px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.penbox button{width:34px;height:34px;border-radius:50%;border:2px solid #bbb;background:#fff;cursor:pointer;padding:0;font-size:17px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.penbox button.c{background:var(--c)}
+.penbox button.c::after{content:'✎';color:#fff;font-size:15px}
+.penbox button.on{border-color:#E9B72B;box-shadow:0 0 0 3px #E9B72B}
+.penbox button.geo{width:auto;border-radius:8px;padding:0 8px;font-size:13px;font-weight:bold;gap:3px}
+.pen-host{position:relative}
+canvas.ink{position:absolute;left:0;top:0;pointer-events:none;z-index:30}
+body.pen-on canvas.ink{pointer-events:auto;touch-action:none;cursor:crosshair}
+body.pen-on.radier canvas.ink{cursor:cell}
+.geodr{position:absolute;left:0;top:0;width:0;height:0;z-index:40;transform-origin:0 0}
+.geodr svg{position:absolute;overflow:visible;pointer-events:none;font-family:Arial,sans-serif}
+.geodr .koerper{pointer-events:visiblePainted;cursor:move;touch-action:none}
+.geodr .dreh{pointer-events:visiblePainted;cursor:grab;touch-action:none}
+@media print{.penbox,canvas.ink,.geodr{display:none!important}}
+</style><script id="pen-script">(()=>{
+if(/schueler/.test(location.search))return;
+const FARBEN=[['#111','Schwarz'],['#C62828','Rot'],['#2E7D32','Grün'],['#1565C0','Blau']];
+let hosts=[...document.querySelectorAll('main>section')];
+if(!hosts.length)hosts=[document.querySelector('main')||document.body];
+let modus=null;
+const box=document.createElement('span');box.className='penbox';
+box.innerHTML=FARBEN.map(([c,n])=>`<button class="c" style="--c:${c}" data-m="${c}" title="Stift ${n}"></button>`).join('')
+ +'<button data-m="radier" title="Radiergummi">🧽</button><button class="geo" data-g="1" title="Geodreieck ein/aus: verschieben am Körper, drehen am Kreis, mit dem Stift an der langen Kante entlang zeichnen">📐 Geodreieck</button>';
+const kopf=document.querySelector('header');kopf.insertBefore(box,document.getElementById('resetBtn'));
+const bar=kopf;
+const knoepfe=()=>box.querySelectorAll('button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===modus));
+const setze=m=>{modus=(modus===m?null:m);document.body.classList.toggle('pen-on',!!modus);document.body.classList.toggle('radier',modus==='radier');knoepfe();};
+const sichtbar=()=>hosts.find(h=>h.classList.contains('on'))||hosts.find(h=>h.offsetParent!==null)||hosts[0];
+/* ---------- Geodreieck ---------- */
+const CM=28,L=16*CM,H=L/2,R=150;
+const G={cx:0,cy:0,a:0,an:false,host:null};
+const geo=document.createElement('div');geo.className='geodr';geo.style.display='none';
+(function(){let t='';
+ t+=`<polygon class="koerper" points="${-L/2},0 ${L/2},0 0,${-H}" fill="rgba(200,230,255,.55)" stroke="#0D47A1" stroke-width="1.6"/>`;
+ t+=`<line x1="0" y1="0" x2="0" y2="${-H}" stroke="#0D47A1" stroke-width=".8" stroke-dasharray="4 3"/>`;
+ for(let i=-15;i<=15;i++){const x=i*CM/2,gross=i%2===0;
+  t+=`<line x1="${x}" y1="0" x2="${x}" y2="${gross?-12:-7}" stroke="#0D47A1" stroke-width="1.2"/>`;
+  if(gross)t+=`<text x="${x}" y="-16" font-size="11" text-anchor="middle" fill="#0D47A1">${Math.abs(i/2)}</text>`;}
+ t+=`<path d="M${-R},0 A${R},${R} 0 0 1 ${R},0" fill="none" stroke="#0D47A1" stroke-width="1"/>`;
+ for(let d=10;d<180;d+=10){const r=d*Math.PI/180,c=Math.cos(r),s=Math.sin(r),r1=R-(d%30===0?12:6);
+  t+=`<line x1="${(R*c).toFixed(1)}" y1="${(-R*s).toFixed(1)}" x2="${(r1*c).toFixed(1)}" y2="${(-r1*s).toFixed(1)}" stroke="#0D47A1" stroke-width="1"/>`;
+  if(d%30===0)t+=`<text x="${((R-24)*c).toFixed(1)}" y="${(-(R-24)*s+4).toFixed(1)}" font-size="10" text-anchor="middle" fill="#0D47A1">${d}°</text>`;}
+ t+=`<text class="gw" x="0" y="-60" font-size="15" font-weight="bold" text-anchor="middle" fill="#0D47A1">0°</text>`;
+ t+=`<g class="dreh"><circle cx="${L/2-46}" cy="-18" r="14" fill="#0D47A1"/><text x="${L/2-46}" y="-12.5" font-size="16" text-anchor="middle" fill="#fff">↻</text></g>`;
+ geo.innerHTML=`<svg width="${L+20}" height="${H+20}" viewBox="${-L/2-10} ${-H-10} ${L+20} ${H+20}" style="left:${-L/2-10}px;top:${-H-10}px">${t}</svg>`;})();
+const gwText=geo.querySelector('.gw');
+function geoZeichne(){geo.style.transform=`translate(${G.cx}px,${G.cy}px) rotate(${G.a}deg)`;let w=((-G.a)%180+180)%180;gwText.textContent=Math.round(w)+'°';}
+function geoPlatz(h){const r=h.getBoundingClientRect();G.cx=Math.min(h.offsetWidth/2,Math.max(L/2+10,h.offsetWidth/2));
+ G.cy=Math.max(H+20,Math.min(h.scrollHeight-20,window.innerHeight*0.6-r.top));}
+function geoZeigen(an){G.an=an;const h=sichtbar();if(an){if(G.host!==h){h.appendChild(geo);G.host=h;geoPlatz(h);}geo.style.display='';geoZeichne();}else geo.style.display='none';
+ box.querySelector('.geo').classList.toggle('on',an);}
+const hp=(e,h)=>{const r=h.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
+let zug=null;
+geo.addEventListener('pointerdown',e=>{const k=e.target.closest('.koerper,.dreh');if(!k)return;e.preventDefault();e.stopPropagation();
+ geo.setPointerCapture(e.pointerId);const [x,y]=hp(e,G.host);
+ zug=k.classList.contains('dreh')?{dreh:true,w0:Math.atan2(y-G.cy,x-G.cx)*180/Math.PI-G.a}:{dx:x-G.cx,dy:y-G.cy};});
+geo.addEventListener('pointermove',e=>{if(!zug)return;e.preventDefault();const [x,y]=hp(e,G.host);
+ if(zug.dreh){let a=Math.atan2(y-G.cy,x-G.cx)*180/Math.PI-zug.w0;const n=Math.round(a/15)*15;if(Math.abs(a-n)<2.5)a=n;G.a=a;}
+ else{G.cx=x-zug.dx;G.cy=y-zug.dy;}geoZeichne();});
+const geoEnde=()=>{zug=null;};geo.addEventListener('pointerup',geoEnde);geo.addEventListener('pointercancel',geoEnde);
+function aufKante(x,y,immer){const a=G.a*Math.PI/180,c=Math.cos(a),s=Math.sin(a),dx=x-G.cx,dy=y-G.cy;
+ let lx=dx*c+dy*s;const ly=-dx*s+dy*c;if(!immer&&(Math.abs(ly)>26||Math.abs(lx)>L/2+6))return null;
+ lx=Math.max(-L/2,Math.min(L/2,lx));return [G.cx+lx*c,G.cy+lx*s];}
+/* ---------- Stifte ---------- */
+const flaechen=hosts.map(h=>{
+ h.classList.add('pen-host');
+ const cv=document.createElement('canvas');cv.className='ink';h.appendChild(cv);
+ const F={h,cv,ctx:cv.getContext('2d'),striche:[],w:1};
+ const groesse=()=>{const r=window.devicePixelRatio||1,w=h.offsetWidth,hh=h.scrollHeight;if(!w)return;
+  F.w=w;cv.style.width=w+'px';cv.style.height=hh+'px';cv.width=Math.round(w*r);cv.height=Math.round(hh*r);F.ctx.setTransform(r,0,0,r,0,0);male(F);};
+ F.groesse=groesse;
+ try{new ResizeObserver(groesse).observe(h);}catch(e){window.addEventListener('resize',groesse);}
+ groesse();
+ let akt=null;
+ const pkt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/F.w,(e.clientY-r.top)/F.w];};
+ cv.addEventListener('pointerdown',e=>{if(!modus)return;e.preventDefault();cv.setPointerCapture(e.pointerId);
+  if(modus==='radier'){radiere(F,pkt(e));akt={radier:true};return;}
+  const p=pkt(e),k=(G.an&&G.host===h)?aufKante(p[0]*F.w,p[1]*F.w,false):null;
+  if(k){const q=[k[0]/F.w,k[1]/F.w];akt={c:modus,p:[q,q.slice()],kante:true};}else akt={c:modus,p:[p]};
+  F.striche.push(akt);male(F);});
+ cv.addEventListener('pointermove',e=>{if(!akt)return;e.preventDefault();
+  if(akt.radier){radiere(F,pkt(e));return;}
+  if(akt.kante){const p=pkt(e),k=aufKante(p[0]*F.w,p[1]*F.w,true);akt.p[1]=[k[0]/F.w,k[1]/F.w];male(F);return;}
+  akt.p.push(pkt(e));male(F);});
+ const ende=()=>{akt=null;};
+ cv.addEventListener('pointerup',ende);cv.addEventListener('pointercancel',ende);
+ return F;
+});
+function male(F){const c=F.ctx;c.clearRect(0,0,F.cv.width,F.cv.height);c.lineCap='round';c.lineJoin='round';
+ for(const s of F.striche){c.strokeStyle=s.c;c.lineWidth=3;c.beginPath();
+  s.p.forEach(([x,y],i)=>{i?c.lineTo(x*F.w,y*F.w):c.moveTo(x*F.w,y*F.w);});
+  if(s.p.length===1){c.lineTo(s.p[0][0]*F.w+.1,s.p[0][1]*F.w);}c.stroke();}}
+function radiere(F,[x,y]){const r=14/F.w,vorher=F.striche.length;
+ F.striche=F.striche.filter(s=>!s.p.some(([a,b])=>Math.hypot(a-x,b-y)<r));if(F.striche.length!==vorher)male(F);}
+const leeren=F=>{F.striche=[];male(F);};
+box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.g){geoZeigen(!G.an);return;}
+ if(b.dataset.m)setze(b.dataset.m);});
+const rB=document.getElementById('resetBtn');rB.addEventListener('click',()=>{if(rB.classList.contains('confirm'))flaechen.forEach(leeren);},true);
+document.addEventListener('click',e=>{if(e.target.closest('.mode button,#sel4 button')){const F=flaechen.find(f=>f.h===sichtbar());if(F)leeren(F);}},true);
+const c1=null,cA=null;
+if(c1)c1.addEventListener('click',()=>{if(c1.classList.contains('warn')){const F=flaechen.find(f=>f.h===sichtbar());if(F)leeren(F);}},true);
+if(cA)cA.addEventListener('click',()=>{if(cA.classList.contains('warn'))flaechen.forEach(leeren);},true);
+document.querySelectorAll('#tabs button').forEach(t=>t.addEventListener('click',()=>setTimeout(()=>{flaechen.forEach(f=>f.groesse());if(G.an){G.host=null;geoZeigen(true);}},50)));
+})();</script></body>
+</html>
