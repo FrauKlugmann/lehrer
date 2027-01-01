@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tafelbild · Erwartungswert und Standardabweichung</title>
+<meta name="claude:search" content="Interaktives Tafelbild Stochastik gA Woche 4: Erwartungswert und Standardabweichung der Binomialverteilung, Einfluss von n und p, im Diagramm deuten, mit Simulation, Stiften und Geodreieck.">
+<style>
+:root{--tuerkis:#00838F;--f:#1565C0;--d:#C62828;--tan:#E65100;--ht:#2E7D32;--fw:#6A1B9A;--up:#2E7D32;--down:#AD1457}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff;color:#000}
+header{display:flex;align-items:center;gap:16px;padding:10px 20px;border-bottom:3px solid var(--tuerkis)}
+header h1{font-size:26px;margin:0;flex:1}
+header small{display:block;font-size:13px;color:#555;font-weight:normal;letter-spacing:.5px;text-transform:uppercase}
+nav{display:flex;gap:6px;padding:10px 20px 0;flex-wrap:wrap}
+nav button{font:bold 16px Arial;padding:10px 18px;border:2px solid var(--tuerkis);border-bottom:none;border-radius:10px 10px 0 0;background:#fff;color:var(--tuerkis);cursor:pointer}
+nav button.active{background:var(--tuerkis);color:#fff}
+main{border-top:2px solid var(--tuerkis);padding:16px 20px;min-height:640px}
+.btn{font:bold 15px Arial;padding:9px 14px;border:2px solid #333;border-radius:8px;background:#fff;cursor:pointer;margin:3px 4px 3px 0}
+.btn:hover{background:#f2f2f2}
+.btn.on{background:#333;color:#fff}
+.btn.warn{border-color:#b71c1c;color:#b71c1c}
+.btn.warn.confirm{background:#b71c1c;color:#fff}
+.btn.sol{border-color:#C62828;color:#C62828;padding:5px 10px;font-size:14px;margin:0}
+.btn.sol.on{background:#C62828;color:#fff}
+.btn.ok{border-color:#2E7D32;background:#2E7D32;color:#fff}
+.btn.no{border-color:#AD1457;background:#AD1457;color:#fff}
+.row{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}
+.panel{flex:1;min-width:340px;max-width:540px}
+.box{border:2px solid #333;border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.box h3{margin:0 0 8px;font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fx{font-size:22px;font-weight:bold;margin:6px 0}
+.info{font-size:19px;line-height:1.6;min-height:60px}
+.cards{display:flex;flex-wrap:wrap;gap:8px}
+.card{border:2px dashed var(--tuerkis);border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:bold;color:var(--tuerkis);background:#fff;min-width:140px}
+.card:hover{background:#eef7f8}
+#popup{position:fixed;inset:0;background:rgba(255,255,255,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:50;cursor:pointer}
+#popup .inner{background:#fff;border:3px solid var(--tuerkis);border-radius:16px;padding:30px 40px;max-width:860px;font-size:27px;line-height:1.45;box-shadow:0 10px 40px rgba(0,0,0,.2);animation:pop .25s ease}
+#popup .inner b.t{display:block;font-size:20px;color:var(--tuerkis);letter-spacing:.5px;margin-bottom:8px}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.stack{display:flex;flex-direction:column}
+.cvlabel{font:bold 15px Arial;color:#555;margin:2px 0}
+.mode{margin-bottom:10px}
+.step{border:2px solid #333;border-radius:10px;margin-bottom:8px;overflow:hidden}
+.step .hd{display:flex;align-items:center;gap:10px;padding:7px 12px;background:#f3f3f3;font-weight:bold;font-size:17px;cursor:pointer}
+.step .hd .n{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--tuerkis);color:#fff;flex:none}
+.step .hd u{text-decoration-thickness:2px;text-underline-offset:4px}
+.step .hd .bed{color:#C62828;font-weight:bold;font-size:19px}
+.step .bd{padding:8px 14px 10px 50px;font-size:19px;line-height:1.7;min-height:40px}
+.step.closed .bd>*{visibility:hidden}
+.step.blank .bd{background:repeating-linear-gradient(#fff 0 33px,#e4e4e4 33px 34px)}
+.l{display:grid;grid-template-columns:auto 1fr;column-gap:22px;align-items:baseline}
+.l .h{color:#555;font-size:16px}
+.red{color:#C62828}
+.res{font-weight:bold}
+.hp{color:var(--ht);font-weight:bold}
+.sms{color:var(--up);font-weight:bold}
+.smf{color:var(--down);font-weight:bold}
+table.vzt{border-collapse:collapse;font-size:18px;margin:4px 0}
+table.vzt td,table.vzt th{border:2px solid #333;padding:4px 12px;text-align:center;white-space:nowrap}
+table.vzt th{background:#f3f3f3;text-align:left}
+.choice{display:flex;gap:12px;flex-wrap:wrap}
+.choice .opt{border:3px solid #ccc;border-radius:12px;padding:6px;cursor:pointer;text-align:center;font:bold 18px Arial;background:#fff}
+.choice .opt.ok{border-color:#2E7D32;background:#eef7ee}
+.choice .opt.no{border-color:#AD1457;background:#fbeef3}
+input[type=range]{width:100%;accent-color:#E65100;height:28px}
+footer{text-align:right;font-size:13px;color:#333;padding:10px 20px;border-top:1px solid #ccc}
+.hidden{display:none!important}
+
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 2px}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
+.fr.s{font-size:.75em}.fr.s>span:first-child{border-bottom-width:1.5px}
+.slrow{display:flex;align-items:center;gap:12px;font:bold 17px Arial;max-width:640px}
+.slrow input{flex:1}
+input.blue{accent-color:#1565C0}
+.u{background:#B2EBF2;color:#006064;font-weight:bold;padding:0 5px;border-radius:5px}
+.v{background:#FFE0B2;color:#BF360C;font-weight:bold;padding:0 5px;border-radius:5px}
+.inn{background:#DCEDC8;color:#33691E;font-weight:bold;padding:0 5px;border-radius:5px}
+.aus{background:#E3F2FD;color:#0D47A1;font-weight:bold;padding:0 5px;border-radius:5px}
+.mach{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:bold 17px Arial;margin:4px 0 8px;max-width:640px;min-height:40px}
+.mach .mb{border:2px solid #333;border-radius:8px;padding:6px 10px}
+.mach .ar{color:#777}
+.mach .mv{white-space:nowrap}
+.box h3 .btn.sol{flex:none}
+.stack{max-width:690px}
+.blk{font:bold 15px Arial;color:#00838F;letter-spacing:.5px;margin:10px 0 4px;border-bottom:2px solid #00838F;padding-bottom:2px}
+.pa{color:#00838F;font-weight:bold}
+.btn.ok .pa,.btn.no .pa{color:#fff}
+.asl{margin:6px 0}.asl input{accent-color:#00838F}
+table.wt{width:100%}table.wt th{width:42%}
+.eq{display:grid;grid-template-columns:auto auto auto 1fr;column-gap:8px;align-items:center}
+.eq>span:nth-child(4n+1){text-align:right}.eq .h{color:#555;font-size:16px;padding-left:14px}
+.panel.wide{max-width:680px;min-width:min(520px,100%)}
+.int{display:inline-flex;align-items:center;white-space:nowrap;vertical-align:middle;line-height:1}
+.int .iz{font:400 2.1em/1 "Times New Roman",serif;transform:scaleY(1.15)}
+.int .ig{display:inline-flex;flex-direction:column;justify-content:space-between;height:2.7em;font-size:.68em;margin:0 .45em 0 .3em}
+.int .ig .gu{margin-left:-.35em}
+.cas{border:2px solid #555;border-radius:8px;overflow:hidden;max-width:420px;background:#F7FAF7}.cas>div{padding:6px 12px}.cas .ch{background:#E0E0E0;font-size:14px;font-weight:bold;padding:3px 12px}.cas .ce{text-align:right;font-weight:bold;font-size:22px}
+sup{line-height:0;font-size:.68em;vertical-align:.5em}
+sup.hb{font-size:.6em;vertical-align:.8em;display:inline-block;line-height:1;margin-left:1px}
+sup.hb .fr{vertical-align:middle}sup.hb .fr>span:first-child{border-bottom-width:1.5px}
+input.tk{accent-color:#00838F}
+.infok{background:#FFF8DC;border-left:6px solid #D4A017;border-radius:6px;padding:10px 14px;font-size:17px;line-height:1.5;margin-bottom:12px}
+.kl{display:inline-flex;align-items:stretch;vertical-align:middle;white-space:nowrap}
+.kl .kb{border:2px solid currentColor;border-top:0;border-bottom:0;padding:5px 7px;position:relative;display:inline-flex;align-items:center}
+.kl .kb::before,.kl .kb::after{content:'';position:absolute;top:0;bottom:0;width:6px;border-top:2px solid currentColor;border-bottom:2px solid currentColor}
+.kl .kb::before{left:0}.kl .kb::after{right:0}
+.kl .kg{display:inline-flex;flex-direction:column;justify-content:space-between;font-size:.68em;line-height:1;margin-left:4px}
+.eq{row-gap:5px}
+.fx:has(.int){margin-bottom:14px}.fx .int,.box .int{margin:4px 0}
+.satz{font-size:27px;line-height:1.5;text-align:center}
+.ov{text-decoration:overline;text-decoration-thickness:2px}
+.stack{width:650px}.box h3{font-size:18px}
+.wz{font-size:1.25em;line-height:1;vertical-align:-.08em}.wu{border-top:2px solid currentColor;padding:1px 3px 0;display:inline-block;line-height:1.2;margin-left:-1px}header h1 small{text-transform:none}
+.step .hd{font-size:18px}.step .bd{padding-left:20px;font-size:20px}
+table.vf{border-collapse:collapse;font-size:26px;margin:10px 0 8px}
+table.vf th,table.vf td{border:2px solid #333;width:128px;height:66px;text-align:center}
+table.vf th{background:#f3f3f3;font-size:23px}table.vf td{font-weight:bold}table.vf td.mk{background:#FFF3C4}
+table.vf td i{display:inline-block;width:70px;height:36px;border:1.5px dashed #aaa;border-radius:5px}
+.leg{font-size:20px;line-height:1.6}
+table.vzt{width:100%}table.vzt th,table.vzt td{white-space:normal;text-align:left;cursor:pointer;font-size:18px;line-height:1.4;padding:6px 12px}
+table.wt{border-collapse:collapse;font-size:20px;width:auto;margin:4px 0}table.wt th,table.wt td{border:2px solid #333;padding:5px 14px;text-align:center}table.wt th{background:#f3f3f3;width:auto}
+.st{margin:8px 0 12px;display:grid;grid-template-columns:10cm auto;column-gap:14px;align-items:center}.stl{grid-column:1/3;font-size:17px;margin-bottom:3px}
+.stb{width:10cm;height:34px;border:2px solid #333;background:#fff}.stb>div{height:100%;background:#C2410C}.stw{font:bold 22px Arial;color:#C2410C}
+.slrow{margin:8px 0}.slrow>span:first-child{min-width:110px}.val{min-width:44px;color:#00838F;font-size:20px}
+.pl{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:6px 0 12px;max-width:640px}
+.so{border:3px solid #9E9E9E;border-radius:12px;height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:24px;color:#555;background:#FAFAFA}.so b{font-size:16px}.so small{font-size:15px;font-weight:bold}
+.so.ra{border-color:#C2410C;color:#C2410C;background:#FFF3EC}.so.an{box-shadow:0 0 0 5px #F2B705}
+.qz{font-size:20px;line-height:1.45}.qz>div:first-child{margin-bottom:6px}.hz{min-height:28px;font-size:18px;margin-top:4px}
+@media(max-width:700px){.stack{width:100%}.stack svg{width:100%;height:auto}}
+.bk{display:inline-flex;align-items:center;vertical-align:middle;line-height:1.05;margin:0 2px}
+.bk>i{font:400 2.1em/1 "Times New Roman",serif;transform:scaleY(1.1)}
+.bk>span{display:inline-flex;flex-direction:column;text-align:center;font-weight:bold}
+.wdh{display:flex;gap:8px;margin-bottom:8px}
+.so.weg{opacity:.28}.so.jetzt{box-shadow:0 0 0 5px #F2B705}
+table.pr{border-collapse:collapse;width:100%;font-size:18px}table.pr th,table.pr td{border:2px solid #333;padding:7px 6px;text-align:center;height:70px}
+table.pr th{background:#f3f3f3;font-size:16px}table.pr td:first-child{text-align:left;width:37%;line-height:1.3}
+table.pr td[data-z]{cursor:pointer;font-weight:bold;font-size:20px}table.pr .j{color:#2E7D32}table.pr .n{color:#C62828}
+.slot{display:flex;gap:12px;margin:8px 0 12px}.slot .so{flex:1;cursor:pointer;height:110px}
+.pf{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pf>div{border:2px dashed #aaa;border-radius:8px;height:58px;display:flex;align-items:center;justify-content:center;gap:5px}.pf>div.da{border:2px solid #333}
+.k{display:inline-flex;width:32px;height:32px;border-radius:7px;align-items:center;justify-content:center;font:bold 17px Arial;border:2px solid #9E9E9E;color:#555;background:#FAFAFA}.k.t{border-color:#C2410C;color:#C2410C;background:#FFF3EC}
+.fak{display:flex;gap:10px;align-items:stretch;margin:10px 0}.fak>div{flex:1;border:3px solid #333;border-radius:12px;text-align:center;padding:10px 6px;font-size:17px}.fak b.g{display:flex;align-items:center;justify-content:center;font-size:27px;min-height:64px}.fak>span{align-self:center;font:bold 28px Arial}
+.tkal{max-width:620px}.tkal table{border-collapse:collapse;width:100%;font-size:24px;background:#fff}.tkal th,.tkal td{border:1.5px solid #888;padding:6px 14px;text-align:right;height:44px}.tkal th{background:#E8E8E8;text-align:center;width:90px}.tkal tr.z td{background:#DCEDC8;font-weight:bold}.tkal .fo{font:bold 19px Arial;min-height:36px;border-top:2px solid #555}
+.kb.rund{border-radius:14px;border-top:0;border-bottom:0;padding:3px 7px}.kb.rund::before,.kb.rund::after{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1><small>Mathematik gA · Stochastik · Woche 4 · Tafelbild</small><span style="color:var(--tuerkis)">Erwartungswert und Standardabweichung</span></h1>
+  <button class="btn warn" id="resetBtn">Alles löschen</button>
+</header>
+<nav id="tabs"><button data-tab="1" class=active>① Erwartungswert</button><button data-tab="2">② Standardabweichung</button><button data-tab="3">③ Einfluss von n und p</button><button data-tab="4">④ Im Diagramm deuten</button></nav>
+<main>
+<section id="t1" class="row"><div class="stack"><div id="m1" class="mode"></div><div id="v1"></div></div><div class="panel wide"><div class="fx" id="f1"></div><div id="s1"></div><div class="cards" style="margin-top:8px"><div class="card" data-pop="Formel|@FM@<br><br>Gilt nur für Binomialverteilungen.">Formel</div><div class="card" data-pop="So deutest du μ|„Auf lange Sicht sind es im Durchschnitt … Treffer.“">So deutest du μ</div><div class="card" data-pop="Achtung, Falle|<b class='red'>μ muss kein möglicher Wert sein.</b> 19,5 Treffer im Durchschnitt sind richtig, nicht runden!<br><br><b class='red'>μ ist nicht garantiert.</b> Auch andere Trefferzahlen sind normal.">Achtung, Falle</div></div></div></section>
+<section id="t2" class="row hidden"><div class="stack"><div id="m2" class="mode"></div><div id="v2"></div></div><div class="panel wide"><div class="fx" id="f2"></div><div id="s2"></div><div class="cards" style="margin-top:8px"><div class="card" data-pop="Formel|@FS@<br><br>Gilt nur für Binomialverteilungen.">Formel</div><div class="card" data-pop="So deutest du σ|„Typisch sind Abweichungen von etwa … Treffern nach oben und unten.“">So deutest du σ</div><div class="card" data-pop="Achtung, Falle|<b class='red'>Die Wurzel nicht vergessen!</b><br><br>Und: @N@ · @P@ · (1 − @P@) komplett unter die Wurzel schreiben.">Achtung, Falle</div></div></div></section>
+<section id="t3" class="row hidden"><div class="stack"><div id="m3" class="mode"></div><div id="v3"></div></div><div class="panel wide"><div class="fx" id="f3"></div><div id="s3"></div><div class="cards" style="margin-top:8px"><div class="card" data-pop="Einfluss von n|Vierfaches @N@:<br>@MU@ wird viermal so groß,<br>@SI@ wird doppelt so groß.">Einfluss von n</div><div class="card" data-pop="Einfluss von p|@SI@ ist bei @P@ = 0,5 am größten.<br><br>@P@ und 1 − @P@ ergeben dasselbe @SI@.">Einfluss von p</div><div class="card" data-pop="Achtung, Falle|<b class='red'>Doppeltes n heißt nicht doppeltes σ.</b><br><br>Erst bei vierfachem n verdoppelt sich σ.">Achtung, Falle</div></div></div></section>
+<section id="t4" class="row hidden"><div class="stack"><div id="m4" class="mode"></div><div id="v4"></div></div><div class="panel wide"><div class="fx" id="f4"></div><div id="s4"></div><div class="cards" style="margin-top:8px"><div class="card" data-pop="So liest du das Diagramm|@MU@: Mitte der Verteilung<br>@SI@: Breite, typische Abweichung von @MU@<br>Band: von @MU@ − @SI@ bis @MU@ + @SI@">So liest du das Diagramm</div><div class="card" data-pop="Vergleichen|Gleiches @MU@: im Durchschnitt gleich viele Treffer<br><br>Kleineres @SI@: verlässlicher">Vergleichen</div><div class="card" data-pop="Achtung, Falle|<b class='red'>Außerhalb des Bandes heißt nicht unmöglich.</b><br><br>Erst Werte weit außerhalb fallen auf.">Achtung, Falle</div></div></div></section>
+</main>
+<div id="popup"><div class="inner" id="popInner"></div></div>
+<footer>Erstellt von Marion Klugmann (Dezember 2026) mit freundlicher Unterstützung von Claude.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const num=(v,d=2)=>{v=Math.round(v*10**d)/10**d;return Math.abs(v)<1e-9?0:v;};
+const de=(v,d=2)=>String(num(v,d)).replace('.',',').replace('-','−');
+const CA='#C2410C',CB='#00838F',CP='#2E7D32',CM_='#6A1B9A',CS='#AD1457',GREY='#757575';
+const fr=(a,b,c='')=>`<span class="fr ${c}"><span>${a}</span><span>${b}</span></span>`;
+const Q=(a,b)=>fr(a,b,'s');
+const col=c=>t=>`<b style="color:${c}">${t}</b>`;
+const AA=col(CA),BB=col(CB),PP=col(CP),MU=col(CM_),SI=col(CS);
+const OV=t=>`<span class="ov">${t}</span>`;
+const EQ=rows=>`<div class="eq">${rows.map(([l,r,h,z])=>`<span>${l}</span><span>${z||'='}</span><span>${r}</span><span class="h">${h||''}</span>`).join('')}</div>`;
+const mu=MU('μ'),si=SI('σ');
+const uAB=AA('A')+' ∩ '+BB('B'), oAB=AA('A')+' ∪ '+BB('B');
+const W=t=>`<span class="wz">√</span><span class="wu">${t}</span>`;
+
+/* ---------- SVG-Helfer ---------- */
+const MC=document.createElement('canvas').getContext('2d');
+const tw=(t,s,b=1)=>{MC.font=(b?'bold ':'')+s+'px Arial';return MC.measureText(t).width;};
+/* Zeile aus Texten und Brüchen [Zähler,Nenner], x links, y Mitte */
+function zeile(x,y,parts,{s=19,c='#000',bg=false,mid=false}={}){
+  const f=s*.86,ws=parts.map(p=>Array.isArray(p)?Math.max(tw(String(p[0]),f),tw(String(p[1]),f))+8:tw(p,s)),w=ws.reduce((a,b)=>a+b,0);
+  let X=mid?x-w/2:x,h=bg?`<rect x="${X-3}" y="${y-(parts.some(Array.isArray)?s*1.08:s*.7)}" width="${w+6}" height="${parts.some(Array.isArray)?s*2.16:s*1.4}" fill="#fff" rx="3"/>`:'';
+  parts.forEach((p,i)=>{ if(Array.isArray(p)){ const m=X+ws[i]/2; h+=`<text x="${m}" y="${y-4}" font-size="${f}" font-weight="bold" text-anchor="middle" fill="${c}">${p[0]}</text><line x1="${X+2}" x2="${X+ws[i]-2}" y1="${y}" y2="${y}" stroke="${c}" stroke-width="2"/><text x="${m}" y="${y+f*.72+5}" font-size="${f}" font-weight="bold" text-anchor="middle" fill="${c}">${p[1]}</text>`; }
+    else h+=`<text x="${X}" y="${y+s*.36}" font-size="${s}" font-weight="bold" fill="${c}" xml:space="preserve">${p}</text>`; X+=ws[i]; });
+  return h; }
+/* ---------- Popup, Reiter, Schema ---------- */
+const CN='#1565C0',CK='#C2410C',N_=col(CN)('n'),P_=col(CP)('p'),K_=col(CK)('k'),nn=col(CN),pp=col(CP),kk=col(CK);
+const bk=(n,k)=>`<span class="bk"><i>(</i><span><span style="color:${CN}">${n}</span><span style="color:${CK}">${k}</span></span><i>)</i></span>`;
+const FORM={N:()=>N_,P:()=>P_,K:()=>K_,BNK:()=>bk('n','k'),BN0:()=>bk('n','0'),BNN:()=>bk('n','n'),BNNK:()=>bk('n','n − k'),B52:()=>bk(5,2),F52:()=>fr('5 · 4','2 · 1'),
+ BF:()=>`P(X = ${K_}) = ${bk('n','k')} · ${P_}<sup>${K_}</sup> · (1 − ${P_})<sup>${N_} − ${K_}</sup>`};
+const C=s=>s.replace(/@(\w+)@/g,(m,k)=>FORM[k]?FORM[k]():m);
+const popup=$('popup');
+document.querySelectorAll('.card').forEach(k=>k.onclick=()=>{const p=k.dataset.pop,i=p.indexOf('|');$('popInner').innerHTML='<b class="t">'+p.slice(0,i)+'</b>'+C(p.slice(i+1));popup.style.display='flex';});
+popup.onclick=()=>popup.style.display='none';
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(+b.dataset.tab));
+function setTab(t){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',+b.dataset.tab===t));[1,2,3,4].forEach(i=>$('t'+i).classList.toggle('hidden',i!==t));render(t);}
+function schema(m,st){ let h='';
+  if(m.jetzt) h+=`<div class="box" style="padding:8px 12px"><h3>${m.jt||'Jetzt ihr (ohne CAS)!'} <button class="btn sol${st.sol[st.mi]?' on':''}" data-sol>${st.sol[st.mi]?'Lösung ausblenden':'Lösung zeigen'}</button></h3></div>`;
+  m.steps.forEach((s,i)=>{const on=m.jetzt?st.sol[st.mi]:i<st.open[st.mi],d=m.heads[i];
+    h+=`<div class="step${on?'':(m.jetzt?' blank closed':' closed')}"><div class="hd" data-hd="${i}"><span class="n">${m.abc?'abcdef'[i]:i+1}</span><span>${m.abc?d:`<u>${d}</u>`}</span></div><div class="bd${m.jetzt?' red':''}">${s}</div></div>`;});
+  if(!m.jetzt) h+=`<div><button class="btn" data-nx>Nächster Schritt</button><button class="btn" data-al>Alle Schritte</button><button class="btn" data-zu>Zudecken</button></div>`;
+  return C(h);}
+const zTab=(s,k,L,w=42,hh=56)=>`<table class="vzt">${L.map((q,i)=>`<tr><th data-z="${k}${i}" style="width:${w}%">${q[0]}</th><td data-z="${k}${i}" style="height:${hh}px">${s.z[k+i]?C(q[1]):'&nbsp;'}</td></tr>`).join('')}</table>`;
+const quiz=(L,s)=>L.map((q,i)=>{const g=s.wa[i],f=g!==undefined;return `<div class="box qz"><div>${q.q}</div>${q.o.map((l,j)=>`<button class="btn${f&&g===j?(j===q.r?' ok':' no'):''}" data-wa="${i},${j}">${l}</button>`).join('')}<div class="hz">${f?(g===q.r?`<span style="color:${CP}">${C(q.h)}</span>`:'Überlegt noch einmal.'):''}</div></div>`;}).join('');
+const slider=(id,l,v,a,b,st,tx)=>`<div class="slrow"><span>${l}</span><input class="tk" type="range" id="${id}" min="${a}" max="${b}" step="${st}" value="${v}"><span class="val">${tx}</span></div>`;
+const aufg=t=>`<div class="box" style="font-size:20px;line-height:1.5">${t}</div>`;
+
+const ueber=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-i+1)/i;return Math.round(r);};
+const bin=(n,p,k)=>ueber(n,k)*p**k*(1-p)**(n-k);
+const streifen=(t,p,c)=>`<div class="st"><div class="stl">${t}</div><div class="stb"><div style="width:${p*100}%;background:${c}"></div></div><div class="stw" style="color:${c}">${de(p*100,2)} %</div></div>`;
+const svg=(h,s)=>`<svg viewBox="0 0 640 ${h}" width="640" height="${h}" font-family="Arial">${s}</svg>`;
+const npk=(n,p)=>`<div>${N_} = ${nn(n)}, &nbsp; ${P_} = ${pp(p)}, &nbsp; 1 − ${P_} = ${pp(de(1-parseFloat(p.replace(',','.')),3))}</div>`;
+FORM.MU=()=>mu;FORM.SI=()=>si;FORM.FM=()=>`${mu} = ${N_} · ${P_}`;FORM.FS=()=>`${si} = ${W(`${N_} · ${P_} · (1 − ${P_})`)}`;
+const FS=(n,p,q)=>W(`${nn(n)} · ${pp(p)} · ${pp(q)}`);
+const sig=(n,p)=>Math.sqrt(n*p*(1-p));
+/* Säulen mit μ-Linie und Band von μ − σ bis μ + σ. o: n,p,a,b,xs,pm,ps,mu,band,mk,leer,xl,h,titel,wenig */
+function sb(o){const w=640,h=o.h||400,l=62,r=16,t=o.titel?66:44,b=58,a=o.a||0,e=o.b===undefined?o.n:o.b,x0=a-.7,x1=e+.7,m=o.n*o.p,s_=sig(o.n,o.p),X=x=>l+(x-x0)/(x1-x0)*(w-l-r),Y=p=>h-b-p/o.pm*(h-t-b),bw=X(1)-X(0),dn=bw>14;
+ let s=`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" font-family="Arial">`;
+ if(o.titel) s+=`<text x="${l}" y="20" font-size="19" font-weight="bold">${o.titel}</text>`;
+ for(let p=0;p<=o.pm+1e-9;p+=o.ps) s+=`<line x1="${l}" x2="${w-r}" y1="${Y(p)}" y2="${Y(p)}" stroke="#e0e0e0"/><text x="${l-8}" y="${Y(p)+5}" font-size="15" text-anchor="end">${de(p)}</text>`;
+ if(o.band) s+=`<rect x="${X(m-s_)}" y="${t}" width="${X(m+s_)-X(m-s_)}" height="${Y(0)-t}" fill="rgba(173,20,87,.12)"/>`;
+ if(!o.leer) for(let k=a;k<=Math.min(e,o.n);k++){const p=bin(o.n,o.p,k),g=o.band&&k>=m-s_-1e-9&&k<=m+s_+1e-9,mk=o.mk===k;
+  s+=`<rect x="${X(k-.5)}" y="${Y(p)}" width="${bw}" height="${Y(0)-Y(p)}" fill="${mk?'#F2B705':g?'rgba(46,125,50,.5)':'#E6E6E6'}" stroke="${g?CP:'#8a8a8a'}" stroke-width="${dn?2.2:bw>5?1:.5}"/>`;}
+ s+=`<line x1="${l}" x2="${w-6}" y1="${Y(0)}" y2="${Y(0)}" stroke="#000" stroke-width="2"/><line x1="${l}" x2="${l}" y1="${t-14}" y2="${Y(0)}" stroke="#000" stroke-width="2"/>`;
+ for(let k=a;k<=e;k++) if((k-a)%(o.xs||1)===0) s+=`<line x1="${X(k)}" x2="${X(k)}" y1="${Y(0)}" y2="${Y(0)+6}" stroke="#000"/><text x="${X(k)}" y="${Y(0)+23}" font-size="16" font-weight="bold" fill="${CK}" text-anchor="middle">${k}</text>`;
+ if(o.band){for(const v of [m-s_,m+s_]) s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${t}" y2="${Y(0)}" stroke="${CS}" stroke-width="2" stroke-dasharray="6 5"/>`;
+  if(X(m+s_)-X(m)>26){const y=t+24;for(const v of [-1,1]){const p=X(m),q=X(m+v*s_);s+=`<path d="M${p+v*3} ${y}H${q-v*2}M${q-v*9} ${y-5}L${q-v*2} ${y}L${q-v*9} ${y+5}" fill="none" stroke="${CS}" stroke-width="2.5"/><text x="${(p+q)/2}" y="${y-7}" font-size="18" font-weight="bold" fill="${CS}" text-anchor="middle">σ</text>`;}}}
+ if(o.mu) s+=`<line x1="${X(m)}" x2="${X(m)}" y1="${t-2}" y2="${Y(0)}" stroke="${CM_}" stroke-width="3.5"/><text x="${Math.max(l+130,X(m))}" y="${t-9}" font-size="19" font-weight="bold" fill="${CM_}" text-anchor="middle">μ = ${de(m)}</text>`;
+ if(o.mk!==undefined){const x=X(o.mk);s+=`<path d="M${x} ${Y(bin(o.n,o.p,o.mk))-6}l-9 -16h18z" fill="#F2B705" stroke="#000" stroke-width="1.5"/>`;}
+ s+=`<text x="${l+8}" y="${t-9}" font-size="16" font-weight="bold">P(X = k)</text><text x="${w-8}" y="${h-7}" font-size="16" font-weight="bold" text-anchor="end">${o.xl||'k: Anzahl der Treffer'}</text>`;
+ return s+'</svg>';}
+/* Punkte: simulierte Storys */
+function pu(D,o={}){const w=640,h=400,l=20,r=20,b=58,a=36,e=84,X=x=>l+(x-a+.7)/(e-a+1.4)*(w-l-r),y0=h-b,c={};let mx=1;D.forEach(d=>{c[d]=(c[d]||0)+1;mx=Math.max(mx,c[d]);});
+ const st=Math.min(12,(y0-60)/mx);let s=`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" font-family="Arial">`;
+ if(o.band) s+=`<rect x="${X(54)}" y="36" width="${X(66)-X(54)}" height="${y0-36}" fill="rgba(173,20,87,.12)"/>`+[54,66].map(v=>`<line x1="${X(v)}" x2="${X(v)}" y1="36" y2="${y0}" stroke="${CS}" stroke-width="2" stroke-dasharray="6 5"/>`).join('');
+ if(o.mu) s+=`<line x1="${X(60)}" x2="${X(60)}" y1="34" y2="${y0}" stroke="${CM_}" stroke-width="3"/><text x="${X(60)}" y="24" font-size="19" font-weight="bold" fill="${CM_}" text-anchor="middle">μ = 60</text>`;
+ for(const k in c) for(let i=0;i<c[k];i++) s+=`<circle cx="${X(+k)}" cy="${y0-6-i*st}" r="5.2" fill="${+k===D[D.length-1]&&i===c[k]-1&&!o.band?'#F2B705':'#00838F'}" stroke="#004D54"/>`;
+ s+=`<line x1="${l}" x2="${w-6}" y1="${y0}" y2="${y0}" stroke="#000" stroke-width="2"/>`;
+ for(let k=a;k<=e;k+=6) s+=`<line x1="${X(k)}" x2="${X(k)}" y1="${y0}" y2="${y0+6}" stroke="#000"/><text x="${X(k)}" y="${y0+23}" font-size="16" font-weight="bold" fill="${CK}" text-anchor="middle">${k}</text>`;
+ return s+`<text x="${w-8}" y="${h-7}" font-size="16" font-weight="bold" text-anchor="end">Anzahl der Aufrufe, ein Punkt je Story</text></svg>`;}
+const story=()=>{let x=0;for(let i=0;i<150;i++)x+=Math.random()<.4;return Math.min(84,Math.max(36,x));};
+/* σ in Abhängigkeit von p, n = 150 */
+function sp(on){const w=640,h=400,l=62,r=24,t=40,b=62,X=p=>l+p*(w-l-r),Y=v=>h-b-v/8*(h-t-b);let s=`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" font-family="Arial">`;
+ for(let v=0;v<=8;v+=2) s+=`<line x1="${l}" x2="${w-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e0e0e0"/><text x="${l-8}" y="${Y(v)+5}" font-size="15" text-anchor="end">${v}</text>`;
+ if(on>=4) s+=`<path d="${[...Array(201).keys()].map(i=>(i?'L':'M')+X(i/200).toFixed(1)+' '+Y(sig(150,i/200)).toFixed(1)).join('')}" fill="none" stroke="${CS}" stroke-width="3.5"/>`;
+ [.1,.5,.9].forEach((p,i)=>{if(on>i) s+=`<path d="M${X(p)} ${Y(0)}V${Y(sig(150,p))}" stroke="${CP}" stroke-width="2.5" stroke-dasharray="6 5"/><circle cx="${X(p)}" cy="${Y(sig(150,p))}" r="7" fill="${CS}" stroke="#000" stroke-width="1.5"/><text x="${X(p)+(i-1)*-38}" y="${Y(sig(150,p))+(i===1?-14:34)}" font-size="18" font-weight="bold" fill="${CS}" text-anchor="middle">${de(sig(150,p))}</text>`;});
+ s+=`<line x1="${l}" x2="${w-6}" y1="${Y(0)}" y2="${Y(0)}" stroke="#000" stroke-width="2"/><line x1="${l}" x2="${l}" y1="${t-14}" y2="${Y(0)}" stroke="#000" stroke-width="2"/>`;
+ for(let i=0;i<=10;i++) s+=`<line x1="${X(i/10)}" x2="${X(i/10)}" y1="${Y(0)}" y2="${Y(0)+6}" stroke="#000"/><text x="${X(i/10)}" y="${Y(0)+23}" font-size="16" font-weight="bold" fill="${CP}" text-anchor="middle">${de(i/10)}</text>`;
+ return s+`<text x="${l+8}" y="${t-16}" font-size="18" font-weight="bold" fill="${CS}">σ</text><text x="${w-8}" y="${h-8}" font-size="16" font-weight="bold" text-anchor="end">Trefferwahrscheinlichkeit p</text></svg>`;}
+const handy=()=>svg(300,`<rect x="60" y="8" width="150" height="284" rx="20" fill="#333"/><rect x="69" y="26" width="132" height="242" rx="6" fill="#B2EBF2"/><rect x="77" y="34" width="116" height="5" rx="2" fill="#fff"/><rect x="77" y="34" width="70" height="5" rx="2" fill="#00838F"/><circle cx="90" cy="58" r="11" fill="#F1C27D" stroke="#333" stroke-width="1.5"/><text x="108" y="63" font-size="14" font-weight="bold">Deine Story</text><path d="M69 210q40-50 70-14t62-26v92a6 6 0 0 1 -6 6h-120a6 6 0 0 1 -6 -6z" fill="#66BB6A"/><circle cx="165" cy="110" r="19" fill="#FFCA28"/><circle cx="135" cy="280" r="6" fill="#fff"/><text x="250" y="90" font-size="24" font-weight="bold" fill="${CN}">150 Follower</text><text x="250" y="150" font-size="24" font-weight="bold" fill="${CP}">Jeder schaut mit 40 %.</text><text x="250" y="210" font-size="24" font-weight="bold" fill="${CM_}">Aufrufe im Durchschnitt?</text>`);
+const vtab=(R)=>`<table class="wt" style="margin-top:10px">${R.map(q=>`<tr><th>${q[0]}</th>${q.slice(1).map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table>`;
+const V4=(z)=>vtab([['k',0,1,2,3,4],['P(X = k)','0,0625','0,25','0,375','0,25','0,0625'],...(z?[z]:[])]);
+const STO={n:150,p:.4,a:30,b:90,xs:6,pm:.09,ps:.01,xl:'k: Anzahl der Aufrufe'};
+const T={
+1:[
+ {lab:'Deine Story',custom:'story'},
+ {lab:'Formel prüfen',name:'Stimmt μ = n · p?',task:'Wir prüfen die Formel an <b>n = 4</b> und <b>p = 0,5</b>.',v:k=>sb({n:4,p:.5,pm:.5,ps:.1,leer:k<1,mu:k>=2})+(k>=1?V4():''),
+  heads:['Verteilung aufstellen','Langer Weg aus Woche 1','Mit der Formel','Vergleichen'],
+  steps:[`<div>P(X = k) mit der Bernoulli-Formel, siehe Tabelle</div>`,`<div>${mu} = 0 · 0,0625 + 1 · 0,25 + 2 · 0,375 + 3 · 0,25 + 4 · 0,0625</div><div>${mu} = 0,25 + 0,75 + 0,75 + 0,25 = <b>2</b></div>`,`<div>@FM@ = ${nn(4)} · ${pp('0,5')} = <b>2</b></div>`,`<div>Beide Wege ergeben 2. Die Formel ist viel kürzer.</div><div class="red"><b>Sie gilt nur für Binomialverteilungen.</b></div>`]},
+ {lab:'Beispiel 1',name:'Wie viele Aufrufe hat deine Story?',task:'Du hast 150 Follower. Jeder sieht sich deine Story unabhängig mit 40&nbsp;%&nbsp;an.<br><b>X: Anzahl der Aufrufe</b>',v:k=>k<2?handy():sb({...STO,mu:1}),
+  heads:['n und p angeben','Erwartungswert berechnen','Deuten'],
+  steps:[npk(150,'0,4'),`<div>@FM@</div><div>${mu} = ${nn(150)} · ${pp('0,4')} = <b>60</b></div>`,`<div>Auf lange Sicht hat eine Story <b>im Durchschnitt 60 Aufrufe</b>.</div><div class="red"><b>Garantiert sind 60 Aufrufe nicht.</b></div>`]},
+ {lab:'Beispiel 2',name:'Hol den Ball!',task:'Ein Hund bringt den Ball mit 65&nbsp;% zurück. Sonst behält er ihn.<br><b>a)</b> Mit wie vielen Bällen rechnest du bei 30 Würfen?<br><b>b)</b> Wie viele Würfe braucht man für durchschnittlich 26 zurückgebrachte Bälle?',v:k=>sb({n:30,p:.65,a:8,b:30,xs:2,pm:.2,ps:.05,leer:k<1,mu:k>=1,xl:'k: Anzahl der zurückgebrachten Bälle'}),
+  heads:['Teil a: Erwartungswert','Teil a: Deuten','Teil b: n gesucht'],
+  steps:[`<div>@FM@ = ${nn(30)} · ${pp('0,65')} = <b>19,5</b></div>`,`<div>Im Durchschnitt kommen 19,5 Bälle zurück.</div><div class="red"><b>μ muss kein möglicher Wert sein. Nicht runden!</b></div>`,`<div>@FM@ &nbsp;&nbsp; | : ${P_}</div><div>${N_} = ${mu} : ${P_} = 26 : ${pp('0,65')} = <b>${nn(40)}</b> &nbsp; Würfe</div>`]},
+ {lab:'Jetzt ihr',jetzt:true,name:'Erwartungswert berechnen',task:'<b>a)</b> n = 80, &nbsp; p = 0,3<br><b>b)</b> Bei 12&nbsp;% der Fahrräder funktioniert das Licht nicht. 50 Fahrräder werden kontrolliert. Mit wie vielen Fahrrädern ohne Licht ist zu rechnen?',v:k=>sb({n:50,p:.12,b:18,pm:.24,ps:.04,leer:k<1,mu:k>0,xl:'k: Anzahl der Fahrräder ohne Licht'}),
+  abc:1,heads:['Erwartungswert','Erwartungswert und Antwort'],steps:['<div>μ = 80 · 0,3 = 24</div>','<div>μ = 50 · 0,12 = 6</div><div>Im Durchschnitt sind 6 von 50 Fahrrädern ohne Licht unterwegs.</div>']},
+ {lab:'Jetzt ihr ★★',jetzt:true,jt:'Jetzt ihr (ohne CAS)! ★★',name:'p gesucht',task:'Bei einer Binomialverteilung ist <b>n = 45</b> und <b>μ = 18</b>.<br>Wie groß ist p?',v:k=>sb({n:45,p:.4,a:4,b:32,xs:2,pm:.16,ps:.04,mu:1}),
+  heads:['Umstellen','Ausrechnen'],steps:['<div>μ = n · p &nbsp;&nbsp; | : n &nbsp;&nbsp;→&nbsp;&nbsp; p = μ : n</div>','<div>p = 18 : 45 = 0,4</div>']}],
+2:[
+ {lab:'Wie weit streut es?',custom:'streu'},
+ {lab:'Formel prüfen',name:'Stimmt die Formel für σ?',task:'Wir prüfen sie wieder an <b>n = 4</b> und <b>p = 0,5</b>. &nbsp; Bekannt: μ = 2',v:k=>sb({n:4,p:.5,pm:.5,ps:.1,mu:1,band:k>=2})+V4(k>=1?['(k − μ)²',4,1,0,1,4]:0),
+  heads:['Abweichungen quadrieren','Langer Weg aus Woche 1','Mit der Formel'],
+  steps:[`<div>(0 − 2)² = 4, &nbsp; (1 − 2)² = 1, &nbsp; (2 − 2)² = 0, …</div>`,`<div>${si} = ${W('4 · 0,0625 + 1 · 0,25 + 0 · 0,375 + 1 · 0,25 + 4 · 0,0625')}</div><div>${si} = ${W('1')} = <b>1</b></div>`,`<div>@FS@</div><div>${si} = ${FS(4,'0,5','0,5')} = ${W('1')} = <b>1</b></div>`]},
+ {lab:'Beispiel (ohne CAS)',name:'Wie stark schwanken die Aufrufe?',task:'Noch einmal deine Story: 150 Follower, jeder schaut unabhängig mit 40&nbsp;%.',v:k=>sb({...STO,mu:1,band:k>=3}),
+  heads:['n, p und 1 − p angeben','Einsetzen','Ausrechnen','Deuten'],
+  steps:[npk(150,'0,4'),`<div>@FS@</div><div>${si} = ${FS(150,'0,4','0,6')}</div>`,`<div>${si} = ${W('36')} = <b>6</b></div>`,`<div>Typisch sind Abweichungen von <b>etwa 6 Aufrufen</b> nach oben und unten.</div>`]},
+ {lab:'Jetzt ihr a',jetzt:true,name:'Standardabweichung berechnen',task:'<span style="font-size:24px"><b>n = 25, &nbsp; p = 0,2</b></span><br>Berechnet σ.',v:k=>sb({n:25,p:.2,b:14,pm:.26,ps:.05,mu:1,band:k>0}),
+  heads:['Einsetzen','Ausrechnen'],steps:['<div>σ = '+W('25 · 0,2 · 0,8')+'</div>','<div>σ = '+W('4')+' = 2</div>']},
+ {lab:'Jetzt ihr b',jetzt:true,jt:'Jetzt ihr (mit CAS)!',name:'Haustiere',task:'In 35&nbsp;% der Haushalte lebt ein Haustier. 60 Haushalte werden zufällig ausgewählt.<br><b>Berechnet μ und σ und deutet beide Werte.</b>',v:k=>sb({n:60,p:.35,a:8,b:36,xs:2,pm:.14,ps:.02,leer:k<1,mu:k>0,band:k>0,xl:'k: Anzahl der Haushalte mit Haustier'}),
+  heads:['Erwartungswert','Standardabweichung','Deuten'],steps:['<div>μ = 60 · 0,35 = 21</div>','<div>σ = '+W('60 · 0,35 · 0,65')+' ≈ 3,69</div>','<div>Im Durchschnitt sind es 21 Haushalte mit Haustier, typische Abweichung etwa 4.</div>']}],
+3:[
+ {lab:'n und p verändern',custom:'regler'},
+ {lab:'Einfluss von n',name:'Viermal so viele Follower',task:'Deine Story sehen sich wieder 40&nbsp;% an. Jetzt hast du aber <b>600 statt 150 Follower</b>.<br>Was passiert mit μ und σ?',v:k=>sb({...STO,a:30,b:290,xs:20,h:260,pm:.08,ps:.02,mu:1,band:1,titel:'n = 150'})+(k>=1?sb({n:600,p:.4,a:30,b:290,xs:20,h:260,pm:.08,ps:.02,mu:1,band:k>=2,titel:'n = 600',xl:'k: Anzahl der Aufrufe'}):''),
+  heads:['Erwartungswert','Standardabweichung','Vergleichen'],
+  steps:[`<div>${mu} = ${nn(600)} · ${pp('0,4')} = <b>240</b> &nbsp; (vorher 60)</div>`,`<div>${si} = ${FS(600,'0,4','0,6')} = ${W('144')} = <b>12</b> &nbsp; (vorher 6)</div>`,`<div>Vierfaches ${N_}: &nbsp; ${mu} wird <b>viermal</b> so groß, ${si} nur <b>doppelt</b> so groß.</div><div class="red"><b>Doppeltes n heißt nicht doppeltes σ.</b></div>`]},
+ {lab:'Einfluss von p',name:'Welches p macht σ am größten?',task:'<b>n = 150</b> bleibt gleich. Berechnet σ für p = 0,1, p = 0,5 und p = 0,9.',v:k=>sp(k),
+  heads:['p = 0,1','p = 0,5','p = 0,9','Vergleichen'],
+  steps:[`<div>${si} = ${FS(150,'0,1','0,9')} ≈ <b>3,67</b></div>`,`<div>${si} = ${FS(150,'0,5','0,5')} ≈ <b>6,12</b></div>`,`<div>${si} = ${FS(150,'0,9','0,1')} ≈ <b>3,67</b></div>`,`<div>Bei ${P_} = 0,5 ist ${si} am größten.</div><div>${P_} und 1 − ${P_} ergeben dasselbe ${si}.</div>`]},
+ {lab:'Jetzt ihr',jetzt:true,jt:'Jetzt ihr!',name:'Erst entscheiden, dann rechnen',task:'<b>n = 50</b> bleibt gleich.<br>Wo ist σ größer: bei <b>p = 0,5</b> oder bei <b>p = 0,9</b>?',v:k=>sb({n:50,p:.5,a:10,b:50,xs:5,h:260,pm:.24,ps:.06,mu:1,band:k>0,titel:'p = 0,5'})+sb({n:50,p:.9,a:10,b:50,xs:5,h:260,pm:.24,ps:.06,mu:1,band:k>0,titel:'p = 0,9'}),
+  heads:['Entscheidung','Kontrolle'],steps:['<div>bei p = 0,5</div>','<div>σ = '+W('50 · 0,5 · 0,5')+' ≈ 3,54 &nbsp; und &nbsp; σ = '+W('50 · 0,9 · 0,1')+' ≈ 2,12</div>']},
+ {lab:'Jetzt ihr ★★',jetzt:true,jt:'Jetzt ihr (ohne CAS)! ★★',name:'Dreimal so großes σ',task:'σ soll <b>dreimal so groß</b> werden, p bleibt gleich.<br>Wie muss sich n verändern? Prüft euer Ergebnis an p = 0,5 und n = 4.',v:k=>sb({n:4,p:.5,a:0,b:30,xs:2,h:260,pm:.5,ps:.1,mu:1,band:1,titel:'n = 4'})+(k>0?sb({n:36,p:.5,a:0,b:30,xs:2,h:260,pm:.5,ps:.1,mu:1,band:1,titel:'n = 36'}):''),
+  heads:['Überlegung','Probe'],steps:['<div>n steht unter der Wurzel. Weil '+W('9')+' = 3 ist, muss n neunmal so groß werden.</div>','<div>n = 4: σ = '+W('4 · 0,5 · 0,5')+' = 1</div><div>n = 36: σ = '+W('36 · 0,5 · 0,5')+' = '+W('9')+' = 3</div>']}],
+4:[
+ {lab:'Normal oder auffällig?',custom:'auf'},
+ {lab:'Beispiel 1',name:'μ und σ im Diagramm finden',task:'Deine Story: &nbsp; μ = 60, &nbsp; σ = 6<br><b>Heute hat sie 57 Aufrufe, gestern waren es nur 35. Ist das normal?</b>',v:k=>sb({...STO,mu:k>=1,band:k>=2,mk:k===3?57:k>=4?35:undefined}),
+  heads:['μ einzeichnen','Band einzeichnen','57 Aufrufe beurteilen','35 Aufrufe beurteilen'],
+  steps:[`<div>Linie bei ${mu} = 60. Hier ist die Mitte der Verteilung.</div>`,`<div>von ${mu} − ${si} = 60 − 6 = <b>54</b> &nbsp; bis &nbsp; ${mu} + ${si} = 60 + 6 = <b>66</b></div>`,`<div>57 liegt im Band: <b>ganz normal</b>.</div>`,`<div>35 liegt weit außerhalb des Bandes: <b>Das fällt auf.</b></div><div>Vielleicht stimmt hier p = 0,4 nicht mehr.</div>`]},
+ {lab:'Beispiel 2',name:'Wer lernt verlässlicher?',task:'Mia übt in der Vokabel-App 25 Vokabeln und weiß jede mit 80&nbsp;%. Jonas übt 40 Vokabeln und weiß jede mit 50&nbsp;%.<br><b>X: Anzahl der gewussten Vokabeln</b>',v:k=>sb({n:25,p:.8,a:8,b:32,xs:2,h:270,pm:.28,ps:.05,leer:k<1,mu:k>=1,band:k>=2,titel:'Mia: n = 25, p = 0,8',xl:'k: gewusste Vokabeln'})+sb({n:40,p:.5,a:8,b:32,xs:2,h:270,pm:.28,ps:.05,leer:k<1,mu:k>=1,band:k>=3,titel:'Jonas: n = 40, p = 0,5',xl:'k: gewusste Vokabeln'}),
+  heads:['Erwartungswerte','σ für Mia','σ für Jonas','Vergleichen'],
+  steps:[`<div>Mia: ${mu} = ${nn(25)} · ${pp('0,8')} = <b>20</b></div><div>Jonas: ${mu} = ${nn(40)} · ${pp('0,5')} = <b>20</b></div>`,`<div>${si} = ${FS(25,'0,8','0,2')} = ${W('4')} = <b>2</b></div>`,`<div>${si} = ${FS(40,'0,5','0,5')} = ${W('10')} ≈ <b>3,16</b></div>`,`<div>Beide wissen im Durchschnitt 20 Vokabeln. Mias Ergebnis schwankt weniger, es ist <b>verlässlicher</b>.</div>`]},
+ {lab:'Jetzt ihr',jetzt:true,jt:'Jetzt ihr (mit CAS)!',name:'Aus dem Diagramm ablesen',task:'Das Diagramm zeigt eine Binomialverteilung mit <b>n = 20</b>. μ ist ganzzahlig.<br>Lest μ ab. Berechnet dann p und σ.',v:k=>sb({n:20,p:.25,b:14,pm:.26,ps:.05,mu:k>0,band:k>0}),
+  heads:['μ ablesen','p berechnen','σ berechnen'],steps:['<div>Höchste Säule bei 5, also μ = 5</div>','<div>p = μ : n = 5 : 20 = 0,25</div>','<div>σ = '+W('20 · 0,25 · 0,75')+' ≈ 1,94</div>']},
+ {lab:'Jetzt ihr ★★',jetzt:true,jt:'Jetzt ihr (ohne CAS)! ★★',name:'n und p gesucht',task:'Von einer Binomialverteilung sind <b>μ = 12</b> und <b>σ = 3</b> bekannt.<br>Wie groß sind p und n?',v:k=>sb({n:48,p:.25,a:0,b:26,xs:2,pm:.18,ps:.03,leer:k<1,mu:1,band:1}),
+  heads:['σ quadrieren','μ einsetzen','p und n angeben'],steps:['<div>n · p · (1 − p) = 3² = 9</div>',`<div>12 · (1 − p) = 9 &nbsp;&nbsp; | : 12</div><div>1 − p = ${Q(9,12)} = 0,75</div>`,'<div>p = 0,25 &nbsp; und &nbsp; n = 12 : 0,25 = 48</div>']}]
+};
+const neu=t=>({mi:0,open:T[t].map(()=>0),sol:T[t].map(()=>false),z:{},D:[],bd:false,n:50,p:40,k:57});
+const S={};[1,2,3,4].forEach(t=>S[t]=neu(t));
+function render(t){const s=S[t],m=T[t][s.mi],R=()=>render(t),v=$('v'+t),sc=$('s'+t);
+ $('m'+t).innerHTML=T[t].map((q,i)=>`<button class="btn${i===s.mi?' on':''}" data-mi="${i}">${q.lab}</button>`).join('');
+ $('f'+t).innerHTML=C(m.name||'');$('f'+t).classList.toggle('hidden',!m.name);
+ const k=m.jetzt?(s.sol[s.mi]?9:0):s.open[s.mi],D=s.D,mw=D.length?D.reduce((a,b)=>a+b,0)/D.length:0;
+ if(m.custom==='story'){
+  v.innerHTML=pu(D,{mu:s.z.a0})+`<div><button class="btn" data-post="1">1 Story posten</button><button class="btn" data-post="20">20 Storys posten</button><button class="btn" data-post="0">Neu beginnen</button></div><div class="box" style="font-size:20px;line-height:1.6;margin-top:6px">Storys: <b>${D.length}</b> &nbsp;&nbsp; letzte Story: <b>${D.length?D[D.length-1]+' Aufrufe':'…'}</b><br>Aufrufe im Durchschnitt: <b style="color:${CM_}">${D.length?de(mw,1):'…'}</b></div>`;
+  sc.innerHTML=`<div class="box" style="font-size:22px;line-height:1.45"><b>Du hast 150 Follower. Jeder sieht sich deine Story unabhängig mit 40&nbsp;%&nbsp;an.</b><br>Mit wie vielen Aufrufen rechnest du? Erst schätzen!</div><div class="box"><h3>Erst überlegen, dann antippen</h3>${zTab(s,'a',[['Womit ist zu rechnen?',`40&nbsp;% von 150: &nbsp; ${nn(150)} · ${pp('0,4')} = <b>60</b> Aufrufe`],['Sind es immer genau 60?','Nein. Mal sind es mehr, mal weniger.'],['Was passiert mit dem Durchschnitt, wenn man viele Storys postet?','Er pendelt sich bei 60 ein.'],['Und wenn Freunde die Story weiterschicken?','Dann schauen die Follower nicht mehr unabhängig voneinander. Die Rechnung ist nur noch eine Näherung.']],42,58)}</div>`;}
+ else if(m.custom==='streu'){
+  v.innerHTML=pu(D,{mu:1,band:s.bd})+`<div><button class="btn" data-post="20">20 Storys posten</button><button class="btn" data-post="100">100 Storys posten</button><button class="btn" data-post="0">Neu beginnen</button><button class="btn${s.bd?' on':''}" data-band>Typische Abweichung</button></div>`;
+  sc.innerHTML=`<div class="box" style="font-size:22px;line-height:1.45"><b>Die Aufrufe streuen um 60. Wie weit?</b><br>Postet viele Storys. Schätzt dann eine typische Abweichung von 60.</div><div class="box"><h3>Erst überlegen, dann antippen</h3>${zTab(s,'b',[['Welche Aufrufzahlen kommen oft vor?','Werte nahe bei 60'],['Welche sind selten?','Werte weit weg von 60, zum Beispiel 42 oder 78'],['Typische Abweichung',`etwa 6 Aufrufe nach oben und unten: ${si} = 6`],['So rechnet man sie aus','@FS@']],42,56)}</div>`;}
+ else if(m.custom==='regler'){const p=s.p/100;
+  v.innerHTML=sb({n:s.n,p,a:0,b:200,xs:20,pm:.2,ps:.05,mu:1,band:1})+slider('rn3',N_,s.n,50,200,10,nn(s.n))+slider('rp3',P_,s.p,10,90,5,pp(de(p)))+`<div class="box" style="font-size:22px;margin-top:6px">${mu} = <b>${de(s.n*p)}</b> &nbsp;&nbsp;&nbsp; ${si} ≈ <b>${de(sig(s.n,p))}</b></div>`;
+  sc.innerHTML=`<div class="box" style="font-size:22px;line-height:1.45"><b>Wann streuen die Treffer stärker?</b><br>Erst vermuten, dann mit den Reglern prüfen.</div><div class="box"><h3>Was passiert? Antippen</h3>${zTab(s,'r',[[`${N_} von 50 auf 200, ${P_} bleibt gleich`,`${mu} wird viermal so groß, ${si} nur doppelt so groß. Die Säulen werden flacher und breiter.`],[`${P_} von 0,1 bis 0,9, ${N_} bleibt gleich`,`${mu} wandert nach rechts. ${si} wächst bis ${P_}&nbsp;=&nbsp;0,5 und wird dann wieder kleiner.`],[`${P_} = 0,3 und ${P_} = 0,7`,`Dasselbe ${si}. Die Diagramme sind Spiegelbilder.`]],42,84)}</div>`;
+  $('rn3').oninput=e=>{s.n=+e.target.value;zieh(t,'rn3',R);};$('rp3').oninput=e=>{s.p=+e.target.value;zieh(t,'rp3',R);};}
+ else if(m.custom==='auf'){const d=Math.abs(s.k-60),u=d<=6?['im Band: ganz normal',CP]:d<=12?['knapp außerhalb: kommt auch noch öfter vor','#9A6700']:['weit außerhalb: Das fällt auf.','#C62828'];
+  v.innerHTML=sb({...STO,mu:1,band:1,mk:s.k})+slider('rk4','Aufrufe',s.k,30,90,1,kk(s.k))+`<div class="box" style="font-size:22px;margin-top:6px"><b>${s.k} Aufrufe</b> &nbsp;→&nbsp; <b style="color:${u[1]}">${u[0]}</b></div>`;
+  sc.innerHTML=`<div class="box" style="font-size:22px;line-height:1.45"><b>Welche Aufrufzahlen sind für deine Story normal, welche fallen auf?</b><br>Verschiebt den Regler.</div><div class="box"><h3>Erst überlegen, dann antippen</h3>${zTab(s,'n',[[`Wo liegt ${mu}?`,'bei 60, in der Mitte der Verteilung'],['Was zeigt das Band?',`von ${mu} − ${si} = 54 bis ${mu} + ${si} = 66. Hier liegen die typischen Werte.`],['Ist 68 schon verdächtig?','Nein. Werte knapp außerhalb des Bandes kommen auch noch öfter vor.'],['Ab wann fällt eine Zahl auf?','Wenn sie weit außerhalb des Bandes liegt. Eine genaue Regel dafür lernt ihr bald.']],38,58)}</div>`;
+  $('rk4').oninput=e=>{s.k=+e.target.value;zieh(t,'rk4',R);};}
+ else{v.innerHTML=m.v(k);sc.innerHTML=(m.task?aufg(m.task):'')+schema(m,s);}
+ const sec=$('t'+t),on=(q,f)=>sec.querySelectorAll(q).forEach(b=>b.onclick=()=>{f(b);R();});
+ on('[data-mi]',b=>s.mi=+b.dataset.mi);on('[data-z]',b=>s.z[b.dataset.z]=!s.z[b.dataset.z]);
+ on('[data-post]',b=>{const a=+b.dataset.post;if(!a)s.D=[];for(let i=0;i<a&&s.D.length<300;i++)s.D.push(story());});on('[data-band]',()=>s.bd=!s.bd);
+ on('[data-sol]',()=>s.sol[s.mi]=!s.sol[s.mi]);on('[data-nx]',()=>s.open[s.mi]=Math.min(m.steps.length,s.open[s.mi]+1));on('[data-al]',()=>s.open[s.mi]=m.steps.length);on('[data-zu]',()=>s.open[s.mi]=0);
+ if(!m.jetzt)on('[data-hd]',b=>s.open[s.mi]=Math.max(s.open[s.mi],+b.dataset.hd+1));
+}
+
+/* Regler beim Ziehen im DOM behalten */
+function zieh(t,id,R){const alt=$(id),val=alt.value;R();const n=$(id),h=n.oninput;n.replaceWith(alt);alt.value=val;alt.oninput=h;alt.focus();}
+const rb=$('resetBtn');let rbT;
+rb.onclick=()=>{if(!rb.classList.contains('confirm')){rb.classList.add('confirm');rb.textContent='Wirklich löschen?';rbT=setTimeout(()=>{rb.classList.remove('confirm');rb.textContent='Alles löschen';},3000);return;}
+ clearTimeout(rbT);rb.classList.remove('confirm');rb.textContent='Alles löschen';[1,2,3,4].forEach(t=>S[t]=neu(t));setTab(1);};
+setTab(1);
+
+</script>
+<style id="pen-style">
+.penbox{display:inline-flex;align-items:center;gap:4px;margin-left:8px}
+.penbox.float{position:fixed;left:10px;bottom:10px;z-index:9999;background:#fff;border:1.5px solid #00805F;border-radius:10px;padding:5px 7px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.penbox button{width:34px;height:34px;border-radius:50%;border:2px solid #bbb;background:#fff;cursor:pointer;padding:0;font-size:17px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.penbox button.c{background:var(--c)}
+.penbox button.c::after{content:'✎';color:#fff;font-size:15px}
+.penbox button.on{border-color:#E9B72B;box-shadow:0 0 0 3px #E9B72B}
+.penbox button.geo{width:auto;border-radius:8px;padding:0 8px;font-size:13px;font-weight:bold;gap:3px}
+.pen-host{position:relative}
+canvas.ink{position:absolute;left:0;top:0;pointer-events:none;z-index:30}
+body.pen-on canvas.ink{pointer-events:auto;touch-action:none;cursor:crosshair}
+body.pen-on.radier canvas.ink{cursor:cell}
+.geodr{position:absolute;left:0;top:0;width:0;height:0;z-index:40;transform-origin:0 0}
+.geodr svg{position:absolute;overflow:visible;pointer-events:none;font-family:Arial,sans-serif}
+.geodr .koerper{pointer-events:visiblePainted;cursor:move;touch-action:none}
+.geodr .dreh{pointer-events:visiblePainted;cursor:grab;touch-action:none}
+@media print{.penbox,canvas.ink,.geodr{display:none!important}}
+</style><script id="pen-script">(()=>{
+if(/schueler/.test(location.search))return;
+const FARBEN=[['#111','Schwarz'],['#C62828','Rot'],['#2E7D32','Grün'],['#1565C0','Blau']];
+let hosts=[...document.querySelectorAll('main>section')];
+if(!hosts.length)hosts=[document.querySelector('main')||document.body];
+let modus=null;
+const box=document.createElement('span');box.className='penbox';
+box.innerHTML=FARBEN.map(([c,n])=>`<button class="c" style="--c:${c}" data-m="${c}" title="Stift ${n}"></button>`).join('')
+ +'<button data-m="radier" title="Radiergummi">🧽</button><button class="geo" data-g="1" title="Geodreieck ein/aus: verschieben am Körper, drehen am Kreis, mit dem Stift an der langen Kante entlang zeichnen">📐 Geodreieck</button>';
+const kopf=document.querySelector('header');kopf.insertBefore(box,document.getElementById('resetBtn'));
+const bar=kopf;
+const knoepfe=()=>box.querySelectorAll('button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===modus));
+const setze=m=>{modus=(modus===m?null:m);document.body.classList.toggle('pen-on',!!modus);document.body.classList.toggle('radier',modus==='radier');knoepfe();};
+const sichtbar=()=>hosts.find(h=>h.classList.contains('on'))||hosts.find(h=>h.offsetParent!==null)||hosts[0];
+/* ---------- Geodreieck ---------- */
+const CM=28,L=16*CM,H=L/2,R=150;
+const G={cx:0,cy:0,a:0,an:false,host:null};
+const geo=document.createElement('div');geo.className='geodr';geo.style.display='none';
+(function(){let t='';
+ t+=`<polygon class="koerper" points="${-L/2},0 ${L/2},0 0,${-H}" fill="rgba(200,230,255,.55)" stroke="#0D47A1" stroke-width="1.6"/>`;
+ t+=`<line x1="0" y1="0" x2="0" y2="${-H}" stroke="#0D47A1" stroke-width=".8" stroke-dasharray="4 3"/>`;
+ for(let i=-15;i<=15;i++){const x=i*CM/2,gross=i%2===0;
+  t+=`<line x1="${x}" y1="0" x2="${x}" y2="${gross?-12:-7}" stroke="#0D47A1" stroke-width="1.2"/>`;
+  if(gross)t+=`<text x="${x}" y="-16" font-size="11" text-anchor="middle" fill="#0D47A1">${Math.abs(i/2)}</text>`;}
+ t+=`<path d="M${-R},0 A${R},${R} 0 0 1 ${R},0" fill="none" stroke="#0D47A1" stroke-width="1"/>`;
+ for(let d=10;d<180;d+=10){const r=d*Math.PI/180,c=Math.cos(r),s=Math.sin(r),r1=R-(d%30===0?12:6);
+  t+=`<line x1="${(R*c).toFixed(1)}" y1="${(-R*s).toFixed(1)}" x2="${(r1*c).toFixed(1)}" y2="${(-r1*s).toFixed(1)}" stroke="#0D47A1" stroke-width="1"/>`;
+  if(d%30===0)t+=`<text x="${((R-24)*c).toFixed(1)}" y="${(-(R-24)*s+4).toFixed(1)}" font-size="10" text-anchor="middle" fill="#0D47A1">${d}°</text>`;}
+ t+=`<text class="gw" x="0" y="-60" font-size="15" font-weight="bold" text-anchor="middle" fill="#0D47A1">0°</text>`;
+ t+=`<g class="dreh"><circle cx="${L/2-46}" cy="-18" r="14" fill="#0D47A1"/><text x="${L/2-46}" y="-12.5" font-size="16" text-anchor="middle" fill="#fff">↻</text></g>`;
+ geo.innerHTML=`<svg width="${L+20}" height="${H+20}" viewBox="${-L/2-10} ${-H-10} ${L+20} ${H+20}" style="left:${-L/2-10}px;top:${-H-10}px">${t}</svg>`;})();
+const gwText=geo.querySelector('.gw');
+function geoZeichne(){geo.style.transform=`translate(${G.cx}px,${G.cy}px) rotate(${G.a}deg)`;let w=((-G.a)%180+180)%180;gwText.textContent=Math.round(w)+'°';}
+function geoPlatz(h){const r=h.getBoundingClientRect();G.cx=Math.min(h.offsetWidth/2,Math.max(L/2+10,h.offsetWidth/2));
+ G.cy=Math.max(H+20,Math.min(h.scrollHeight-20,window.innerHeight*0.6-r.top));}
+function geoZeigen(an){G.an=an;const h=sichtbar();if(an){if(G.host!==h){h.appendChild(geo);G.host=h;geoPlatz(h);}geo.style.display='';geoZeichne();}else geo.style.display='none';
+ box.querySelector('.geo').classList.toggle('on',an);}
+const hp=(e,h)=>{const r=h.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
+let zug=null;
+geo.addEventListener('pointerdown',e=>{const k=e.target.closest('.koerper,.dreh');if(!k)return;e.preventDefault();e.stopPropagation();
+ geo.setPointerCapture(e.pointerId);const [x,y]=hp(e,G.host);
+ zug=k.classList.contains('dreh')?{dreh:true,w0:Math.atan2(y-G.cy,x-G.cx)*180/Math.PI-G.a}:{dx:x-G.cx,dy:y-G.cy};});
+geo.addEventListener('pointermove',e=>{if(!zug)return;e.preventDefault();const [x,y]=hp(e,G.host);
+ if(zug.dreh){let a=Math.atan2(y-G.cy,x-G.cx)*180/Math.PI-zug.w0;const n=Math.round(a/15)*15;if(Math.abs(a-n)<2.5)a=n;G.a=a;}
+ else{G.cx=x-zug.dx;G.cy=y-zug.dy;}geoZeichne();});
+const geoEnde=()=>{zug=null;};geo.addEventListener('pointerup',geoEnde);geo.addEventListener('pointercancel',geoEnde);
+function aufKante(x,y,immer){const a=G.a*Math.PI/180,c=Math.cos(a),s=Math.sin(a),dx=x-G.cx,dy=y-G.cy;
+ let lx=dx*c+dy*s;const ly=-dx*s+dy*c;if(!immer&&(Math.abs(ly)>26||Math.abs(lx)>L/2+6))return null;
+ lx=Math.max(-L/2,Math.min(L/2,lx));return [G.cx+lx*c,G.cy+lx*s];}
+/* ---------- Stifte ---------- */
+const flaechen=hosts.map(h=>{
+ h.classList.add('pen-host');
+ const cv=document.createElement('canvas');cv.className='ink';h.appendChild(cv);
+ const F={h,cv,ctx:cv.getContext('2d'),striche:[],w:1};
+ const groesse=()=>{const r=window.devicePixelRatio||1,w=h.offsetWidth,hh=h.scrollHeight;if(!w)return;
+  F.w=w;cv.style.width=w+'px';cv.style.height=hh+'px';cv.width=Math.round(w*r);cv.height=Math.round(hh*r);F.ctx.setTransform(r,0,0,r,0,0);male(F);};
+ F.groesse=groesse;
+ try{new ResizeObserver(groesse).observe(h);}catch(e){window.addEventListener('resize',groesse);}
+ groesse();
+ let akt=null;
+ const pkt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/F.w,(e.clientY-r.top)/F.w];};
+ cv.addEventListener('pointerdown',e=>{if(!modus)return;e.preventDefault();cv.setPointerCapture(e.pointerId);
+  if(modus==='radier'){radiere(F,pkt(e));akt={radier:true};return;}
+  const p=pkt(e),k=(G.an&&G.host===h)?aufKante(p[0]*F.w,p[1]*F.w,false):null;
+  if(k){const q=[k[0]/F.w,k[1]/F.w];akt={c:modus,p:[q,q.slice()],kante:true};}else akt={c:modus,p:[p]};
+  F.striche.push(akt);male(F);});
+ cv.addEventListener('pointermove',e=>{if(!akt)return;e.preventDefault();
+  if(akt.radier){radiere(F,pkt(e));return;}
+  if(akt.kante){const p=pkt(e),k=aufKante(p[0]*F.w,p[1]*F.w,true);akt.p[1]=[k[0]/F.w,k[1]/F.w];male(F);return;}
+  akt.p.push(pkt(e));male(F);});
+ const ende=()=>{akt=null;};
+ cv.addEventListener('pointerup',ende);cv.addEventListener('pointercancel',ende);
+ return F;
+});
+function male(F){const c=F.ctx;c.clearRect(0,0,F.cv.width,F.cv.height);c.lineCap='round';c.lineJoin='round';
+ for(const s of F.striche){c.strokeStyle=s.c;c.lineWidth=3;c.beginPath();
+  s.p.forEach(([x,y],i)=>{i?c.lineTo(x*F.w,y*F.w):c.moveTo(x*F.w,y*F.w);});
+  if(s.p.length===1){c.lineTo(s.p[0][0]*F.w+.1,s.p[0][1]*F.w);}c.stroke();}}
+function radiere(F,[x,y]){const r=14/F.w,vorher=F.striche.length;
+ F.striche=F.striche.filter(s=>!s.p.some(([a,b])=>Math.hypot(a-x,b-y)<r));if(F.striche.length!==vorher)male(F);}
+const leeren=F=>{F.striche=[];male(F);};
+box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.g){geoZeigen(!G.an);return;}
+ if(b.dataset.m)setze(b.dataset.m);});
+const rB=document.getElementById('resetBtn');rB.addEventListener('click',()=>{if(rB.classList.contains('confirm'))flaechen.forEach(leeren);},true);
+document.addEventListener('click',e=>{if(e.target.closest('.mode button,#sel4 button')){const F=flaechen.find(f=>f.h===sichtbar());if(F)leeren(F);}},true);
+const c1=null,cA=null;
+if(c1)c1.addEventListener('click',()=>{if(c1.classList.contains('warn')){const F=flaechen.find(f=>f.h===sichtbar());if(F)leeren(F);}},true);
+if(cA)cA.addEventListener('click',()=>{if(cA.classList.contains('warn'))flaechen.forEach(leeren);},true);
+document.querySelectorAll('#tabs button').forEach(t=>t.addEventListener('click',()=>setTimeout(()=>{flaechen.forEach(f=>f.groesse());if(G.an){G.host=null;geoZeigen(true);}},50)));
+})();</script></body>
+</html>
