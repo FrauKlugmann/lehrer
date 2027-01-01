@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tafelbild · Prognoseintervalle</title>
+<meta name="claude:search" content="Interaktives Tafelbild Stochastik gA Woche 6: Prognoseintervalle für absolute und relative Häufigkeiten, Einfluss von n, 100 Stichproben, mit Simulation, Stiften und Geodreieck.">
+<style>
+:root{--tuerkis:#00838F;--f:#1565C0;--d:#C62828;--tan:#E65100;--ht:#2E7D32;--fw:#6A1B9A;--up:#2E7D32;--down:#AD1457}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff;color:#000}
+header{display:flex;align-items:center;gap:16px;padding:10px 20px;border-bottom:3px solid var(--tuerkis)}
+header h1{font-size:26px;margin:0;flex:1}
+header small{display:block;font-size:13px;color:#555;font-weight:normal;letter-spacing:.5px;text-transform:uppercase}
+nav{display:flex;gap:6px;padding:10px 20px 0;flex-wrap:wrap}
+nav button{font:bold 16px Arial;padding:10px 18px;border:2px solid var(--tuerkis);border-bottom:none;border-radius:10px 10px 0 0;background:#fff;color:var(--tuerkis);cursor:pointer}
+nav button.active{background:var(--tuerkis);color:#fff}
+main{border-top:2px solid var(--tuerkis);padding:16px 20px;min-height:640px}
+.btn{font:bold 15px Arial;padding:9px 14px;border:2px solid #333;border-radius:8px;background:#fff;cursor:pointer;margin:3px 4px 3px 0}
+.btn:hover{background:#f2f2f2}
+.btn.on{background:#333;color:#fff}
+.btn.warn{border-color:#b71c1c;color:#b71c1c}
+.btn.warn.confirm{background:#b71c1c;color:#fff}
+.btn.sol{border-color:#C62828;color:#C62828;padding:5px 10px;font-size:14px;margin:0}
+.btn.sol.on{background:#C62828;color:#fff}
+.btn.ok{border-color:#2E7D32;background:#2E7D32;color:#fff}
+.btn.no{border-color:#AD1457;background:#AD1457;color:#fff}
+.row{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}
+.panel{flex:1;min-width:340px;max-width:540px}
+.box{border:2px solid #333;border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.box h3{margin:0 0 8px;font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fx{font-size:22px;font-weight:bold;margin:6px 0}
+.info{font-size:19px;line-height:1.6;min-height:60px}
+.cards{display:flex;flex-wrap:wrap;gap:8px}
+.card{border:2px dashed var(--tuerkis);border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:bold;color:var(--tuerkis);background:#fff;min-width:140px}
+.card:hover{background:#eef7f8}
+#popup{position:fixed;inset:0;background:rgba(255,255,255,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:50;cursor:pointer}
+#popup .inner{background:#fff;border:3px solid var(--tuerkis);border-radius:16px;padding:30px 40px;max-width:860px;font-size:27px;line-height:1.45;box-shadow:0 10px 40px rgba(0,0,0,.2);animation:pop .25s ease}
+#popup .inner b.t{display:block;font-size:20px;color:var(--tuerkis);letter-spacing:.5px;margin-bottom:8px}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.stack{display:flex;flex-direction:column}
+.cvlabel{font:bold 15px Arial;color:#555;margin:2px 0}
+.mode{margin-bottom:10px}
+.step{border:2px solid #333;border-radius:10px;margin-bottom:8px;overflow:hidden}
+.step .hd{display:flex;align-items:center;gap:10px;padding:7px 12px;background:#f3f3f3;font-weight:bold;font-size:17px;cursor:pointer}
+.step .hd .n{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--tuerkis);color:#fff;flex:none}
+.step .hd u{text-decoration-thickness:2px;text-underline-offset:4px}
+.step .hd .bed{color:#C62828;font-weight:bold;font-size:19px}
+.step .bd{padding:8px 14px 10px 50px;font-size:19px;line-height:1.7;min-height:40px}
+.step.closed .bd>*{visibility:hidden}
+.step.blank .bd{background:repeating-linear-gradient(#fff 0 33px,#e4e4e4 33px 34px)}
+.l{display:grid;grid-template-columns:auto 1fr;column-gap:22px;align-items:baseline}
+.l .h{color:#555;font-size:16px}
+.red{color:#C62828}
+.res{font-weight:bold}
+.hp{color:var(--ht);font-weight:bold}
+.sms{color:var(--up);font-weight:bold}
+.smf{color:var(--down);font-weight:bold}
+table.vzt{border-collapse:collapse;font-size:18px;margin:4px 0}
+table.vzt td,table.vzt th{border:2px solid #333;padding:4px 12px;text-align:center;white-space:nowrap}
+table.vzt th{background:#f3f3f3;text-align:left}
+.choice{display:flex;gap:12px;flex-wrap:wrap}
+.choice .opt{border:3px solid #ccc;border-radius:12px;padding:6px;cursor:pointer;text-align:center;font:bold 18px Arial;background:#fff}
+.choice .opt.ok{border-color:#2E7D32;background:#eef7ee}
+.choice .opt.no{border-color:#AD1457;background:#fbeef3}
+input[type=range]{width:100%;accent-color:#E65100;height:28px}
+footer{text-align:right;font-size:13px;color:#333;padding:10px 20px;border-top:1px solid #ccc}
+.hidden{display:none!important}
+
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 2px}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
+.fr.s{font-size:.75em}.fr.s>span:first-child{border-bottom-width:1.5px}
+.slrow{display:flex;align-items:center;gap:12px;font:bold 17px Arial;max-width:640px}
+.slrow input{flex:1}
+input.blue{accent-color:#1565C0}
+.u{background:#B2EBF2;color:#006064;font-weight:bold;padding:0 5px;border-radius:5px}
+.v{background:#FFE0B2;color:#BF360C;font-weight:bold;padding:0 5px;border-radius:5px}
+.inn{background:#DCEDC8;color:#33691E;font-weight:bold;padding:0 5px;border-radius:5px}
+.aus{background:#E3F2FD;color:#0D47A1;font-weight:bold;padding:0 5px;border-radius:5px}
+.mach{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:bold 17px Arial;margin:4px 0 8px;max-width:640px;min-height:40px}
+.mach .mb{border:2px solid #333;border-radius:8px;padding:6px 10px}
+.mach .ar{color:#777}
+.mach .mv{white-space:nowrap}
+.box h3 .btn.sol{flex:none}
+.stack{max-width:690px}
+.blk{font:bold 15px Arial;color:#00838F;letter-spacing:.5px;margin:10px 0 4px;border-bottom:2px solid #00838F;padding-bottom:2px}
+.pa{color:#00838F;font-weight:bold}
+.btn.ok .pa,.btn.no .pa{color:#fff}
+.asl{margin:6px 0}.asl input{accent-color:#00838F}
+table.wt{width:100%}table.wt th{width:42%}
+.eq{display:grid;grid-template-columns:auto auto auto 1fr;column-gap:8px;align-items:center}
+.eq>span:nth-child(4n+1){text-align:right}.eq .h{color:#555;font-size:16px;padding-left:14px}
+.panel.wide{max-width:680px;min-width:min(520px,100%)}
+.int{display:inline-flex;align-items:center;white-space:nowrap;vertical-align:middle;line-height:1}
+.int .iz{font:400 2.1em/1 "Times New Roman",serif;transform:scaleY(1.15)}
+.int .ig{display:inline-flex;flex-direction:column;justify-content:space-between;height:2.7em;font-size:.68em;margin:0 .45em 0 .3em}
+.int .ig .gu{margin-left:-.35em}
+.cas{border:2px solid #555;border-radius:8px;overflow:hidden;max-width:420px;background:#F7FAF7}.cas>div{padding:6px 12px}.cas .ch{background:#E0E0E0;font-size:14px;font-weight:bold;padding:3px 12px}.cas .ce{text-align:right;font-weight:bold;font-size:22px}
+sup{line-height:0;font-size:.68em;vertical-align:.5em}
+sup.hb{font-size:.6em;vertical-align:.8em;display:inline-block;line-height:1;margin-left:1px}
+sup.hb .fr{vertical-align:middle}sup.hb .fr>span:first-child{border-bottom-width:1.5px}
+input.tk{accent-color:#00838F}
+.infok{background:#FFF8DC;border-left:6px solid #D4A017;border-radius:6px;padding:10px 14px;font-size:17px;line-height:1.5;margin-bottom:12px}
+.kl{display:inline-flex;align-items:stretch;vertical-align:middle;white-space:nowrap}
+.kl .kb{border:2px solid currentColor;border-top:0;border-bottom:0;padding:5px 7px;position:relative;display:inline-flex;align-items:center}
+.kl .kb::before,.kl .kb::after{content:'';position:absolute;top:0;bottom:0;width:6px;border-top:2px solid currentColor;border-bottom:2px solid currentColor}
+.kl .kb::before{left:0}.kl .kb::after{right:0}
+.kl .kg{display:inline-flex;flex-direction:column;justify-content:space-between;font-size:.68em;line-height:1;margin-left:4px}
+.eq{row-gap:5px}
+.fx:has(.int){margin-bottom:14px}.fx .int,.box .int{margin:4px 0}
+.satz{font-size:27px;line-height:1.5;text-align:center}
+.ov{text-decoration:overline;text-decoration-thickness:2px}
+.stack{width:650px}.box h3{font-size:18px}
+.wz{font-size:1.25em;line-height:1;vertical-align:-.08em}.wu{border-top:2px solid currentColor;padding:1px 3px 0;display:inline-block;line-height:1.2;margin-left:-1px}header h1 small{text-transform:none}
+.step .hd{font-size:18px}.step .bd{padding-left:20px;font-size:20px}
+table.vf{border-collapse:collapse;font-size:26px;margin:10px 0 8px}
+table.vf th,table.vf td{border:2px solid #333;width:128px;height:66px;text-align:center}
+table.vf th{background:#f3f3f3;font-size:23px}table.vf td{font-weight:bold}table.vf td.mk{background:#FFF3C4}
+table.vf td i{display:inline-block;width:70px;height:36px;border:1.5px dashed #aaa;border-radius:5px}
+.leg{font-size:20px;line-height:1.6}
+table.vzt{width:100%}table.vzt th,table.vzt td{white-space:normal;text-align:left;cursor:pointer;font-size:18px;line-height:1.4;padding:6px 12px}
+table.wt{border-collapse:collapse;font-size:20px;width:auto;margin:4px 0}table.wt th,table.wt td{border:2px solid #333;padding:5px 14px;text-align:center}table.wt th{background:#f3f3f3;width:auto}
+.st{margin:8px 0 12px;display:grid;grid-template-columns:10cm auto;column-gap:14px;align-items:center}.stl{grid-column:1/3;font-size:17px;margin-bottom:3px}
+.stb{width:10cm;height:34px;border:2px solid #333;background:#fff}.stb>div{height:100%;background:#C2410C}.stw{font:bold 22px Arial;color:#C2410C}
+.slrow{margin:8px 0}.slrow>span:first-child{min-width:110px}.val{min-width:44px;color:#00838F;font-size:20px}
+.pl{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:6px 0 12px;max-width:640px}
+.so{border:3px solid #9E9E9E;border-radius:12px;height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:24px;color:#555;background:#FAFAFA}.so b{font-size:16px}.so small{font-size:15px;font-weight:bold}
+.so.ra{border-color:#C2410C;color:#C2410C;background:#FFF3EC}.so.an{box-shadow:0 0 0 5px #F2B705}
+.qz{font-size:20px;line-height:1.45}.qz>div:first-child{margin-bottom:6px}.hz{min-height:28px;font-size:18px;margin-top:4px}
+@media(max-width:700px){.stack{width:100%}.stack svg{width:100%;height:auto}}
+.bk{display:inline-flex;align-items:center;vertical-align:middle;line-height:1.05;margin:0 2px}
+.bk>i{font:400 2.1em/1 "Times New Roman",serif;transform:scaleY(1.1)}
+.bk>span{display:inline-flex;flex-direction:column;text-align:center;font-weight:bold}
+.wdh{display:flex;gap:8px;margin-bottom:8px}
+.so.weg{opacity:.28}.so.jetzt{box-shadow:0 0 0 5px #F2B705}
+table.pr{border-collapse:collapse;width:100%;font-size:18px}table.pr th,table.pr td{border:2px solid #333;padding:7px 6px;text-align:center;height:70px}
+table.pr th{background:#f3f3f3;font-size:16px}table.pr td:first-child{text-align:left;width:37%;line-height:1.3}
+table.pr td[data-z]{cursor:pointer;font-weight:bold;font-size:20px}table.pr .j{color:#2E7D32}table.pr .n{color:#C62828}
+.slot{display:flex;gap:12px;margin:8px 0 12px}.slot .so{flex:1;cursor:pointer;height:110px}
+.pf{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pf>div{border:2px dashed #aaa;border-radius:8px;height:58px;display:flex;align-items:center;justify-content:center;gap:5px}.pf>div.da{border:2px solid #333}
+.k{display:inline-flex;width:32px;height:32px;border-radius:7px;align-items:center;justify-content:center;font:bold 17px Arial;border:2px solid #9E9E9E;color:#555;background:#FAFAFA}.k.t{border-color:#C2410C;color:#C2410C;background:#FFF3EC}
+.fak{display:flex;gap:10px;align-items:stretch;margin:10px 0}.fak>div{flex:1;border:3px solid #333;border-radius:12px;text-align:center;padding:10px 6px;font-size:17px}.fak b.g{display:flex;align-items:center;justify-content:center;font-size:27px;min-height:64px}.fak>span{align-self:center;font:bold 28px Arial}
+.tkal{max-width:620px}.tkal table{border-collapse:collapse;width:100%;font-size:24px;background:#fff}.tkal th,.tkal td{border:1.5px solid #888;padding:6px 14px;text-align:right;height:44px}.tkal th{background:#E8E8E8;text-align:center;width:90px}.tkal tr.z td{background:#DCEDC8;font-weight:bold}.tkal .fo{font:bold 19px Arial;min-height:36px;border-top:2px solid #555}
+.kb.rund{border-radius:14px;border-top:0;border-bottom:0;padding:3px 7px}.kb.rund::before,.kb.rund::after{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1><small>Mathematik gA · Stochastik · Woche 6 · Tafelbild</small><span style="color:var(--tuerkis)">Prognoseintervalle</span></h1>
+  <button class="btn warn" id="resetBtn">Alles löschen</button>
+</header>
+<nav id="tabs"><button data-tab="1" class=active>① Die Anzahl vorhersagen</button><button data-tab="2">② Den Anteil vorhersagen</button><button data-tab="3">③ Einfluss von n</button><button data-tab="4">④ 100 Stichproben</button></nav>
+<main>
+<section id="t1" class="row"><div class="stack"><div id="m1" class="mode"></div><div id="v1"></div></div><div class="panel wide"><div class="fx" id="f1"></div><div id="s1"></div><div class="cards" style="margin-top:8px"><div class="card" data-pop="Prognoseintervall|Das <b>95 %-Prognoseintervall</b> sagt eine Anzahl voraus:<br>@IV@<br><br>Gerechnet wird wie beim 2σ-Intervall. Neu: Die Stichprobe gibt es noch nicht.">Prognoseintervall</div><div class="card" data-pop="So gehst du vor|1. @MU@ und @SI@ berechnen, @SI@ &gt; 3 prüfen<br>2. 2@SI@ abziehen und addieren<br>3. krumme Grenzen nach außen runden<br>4. deuten">So gehst du vor</div><div class="card" data-pop="Achtung, Falle|<b class='red'>Nach außen runden:</b><br>untere Grenze abrunden, obere Grenze aufrunden<br><br>[26,21; 48,79] → 26 bis 49">Achtung, Falle</div></div></div></section>
+<section id="t2" class="row hidden"><div class="stack"><div id="m2" class="mode"></div><div id="v2"></div></div><div class="panel wide"><div class="fx" id="f2"></div><div id="s2"></div><div class="cards" style="margin-top:8px"><div class="card" data-pop="So gehst du vor|1. Prognoseintervall für die Anzahl berechnen<br>2. beide Grenzen durch @N@ dividieren<br>3. krumme Werte auf eine Nachkommastelle in Prozent nach außen runden<br>4. deuten">So gehst du vor</div><div class="card" data-pop="So deutest du|„In rund 95 % aller Stichproben mit 400 Personen liegt der Anteil der Linkshänder zwischen 7 % und 13 %.“">So deutest du</div><div class="card" data-pop="Achtung, Falle|<b class='red'>Auch 2σ durch n dividieren, nicht nur μ!</b><br><br>Am sichersten: erst beide Grenzen berechnen, dann beide durch @N@ dividieren.">Achtung, Falle</div></div></div></section>
+<section id="t3" class="row hidden"><div class="stack"><div id="m3" class="mode"></div><div id="v3"></div></div><div class="panel wide"><div class="fx" id="f3"></div><div id="s3"></div><div class="cards" style="margin-top:8px"><div class="card" data-pop="Merksatz|<b>Viermal so großes @N@:</b><br>Das Intervall für die Anzahl wird doppelt so breit.<br>Das Intervall für den Anteil wird nur halb so breit.">Merksatz</div><div class="card" data-pop="Achtung, Falle|<b class='red'>Doppelt so großes n halbiert die Breite nicht.</b><br><br>Für die halbe Breite beim Anteil braucht man viermal so viele Personen.">Achtung, Falle</div></div></div></section>
+<section id="t4" class="row hidden"><div class="stack"><div id="m4" class="mode"></div><div id="v4"></div></div><div class="panel wide"><div class="fx" id="f4"></div><div id="s4"></div><div class="cards" style="margin-top:8px"><div class="card" data-pop="Was heißt 95 %?|Von 100 Stichproben liegen ungefähr 95 im Prognoseintervall.<br><br>„In rund 95 % aller Stichproben mit 400 Personen sind 28 bis 52 Linkshänder.“">Was heißt 95 %?</div><div class="card" data-pop="Achtung, Falle|<b class='red'>Die 95 % beziehen sich auf die Stichproben, nicht auf die Personen.</b>">Achtung, Falle</div><div class="card" data-pop="Zur Erinnerung|Die Regel ist nur verlässlich, wenn <b>@SI@ &gt; 3</b> ist.">Zur Erinnerung</div></div></div></section>
+</main>
+<div id="popup"><div class="inner" id="popInner"></div></div>
+<footer>Erstellt von Marion Klugmann (Januar 2027) mit freundlicher Unterstützung von Claude.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const num=(v,d=2)=>{v=Math.round(v*10**d)/10**d;return Math.abs(v)<1e-9?0:v;};
+const de=(v,d=2)=>String(num(v,d)).replace('.',',').replace('-','−');
+const CA='#C2410C',CB='#00838F',CP='#2E7D32',CM_='#6A1B9A',CS='#AD1457',GREY='#757575';
+const fr=(a,b,c='')=>`<span class="fr ${c}"><span>${a}</span><span>${b}</span></span>`;
+const Q=(a,b)=>fr(a,b,'s');
+const col=c=>t=>`<b style="color:${c}">${t}</b>`;
+const AA=col(CA),BB=col(CB),PP=col(CP),MU=col(CM_),SI=col(CS);
+const OV=t=>`<span class="ov">${t}</span>`;
+const EQ=rows=>`<div class="eq">${rows.map(([l,r,h,z])=>`<span>${l}</span><span>${z||'='}</span><span>${r}</span><span class="h">${h||''}</span>`).join('')}</div>`;
+const mu=MU('μ'),si=SI('σ');
+const uAB=AA('A')+' ∩ '+BB('B'), oAB=AA('A')+' ∪ '+BB('B');
+const W=t=>`<span class="wz">√</span><span class="wu">${t}</span>`;
+
+/* ---------- SVG-Helfer ---------- */
+const MC=document.createElement('canvas').getContext('2d');
+const tw=(t,s,b=1)=>{MC.font=(b?'bold ':'')+s+'px Arial';return MC.measureText(t).width;};
+/* Zeile aus Texten und Brüchen [Zähler,Nenner], x links, y Mitte */
+function zeile(x,y,parts,{s=19,c='#000',bg=false,mid=false}={}){
+  const f=s*.86,ws=parts.map(p=>Array.isArray(p)?Math.max(tw(String(p[0]),f),tw(String(p[1]),f))+8:tw(p,s)),w=ws.reduce((a,b)=>a+b,0);
+  let X=mid?x-w/2:x,h=bg?`<rect x="${X-3}" y="${y-(parts.some(Array.isArray)?s*1.08:s*.7)}" width="${w+6}" height="${parts.some(Array.isArray)?s*2.16:s*1.4}" fill="#fff" rx="3"/>`:'';
+  parts.forEach((p,i)=>{ if(Array.isArray(p)){ const m=X+ws[i]/2; h+=`<text x="${m}" y="${y-4}" font-size="${f}" font-weight="bold" text-anchor="middle" fill="${c}">${p[0]}</text><line x1="${X+2}" x2="${X+ws[i]-2}" y1="${y}" y2="${y}" stroke="${c}" stroke-width="2"/><text x="${m}" y="${y+f*.72+5}" font-size="${f}" font-weight="bold" text-anchor="middle" fill="${c}">${p[1]}</text>`; }
+    else h+=`<text x="${X}" y="${y+s*.36}" font-size="${s}" font-weight="bold" fill="${c}" xml:space="preserve">${p}</text>`; X+=ws[i]; });
+  return h; }
+/* ---------- Popup, Reiter, Schema ---------- */
+const CN='#1565C0',CK='#C2410C',N_=col(CN)('n'),P_=col(CP)('p'),K_=col(CK)('k'),nn=col(CN),pp=col(CP),kk=col(CK);
+const bk=(n,k)=>`<span class="bk"><i>(</i><span><span style="color:${CN}">${n}</span><span style="color:${CK}">${k}</span></span><i>)</i></span>`;
+const FORM={N:()=>N_,P:()=>P_,K:()=>K_,BNK:()=>bk('n','k'),BN0:()=>bk('n','0'),BNN:()=>bk('n','n'),BNNK:()=>bk('n','n − k'),B52:()=>bk(5,2),F52:()=>fr('5 · 4','2 · 1'),
+ BF:()=>`P(X = ${K_}) = ${bk('n','k')} · ${P_}<sup>${K_}</sup> · (1 − ${P_})<sup>${N_} − ${K_}</sup>`};
+const C=s=>s.replace(/@(\w+)@/g,(m,k)=>FORM[k]?FORM[k]():m);
+const popup=$('popup');
+document.querySelectorAll('.card').forEach(k=>k.onclick=()=>{const p=k.dataset.pop,i=p.indexOf('|');$('popInner').innerHTML='<b class="t">'+p.slice(0,i)+'</b>'+C(p.slice(i+1));popup.style.display='flex';});
+popup.onclick=()=>popup.style.display='none';
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(+b.dataset.tab));
+function setTab(t){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',+b.dataset.tab===t));[1,2,3,4].forEach(i=>$('t'+i).classList.toggle('hidden',i!==t));render(t);}
+function schema(m,st){ let h='';
+  if(m.jetzt) h+=`<div class="box" style="padding:8px 12px"><h3>${m.jt||'Jetzt ihr (ohne CAS)!'} <button class="btn sol${st.sol[st.mi]?' on':''}" data-sol>${st.sol[st.mi]?'Lösung ausblenden':'Lösung zeigen'}</button></h3></div>`;
+  m.steps.forEach((s,i)=>{const on=m.jetzt?st.sol[st.mi]:i<st.open[st.mi],d=m.heads[i];
+    h+=`<div class="step${on?'':(m.jetzt?' blank closed':' closed')}"><div class="hd" data-hd="${i}"><span class="n">${m.abc?'abcdef'[i]:i+1}</span><span>${m.abc?d:`<u>${d}</u>`}</span></div><div class="bd${m.jetzt?' red':''}">${s}</div></div>`;});
+  if(!m.jetzt) h+=`<div><button class="btn" data-nx>Nächster Schritt</button><button class="btn" data-al>Alle Schritte</button><button class="btn" data-zu>Zudecken</button></div>`;
+  return C(h);}
+const zTab=(s,k,L,w=42,hh=56)=>`<table class="vzt">${L.map((q,i)=>`<tr><th data-z="${k}${i}" style="width:${w}%">${q[0]}</th><td data-z="${k}${i}" style="height:${hh}px">${s.z[k+i]?C(q[1]):'&nbsp;'}</td></tr>`).join('')}</table>`;
+const quiz=(L,s)=>L.map((q,i)=>{const g=s.wa[i],f=g!==undefined;return `<div class="box qz"><div>${q.q}</div>${q.o.map((l,j)=>`<button class="btn${f&&g===j?(j===q.r?' ok':' no'):''}" data-wa="${i},${j}">${l}</button>`).join('')}<div class="hz">${f?(g===q.r?`<span style="color:${CP}">${C(q.h)}</span>`:'Überlegt noch einmal.'):''}</div></div>`;}).join('');
+const slider=(id,l,v,a,b,st,tx)=>`<div class="slrow"><span>${l}</span><input class="tk" type="range" id="${id}" min="${a}" max="${b}" step="${st}" value="${v}"><span class="val">${tx}</span></div>`;
+const aufg=t=>`<div class="box" style="font-size:20px;line-height:1.5">${t}</div>`;
+
+const ueber=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-i+1)/i;return Math.round(r);};
+const bin=(n,p,k)=>ueber(n,k)*p**k*(1-p)**(n-k);
+const streifen=(t,p,c)=>`<div class="st"><div class="stl">${t}</div><div class="stb"><div style="width:${p*100}%;background:${c}"></div></div><div class="stw" style="color:${c}">${de(p*100,2)} %</div></div>`;
+const svg=(h,s)=>`<svg viewBox="0 0 640 ${h}" width="640" height="${h}" font-family="Arial">${s}</svg>`;
+const npk=(n,p)=>`<div>${N_} = ${nn(n)}, &nbsp; ${P_} = ${pp(p)}, &nbsp; 1 − ${P_} = ${pp(de(1-parseFloat(p.replace(',','.')),3))}</div>`;
+FORM.MU=()=>mu;FORM.SI=()=>si;FORM.FM=()=>`${mu} = ${N_} · ${P_}`;FORM.FS=()=>`${si} = ${W(`${N_} · ${P_} · (1 − ${P_})`)}`;
+const FS=(n,p,q)=>W(`${nn(n)} · ${pp(p)} · ${pp(q)}`);
+const sig=(n,p)=>Math.sqrt(n*p*(1-p));
+const IV=(m,d,a,b)=>`<div>[${mu} − 2${si}; ${mu} + 2${si}]</div><div>= [${m} − ${d}; ${m} + ${d}] = <b>[${a}; ${b}]</b></div>`;
+FORM.IV=()=>`<b>[${mu} − 2${si}; ${mu} + 2${si}]</b>`;
+/* Säulen mit μ-Linie und Band von μ − 2σ bis μ + 2σ (d: eigener Abstand, bis: höchstens). o: n,p,a,b,xs,pm,ps,mu,band,mk,leer,xl,h,titel,wenig */
+function sb(o){const w=640,h=o.h||400,l=62,r=16,t=o.titel?66:44,b=58,a=o.a||0,e=o.b===undefined?o.n:o.b,x0=a-.7,x1=e+.7,m=o.n*o.p,s_=o.d||2*sig(o.n,o.p),X=x=>l+(x-x0)/(x1-x0)*(w-l-r),Y=p=>h-b-p/o.pm*(h-t-b),bw=X(1)-X(0),dn=bw>14;
+ let s=`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" font-family="Arial">`;
+ if(o.titel) s+=`<text x="${l}" y="20" font-size="19" font-weight="bold">${o.titel}</text>`;
+ for(let p=0;p<=o.pm+1e-9;p+=o.ps) s+=`<line x1="${l}" x2="${w-r}" y1="${Y(p)}" y2="${Y(p)}" stroke="#e0e0e0"/><text x="${l-8}" y="${Y(p)+5}" font-size="15" text-anchor="end">${de(p)}</text>`;
+ if(o.d)o.band=1;
+ if(o.band) s+=`<rect x="${X(m-s_)}" y="${t}" width="${X(m+s_)-X(m-s_)}" height="${Y(0)-t}" fill="rgba(173,20,87,.12)"/>`;
+ if(!o.leer) for(let k=Math.max(a,0);k<=Math.min(e,o.n);k++){const p=bin(o.n,o.p,k),g=o.bis!==undefined?k<=o.bis:o.band&&(o.aus?k>=Math.floor(m-s_+1e-9)&&k<=Math.ceil(m+s_-1e-9):k>=m-s_-1e-9&&k<=m+s_+1e-9),mk=o.mk===k;
+  s+=`<rect x="${X(k-.5)}" y="${Y(p)}" width="${bw}" height="${Y(0)-Y(p)}" fill="${mk?CK:g?'rgba(46,125,50,.5)':'#E6E6E6'}" stroke="${g?CP:'#8a8a8a'}" stroke-width="${dn?2.2:bw>5?1:.5}"/>`;}
+ s+=`<line x1="${l}" x2="${w-6}" y1="${Y(0)}" y2="${Y(0)}" stroke="#000" stroke-width="2"/><line x1="${l}" x2="${l}" y1="${t-14}" y2="${Y(0)}" stroke="#000" stroke-width="2"/>`;
+ for(let k=a;k<=e;k++) if((k-a)%(o.xs||1)===0) s+=`<line x1="${X(k)}" x2="${X(k)}" y1="${Y(0)}" y2="${Y(0)+6}" stroke="#000"/><text x="${X(k)}" y="${Y(0)+23}" font-size="16" font-weight="bold" fill="${CK}" text-anchor="middle">${String(k).replace("-","−")}</text>`;
+ if(o.nl) s+=[0,o.n].map(v=>`<line x1="${X(v)}" x2="${X(v)}" y1="${t+40}" y2="${Y(0)}" stroke="${CN}" stroke-width="2.5"/><text x="${X(v)+(v?7:-9)}" y="${t+56}" font-size="17" font-weight="bold" fill="${CN}" stroke="#fff" stroke-width="5" paint-order="stroke" text-anchor="${v?"start":"end"}">${v?"n = "+v:0}</text>`).join("");
+ if(o.band){for(const v of [m-s_,m+s_]) s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${t}" y2="${Y(0)}" stroke="${CS}" stroke-width="2" stroke-dasharray="6 5"/>`;
+  if(X(m+s_)-X(m)>30){const y=t+24;for(const v of [-1,1]){const p=X(m),q=X(m+v*s_);s+=`<path d="M${p+v*3} ${y}H${q-v*2}M${q-v*9} ${y-5}L${q-v*2} ${y}L${q-v*9} ${y+5}" fill="none" stroke="${CS}" stroke-width="2.5"/><text x="${(p+q)/2}" y="${y-7}" font-size="18" font-weight="bold" fill="${CS}" text-anchor="middle">${o.d?o.d:'2σ'}</text>`;}}
+  if(!o.d&&!o.ohneg&&X(m)-X(m-s_)>78) for(const v of [m-s_,m+s_]) if(X(v)>l+18&&X(v)<w-20) s+=`<text x="${X(v)}" y="${t-9}" font-size="18" font-weight="bold" fill="${CS}" text-anchor="middle">${de(v)}</text>`;}
+ if(o.mu) s+=`<line x1="${X(m)}" x2="${X(m)}" y1="${t-2}" y2="${Y(0)}" stroke="${CM_}" stroke-width="3.5"/><text x="${Math.max(l+40,X(m))}" y="${t-9}" font-size="19" font-weight="bold" fill="${CM_}" text-anchor="middle">μ = ${de(m)}</text>`;
+ if(o.mk!==undefined){const x=X(o.mk);s+=`<path d="M${x} ${Y(bin(o.n,o.p,o.mk))-6}l-9 -16h6v-26h6v26h6z" fill="${CK}" stroke="#000" stroke-width="1.2"/>`;}
+ s+=`<text x="${l+8}" y="${t-28}" font-size="16" font-weight="bold">P(X = k)</text><text x="${w-8}" y="${h-7}" font-size="16" font-weight="bold" text-anchor="end">${o.xl||'k: Anzahl der Treffer'}</text>`;
+ return s+'</svg>';}
+const pfeil=(x,y)=>`<path d="M${x} ${y}l-9 -16h6v-26h6v26h6z" fill="${CK}" stroke="#000" stroke-width="1.2"/>`;
+const zieheStp=(n,p)=>{let x=0;for(let i=0;i<n;i++)x+=Math.random()<p;return x;};
+const pz=(v,d=2)=>de(v,d)+' %';
+const tx=(x,y,t,o={})=>`<text x="${x}" y="${y}" font-size="${o.s||17}" font-weight="${o.w||'bold'}" fill="${o.c||'#000'}" text-anchor="${o.a||'middle'}"${o.hof?' stroke="#fff" stroke-width="6" paint-order="stroke" stroke-linejoin="round"':''}>${t}</text>`;
+/* Tipps und Vorhersage auf dem Zahlenstrahl, darunter der Umschlag */
+function tippbild(s){const w=640,h=446,l=30,r=30,X=v=>l+v/80*(w-l-r),y0=230,F=['#00838F','#6A1B9A','#AD1457','#5D4037'];let q='';
+ s.tipps.forEach((t,i)=>{const y=34+i*30;q+=`<rect x="${X(t[0])}" y="${y}" width="${Math.max(3,X(t[1])-X(t[0]))}" height="20" rx="5" fill="${F[i]}"/>`+tx(t[0]>14?X(t[0])-8:X(t[1])+8,y+16,`Tipp ${i+1}: ${t[0]} bis ${t[1]}`,{s:16,c:F[i],hof:1,a:t[0]>14?'end':'start'});});
+ const y=182;q+=`<rect x="${X(s.lo)}" y="${y}" width="${Math.max(3,X(s.hi)-X(s.lo))}" height="22" rx="5" fill="#fff" stroke="#000" stroke-width="2.5" stroke-dasharray="6 4"/>`+tx(Math.min(w-50,Math.max(50,(X(s.lo)+X(s.hi))/2)),y-7,`${s.lo} bis ${s.hi}`,{hof:1});
+ if(s.auf)q=`<rect x="${X(28)}" y="22" width="${X(52)-X(28)}" height="${y0-22}" fill="rgba(46,125,50,.16)"/>`+[28,52].map(v=>`<line x1="${X(v)}" x2="${X(v)}" y1="22" y2="${y0}" stroke="${CP}" stroke-width="2.5" stroke-dasharray="7 5"/>`+tx(X(v),17,v,{s:19,c:CP})).join('')+q;
+ q+=`<line x1="${l-8}" x2="${w-r+12}" y1="${y0}" y2="${y0}" stroke="#000" stroke-width="2.5"/>`;
+ for(let v=0;v<=80;v+=10)q+=`<line x1="${X(v)}" x2="${X(v)}" y1="${y0}" y2="${y0+8}" stroke="#000" stroke-width="2"/>`+tx(X(v),y0+27,v,{c:CK});
+ q+=tx(w-r+10,y0+50,'Anzahl der Linkshänder unter 400 Gästen',{a:'end',s:16});
+ if(s.zahl!==null)q+=pfeil(X(s.zahl),y0-2);
+ const ux=200,uy=318,ub=240,uh=118;
+ if(s.auf)q+=`<path d="M${ux} ${uy+18}L${ux+ub/2} ${uy-22}L${ux+ub} ${uy+18}Z" fill="#E8D2A6" stroke="#6D4C41" stroke-width="2.5"/><rect x="${ux+20}" y="${uy-16}" width="${ub-40}" height="74" fill="#fff" stroke="#555" stroke-width="2"/>`+tx(ux+ub/2,uy+10,'🦊 Meine Vorhersage',{s:16})+tx(ux+ub/2,uy+40,'28 bis 52',{s:25,c:CP})+`<path d="M${ux} ${uy+18}V${uy+uh}H${ux+ub}V${uy+18}L${ux+ub/2} ${uy+78}Z" fill="#F5E6C8" stroke="#6D4C41" stroke-width="2.5"/>`;
+ else q+=`<rect x="${ux}" y="${uy}" width="${ub}" height="${uh}" rx="5" fill="#F5E6C8" stroke="#6D4C41" stroke-width="2.5"/><path d="M${ux} ${uy+3}L${ux+ub/2} ${uy+66}L${ux+ub} ${uy+3}" fill="#EBD7AE" stroke="#6D4C41" stroke-width="2.5"/><circle cx="${ux+ub/2}" cy="${uy+66}" r="20" fill="#C62828" stroke="#8E0000" stroke-width="2"/><text x="${ux+ub/2}" y="${uy+74}" font-size="22" text-anchor="middle">🦊</text>`;
+ return svg(h,q);}
+/* Anzahl oben, Anteil unten: ein Strahl mit zwei Beschriftungen (n = 400) */
+function doppel(k,an){const w=640,l=34,r=34,X=v=>l+v/80*(w-l-r),y=150;let q=`<rect x="${X(28)}" y="70" width="${X(52)-X(28)}" height="${an?160:80}" fill="rgba(46,125,50,.16)"/>`+[28,52].map(v=>`<line x1="${X(v)}" x2="${X(v)}" y1="70" y2="${an?230:150}" stroke="${CP}" stroke-width="2.5" stroke-dasharray="7 5"/>`).join('');
+ q+=`<line x1="${l-10}" x2="${w-r+14}" y1="${y}" y2="${y}" stroke="#000" stroke-width="3"/>`;
+ for(let v=0;v<=80;v+=8){q+=`<line x1="${X(v)}" x2="${X(v)}" y1="${y-8}" y2="${y+(an?8:0)}" stroke="#000" stroke-width="2"/>`+tx(X(v),y-16,v,{c:CK,s:17});if(an)q+=tx(X(v),y+28,v/4+' %',{s:17,c:'#00695C'});}
+ q+=tx(l-10,24,'Anzahl der Linkshänder (n = 400)',{a:'start',s:18,c:CK})+(an?tx(l-10,272,'Anteil der Linkshänder',{a:'start',s:18,c:'#00695C'}):'');
+ q+=tx(X(28),60,'28',{s:20,c:CP})+tx(X(52),60,'52',{s:20,c:CP})+(an?tx(X(28),250,'7 %',{s:20,c:CP})+tx(X(52),250,'13 %',{s:20,c:CP}):'');
+ q+=`<path d="M${X(k)} ${y-34}l-9 -16h6v-22h6v22h6z" fill="${CK}" stroke="#000" stroke-width="1.2"/>`;
+ return svg(290,q);}
+/* Balken untereinander auf einer Achse. o: a,b,xs,ein('%'|''),p,rows:[{t,lo,hi,an,nr}],xl,h */
+function balken(o){const w=640,l=o.l||118,r=26,X=v=>l+(v-o.a)/(o.b-o.a)*(w-l-r),st=o.st||78,y0=46+o.rows.length*st,c=o.c||CP;let q='';
+ for(let v=o.a;v<=o.b+1e-9;v+=o.xs)q+=`<line x1="${X(v)}" x2="${X(v)}" y1="38" y2="${y0}" stroke="#e0e0e0"/><line x1="${X(v)}" x2="${X(v)}" y1="${y0}" y2="${y0+7}" stroke="#000" stroke-width="2"/>`+tx(X(v),y0+26,de(v)+(o.ein?' '+o.ein:''),{s:16});
+ if(o.p!==undefined)q+=`<line x1="${X(o.p)}" x2="${X(o.p)}" y1="30" y2="${y0}" stroke="${CP}" stroke-width="3" stroke-dasharray="8 6"/>`+tx(X(o.p),22,o.pt||`p = ${pz(o.p)}`,{s:18,c:CP});
+ o.rows.forEach((z,i)=>{const y=46+i*st+st/2-4;q+=tx(l-12,y+6,z.t,{a:'end',c:z.tc||CN});
+  if(z.an!==false){q+=`<rect x="${X(z.lo)}" y="${y-13}" width="${Math.max(3,X(z.hi)-X(z.lo))}" height="26" rx="6" fill="${z.c||c}" fill-opacity=".55" stroke="${z.c||c}" stroke-width="2.5"/>`;
+   if(z.tx)q+=`<rect x="${Math.min(w-r-tw(z.tx,17)/2,Math.max(l+4+tw(z.tx,17)/2,(X(z.lo)+X(z.hi))/2))-tw(z.tx,17)/2-3}" y="${y+18}" width="${tw(z.tx,17)+6}" height="20" fill="#fff"/><text x="${Math.min(w-r-tw(z.tx,17)/2,Math.max(l+4+tw(z.tx,17)/2,(X(z.lo)+X(z.hi))/2))}" y="${y+33}" font-size="17" font-weight="bold" text-anchor="middle" stroke="#fff" stroke-width="5" paint-order="stroke">${z.tx}</text>`;
+   if(z.mk!==undefined)q+=pfeil(X(z.mk),y-14);}});
+ q+=`<line x1="${l}" x2="${w-10}" y1="${y0}" y2="${y0}" stroke="#000" stroke-width="2.5"/>`+tx(w-10,y0+50,o.xl,{a:'end',s:16});
+ return svg(y0+60,q);}
+/* 100 Stichproben als Punkte. o: D,a,e,lo,hi,xs,f(Beschriftung),xl,h,titel,st,mitte,mt */
+function punkte(o){const w=640,h=o.h||400,l=24,r=24,b=58,X=x=>l+(x-o.a)/(o.e-o.a)*(w-l-r),y0=h-b,c={},top=o.titel?58:34;let mx=1;
+ o.D.forEach(d=>{const k=o.gr?Math.floor((d-o.lo)/o.gr+1e-6)*o.gr+o.lo+o.gr/2-.03125:d;(c[k]=c[k]||[]).push(d);mx=Math.max(mx,c[k].length);});
+ const st=Math.min(12,(y0-top-16)/mx);let q=o.titel?tx(l,20,o.titel,{a:'start',s:19,c:CN}):'';
+ q+=`<rect x="${X(o.lo)}" y="${top}" width="${X(o.hi)-X(o.lo)}" height="${y0-top}" fill="rgba(46,125,50,.14)"/>`+[o.lo,o.hi].map(v=>`<line x1="${X(v)}" x2="${X(v)}" y1="${top}" y2="${y0}" stroke="${CP}" stroke-width="2.5" stroke-dasharray="6 5"/>`+tx(X(v),top-7,o.f(v),{s:18,c:CP})).join('');
+ q+=`<line x1="${X(o.mitte)}" x2="${X(o.mitte)}" y1="${top}" y2="${y0}" stroke="${o.mc||CM_}" stroke-width="2.5"/>`+tx(X(o.mitte),top-7,o.mt,{s:18,c:o.mc||CM_});
+ for(const k in c)c[k].sort((a,b)=>Math.abs(a-o.mitte)-Math.abs(b-o.mitte)).forEach((d,i)=>{q+=`<circle cx="${X(+k).toFixed(1)}" cy="${(y0-6-i*st).toFixed(1)}" r="5" fill="${d<o.lo-1e-9||d>o.hi+1e-9?'#C62828':'#00838F'}" stroke="#004D54"/>`;});
+ q+=`<line x1="${l-8}" x2="${w-6}" y1="${y0}" y2="${y0}" stroke="#000" stroke-width="2"/>`;
+ for(let v=o.a;v<=o.e+1e-9;v+=o.xs)q+=`<line x1="${X(v)}" x2="${X(v)}" y1="${y0}" y2="${y0+6}" stroke="#000"/>`+tx(X(v),y0+23,o.f(v),{s:16});
+ return svg(h,q+tx(w-8,h-7,o.xl,{a:'end',s:16}));}
+
+const LH={n:400,p:.1,a:16,b:64,xs:4,pm:.08,ps:.01,xl:'k: Anzahl der Linkshänder'};
+const LZ=[[400,28,52,7,13],[1600,136,184,8.5,11.5],[6400,592,688,9.25,10.75]];
+const LR=(z,i)=>({t:'n = '+(z[0]===10000?'10 000':z[0]),lo:z[3],hi:z[4],tx:`${pz(z[3])} bis ${pz(z[4])}`});
+const AX={a:4,b:16,xs:2,ein:'%',p:10,xl:'Anteil der Linkshänder'};
+const DV=(a,n,e)=>`<span style="display:inline-block;margin:4px 0">${fr(a,n)} ${e}</span>`;
+const T={
+1:[
+ {lab:'Die Vorhersage im Umschlag',custom:'start'},
+ {lab:'Beispiel 1 (ohne CAS)',name:'Was steht im Umschlag?',task:'10&nbsp;% der Menschen sind Linkshänder. Zum Konzert kommen 400 Gäste.<br><b>X: Anzahl der Linkshänder. Gebt das Prognoseintervall an.</b>',v:k=>sb({...LH,leer:k<1,mu:k>=1,band:k>=2}),
+  heads:['μ und σ berechnen','Prognoseintervall aufstellen','Deuten','Mit dem CAS prüfen'],
+  steps:[`<div>@FM@ = ${nn(400)} · ${pp('0,1')} = <b>40</b></div><div>@FS@ = ${FS(400,'0,1','0,9')} = ${W('36')} = <b>6</b></div><div>6 &gt; 3, die Regel ist verlässlich.</div>`,IV('40','12','28','52'),`<div>In <b>rund 95&nbsp;%</b> aller Stichproben mit 400 Personen sind <b>28 bis 52 Linkshänder</b>.</div>`,`<div>binomialCDf(28,52,400,0.1) ≈ <b>96,3&nbsp;%</b></div>`]},
+ {lab:'Beispiel 2 (mit CAS)',name:'Sommersprossen im Freibad',task:'15&nbsp;% der Menschen haben Sommersprossen. Im Freibad sind 250 Gäste.<br><b>Wie viele Gäste mit Sommersprossen sind zu erwarten? Gebt das Prognoseintervall an.</b>',v:k=>sb({n:250,p:.15,a:16,b:60,xs:4,pm:.08,ps:.01,leer:k<1,mu:k>=1,band:k>=2,aus:k>=3,xl:'k: Gäste mit Sommersprossen'}),
+  heads:['μ und σ berechnen','Prognoseintervall aufstellen','Nach außen runden','Deuten'],
+  steps:[`<div>@FM@ = ${nn(250)} · ${pp('0,15')} = <b>37,5</b></div><div>@FS@ = ${FS(250,'0,15','0,85')} ≈ <b>5,65</b> &gt; 3</div><div>2${si} ≈ <b>11,29</b> &nbsp; (mit dem genauen Wert weiterrechnen)</div>`,IV('37,5','11,29','26,21','48,79'),`<div>26,21 abrunden → <b>26</b> &nbsp;&nbsp;&nbsp; 48,79 aufrunden → <b>49</b></div><div>So bleibt die Wahrscheinlichkeit sicher bei rund 95&nbsp;% oder darüber (CAS: 96,7&nbsp;%).</div>`,`<div>In rund 95&nbsp;% aller Stichproben mit 250 Gästen haben <b>26 bis 49 Gäste</b> Sommersprossen.</div>`]},
+ {lab:'Jetzt ihr a',jetzt:true,name:'Prognoseintervall ohne CAS',task:'<span style="font-size:24px"><b>n = 225, &nbsp; p = 0,8</b></span><br>Berechnet das Prognoseintervall für die Anzahl der Treffer.',v:k=>sb({n:225,p:.8,a:156,b:204,xs:4,pm:.08,ps:.01,leer:k<1,mu:k>0,band:k>0}),
+  heads:['μ und σ','Prognoseintervall'],steps:['<div>μ = 225 · 0,8 = 180</div><div>σ = '+W('225 · 0,8 · 0,2')+' = '+W('36')+' = 6 &gt; 3</div>','<div>[180 − 12; 180 + 12] = [168; 192]</div>']},
+ {lab:'Jetzt ihr b',jetzt:true,jt:'Jetzt ihr (mit CAS)!',name:'Schlafen mit Socken',task:'30&nbsp;% der Menschen schlafen mit Socken. In einem Hostel übernachten 180 Menschen.<br><b>Gebt das Prognoseintervall an und deutet es.</b>',v:k=>sb({n:180,p:.3,a:32,b:76,xs:4,pm:.08,ps:.01,leer:k<1,mu:k>0,band:k>0,aus:1,xl:'k: Menschen, die mit Socken schlafen'}),
+  heads:['μ und σ','Prognoseintervall','Runden und deuten'],steps:['<div>μ = 180 · 0,3 = 54</div><div>σ = '+W('180 · 0,3 · 0,7')+' ≈ 6,15 &gt; 3, &nbsp; 2σ ≈ 12,30</div>','<div>[54 − 12,30; 54 + 12,30] = [41,70; 66,30]</div>','<div>In rund 95&nbsp;% aller Stichproben mit 180 Menschen schlafen 41 bis 67 mit Socken.</div>']},
+ {lab:'Jetzt ihr ★★',jetzt:true,jt:'Jetzt ihr (mit CAS)! ★★',name:'Reichen die Stühle?',task:'Zum Hallentag haben sich 320 Leute angemeldet. Erfahrungsgemäß kommen 85&nbsp;% von ihnen.<br><b>Wie viele Stühle solltet ihr nach dem Prognoseintervall aufstellen?</b>',v:k=>sb({n:320,p:.85,a:248,b:296,xs:4,pm:.08,ps:.01,leer:k<1,mu:k>0,band:k>0,aus:1,xl:'k: Anzahl der Besucher'}),
+  heads:['μ und σ','Prognoseintervall','Antwort'],steps:['<div>μ = 320 · 0,85 = 272</div><div>σ = '+W('320 · 0,85 · 0,15')+' ≈ 6,39 &gt; 3, &nbsp; 2σ ≈ 12,77</div>','<div>[272 − 12,77; 272 + 12,77] = [259,23; 284,77]</div>','<div>Nach außen gerundet kommen 259 bis 285 Leute. Ihr solltet 285 Stühle aufstellen.</div>']}],
+2:[
+ {lab:'Anzahl und Anteil',custom:'doppel'},
+ {lab:'Beispiel 1 (ohne CAS)',name:'Welcher Anteil ist zu erwarten?',task:'Linkshänder: &nbsp; n = 400, &nbsp; p = 0,1, &nbsp; Anzahl: 28 bis 52<br><b>Gebt das Prognoseintervall für den Anteil an.</b>',v:k=>balken({...AX,rows:[{...LR(LZ[0]),an:k>=2}],st:150}),
+  heads:['Untere Grenze durch n dividieren','Obere Grenze durch n dividieren','Deuten'],
+  steps:[`<div>${DV(28,nn(400),'= 0,07 = <b>7&nbsp;%</b>')}</div>`,`<div>${DV(52,nn(400),'= 0,13 = <b>13&nbsp;%</b>')}</div>`,`<div>In <b>rund 95&nbsp;%</b> aller Stichproben mit 400 Personen liegt der Anteil der Linkshänder <b>zwischen 7&nbsp;% und 13&nbsp;%</b>.</div>`]},
+ {lab:'Beispiel 2 (mit CAS)',name:'Mit beiden Daumen',task:'60&nbsp;% der Jugendlichen tippen mit beiden Daumen. 350 Jugendliche werden zufällig ausgewählt.<br><b>In welchem Bereich wird der Anteil liegen?</b>',v:k=>k<3?sb({n:350,p:.6,a:178,b:242,xs:8,pm:.06,ps:.01,leer:k<1,mu:k>=1,band:k>=2,xl:'k: Jugendliche, die beide Daumen nehmen'}):balken({a:50,b:70,xs:5,ein:'%',p:60,xl:'Anteil der Jugendlichen',st:150,rows:[{t:'n = 350',lo:54.7,hi:65.3,tx:'54,7 % bis 65,3 %'}]}),
+  heads:['μ und σ berechnen','Prognoseintervall für die Anzahl','Durch n dividieren und nach außen runden','Deuten'],
+  steps:[`<div>@FM@ = ${nn(350)} · ${pp('0,6')} = <b>210</b></div><div>@FS@ = ${FS(350,'0,6','0,4')} ≈ <b>9,17</b> &gt; 3</div>`,IV('210','18,33','191,67','228,33'),`<div>${DV('191,67',nn(350),'≈ 54,76&nbsp;% → <b>54,7&nbsp;%</b>')}</div><div style="margin-top:6px">${DV('228,33',nn(350),'≈ 65,24&nbsp;% → <b>65,3&nbsp;%</b>')}</div>`,`<div>In rund 95&nbsp;% aller Stichproben mit 350 Jugendlichen tippen <b>54,7&nbsp;% bis 65,3&nbsp;%</b> mit beiden Daumen.</div>`]},
+ {lab:'Jetzt ihr a',jetzt:true,name:'Anteil ohne CAS',task:'<span style="font-size:24px"><b>n = 400, &nbsp; p = 0,8</b></span><br>Berechnet das Prognoseintervall für den Anteil der Treffer.',v:k=>balken({a:70,b:90,xs:5,ein:'%',p:80,xl:'Anteil der Treffer',st:150,rows:[{t:'n = 400',lo:76,hi:84,tx:'76 % bis 84 %',an:k>0}]}),
+  heads:['μ und σ','Intervall für die Anzahl','Intervall für den Anteil'],steps:['<div>μ = 400 · 0,8 = 320</div><div>σ = '+W('400 · 0,8 · 0,2')+' = '+W('64')+' = 8 &gt; 3</div>','<div>[320 − 16; 320 + 16] = [304; 336]</div>',`<div>${DV(304,400,'= 76&nbsp;%')} &nbsp;&nbsp;&nbsp; ${DV(336,400,'= 84&nbsp;%')}</div>`]},
+ {lab:'Jetzt ihr b',jetzt:true,jt:'Jetzt ihr (mit CAS)!',name:'Handy auf lautlos',task:'38&nbsp;% der Handys sind auf lautlos gestellt. 340 Handys werden zufällig überprüft.<br><b>Gebt das Prognoseintervall für den Anteil an.</b>',v:k=>balken({a:25,b:50,xs:5,ein:'%',p:38,xl:'Anteil der lautlosen Handys',st:150,rows:[{t:'n = 340',lo:32.7,hi:43.3,tx:'32,7 % bis 43,3 %',an:k>0}]}),
+  heads:['μ und σ','Intervall für die Anzahl','Intervall für den Anteil'],steps:['<div>μ = 340 · 0,38 = 129,2</div><div>σ = '+W('340 · 0,38 · 0,62')+' ≈ 8,95 &gt; 3, &nbsp; 2σ ≈ 17,90</div>','<div>[129,2 − 17,90; 129,2 + 17,90] = [111,30; 147,10]</div>',`<div>${DV('111,30',340,'≈ 32,74&nbsp;% → 32,7&nbsp;%')}</div><div>${DV('147,10',340,'≈ 43,26&nbsp;% → 43,3&nbsp;%')}</div>`]},
+ {lab:'Jetzt ihr ★★',jetzt:true,jt:'Jetzt ihr (mit CAS)! ★★',name:'Gleicher Anteil, gleiches Urteil?',task:'Bekannt ist <b>p = 0,36</b>. Eine Stichprobe hat 400 Personen, eine andere 1600. In beiden beträgt der Anteil <b>39&nbsp;%</b>.<br><b>Beurteilt beide Ergebnisse.</b>',v:k=>balken({a:28,b:44,xs:4,ein:'%',p:36,xl:'Anteil',st:100,rows:[{t:'n = 400',lo:31.2,hi:40.8,tx:'31,2 % bis 40,8 %',an:k>0,mk:39},{t:'n = 1600',lo:33.6,hi:38.4,tx:'33,6 % bis 38,4 %',an:k>0,mk:39}]}),
+  heads:['n = 400','n = 1600','Urteil'],steps:['<div>μ = 144, &nbsp; σ = 9,6, &nbsp; [124,8; 163,2] → 31,2&nbsp;% bis 40,8&nbsp;%</div>','<div>μ = 576, &nbsp; σ = 19,2, &nbsp; [537,6; 614,4] → 33,6&nbsp;% bis 38,4&nbsp;%</div>','<div>39&nbsp;% ist bei n = 400 verträglich, bei n = 1600 auffällig. Ein Beweis gegen p = 0,36 ist das nicht.</div>']}],
+3:[
+ {lab:'Regler für n',custom:'regler'},
+ {lab:'Beispiel 1 (ohne CAS)',name:'Immer viermal so viele',task:'Linkshänder: p = 0,1. Zum Konzert kommen 400 Gäste, zum Fußballspiel 1600, zum Festival 6400.<br><b>Vergleicht die Breiten der Prognoseintervalle.</b>',v:k=>balken({...AX,rows:LZ.map((z,i)=>({...LR(z),an:k>i})),st:92}),
+  heads:LZ.map(z=>'n = '+z[0]).concat('Vergleichen'),
+  steps:[['40','6'],['160','12'],['640','24']].map(([m,g],i)=>{const z=LZ[i];return `<div>${mu} = ${m}, &nbsp; ${si} = ${g}, &nbsp; Anzahl: <b>${z[1]} bis ${z[2]}</b>, Breite ${z[2]-z[1]}</div><div>Anteil: <b>${pz(z[3])} bis ${pz(z[4])}</b>, Breite ${de(z[4]-z[3])} Prozentpunkte</div>`;}).concat(`<div>Viermal so großes ${N_}: Die Anzahl schwankt in einem <b>doppelt so breiten</b> Bereich, der Anteil in einem nur <b>halb so breiten</b>.</div>`)},
+ {lab:'Beispiel 2: Warum?',name:'Warum doppelt und warum halb?',task:'Die Gästezahl n wird <b>viermal so groß</b>, p bleibt gleich.<br><b>Was passiert mit den Breiten?</b>',v:k=>warum(k),
+  heads:['Was passiert mit σ?','Breite für die Anzahl','Breite für den Anteil'],
+  steps:[`<div>${si} = ${W(`${N_} · ${P_} · (1 − ${P_})`)}</div><div>Unter der Wurzel steht das Vierfache, und ${W('4')} = 2: ${si} wird <b>doppelt so groß</b>.</div>`,`<div>Die Breite ist 4${si}, also auch <b>doppelt so groß</b>.</div>`,`<div>Die doppelte Breite wird durch ein viermal so großes ${N_} dividiert:</div><div>${fr(2,4)} = ${fr(1,2)}, also <b>halb so breit</b>.</div>`]},
+ {lab:'Hilft ein großes n immer?',custom:'laden'},
+ {lab:'Jetzt ihr a',jetzt:true,name:'Zwei Stichproben',task:'<span style="font-size:24px"><b>p = 0,5</b></span><br>Berechnet die Prognoseintervalle für den Anteil bei n&nbsp;=&nbsp;2500 und bei n&nbsp;=&nbsp;10&nbsp;000.',v:k=>balken({a:46,b:54,xs:2,ein:'%',p:50,xl:'Anteil',st:100,l:130,rows:[{t:'n = 2500',lo:48,hi:52,tx:'48 % bis 52 %',an:k>0},{t:'n = 10 000',lo:49,hi:51,tx:'49 % bis 51 %',an:k>0}]}),
+  heads:['n = 2500','n = 10 000'],steps:['<div>μ = 1250, &nbsp; σ = '+W('625')+' = 25, &nbsp; [1200; 1300] → 48&nbsp;% bis 52&nbsp;%</div>','<div>μ = 5000, &nbsp; σ = '+W('2500')+' = 50, &nbsp; [4900; 5100] → 49&nbsp;% bis 51&nbsp;%</div>']},
+ {lab:'Jetzt ihr b',jetzt:true,name:'Welcher Balken gehört zu welchem n?',task:'<b>p = 0,4.</b> Die Balken zeigen die Prognoseintervalle für den Anteil bei n&nbsp;=&nbsp;200, n&nbsp;=&nbsp;800 und n&nbsp;=&nbsp;3200.<br><b>Ordnet zu und begründet.</b>',v:k=>balken({a:30,b:50,xs:5,ein:'%',p:40,xl:'Anteil',st:84,rows:[[36.5,43.5,'A',800],[33,47,'B',200],[38.2,41.8,'C',3200]].map(z=>({t:k>0?z[2]+': n = '+z[3]:'Balken '+z[2],tc:k>0?'#C62828':'#000',lo:z[0],hi:z[1],tx:`${de(z[0],1)} % bis ${de(z[1],1)} %`}))}),
+  heads:['Zuordnung','Begründung'],steps:['<div>A: n = 800 &nbsp;&nbsp; B: n = 200 &nbsp;&nbsp; C: n = 3200</div>','<div>Je größer n ist, desto schmaler ist das Prognoseintervall für den Anteil.</div>']},
+ {lab:'Jetzt ihr ★★',jetzt:true,jt:'Jetzt ihr (ohne CAS)! ★★',name:'Neunmal so viele',task:'Die Stichprobe wird <b>neunmal so groß</b>, p bleibt gleich.<br><b>Wie ändern sich die Breiten der beiden Prognoseintervalle?</b>',v:k=>warum(k>0?3:0,9),
+  heads:['Anzahl','Anteil'],steps:['<div>'+W('9')+' = 3: σ wird dreimal so groß, das Intervall dreimal so breit.</div>',`<div>${fr(3,9)} = ${fr(1,3)}: Das Intervall ist nur noch ein Drittel so breit.</div>`]}],
+4:[
+ {lab:'100 Konzerte',custom:'hundert'},
+ {lab:'400 oder 1600 Gäste?',custom:'zwei'},
+ {lab:'Stimmt das?',custom:'quiz'}]
+};
+/* Schema: n mal f, σ mal Wurzel f, Breiten als Balken */
+function warum(k,f=4){const g=Math.sqrt(f),u=f===4?140:130;let q='';
+ const bl=(y,b,c,t)=>`<rect x="190" y="${y}" width="${b}" height="34" rx="6" fill="${c}" fill-opacity=".5" stroke="${c}" stroke-width="2.5"/>`+tx(190+b/2,y+23,t,{s:17});
+ q+=tx(10,26,'Breite für die Anzahl',{a:'start',s:19,c:'#00838F'})+tx(178,64,'n',{a:'end',s:20,c:CN})+bl(42,u,'#00838F','Breite')+tx(178,112,f+' · n',{a:'end',s:20,c:CN});
+ q+=k>=2?bl(90,u*g,'#00838F',(f===4?'doppelte':'dreifache')+' Breite'):tx(204,115,'?',{s:26});
+ q+=tx(10,176,'Breite für den Anteil',{a:'start',s:19,c:CP})+tx(178,214,'n',{a:'end',s:20,c:CN})+bl(192,280,CP,'Breite')+tx(178,262,f+' · n',{a:'end',s:20,c:CN});
+ q+=k>=3?bl(240,280/g,CP,f===4?'halbe Breite':'ein Drittel'):tx(204,265,'?',{s:26});
+ if(k>=1)q+=tx(10,318,`n wird ${f===4?'vier':'neun'}mal so groß, σ wird ${f===4?'doppelt':'dreimal'} so groß`,{a:'start',s:19,c:CS});
+ return svg(334,q);}
+const NL=[400,900,1600,2500,3600,4900,6400];
+const neu=t=>({mi:0,open:T[t].map(()=>0),sol:T[t].map(()=>false),z:{},D:[],E:[],lo:30,hi:50,tipps:[],auf:false,zahl:null,k:40,an:false,ni:0,l1:null,l2:null,wa:{}});
+const S={};[1,2,3,4].forEach(t=>S[t]=neu(t));
+function render(t){const s=S[t],m=T[t][s.mi],R=()=>render(t),v=$('v'+t),sc=$('s'+t);
+ $('m'+t).innerHTML=T[t].map((q,i)=>`<button class="btn${i===s.mi?' on':''}" data-mi="${i}">${q.lab}</button>`).join('');
+ $('f'+t).innerHTML=C(m.name||'');$('f'+t).classList.toggle('hidden',!m.name);
+ const k=m.jetzt?(s.sol[s.mi]?9:0):s.open[s.mi],frage=h=>`<div class="box" style="font-size:22px;line-height:1.45">${h}</div>`,denk=(key,L,a,b,tt)=>`<div class="box"><h3>${tt||'Erst überlegen, dann antippen'}</h3>${zTab(s,key,L,a,b)}</div>`;
+ if(m.custom==='start'){
+  v.innerHTML=tippbild(s)+slider('ra1','von',s.lo,0,80,1,s.lo)+slider('rb1','bis',s.hi,0,80,1,s.hi)+`<div><button class="btn" data-a="tipp">Tipp eintragen</button><button class="btn" data-a="auf">${s.auf?'Umschlag schließen':'Umschlag öffnen'}</button><button class="btn" data-a="zahl">Gäste zählen</button><button class="btn" data-a="neu">Neu beginnen</button></div><div class="box" style="font-size:21px;margin-top:6px">gezählte Linkshänder: <b style="color:${CK}">${s.zahl===null?'…':s.zahl}</b></div>`;
+  sc.innerHTML=frage('<b>10&nbsp;% der Menschen sind Linkshänder. Zum Konzert kommen 400 Gäste.</b><br>Der Fuchs hat seine Vorhersage schon in den Umschlag gesteckt. Was sagt ihr voraus: von … bis …?')+denk('a',[['Mit wie vielen ist zu rechnen?',`${mu} = 400 · 0,1 = 40 Linkshänder`],['Warum reicht „40“ nicht als Vorhersage?','Genau 40 sind es nur in etwa 7&nbsp;% der Fälle.'],['Warum ist „0 bis 400“ keine gute Vorhersage?','Sie stimmt immer, sagt aber nichts aus.'],['Was wäre eine gute Vorhersage?','So schmal wie möglich, aber in rund 95&nbsp;% der Fälle richtig.']],44,58);
+  const a=$('ra1'),b=$('rb1');a.oninput=e=>{s.lo=Math.min(+e.target.value,s.hi);if(s.lo<+e.target.value)e.target.value=s.lo;zieh(t,'ra1',R);};b.oninput=e=>{s.hi=Math.max(+e.target.value,s.lo);if(s.hi>+e.target.value)e.target.value=s.hi;zieh(t,'rb1',R);};}
+ else if(m.custom==='doppel'){const ok=s.k>=28&&s.k<=52;
+  v.innerHTML=doppel(s.k,s.an)+slider('rk2','Anzahl',s.k,0,80,1,kk(s.k))+`<div><button class="btn${s.an?' on':''}" data-a="an">Anteile ${s.an?'ausblenden':'einblenden'}</button></div><div class="box" style="font-size:22px;line-height:1.6;margin-top:6px"><b>${s.k} von 400</b>${s.an?` &nbsp;→&nbsp; <b style="color:#00695C">${pz(s.k/4)}</b>`:''} &nbsp;→&nbsp; <b style="color:${ok?CP:'#C62828'}">${ok?'verträglich':'auffällig'}</b></div>`;
+  sc.innerHTML=frage(`<b>28 bis 52 von 400 Gästen: Wie viel Prozent sind das?</b><br>Erst rechnen, dann die Anteile einblenden.`)+denk('d',[['Absolute Häufigkeit','Anzahl, zum Beispiel 28 Linkshänder'],['Relative Häufigkeit',`Anteil, zum Beispiel ${fr(28,400)} = 7&nbsp;%`],['Vorhersage für den Anteil','7&nbsp;% bis 13&nbsp;%'],['56 von 400 sind 14&nbsp;%. Verträglich?',`Nein, 14&nbsp;% liegt außerhalb. Das ist auffällig, aber kein Beweis gegen ${P_} = 0,1.`]],42,62);
+  $('rk2').oninput=e=>{s.k=+e.target.value;zieh(t,'rk2',R);};}
+ else if(m.custom==='regler'){const n=NL[s.ni],g=2*sig(n,.1),lo=n*.1-g,hi=n*.1+g,A=Math.round(lo),B=Math.round(hi),pl=Math.floor(lo/n*1000+1e-7)/10,ph=Math.ceil(hi/n*1000-1e-7)/10,gl=n===6400?[9.25,10.75]:[pl,ph];
+  v.innerHTML=`<div class="cvlabel" style="color:#00838F;font-size:18px">Anzahl</div>`+balken({a:0,b:700,xs:100,rows:[{t:'n = '+n,lo:A,hi:B,c:'#00838F',tx:`${A} bis ${B}`}],st:84,xl:'Anzahl der Linkshänder'})+`<div class="cvlabel" style="color:${CP};font-size:18px">Anteil</div>`+balken({...AX,rows:[{t:'n = '+n,lo:lo/n*100,hi:hi/n*100,tx:`${pz(gl[0])} bis ${pz(gl[1])}`}],st:84})+slider('rn3',N_,s.ni,0,6,1,nn(n))+`<div class="box" style="font-size:20px;line-height:1.6;margin-top:6px">Breite für die Anzahl: <b style="color:#00838F">${B-A}</b><br>Breite für den Anteil: <b style="color:${CP}">${Math.abs(num(g*2/n*100)-g*2/n*100)<1e-9?'':'etwa '}${de(g*2/n*100)} Prozentpunkte</b></div>`;
+  sc.innerHTML=frage(`<b>Es kommen immer mehr Gäste. Was wird breiter, was wird schmaler?</b><br>Erst vermuten, dann den Regler verschieben.`)+denk('r',[['Das Intervall für die Anzahl …','… wird breiter.'],['Das Intervall für den Anteil …','… wird schmaler. Der Anteil lässt sich genauer vorhersagen.'],[`Von ${N_} = 400 auf ${N_} = 1600`,'Anzahl: 24 → 48, doppelt so breit<br>Anteil: 6 → 3 Prozentpunkte, halb so breit'],[`Von ${N_} = 1600 auf ${N_} = 6400`,'Wieder dasselbe: 48 → 96 und 3 → 1,5 Prozentpunkte']],42,62,'Was passiert? Antippen');
+  $('rn3').oninput=e=>{s.ni=+e.target.value;zieh(t,'rn3',R);};}
+ else if(m.custom==='laden'){const z=(x,tt)=>({t:tt,tc:'#000',lo:0,hi:x===null?0:x,an:x!==null,c:CK,tx:x===null?'':`${de(x,1)} % Linkshänder`});
+  v.innerHTML=balken({a:0,b:100,xs:20,ein:'%',p:10,l:172,st:104,xl:'Anteil der Linkshänder in der Stichprobe',rows:[z(s.l1,'zufällig'),z(s.l2,'im Fachgeschäft')]})+`<div><button class="btn" data-a="l1">1600 zufällig ausgewählte Menschen befragen</button><button class="btn" data-a="l2">1600 Kunden im Linkshänder-Fachgeschäft befragen</button></div><div class="infok" style="margin-top:8px">Für das Fachgeschäft nehmen wir an, dass 70&nbsp;% der Kunden Linkshänder sind.</div>`;
+  sc.innerHTML=frage(`<b>Der Fuchs will es genau wissen und befragt 1600 Menschen. Weil es so praktisch ist, stellt er sich in ein Fachgeschäft für Linkshänder.</b> 🦊`)+denk('l',[['Welchen Anteil erwartet ihr bei zufälliger Auswahl?','8,5&nbsp;% bis 11,5&nbsp;%'],['Was kommt im Fachgeschäft heraus?','Viel mehr, denn dort kaufen vor allem Linkshänder ein.'],[`Hilft das große ${N_}?`,`Nein. Ein großes ${N_} hilft nur, wenn zufällig ausgewählt wird.`]],44,64);}
+ else if(m.custom==='hundert'){const D=s.D,au=D.filter(d=>d<28||d>52).length;
+  v.innerHTML=punkte({D,a:16,e:64,lo:28,hi:52,xs:4,f:x=>x,mitte:40,mt:'μ = 40',xl:'Anzahl der Linkshänder, ein Punkt je Konzert'})+`<div><button class="btn" data-a="h10">10 Konzerte</button><button class="btn" data-a="h100">100 neue Konzerte</button><button class="btn" data-a="h0">Neu beginnen</button></div><div class="box" style="font-size:21px;line-height:1.6;margin-top:6px">Konzerte: <b>${D.length}</b> &nbsp;&nbsp; im Prognoseintervall: <b style="color:${CP}">${D.length?D.length-au:'…'}</b> &nbsp;&nbsp; außerhalb: <b class="red">${D.length?au:'…'}</b></div>`;
+  sc.innerHTML=frage('<b>100 Konzerte mit je 400 Gästen: Wie oft hat der Fuchs mit „28 bis 52“ recht?</b><br>Erst schätzen, dann mehrmals 100 Konzerte stattfinden lassen.')+denk('h',[['Wie viele von 100 liegen im Intervall?','Ungefähr 96, mal mehr, mal weniger'],['Was heißt also „rund 95&nbsp;%“?','In rund 95&nbsp;% aller <b>Stichproben</b> liegt die Anzahl im Prognoseintervall.'],['Was heißt es nicht?','<b class="red">Nicht: 95&nbsp;% der Personen sind …</b>'],['War die Vorhersage falsch, wenn 55 herauskommen?','Nein. Das kommt selten vor, kann aber auch zufällig passieren.']],44,64);}
+ else if(m.custom==='zwei'){const P=(D,n,lo,hi)=>punkte({D:D.map(d=>d/n*100),a:4,e:16,lo,hi,xs:2,f:x=>pz(x),mitte:10,mt:'10 %',mc:CP,h:265,gr:n===1600?.1875:0,titel:`n = ${n}`,xl:'Anteil der Linkshänder'});
+  v.innerHTML=P(s.D,400,7,13)+P(s.E,1600,8.5,11.5)+`<div><button class="btn" data-a="z100">Je 100 Stichproben ziehen</button><button class="btn" data-a="h0">Neu beginnen</button></div>`;
+  sc.innerHTML=frage('<b>100 Konzerte mit 400 Gästen und 100 Fußballspiele mit 1600 Zuschauern: Wo schwankt der Anteil der Linkshänder stärker?</b><br>Erst tippen, dann ziehen.')+denk('y',[['Wo liegen die Punkte enger beieinander?',`Bei ${N_} = 1600. Der Anteil schwankt weniger.`],['Wie breit sind die Prognoseintervalle?','7&nbsp;% bis 13&nbsp;% und 8,5&nbsp;% bis 11,5&nbsp;%: 6 und 3 Prozentpunkte'],['Liegen bei 1600 mehr Punkte im Intervall?','Nein, in beiden Fällen sind es rund 95 von 100.']],44,70);}
+ else if(m.custom==='quiz'){
+  v.innerHTML=sb({...LH,mu:1,band:1});
+  sc.innerHTML=quiz([{q:'<b>„95&nbsp;% der 400 Gäste sind Linkshänder.“</b>',o:['stimmt','stimmt nicht'],r:1,h:'Richtig, das stimmt nicht. Die 95&nbsp;% beziehen sich auf die Stichproben, nicht auf die Personen.'},{q:'<b>„Auch 54 Linkshänder unter 400 Gästen sind möglich.“</b>',o:['stimmt','stimmt nicht'],r:0,h:'Richtig. Rund 5&nbsp;% der Stichproben liegen außerhalb.'},{q:'<b>„Bei doppelt so großem n ist das Intervall für den Anteil nur halb so breit.“</b>',o:['stimmt','stimmt nicht'],r:1,h:'Richtig, das stimmt nicht. Dafür muss n viermal so groß sein.'}],s);}
+ else{v.innerHTML=m.v(k);sc.innerHTML=(m.task?aufg(m.task):'')+schema(m,s);}
+ const sec=$('t'+t),on=(q,f)=>sec.querySelectorAll(q).forEach(b=>b.onclick=()=>{f(b);R();});
+ const ziehe=(L,a,n)=>{for(let i=0;i<a&&L.length<300;i++)L.push(zieheStp(n,.1));};
+ const A={tipp:()=>{if(s.tipps.length>3)s.tipps.shift();s.tipps.push([s.lo,s.hi]);},auf:()=>s.auf=!s.auf,zahl:()=>s.zahl=Math.min(80,zieheStp(400,.1)),neu:()=>{s.tipps=[];s.auf=false;s.zahl=null;s.lo=30;s.hi=50;},an:()=>s.an=!s.an,
+  l1:()=>s.l1=zieheStp(1600,.1)/16,l2:()=>s.l2=zieheStp(1600,.7)/16,h10:()=>ziehe(s.D,10,400),h100:()=>{s.D=[];ziehe(s.D,100,400);},h0:()=>{s.D=[];s.E=[];},z100:()=>{s.D=[];s.E=[];ziehe(s.D,100,400);ziehe(s.E,100,1600);}};
+ on('[data-mi]',b=>{s.mi=+b.dataset.mi;if(t===4){s.D=[];s.E=[];}});on('[data-z]',b=>s.z[b.dataset.z]=!s.z[b.dataset.z]);on('[data-a]',b=>A[b.dataset.a]());
+ on('[data-wa]',b=>{const [i,j]=b.dataset.wa.split(',').map(Number);s.wa[i]=j;});
+ on('[data-sol]',()=>s.sol[s.mi]=!s.sol[s.mi]);on('[data-nx]',()=>s.open[s.mi]=Math.min(m.steps.length,s.open[s.mi]+1));on('[data-al]',()=>s.open[s.mi]=m.steps.length);on('[data-zu]',()=>s.open[s.mi]=0);
+ if(!m.jetzt)on('[data-hd]',b=>s.open[s.mi]=Math.max(s.open[s.mi],+b.dataset.hd+1));
+}
+
+/* Regler beim Ziehen im DOM behalten */
+function zieh(t,id,R){const alt=$(id),val=alt.value;R();const n=$(id),h=n.oninput;n.replaceWith(alt);alt.value=val;alt.oninput=h;alt.focus();}
+const rb=$('resetBtn');let rbT;
+rb.onclick=()=>{if(!rb.classList.contains('confirm')){rb.classList.add('confirm');rb.textContent='Wirklich löschen?';rbT=setTimeout(()=>{rb.classList.remove('confirm');rb.textContent='Alles löschen';},3000);return;}
+ clearTimeout(rbT);rb.classList.remove('confirm');rb.textContent='Alles löschen';[1,2,3,4].forEach(t=>S[t]=neu(t));setTab(1);};
+setTab(1);
+
+</script>
+<style id="pen-style">
+.penbox{display:inline-flex;align-items:center;gap:4px;margin-left:8px}
+.penbox.float{position:fixed;left:10px;bottom:10px;z-index:9999;background:#fff;border:1.5px solid #00805F;border-radius:10px;padding:5px 7px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.penbox button{width:34px;height:34px;border-radius:50%;border:2px solid #bbb;background:#fff;cursor:pointer;padding:0;font-size:17px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.penbox button.c{background:var(--c)}
+.penbox button.c::after{content:'✎';color:#fff;font-size:15px}
+.penbox button.on{border-color:#E9B72B;box-shadow:0 0 0 3px #E9B72B}
+.penbox button.geo{width:auto;border-radius:8px;padding:0 8px;font-size:13px;font-weight:bold;gap:3px}
+.pen-host{position:relative}
+canvas.ink{position:absolute;left:0;top:0;pointer-events:none;z-index:30}
+body.pen-on canvas.ink{pointer-events:auto;touch-action:none;cursor:crosshair}
+body.pen-on.radier canvas.ink{cursor:cell}
+.geodr{position:absolute;left:0;top:0;width:0;height:0;z-index:40;transform-origin:0 0}
+.geodr svg{position:absolute;overflow:visible;pointer-events:none;font-family:Arial,sans-serif}
+.geodr .koerper{pointer-events:visiblePainted;cursor:move;touch-action:none}
+.geodr .dreh{pointer-events:visiblePainted;cursor:grab;touch-action:none}
+@media print{.penbox,canvas.ink,.geodr{display:none!important}}
+</style><script id="pen-script">(()=>{
+if(/schueler/.test(location.search))return;
+const FARBEN=[['#111','Schwarz'],['#C62828','Rot'],['#2E7D32','Grün'],['#1565C0','Blau']];
+let hosts=[...document.querySelectorAll('main>section')];
+if(!hosts.length)hosts=[document.querySelector('main')||document.body];
+let modus=null;
+const box=document.createElement('span');box.className='penbox';
+box.innerHTML=FARBEN.map(([c,n])=>`<button class="c" style="--c:${c}" data-m="${c}" title="Stift ${n}"></button>`).join('')
+ +'<button data-m="radier" title="Radiergummi">🧽</button><button class="geo" data-g="1" title="Geodreieck ein/aus: verschieben am Körper, drehen am Kreis, mit dem Stift an der langen Kante entlang zeichnen">📐 Geodreieck</button>';
+const kopf=document.querySelector('header');kopf.insertBefore(box,document.getElementById('resetBtn'));
+const bar=kopf;
+const knoepfe=()=>box.querySelectorAll('button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===modus));
+const setze=m=>{modus=(modus===m?null:m);document.body.classList.toggle('pen-on',!!modus);document.body.classList.toggle('radier',modus==='radier');knoepfe();};
+const sichtbar=()=>hosts.find(h=>h.classList.contains('on'))||hosts.find(h=>h.offsetParent!==null)||hosts[0];
+/* ---------- Geodreieck ---------- */
+const CM=28,L=16*CM,H=L/2,R=150;
+const G={cx:0,cy:0,a:0,an:false,host:null};
+const geo=document.createElement('div');geo.className='geodr';geo.style.display='none';
+(function(){let t='';
+ t+=`<polygon class="koerper" points="${-L/2},0 ${L/2},0 0,${-H}" fill="rgba(200,230,255,.55)" stroke="#0D47A1" stroke-width="1.6"/>`;
+ t+=`<line x1="0" y1="0" x2="0" y2="${-H}" stroke="#0D47A1" stroke-width=".8" stroke-dasharray="4 3"/>`;
+ for(let i=-15;i<=15;i++){const x=i*CM/2,gross=i%2===0;
+  t+=`<line x1="${x}" y1="0" x2="${x}" y2="${gross?-12:-7}" stroke="#0D47A1" stroke-width="1.2"/>`;
+  if(gross)t+=`<text x="${x}" y="-16" font-size="11" text-anchor="middle" fill="#0D47A1">${Math.abs(i/2)}</text>`;}
+ t+=`<path d="M${-R},0 A${R},${R} 0 0 1 ${R},0" fill="none" stroke="#0D47A1" stroke-width="1"/>`;
+ for(let d=10;d<180;d+=10){const r=d*Math.PI/180,c=Math.cos(r),s=Math.sin(r),r1=R-(d%30===0?12:6);
+  t+=`<line x1="${(R*c).toFixed(1)}" y1="${(-R*s).toFixed(1)}" x2="${(r1*c).toFixed(1)}" y2="${(-r1*s).toFixed(1)}" stroke="#0D47A1" stroke-width="1"/>`;
+  if(d%30===0)t+=`<text x="${((R-24)*c).toFixed(1)}" y="${(-(R-24)*s+4).toFixed(1)}" font-size="10" text-anchor="middle" fill="#0D47A1">${d}°</text>`;}
+ t+=`<text class="gw" x="0" y="-60" font-size="15" font-weight="bold" text-anchor="middle" fill="#0D47A1">0°</text>`;
+ t+=`<g class="dreh"><circle cx="${L/2-46}" cy="-18" r="14" fill="#0D47A1"/><text x="${L/2-46}" y="-12.5" font-size="16" text-anchor="middle" fill="#fff">↻</text></g>`;
+ geo.innerHTML=`<svg width="${L+20}" height="${H+20}" viewBox="${-L/2-10} ${-H-10} ${L+20} ${H+20}" style="left:${-L/2-10}px;top:${-H-10}px">${t}</svg>`;})();
+const gwText=geo.querySelector('.gw');
+function geoZeichne(){geo.style.transform=`translate(${G.cx}px,${G.cy}px) rotate(${G.a}deg)`;let w=((-G.a)%180+180)%180;gwText.textContent=Math.round(w)+'°';}
+function geoPlatz(h){const r=h.getBoundingClientRect();G.cx=Math.min(h.offsetWidth/2,Math.max(L/2+10,h.offsetWidth/2));
+ G.cy=Math.max(H+20,Math.min(h.scrollHeight-20,window.innerHeight*0.6-r.top));}
+function geoZeigen(an){G.an=an;const h=sichtbar();if(an){if(G.host!==h){h.appendChild(geo);G.host=h;geoPlatz(h);}geo.style.display='';geoZeichne();}else geo.style.display='none';
+ box.querySelector('.geo').classList.toggle('on',an);}
+const hp=(e,h)=>{const r=h.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
+let zug=null;
+geo.addEventListener('pointerdown',e=>{const k=e.target.closest('.koerper,.dreh');if(!k)return;e.preventDefault();e.stopPropagation();
+ geo.setPointerCapture(e.pointerId);const [x,y]=hp(e,G.host);
+ zug=k.classList.contains('dreh')?{dreh:true,w0:Math.atan2(y-G.cy,x-G.cx)*180/Math.PI-G.a}:{dx:x-G.cx,dy:y-G.cy};});
+geo.addEventListener('pointermove',e=>{if(!zug)return;e.preventDefault();const [x,y]=hp(e,G.host);
+ if(zug.dreh){let a=Math.atan2(y-G.cy,x-G.cx)*180/Math.PI-zug.w0;const n=Math.round(a/15)*15;if(Math.abs(a-n)<2.5)a=n;G.a=a;}
+ else{G.cx=x-zug.dx;G.cy=y-zug.dy;}geoZeichne();});
+const geoEnde=()=>{zug=null;};geo.addEventListener('pointerup',geoEnde);geo.addEventListener('pointercancel',geoEnde);
+function aufKante(x,y,immer){const a=G.a*Math.PI/180,c=Math.cos(a),s=Math.sin(a),dx=x-G.cx,dy=y-G.cy;
+ let lx=dx*c+dy*s;const ly=-dx*s+dy*c;if(!immer&&(Math.abs(ly)>26||Math.abs(lx)>L/2+6))return null;
+ lx=Math.max(-L/2,Math.min(L/2,lx));return [G.cx+lx*c,G.cy+lx*s];}
+/* ---------- Stifte ---------- */
+const flaechen=hosts.map(h=>{
+ h.classList.add('pen-host');
+ const cv=document.createElement('canvas');cv.className='ink';h.appendChild(cv);
+ const F={h,cv,ctx:cv.getContext('2d'),striche:[],w:1};
+ const groesse=()=>{const r=window.devicePixelRatio||1,w=h.offsetWidth,hh=h.scrollHeight;if(!w)return;
+  F.w=w;cv.style.width=w+'px';cv.style.height=hh+'px';cv.width=Math.round(w*r);cv.height=Math.round(hh*r);F.ctx.setTransform(r,0,0,r,0,0);male(F);};
+ F.groesse=groesse;
+ try{new ResizeObserver(groesse).observe(h);}catch(e){window.addEventListener('resize',groesse);}
+ groesse();
+ let akt=null;
+ const pkt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/F.w,(e.clientY-r.top)/F.w];};
+ cv.addEventListener('pointerdown',e=>{if(!modus)return;e.preventDefault();cv.setPointerCapture(e.pointerId);
+  if(modus==='radier'){radiere(F,pkt(e));akt={radier:true};return;}
+  const p=pkt(e),k=(G.an&&G.host===h)?aufKante(p[0]*F.w,p[1]*F.w,false):null;
+  if(k){const q=[k[0]/F.w,k[1]/F.w];akt={c:modus,p:[q,q.slice()],kante:true};}else akt={c:modus,p:[p]};
+  F.striche.push(akt);male(F);});
+ cv.addEventListener('pointermove',e=>{if(!akt)return;e.preventDefault();
+  if(akt.radier){radiere(F,pkt(e));return;}
+  if(akt.kante){const p=pkt(e),k=aufKante(p[0]*F.w,p[1]*F.w,true);akt.p[1]=[k[0]/F.w,k[1]/F.w];male(F);return;}
+  akt.p.push(pkt(e));male(F);});
+ const ende=()=>{akt=null;};
+ cv.addEventListener('pointerup',ende);cv.addEventListener('pointercancel',ende);
+ return F;
+});
+function male(F){const c=F.ctx;c.clearRect(0,0,F.cv.width,F.cv.height);c.lineCap='round';c.lineJoin='round';
+ for(const s of F.striche){c.strokeStyle=s.c;c.lineWidth=3;c.beginPath();
+  s.p.forEach(([x,y],i)=>{i?c.lineTo(x*F.w,y*F.w):c.moveTo(x*F.w,y*F.w);});
+  if(s.p.length===1){c.lineTo(s.p[0][0]*F.w+.1,s.p[0][1]*F.w);}c.stroke();}}
+function radiere(F,[x,y]){const r=14/F.w,vorher=F.striche.length;
+ F.striche=F.striche.filter(s=>!s.p.some(([a,b])=>Math.hypot(a-x,b-y)<r));if(F.striche.length!==vorher)male(F);}
+const leeren=F=>{F.striche=[];male(F);};
+box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.g){geoZeigen(!G.an);return;}
+ if(b.dataset.m)setze(b.dataset.m);});
+const rB=document.getElementById('resetBtn');rB.addEventListener('click',()=>{if(rB.classList.contains('confirm'))flaechen.forEach(leeren);},true);
+document.addEventListener('click',e=>{if(e.target.closest('.mode button,#sel4 button')){const F=flaechen.find(f=>f.h===sichtbar());if(F)leeren(F);}},true);
+const c1=null,cA=null;
+if(c1)c1.addEventListener('click',()=>{if(c1.classList.contains('warn')){const F=flaechen.find(f=>f.h===sichtbar());if(F)leeren(F);}},true);
+if(cA)cA.addEventListener('click',()=>{if(cA.classList.contains('warn'))flaechen.forEach(leeren);},true);
+document.querySelectorAll('#tabs button').forEach(t=>t.addEventListener('click',()=>setTimeout(()=>{flaechen.forEach(f=>f.groesse());if(G.an){G.host=null;geoZeigen(true);}},50)));
+})();</script></body>
+</html>
