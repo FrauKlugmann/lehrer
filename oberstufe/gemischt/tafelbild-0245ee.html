@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tafelbild · Gemischte Aufgaben</title>
+<meta name="claude:search" content="Interaktives Tafelbild zur Integralrechnung: gemischte Aufgaben, entscheiden zwischen Ableiten und Integrieren, Nullstellen, Extrempunkte, Wendepunkte und Flächen an einer Funktion, Sachaufgaben mit CAS und Partneraufgabe, mit Stiften und Geodreieck.">
+<style>
+:root{--tuerkis:#00838F;--f:#1565C0;--d:#C62828;--tan:#E65100;--ht:#2E7D32;--fw:#6A1B9A;--up:#2E7D32;--down:#AD1457}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff;color:#000}
+header{display:flex;align-items:center;gap:16px;padding:10px 20px;border-bottom:3px solid var(--tuerkis)}
+header h1{font-size:26px;margin:0;flex:1}
+header small{display:block;font-size:13px;color:#555;font-weight:normal;letter-spacing:.5px;text-transform:uppercase}
+nav{display:flex;gap:6px;padding:10px 20px 0;flex-wrap:wrap}
+nav button{font:bold 16px Arial;padding:10px 18px;border:2px solid var(--tuerkis);border-bottom:none;border-radius:10px 10px 0 0;background:#fff;color:var(--tuerkis);cursor:pointer}
+nav button.active{background:var(--tuerkis);color:#fff}
+main{border-top:2px solid var(--tuerkis);padding:16px 20px;min-height:640px}
+.btn{font:bold 15px Arial;padding:9px 14px;border:2px solid #333;border-radius:8px;background:#fff;cursor:pointer;margin:3px 4px 3px 0}
+.btn:hover{background:#f2f2f2}
+.btn.on{background:#333;color:#fff}
+.btn.warn{border-color:#b71c1c;color:#b71c1c}
+.btn.warn.confirm{background:#b71c1c;color:#fff}
+.btn.sol{border-color:#C62828;color:#C62828;padding:5px 10px;font-size:14px;margin:0}
+.btn.sol.on{background:#C62828;color:#fff}
+.btn.ok{border-color:#2E7D32;background:#2E7D32;color:#fff}
+.btn.no{border-color:#AD1457;background:#AD1457;color:#fff}
+.row{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}
+.panel{flex:1;min-width:340px;max-width:540px}
+.box{border:2px solid #333;border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.box h3{margin:0 0 8px;font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fx{font-size:22px;font-weight:bold;margin:6px 0}
+.info{font-size:19px;line-height:1.6;min-height:60px}
+.cards{display:flex;flex-wrap:wrap;gap:8px}
+.card{border:2px dashed var(--tuerkis);border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:bold;color:var(--tuerkis);background:#fff;min-width:140px}
+.card:hover{background:#eef7f8}
+#popup{position:fixed;inset:0;background:rgba(255,255,255,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:50;cursor:pointer}
+#popup .inner{background:#fff;border:3px solid var(--tuerkis);border-radius:16px;padding:30px 40px;max-width:860px;font-size:27px;line-height:1.45;box-shadow:0 10px 40px rgba(0,0,0,.2);animation:pop .25s ease}
+#popup .inner b.t{display:block;font-size:20px;color:var(--tuerkis);letter-spacing:.5px;margin-bottom:8px}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.stack{display:flex;flex-direction:column}
+.cvlabel{font:bold 15px Arial;color:#555;margin:2px 0}
+.mode{margin-bottom:10px}
+.step{border:2px solid #333;border-radius:10px;margin-bottom:8px;overflow:hidden}
+.step .hd{display:flex;align-items:center;gap:10px;padding:7px 12px;background:#f3f3f3;font-weight:bold;font-size:17px;cursor:pointer}
+.step .hd .n{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--tuerkis);color:#fff;flex:none}
+.step .hd u{text-decoration-thickness:2px;text-underline-offset:4px}
+.step .hd .bed{color:#C62828;font-weight:bold;font-size:19px}
+.step .bd{padding:8px 14px 10px 50px;font-size:19px;line-height:1.7;min-height:40px}
+.step.closed .bd>*{visibility:hidden}
+.step.blank .bd{background:repeating-linear-gradient(#fff 0 33px,#e4e4e4 33px 34px)}
+.l{display:grid;grid-template-columns:auto 1fr;column-gap:22px;align-items:baseline}
+.l .h{color:#555;font-size:16px}
+.red{color:#C62828}
+.res{font-weight:bold}
+.hp{color:var(--ht);font-weight:bold}
+.sms{color:var(--up);font-weight:bold}
+.smf{color:var(--down);font-weight:bold}
+table.vzt{border-collapse:collapse;font-size:18px;margin:4px 0}
+table.vzt td,table.vzt th{border:2px solid #333;padding:4px 12px;text-align:center;white-space:nowrap}
+table.vzt th{background:#f3f3f3;text-align:left}
+.choice{display:flex;gap:12px;flex-wrap:wrap}
+.choice .opt{border:3px solid #ccc;border-radius:12px;padding:6px;cursor:pointer;text-align:center;font:bold 18px Arial;background:#fff}
+.choice .opt.ok{border-color:#2E7D32;background:#eef7ee}
+.choice .opt.no{border-color:#AD1457;background:#fbeef3}
+input[type=range]{width:100%;accent-color:#E65100;height:28px}
+footer{text-align:right;font-size:13px;color:#333;padding:10px 20px;border-top:1px solid #ccc}
+.hidden{display:none!important}
+
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 2px}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
+.fr.s{font-size:.75em}.fr.s>span:first-child{border-bottom-width:1.5px}
+.slrow{display:flex;align-items:center;gap:12px;font:bold 17px Arial;max-width:640px}
+.slrow input{flex:1}
+input.blue{accent-color:#1565C0}
+.u{background:#B2EBF2;color:#006064;font-weight:bold;padding:0 5px;border-radius:5px}
+.v{background:#FFE0B2;color:#BF360C;font-weight:bold;padding:0 5px;border-radius:5px}
+.inn{background:#DCEDC8;color:#33691E;font-weight:bold;padding:0 5px;border-radius:5px}
+.aus{background:#E3F2FD;color:#0D47A1;font-weight:bold;padding:0 5px;border-radius:5px}
+.mach{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:bold 17px Arial;margin:4px 0 8px;max-width:640px;min-height:40px}
+.mach .mb{border:2px solid #333;border-radius:8px;padding:6px 10px}
+.mach .ar{color:#777}
+.mach .mv{white-space:nowrap}
+.box h3 .btn.sol{flex:none}
+.stack{max-width:690px}
+.blk{font:bold 15px Arial;color:#00838F;letter-spacing:.5px;margin:10px 0 4px;border-bottom:2px solid #00838F;padding-bottom:2px}
+.pa{color:#00838F;font-weight:bold}
+.btn.ok .pa,.btn.no .pa{color:#fff}
+.asl{margin:6px 0}.asl input{accent-color:#00838F}
+table.wt{width:100%}table.wt th{width:42%}
+.eq{display:grid;grid-template-columns:auto auto auto 1fr;column-gap:8px;align-items:center}
+.eq>span:nth-child(4n+1){text-align:right}.eq .h{color:#555;font-size:16px;padding-left:14px}
+.panel.wide{max-width:680px;min-width:min(520px,100%)}
+.int{display:inline-flex;align-items:center;white-space:nowrap;vertical-align:middle;line-height:1}
+.int .iz{font:400 2.1em/1 "Times New Roman",serif;transform:scaleY(1.15)}
+.int .ig{display:inline-flex;flex-direction:column;justify-content:space-between;height:2.7em;font-size:.68em;margin:0 .45em 0 .3em}
+.int .ig .gu{margin-left:-.35em}
+.cas{border:2px solid #555;border-radius:8px;overflow:hidden;max-width:420px;background:#F7FAF7}.cas>div{padding:6px 12px}.cas .ch{background:#E0E0E0;font-size:14px;font-weight:bold;padding:3px 12px}.cas .ce{text-align:right;font-weight:bold;font-size:22px}
+sup{line-height:0;font-size:.68em;vertical-align:.5em}
+sup.hb{font-size:.6em;vertical-align:.8em;display:inline-block;line-height:1;margin-left:1px}
+sup.hb .fr{vertical-align:middle}sup.hb .fr>span:first-child{border-bottom-width:1.5px}
+input.tk{accent-color:#00838F}
+.infok{background:#FFF8DC;border-left:6px solid #D4A017;border-radius:6px;padding:10px 14px;font-size:17px;line-height:1.5;margin-bottom:12px}
+.kl{display:inline-flex;align-items:stretch;vertical-align:middle;white-space:nowrap}
+.kl .kb{border:2px solid currentColor;border-top:0;border-bottom:0;padding:5px 7px;position:relative;display:inline-flex;align-items:center}
+.kl .kb::before,.kl .kb::after{content:'';position:absolute;top:0;bottom:0;width:6px;border-top:2px solid currentColor;border-bottom:2px solid currentColor}
+.kl .kb::before{left:0}.kl .kb::after{right:0}
+.kl .kg{display:inline-flex;flex-direction:column;justify-content:space-between;font-size:.68em;line-height:1;margin-left:4px}
+.eq{row-gap:5px}
+.fx:has(.int){margin-bottom:14px}.fx .int,.box .int{margin:4px 0}
+.satz{font-size:27px;line-height:1.5;text-align:center}
+sub{line-height:0;font-size:.7em}
+.betr{display:inline-flex;align-items:center;vertical-align:middle;border-left:2px solid currentColor;border-right:2px solid currentColor;padding:1px 5px;margin:0 2px;white-space:nowrap}
+.h2{color:#555;font-size:16px}
+.cas .int{margin:4px 0}
+.step .bd .int{margin:3px 0}
+.fz{font-size:20px;line-height:1.6}
+.cas+.cas{margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1><small>Analysis · Integralrechnung · Woche 9 · Tafelbild</small><span style="color:var(--tuerkis)">Gemischte Aufgaben</span></h1>
+  <button class="btn warn" id="resetBtn">Alles löschen</button>
+</header>
+<nav id="tabs">
+  <button data-tab="1" class="active">① Ein Graph, vier Fragen</button>
+  <button data-tab="2">② Ableiten oder integrieren?</button>
+  <button data-tab="3">③ Eine Funktion, alles drin</button>
+  <button data-tab="4">④ Rechnen und erklären</button>
+</nav>
+<main>
+<section id="t1" class="row">
+  <div class="stack"><div id="msel1" class="mode"></div><div class="cvlabel" id="lab1"></div><canvas id="c1" width="640" height="460" style="width:640px;height:460px"></canvas><canvas id="d1" width="640" height="300" style="width:640px;height:300px"></canvas><div id="ex1"></div></div>
+  <div class="panel wide"><div class="fx" id="fx1"></div><div id="schema1"></div><div id="ctrl1"></div>
+    <div class="cards" style="margin-top:8px"><div class="card" data-pop="Mittlere Änderungsrate|<b>Bestand gegeben:</b> &nbsp;@MB@<br><br><b>Rate gegeben:</b> &nbsp;@MR@<br><br>f′(x) dagegen ist die Änderungsrate <b>in diesem Moment</b>.">Mittlere Änderungsrate</div><div class="card" data-pop="Fallen|<b class='red'>1. Nicht geprüft, ob Bestand oder Rate gegeben ist.</b><br><br><b class='red'>2. Stelle und Wert verwechselt.</b> Erst die Frage noch einmal lesen.<br><br><b class='red'>3. Mittlere Änderungsrate aus Anfangs- und Endrate gemittelt.</b><br><br><b class='red'>4. Über eine Nullstelle hinweg integriert.</b>">Fallen</div></div></div>
+</section>
+<section id="t2" class="row hidden">
+  <div class="stack"><div id="msel2" class="mode"></div><div class="cvlabel" id="lab2"></div><canvas id="c2" width="640" height="460" style="width:640px;height:460px"></canvas><canvas id="d2" width="640" height="300" style="width:640px;height:300px"></canvas><div id="ex2"></div></div>
+  <div class="panel wide"><div class="fx" id="fx2"></div><div id="schema2"></div><div id="ctrl2"></div>
+    <div class="cards" style="margin-top:8px"><div class="card" data-pop="Die erste Frage|Was ist gegeben?<br><br>der <b style='color:#1565C0'>Bestand</b>: Wie viel ist da?<br>die <b style='color:#C62828'>Änderungsrate</b>: Wie viel kommt pro Zeiteinheit dazu oder geht weg?">Die erste Frage</div><div class="card" data-pop="Mittlere Änderungsrate|<b>Bestand gegeben:</b> &nbsp;@MB@<br><br><b>Rate gegeben:</b> &nbsp;@MR@<br><br>f′(x) dagegen ist die Änderungsrate <b>in diesem Moment</b>.">Mittlere Änderungsrate</div><div class="card" data-pop="Fallen|<b class='red'>1. Nicht geprüft, ob Bestand oder Rate gegeben ist.</b><br><br><b class='red'>2. Stelle und Wert verwechselt.</b> Erst die Frage noch einmal lesen.<br><br><b class='red'>3. Mittlere Änderungsrate aus Anfangs- und Endrate gemittelt.</b><br><br><b class='red'>4. Über eine Nullstelle hinweg integriert.</b>">Fallen</div></div></div>
+</section>
+<section id="t3" class="row hidden">
+  <div class="stack"><div id="msel3" class="mode"></div><div class="cvlabel" id="lab3"></div><canvas id="c3" width="640" height="460" style="width:640px;height:460px"></canvas><canvas id="d3" width="640" height="300" style="width:640px;height:300px"></canvas><div id="ex3"></div></div>
+  <div class="panel wide"><div class="fx" id="fx3"></div><div id="schema3"></div><div id="ctrl3"></div>
+    <div class="cards" style="margin-top:8px"><div class="card" data-pop="Flächeninhalt|1. Nullstellen berechnen, Grenzen festlegen<br>2. Jede Teilfläche einzeln integrieren<br>3. Beträge addieren<br>4. FE dazuschreiben">Flächeninhalt</div><div class="card" data-pop="Extrem- und Wendepunkte|<b>Extrempunkt:</b> f′(x) = 0 und f″(x) ≠ 0<br>f″ &lt; 0: Hochpunkt, &nbsp;f″ &gt; 0: Tiefpunkt<br><br><b>Wendepunkt:</b> f″(x) = 0 und f‴(x) ≠ 0<br><br>Danach den Funktionswert berechnen und den Punkt angeben.">Extrem- und Wendepunkte</div><div class="card" data-pop="Fallen|<b class='red'>1. Nicht geprüft, ob Bestand oder Rate gegeben ist.</b><br><br><b class='red'>2. Stelle und Wert verwechselt.</b> Erst die Frage noch einmal lesen.<br><br><b class='red'>3. Mittlere Änderungsrate aus Anfangs- und Endrate gemittelt.</b><br><br><b class='red'>4. Über eine Nullstelle hinweg integriert.</b>">Fallen</div></div></div>
+</section>
+<section id="t4" class="row hidden">
+  <div class="stack"><div id="msel4" class="mode"></div><div class="cvlabel" id="lab4"></div><canvas id="c4" width="640" height="460" style="width:640px;height:460px"></canvas><canvas id="d4" width="640" height="300" style="width:640px;height:300px"></canvas><div id="ex4"></div></div>
+  <div class="panel wide"><div class="fx" id="fx4"></div><div id="schema4"></div><div id="ctrl4"></div>
+    <div class="cards" style="margin-top:8px"><div class="card" data-pop="Lösungsweg aufschreiben|1. Was ist gegeben, was ist gesucht?<br>2. Ansatz aufschreiben<br>3. Rechnen, oder CAS-Eingabe und Ergebnis notieren<br>4. Kann das stimmen?<br>5. Antwortsatz mit Einheit">Lösungsweg aufschreiben</div><div class="card" data-pop="Am ClassPad|<b>Main:</b><br><br>@CASA@<br>@CASI@<br>Immer prüfen, welche Lösung im Zeitraum liegt.">Am ClassPad</div><div class="card" data-pop="Fallen|<b class='red'>1. Nicht geprüft, ob Bestand oder Rate gegeben ist.</b><br><br><b class='red'>2. Stelle und Wert verwechselt.</b> Erst die Frage noch einmal lesen.<br><br><b class='red'>3. Mittlere Änderungsrate aus Anfangs- und Endrate gemittelt.</b><br><br><b class='red'>4. Über eine Nullstelle hinweg integriert.</b>">Fallen</div></div></div>
+</section>
+
+</main>
+<div id="popup"><div class="inner" id="popInner"></div></div>
+<footer>Erstellt von Marion Klugmann (Januar 2027) mit freundlicher Unterstützung von Claude.</footer>
+
+<script>
+/* ---------- Zahlformat ---------- */
+function num(v,dec=2){ v=Math.round(v*10**dec)/10**dec; if(Math.abs(v)<1e-9) v=0; return v; }
+function de(v,dec=2){ return String(num(v,dec)).replace('.',',').replace('-','−'); }
+const GR='#2E7D32', PK='#AD1457', BL='#1565C0', RD='#C62828', OR='#E65100';
+
+/* ---------- Zeichenhilfe ---------- */
+class Plot{
+  constructor(cv){ this.cv=cv; const r=window.devicePixelRatio||1; this.w=cv.width; this.h=cv.height;
+    cv.width=this.w*r; cv.height=this.h*r; this.c=cv.getContext('2d'); this.c.scale(r,r); }
+  win(x0,x1,y0,y1,pad=28){ Object.assign(this,{x0,x1,y0,y1,pad}); }
+  X(x){ return this.pad+(x-this.x0)/(this.x1-this.x0)*(this.w-2*this.pad); }
+  Y(y){ return this.h-this.pad-(y-this.y0)/(this.y1-this.y0)*(this.h-2*this.pad); }
+  iX(px){ return this.x0+(px-this.pad)/(this.w-2*this.pad)*(this.x1-this.x0); }
+  clear(){ const c=this.c; c.fillStyle='#fff'; c.fillRect(0,0,this.w,this.h); }
+  grid(sx,sy,col){ const c=this.c; c.strokeStyle=col; c.lineWidth=1; c.beginPath();
+    for(let x=Math.ceil(this.x0/sx)*sx;x<=this.x1+1e-9;x+=sx){ c.moveTo(this.X(x),this.Y(this.y0)); c.lineTo(this.X(x),this.Y(this.y1)); }
+    for(let y=Math.ceil(this.y0/sy)*sy;y<=this.y1+1e-9;y+=sy){ c.moveTo(this.X(this.x0),this.Y(y)); c.lineTo(this.X(this.x1),this.Y(y)); }
+    c.stroke(); }
+  axes({font='13px Arial',xl='x',yl='y',lsx=1,lsy=1}={}){ const c=this.c; c.strokeStyle='#000'; c.fillStyle='#000'; c.lineWidth=1.5;
+    c.beginPath(); c.moveTo(this.X(this.x0),this.Y(0)); c.lineTo(this.X(this.x1),this.Y(0)); c.moveTo(this.X(0),this.Y(this.y0)); c.lineTo(this.X(0),this.Y(this.y1)); c.stroke();
+    this.arrow(this.X(this.x1),this.Y(0),0); this.arrow(this.X(0),this.Y(this.y1),-Math.PI/2);
+    c.font='bold 16px Arial'; c.textAlign='right'; c.fillText(xl,this.X(this.x1)-4,this.Y(0)+(xl.length>2?-10:22)); c.textAlign='left'; c.fillText(yl,this.X(0)+10,this.Y(this.y1)+14);
+    c.lineWidth=1; c.font=font;
+    for(let x=Math.ceil(this.x0/lsx)*lsx;x<=this.x1-lsx/2;x+=lsx){ if(Math.abs(x)<1e-9) continue; c.beginPath(); c.moveTo(this.X(x),this.Y(0)-4); c.lineTo(this.X(x),this.Y(0)+4); c.stroke();
+      c.textAlign='center'; if(!(this.skip||[]).some(q=>Math.abs(q-x)<1e-6)) c.fillText(de(x),this.X(x),this.Y(0)+18); }
+    for(let y=Math.ceil(this.y0/lsy)*lsy;y<=this.y1-lsy/2;y+=lsy){ if(Math.abs(y)<1e-9) continue; c.beginPath(); c.moveTo(this.X(0)-4,this.Y(y)); c.lineTo(this.X(0)+4,this.Y(y)); c.stroke();
+      c.textAlign='right'; if(!(this.skipY||[]).includes(num(y))) c.fillText(de(y),this.X(0)-7,this.Y(y)+5); } }
+  arrow(x,y,a){ const c=this.c; c.save(); c.translate(x,y); c.rotate(a); c.beginPath(); c.moveTo(0,0); c.lineTo(-10,-5); c.lineTo(-10,5); c.closePath(); c.fill(); c.restore(); }
+  clip(){ const c=this.c; c.save(); c.beginPath(); c.rect(this.X(this.x0),this.Y(this.y1),this.X(this.x1)-this.X(this.x0),this.Y(this.y0)-this.Y(this.y1)); c.clip(); }
+  fn(f,col,lw=3,a=this.x0,b=this.x1,dash=[]){ const c=this.c; this.clip(); c.strokeStyle=col; c.lineWidth=lw; c.setLineDash(dash); c.lineCap='round'; c.beginPath();
+    const n=500; for(let i=0;i<=n;i++){ const x=a+(b-a)*i/n, y=f(x); const px=this.X(x), py=Math.max(-2000,Math.min(2000,this.Y(y))); if(i===0) c.moveTo(px,py); else c.lineTo(px,py); }
+    c.stroke(); c.restore(); }
+  fill(f,a,b,sgn,col){ // Fläche zwischen f und x‑Achse, nur wo sign(f)=sgn
+    const c=this.c; this.clip(); c.fillStyle=col; c.beginPath(); c.moveTo(this.X(a),this.Y(0));
+    const n=400; for(let i=0;i<=n;i++){ const x=a+(b-a)*i/n; let y=f(x); y = sgn>0?Math.max(0,y):Math.min(0,y); c.lineTo(this.X(x),Math.max(-2000,Math.min(2000,this.Y(y)))); }
+    c.lineTo(this.X(b),this.Y(0)); c.closePath(); c.fill(); c.restore(); }
+  seg(x1,y1,x2,y2,col,lw=2,dash=[]){ const c=this.c; this.clip(); c.strokeStyle=col; c.lineWidth=lw; c.setLineDash(dash); c.beginPath(); c.moveTo(this.X(x1),this.Y(y1)); c.lineTo(this.X(x2),this.Y(y2)); c.stroke(); c.restore(); }
+  vline(x,col,dash=[6,5]){ const c=this.c; c.save(); c.strokeStyle=col; c.lineWidth=1.5; c.setLineDash(dash); c.beginPath(); c.moveTo(this.X(x),this.Y(this.y1)); c.lineTo(this.X(x),this.Y(this.y0)); c.stroke(); c.restore(); }
+  dot(x,y,col,r=6){ const c=this.c; c.fillStyle=col; c.beginPath(); c.arc(this.X(x),this.Y(y),r,0,7); c.fill(); }
+  ptext(px,py,col,size=17){ /* P mit tiefgestelltem 'Sattel' */ const c=this.c,t1='P',t2='Sattel',t3='(0 | 0)';
+    c.font='bold '+size+'px Arial'; const w1=c.measureText(t1).width; c.font='bold '+Math.round(size*.62)+'px Arial'; const w2=c.measureText(t2).width; c.font='bold '+size+'px Arial'; const w3=c.measureText(t3).width;
+    const w=w1+w2+w3; let x0=px-w/2; c.fillStyle='rgba(255,255,255,.92)'; c.fillRect(x0-3,py-13,w+6,28); c.fillStyle=col; c.textBaseline='middle';
+    c.font='bold '+size+'px Arial'; c.textAlign='left'; c.fillText(t1,x0,py); c.font='bold '+Math.round(size*.62)+'px Arial'; c.fillText(t2,x0+w1,py+6); c.font='bold '+size+'px Arial'; c.fillText(t3,x0+w1+w2,py); c.textBaseline='alphabetic'; }
+  text(t,px,py,{col='#000',font='bold 18px Arial',align='left',bg=true}={}){ const c=this.c; c.font=font; c.textAlign=align; c.textBaseline='middle';
+    const w=c.measureText(t).width; let x0=align==='center'?px-w/2:align==='right'?px-w:px;
+    if(x0<2){ px+=2-x0; x0=2; } if(x0+w>this.w-2){ px-= x0+w-(this.w-2); x0=this.w-2-w; }
+    py=Math.max(13,Math.min(this.h-13,py));
+    if(bg){ c.fillStyle='rgba(255,255,255,.92)'; c.fillRect(x0-3,py-12,w+6,24); }
+    c.fillStyle=col; c.fillText(t,px,py); c.textBaseline='alphabetic'; }
+}
+
+const VI='#6A1B9A';
+function fr(a,b,cls=''){ return `<span class="fr ${cls}"><span>${a}</span><span>${b}</span></span>`; }
+function lin(m,n,v='x'){ // m·x + n als Text
+  let s=''; const mm=num(m,3), nn=num(n,3);
+  if(mm===0) return de(nn,3);
+  s = mm===1?v: mm===-1?'−'+v : de(mm,3)+v;
+  if(nn!==0) s += (nn>0?' + ':' − ')+de(Math.abs(nn),3);
+  return s;
+}
+function niceStep(r){ const raw=r/8, p=10**Math.floor(Math.log10(raw)), q=raw/p; return (q<1.5?1:q<3.5?2:q<7.5?5:10)*p; }
+
+const C=s=>s.replace(/@(\w+)@/g,(m,k)=>FORM[k]?FORM[k]():m);
+/* ---------- Popup ---------- */
+const popup=document.getElementById('popup');
+document.querySelectorAll('.card').forEach(k=>k.onclick=()=>{ const p=k.dataset.pop, i=p.indexOf('|'), t=p.slice(0,i), b=p.slice(i+1); document.getElementById('popInner').innerHTML='<b class="t">'+C(t)+'</b>'+C(b); popup.style.display='flex'; });
+popup.onclick=()=>popup.style.display='none';
+
+/* ---------- Tabs ---------- */
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(+b.dataset.tab));
+function setTab(t){ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',+b.dataset.tab===t));
+  [1,2,3,4].forEach(i=>document.getElementById('t'+i).classList.toggle('hidden',i!==t));
+  ({1:render1,2:render2,3:render3,4:render4})[t](); }
+
+/* Schritt-Schema (gemeinsam für Tab 2, 3, 4) */
+function schemaHTML(heads,m,st,key){
+  let h='';
+  if(m.jetzt) h+=`<div class="box" style="padding:8px 12px"><h3>${m.jetztTxt||'Jetzt ihr!'} <button class="btn sol${st.sol[st.mi]?' on':''}" id="sol${key}">${st.sol[st.mi]?'Lösung ausblenden':'Lösung zeigen'}</button></h3></div>`;
+  m.steps.forEach((s,i)=>{
+    const shown = m.jetzt ? st.sol[st.mi] : i<st.open[st.mi];
+    const hd=(m.heads||heads)[i];
+    h+=`<div class="step${shown?'':(m.jetzt?' blank closed':' closed')}" data-st${key}="${i}"><div class="hd"><span class="n">${i+1}</span><span><u>${hd[0]}</u>${hd[1]?`${hd[0].endsWith('?')?'':':'}&nbsp; <span class="bed">${hd[1]}</span>`:''}</span></div><div class="bd${m.jetzt?' red':''}">${s}</div></div>`;
+  });
+  return C(h);
+}
+function wireSchema(m,st,key,rer){
+  const ctrl=document.getElementById('ctrl'+key), n=m.steps.length;
+  ctrl.innerHTML = m.jetzt ? '' : `<button class="btn" id="nx${key}">Nächster Schritt</button><button class="btn" id="al${key}">Alle Schritte</button><button class="btn" id="zu${key}">Zudecken</button>`;
+  if(m.jetzt){ document.getElementById('sol'+key).onclick=()=>{ st.sol[st.mi]=!st.sol[st.mi]; rer(); }; }
+  else {
+    document.getElementById('nx'+key).onclick=()=>{ st.open[st.mi]=Math.min(n,st.open[st.mi]+1); rer(); };
+    document.getElementById('al'+key).onclick=()=>{ st.open[st.mi]=n; rer(); };
+    document.getElementById('zu'+key).onclick=()=>{ st.open[st.mi]=0; rer(); };
+    document.querySelectorAll(`[data-st${key}]`).forEach(d=>d.querySelector('.hd').onclick=()=>{ const i=+d.getAttribute('data-st'+key); st.open[st.mi]=Math.max(st.open[st.mi],i+1); rer(); });
+  }
+}
+
+
+
+
+
+const E=t=>`e<sup>${t}</sup>`, EX=E('x'), EM=E('−x');
+const L3=(a,b)=>`<div class="l">${a.map((s,i)=>`<span>${s}</span><span class="h">${b[i]||''}</span>`).join('')}</div>`;
+const RES=t=>`<span class="res">${t}</span>`;
+const LIM=(v,a,f='f(x)')=>`lim<sub>x→${v}</sub> ${f} = ${a}`;
+const SY='S<sub>y</sub>', SX=i=>`S<sub>x${i===undefined?'':i}</sub>`;
+const ex=Math.exp, GREY='#757575';
+const BLK={0:'A &nbsp;Ohne Ableitung',4:'B &nbsp;Mit Ableitungen',8:'C &nbsp;Zusammenfassen'};
+function exploreBox(html){ return `<div class="box" style="font-size:19px;line-height:1.6">${html}</div>`; }
+function sel(id,arr,st,key,rer){ document.getElementById(id).innerHTML=arr.map((m,i)=>`<button class="btn${i===st.mi?' on':''}" data-m${key}="${i}">${m.lab}</button>`).join('');
+  document.querySelectorAll(`[data-m${key}]`).forEach(b=>b.onclick=()=>{ st.mi=+b.getAttribute('data-m'+key); rer(); }); }
+function shown(m,st){ return m.jetzt?(st.sol[st.mi]?99:0):st.open[st.mi]; }
+/* Schema mit Blocküberschriften A/B/C */
+function schemaB(m,st,key){
+  let h=schemaHTML(null,m,st,key);
+  if(m.blocks){ const parts=h.split(/(?=<div class="step)/); h=parts.map((p,i)=>{ const j=i-(parts[0].startsWith('<div class="step')?0:1); return (BLK[j]&&p.startsWith('<div class="step')?`<div class="blk">${BLK[j]}</div>`:'')+p; }).join(''); }
+  return h;
+}
+/* Beschriftung mit tiefgestelltem Index: "S_x1(−2 | 0)", "W_2(…)" */
+function rlab(p,x,y,t,dx,dy,col=VI,align='center'){
+  const c=p.c, i=t.indexOf('_'), j=t.search(/[( ]/);
+  const A=i<0?t:t.slice(0,i), S=i<0?'':t.slice(i+1,j<0?undefined:j), R=i<0?'':(j<0?'':t.slice(j));
+  const fM='bold 17px Arial', fS='bold 12px Arial';
+  c.font=fM; const wA=c.measureText(A).width, wR=c.measureText(R).width; c.font=fS; const wS=S?c.measureText(S).width+1:0;
+  const W=wA+wS+wR; let px=p.X(x)+dx, py=p.Y(y)+dy; let x0=align==='center'?px-W/2:align==='right'?px-W:px;
+  x0=Math.max(3,Math.min(p.w-W-3,x0)); py=Math.max(14,Math.min(p.h-14,py));
+  c.fillStyle='rgba(255,255,255,.93)'; c.fillRect(x0-3,py-13,W+6,27); c.fillStyle=col; c.textAlign='left'; c.textBaseline='middle';
+  c.font=fM; c.fillText(A,x0,py); if(S){ c.font=fS; c.fillText(S,x0+wA+1,py+7); } c.font=fM; c.fillText(R,x0+wA+wS,py); c.textBaseline='alphabetic'; }
+/* Pfeil am Rand: Verhalten im Unendlichen (+1 nach oben, −1 nach unten, 0 zur x‑Achse) */
+function infArrow(p,side,dir){ const c=p.c, px=side<0?p.X(p.x0)+34:p.X(p.x1)-34;
+  c.save(); c.strokeStyle=GREY; c.fillStyle=GREY; c.lineWidth=5; c.lineCap='round';
+  let x1,y1,x2,y2;
+  if(dir){ x1=px+(side<0?16:-16); y1=dir>0?p.Y(p.y1)+78:p.Y(p.y0)-78; x2=px; y2=dir>0?p.Y(p.y1)+22:p.Y(p.y0)-22; }
+  else { x1=px+(side<0?60:-60); y1=p.Y(0)-(side<0?26:26); x2=px; y2=p.Y(0)-7; }
+  c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2); c.stroke();
+  const a=Math.atan2(y2-y1,x2-x1); c.translate(x2,y2); c.rotate(a); c.beginPath(); c.moveTo(4,0); c.lineTo(-12,-8); c.lineTo(-12,8); c.closePath(); c.fill(); c.restore(); }
+function wBand(p,lo,hi){ const c=p.c; p.clip(); c.fillStyle='rgba(106,27,154,.09)'; const yt=p.Y(Math.min(hi,p.y1)), yb=p.Y(Math.max(lo,p.y0)); c.fillRect(p.X(p.x0),yt,p.X(p.x1)-p.X(p.x0),yb-yt);
+  c.strokeStyle='rgba(106,27,154,.6)'; c.lineWidth=2; c.setLineDash([8,6]); c.beginPath(); if(lo>p.y0){ c.moveTo(p.X(p.x0),yb); c.lineTo(p.X(p.x1),yb); } if(hi<p.y1){ c.moveTo(p.X(p.x0),yt); c.lineTo(p.X(p.x1),yt); } c.stroke(); c.restore();
+  p.text('W',p.X(p.x1)-14,Math.max(yt+18,p.Y(p.y1)+18),{col:VI,font:'bold 22px Arial',align:'right'}); }
+function stdAxes(p,o){ p.win(...o.w,30); p.clear(); p.grid(o.ls[0]/2,o.ls[1]/2,'#e6e6e6'); p.axes({lsx:o.ls[0],lsy:o.ls[1],xl:o.ax?o.ax[0]:'x',yl:o.ax?o.ax[1]:'y'}); }
+/* Graph entsteht: m.inf=[ab Schritt, links, rechts] · m.pts=[ab Schritt, x, y, Text, dx, dy, Farbe] · m.curve=ab Schritt · m.band=[ab Schritt, lo, hi] · m.sym=[ab Schritt,'y'|'o'] */
+function build(p,m,k){
+  stdAxes(p,m); const c=p.c;
+  if(m.sym&&k>=m.sym[0]){ c.save(); c.strokeStyle='rgba(0,131,143,.55)'; c.lineWidth=3; c.setLineDash([10,7]);
+    if(m.sym[1]==='y'){ c.beginPath(); c.moveTo(p.X(0),p.Y(p.y0)); c.lineTo(p.X(0),p.Y(p.y1)); c.stroke(); }
+    else { c.setLineDash([]); c.beginPath(); c.arc(p.X(0),p.Y(0),11,0,7); c.stroke(); } c.restore(); }
+  if(m.band&&k>=m.band[0]) wBand(p,m.band[1],m.band[2]);
+  if(m.inf&&k>=m.inf[0]){ if(m.inf[1]!==null) infArrow(p,-1,m.inf[1]); if(m.inf[2]!==null) infArrow(p,1,m.inf[2]); }
+  if(k>=m.curve) p.fn(m.f,BL,3.5,m.a??p.x0,m.b??p.x1);
+  (m.pts||[]).forEach(([s,x,y,t,dx,dy,col])=>{ if(k>=s){ p.dot(x,y,col||VI,8); if(t) rlab(p,x,y,t,dx,dy,col||VI); } });
+}
+
+/* ---------- Integralrechnung Woche 1: Änderungsrate und Bestand ---------- */
+const $=id=>document.getElementById(id);
+const HALF=fr(1,2,'s'), OG='#E65100';
+const UP=t=>`<b style="color:${GR}">${t}</b>`, DN=t=>`<b style="color:${OG}">${t}</b>`, RR=t=>`<b style="color:${RD}">${t}</b>`, BB=t=>`<b style="color:${BL}">${t}</b>`;
+/* Gleichungen untereinander: [links, rechts, Hinweis] */
+const EQ=rows=>`<div class="eq">${rows.map(([l,r,h])=>`<span>${l}</span><span>=</span><span>${r}</span><span class="h">${h||''}</span>`).join('')}</div>`;
+/* Änderungsrate aus geraden Stücken: [von, bis, r am Anfang, r am Ende] */
+const gridOnly=(p,m)=>{ p.win(...m.w,30); p.clear(); p.grid(m.ls[0]/2,m.ls[1]/2,'#e6e6e6'); };
+const rAt=(pc,t)=>{ const s=pc.find(q=>t<=q[1]+1e-9)||pc[pc.length-1]; return s[2]+(s[3]-s[2])*(t-s[0])/(s[1]-s[0]); };
+const bAt=(pc,B0,t)=>{ let B=B0; for(const [a,b,u,v] of pc){ if(t<=a) break; const e=Math.min(t,b), m=(v-u)/(b-a); B+=u*(e-a)+m*(e-a)**2/2; } return B; };
+function area(p,pc,a,b){ const c=p.c; for(const [s,e,u,v] of pc){ let x0=Math.max(a,s), x1=Math.min(b,e); if(x1<=x0) continue; const f=t=>u+(v-u)*(t-s)/(e-s);
+    const cut=[x0]; if(f(x0)*f(x1)<-1e-9) cut.push(s-u*(e-s)/(v-u)); cut.push(x1);
+    for(let i=0;i<cut.length-1;i++){ const q=cut[i], w=cut[i+1], neg=f((q+w)/2)<0;
+      c.save(); c.beginPath(); c.moveTo(p.X(q),p.Y(0)); c.lineTo(p.X(q),p.Y(f(q))); c.lineTo(p.X(w),p.Y(f(w))); c.lineTo(p.X(w),p.Y(0)); c.closePath();
+      c.fillStyle=neg?'rgba(230,81,0,.16)':'rgba(46,125,50,.26)'; c.fill();
+      if(neg){ c.clip(); c.strokeStyle='rgba(230,81,0,.75)'; c.lineWidth=1.6; c.beginPath(); const X0=p.X(q)-400; for(let k=0;k<160;k++){ c.moveTo(X0+k*9,p.h); c.lineTo(X0+k*9+p.h,0); } c.stroke(); }
+      c.restore(); } } }
+function rate(p,pc,col=RD){ pc.forEach(([a,b,u,v],i)=>{ p.seg(a,u,b,v,col,4); const n=pc[i+1]; if(n&&Math.abs(n[2]-v)>1e-9) p.seg(b,v,b,n[2],col,1.5,[5,5]); }); }
+function alab(p,t,r,txt,col){ p.text(txt,p.X(t),p.Y(r),{col,font:'bold 20px Arial',align:'center'}); }
+/* m.pc Rate · m.fill=[[ab Schritt, von, bis]] · m.al=[[ab Schritt, t, r, Text, Farbe]] · m.B0/m.bw/m.bs=[[ab Schritt, bis t]] · m.bp=[[ab Schritt, t, Text, dx, dy]] */
+function drawR(p,m,k){ gridOnly(p,m); (m.fill||[]).forEach(([s,a,b])=>{ if(k>=s) area(p,m.pc,a,b); }); p.axes({lsx:m.ls[0],lsy:m.ls[1],xl:m.ax[0],yl:m.ax[1]});
+  if(m.band) m.band(p); rate(p,m.pc); (m.al||[]).forEach(([s,t,r,x,c])=>{ if(k>=s) alab(p,t,r,x,c); });
+  (m.rp||[]).forEach(([s,t,r,x,dx,dy])=>{ if(k>=s){ p.dot(t,r,VI,7); rlab(p,t,r,x,dx,dy); } }); }
+function drawB(p,m,k,T){ stdAxes(p,{w:m.bw,ls:m.bls,ax:m.bax}); let e=T??-1; (m.bs||[]).forEach(([s,t])=>{ if(k>=s) e=Math.max(e,t); });
+  if(m.bknown!==false){ p.dot(0,m.B0,BL,5); }
+  if(e>0) p.fn(t=>bAt(m.pc,m.B0,t),BL,4,0,e);
+  (m.bp||[]).forEach(([s,t,x,dx,dy])=>{ if(k>=s){ p.dot(t,bAt(m.pc,m.B0,t),VI,7); rlab(p,t,bAt(m.pc,m.B0,t),x,dx,dy); } }); }
+function hide(id,h){ $(id).classList.toggle('hidden',h); }
+function bcv(i,on){ hide('b'+i,!on); hide('bl'+i,!on); }
+const P_MIN=['t in min','r in Personen/min'], B_MIN=['t in min','B in Personen'];
+const taskBox=t=>t?`<div class="box" style="font-size:19px;line-height:1.5">${t}</div>`:'';
+/* ================= Integralrechnung Woche 3: Stammfunktionen ================= */
+const TK='#00838F', TT=t=>`<b style="color:${TK}">${t}</b>`;
+const XY=['x','y'], LS1=[1,1], F3=fr(1,3,'s'), Q=(a,b)=>fr(a,b,'s');
+const HB=(a,b)=>`<sup class="hb">${fr(a,b)}</sup>`; /* Bruch als Hochzahl */
+const H=t=>`<sup>${t}</sup>`;
+const JN=(id,s,rer)=>{ document.querySelectorAll(`section:not(.hidden) [data-${id}]`).forEach(b=>b.onclick=()=>{ const [i,j]=b.dataset[id].split(',').map(Number); s[id][i]=j; rer(); }); };
+const zudeck=(k,on,h,hh=48)=>`<td data-z="${k}" style="cursor:pointer;height:${hh}px;white-space:normal;text-align:left">${on?h:'&nbsp;'}</td>`;
+function wireZ(s,rer){ document.querySelectorAll('section:not(.hidden) [data-z]').forEach(b=>b.onclick=()=>{ const k=b.dataset.z; s.z[k]=!s.z[k]; rer(); }); }
+const achs=(p,m)=>stdAxes(p,m);
+const LF=BB('Graph von f'), LG=TT('Graph von F');
+/* zwei Kurven: f blau (ab Schritt fs), F türkis (ab Schritt Fs) */
+function zwei(p,m,k){ achs(p,m); const seg=(g,c,d)=>(m.iv||[[p.x0,p.x1]]).forEach(([a,b])=>p.fn(g,c,4,a,b,d||[])); if(k>=(m.fs||0)) seg(m.f,BL); if(k>=(m.Fs??99)) seg(m.F,TK,m.dash); }
+
+/* ================= Integralrechnung Woche 6: Flächen zwischen Graph und x‑Achse ================= */
+const TF='rgba(0,131,143,.24)', OF='rgba(230,81,0,.14)';
+const INT=(a,b,f,v='x')=>`<span class="int"><span class="iz">∫</span><span class="ig"><span class="go">${b}</span><span class="gu">${a}</span></span><span class="it">${f}&nbsp;d${v}</span></span>`;
+const KL=(F,a,b)=>`<span class="kl"><span class="kb"><span>${F}</span></span><span class="kg"><span>${b}</span><span>${a}</span></span></span>`;
+const BE=t=>`<span class="betr">${t}</span>`;           /* Betragsstriche */
+const A_=i=>`A<sub>${i}</sub>`, X_=i=>`x<sub>${i}</sub>`;
+const EZ=rows=>`<div class="eq">${rows.map(([l,z,r,h])=>`<span>${l}</span><span>${z}</span><span>${r}</span><span class="h">${h||''}</span>`).join('')}</div>`;
+const pkt=(p,x,y,t,dx,dy,col=VI)=>{ p.dot(x,y,col,8); if(t) rlab(p,x,y,t,dx,dy,col); };
+const casBox=(ein,aus)=>`<div class="cas"><div class="ch">Main</div><div>${ein}</div><div class="ce">${aus}</div></div>`;
+/* Quadratische Kästchen: Fenster und Zeichenhöhe so anpassen, dass ein Kästchen m.g=[x,y] ein Quadrat ist (Standard 0,5 LE) */
+function achsen(p,m){ const [a,b,c,d]=m.w, [gx,gy]=m.g||[.5,.5], W=p.w-60, nx=(b-a)/gx, ny=(d-c)/gy;
+  const h=Math.round(Math.max(m.paar?300:460,Math.min(m.hmax||700,W/nx*ny+60)));
+  if(h!==p.h){ const q=window.devicePixelRatio||1; p.h=h; p.cv.height=h*q; p.cv.style.height=h+'px'; p.c=p.cv.getContext('2d'); p.c.scale(q,q); }
+  const k=Math.min(W/nx,(h-60)/ny), ex=(W/k*gx-(b-a)), ey=((h-60)/k*gy-(d-c));
+  p.win(m.paar?a:a-ex/2, m.paar?b+ex:b+ex/2, c-ey/2, d+ey/2, 30); p.clear(); p.grid(gx,gy,'#e6e6e6'); p.axes({lsx:m.ls[0],lsy:m.ls[1],xl:m.ax[0],yl:m.ax[1]}); }
+/* Fläche: über der Achse türkis, unter der Achse orange und schraffiert */
+function fl(p,f,a,b){ if(b<=a) return; p.fill(f,a,b,1,TF); p.fill(f,a,b,-1,OF);
+  const c=p.c; p.clip(); c.beginPath(); c.moveTo(p.X(a),p.Y(0)); for(let i=0;i<=400;i++){ const x=a+(b-a)*i/400; c.lineTo(p.X(x),p.Y(Math.min(0,Math.max(p.y0-5,f(x))))); } c.lineTo(p.X(b),p.Y(0)); c.closePath(); c.clip();
+  c.strokeStyle='rgba(230,81,0,.75)'; c.lineWidth=1.6; c.beginPath(); for(let k=-60;k<160;k++){ c.moveTo(k*9,p.h); c.lineTo(k*9+p.h,0); } c.stroke(); c.restore(); }
+/* ================= Integralrechnung Woche 7: Flächen zwischen zwei Graphen ================= */
+const FF=t=>BB(t), GG=t=>RR(t);
+const NUL=()=>0;
+/* Fläche zwischen oben u und unten v: u über v türkis, sonst orange schraffiert; col überschreibt die Farbe */
+function zwf(p,u,v,a,b,col){ if(b<=a) return; const c=p.c, n=300, pts=[...Array(n+1)].map((_,i)=>a+(b-a)*i/n);
+  const weg=h=>{ c.beginPath(); pts.forEach((x,i)=>{ const X=p.X(x),Y=p.Y(h(x)); i?c.lineTo(X,Y):c.moveTo(X,Y); }); [...pts].reverse().forEach(x=>c.lineTo(p.X(x),p.Y(v(x)))); c.closePath(); };
+  p.clip(); weg(x=>Math.max(u(x),v(x))); c.fillStyle=col||TF; c.fill(); c.restore();
+  if(pts.some(x=>u(x)<v(x)-1e-6)){ p.clip(); weg(x=>Math.min(u(x),v(x))); c.fillStyle=OF; c.fill(); c.clip(); c.strokeStyle='rgba(230,81,0,.75)'; c.lineWidth=1.6; c.beginPath(); for(let k=-60;k<160;k++){ c.moveTo(k*9,p.h); c.lineTo(k*9+p.h,0); } c.stroke(); c.restore(); } }
+/* m.teile=[[ab Schritt,a,b,oben,unten,Farbe]] · m.ss=[ab Schritt,[Schnittstellen]] · m.nz=[ab,[Nullstellen]] · m.iv Intervall · m.al=[[ab,x,y,Text,'o']] · m.nf/m.ng=[x,y] Namen der Graphen */
+function gz(p,m,k){ const ss=(m.ss&&k>=m.ss[0]?m.ss[1]:[]), nz=(m.nz&&k>=m.nz[0]?m.nz[1]:[]), iv=m.iv||[];
+  const alle=[...Array(61)].map((_,i)=>i-30), eig=[...ss,...nz,...iv]; p.skip=alle; p.skipY=alle; achsen(p,{...m,g:null}); p.skip=p.skipY=[];
+  (m.teile||[]).forEach(([s,a,b,u,v,c,bis])=>{ if(k>=s&&k<(bis??999)) zwf(p,u||m.f,v||m.g,a,b,c); });
+  const trifft=(X,Y,bw,bh)=>[[m.f,m.fv,m.fb],[m.g,m.gv,m.gb]].some(([h,a,b])=>{ for(let i=0;i<=24;i++){ const x=p.iX(X-bw/2+bw*i/24); if(x<(a??-99)||x>(b??99)) continue; const y=p.Y(h(x)), y2=p.Y(h(p.iX(X-bw/2+bw*(i+1)/24))); if(Math.min(y,y2)<Y+bh/2&&Math.max(y,y2)>Y-bh/2) return true; } return false; });
+  const setz=(t,X,Y,L)=>{ const [dx,dy]=L.find(([a,b])=>!trifft(X+a,Y+b,t.length*8+5,15))||L[0]; p.text(t,X+dx,Y+dy,{font:'13px Arial',align:'center',bg:false}); };
+  for(let x=Math.ceil(p.x0);x<=p.x1-.6;x++) if(x&&!eig.some(q=>Math.abs(q-x)<(q%1?.5:.3))) setz(de(x),p.X(x),p.Y(0)+14,[[0,0],[12,0],[-12,0],[17,0],[-17,0],[10,-28],[-10,-28]]);
+  for(let y=Math.ceil(p.y0);y<=p.y1-.4;y++) if(y) setz(de(y),p.X(0)-14,p.Y(y)+1,[[0,0],[0,-13],[0,13],[0,-18],[0,18],[28,-12],[28,12]]);
+  if(m.nach) m.nach(p,k);
+  iv.forEach(x=>p.seg(x,p.y0,x,p.y1,GREY,2,[7,6]));
+  p.fn(m.f,BL,4,m.fv??p.x0,m.fb??p.x1); p.fn(m.g,RD,4,m.gv??p.x0,m.gb??p.x1);
+  if(m.nf) p.text('f',p.X(m.nf[0]),p.Y(m.nf[1]),{col:BL,font:'italic bold 22px Arial',align:'center'});
+  if(m.ng) p.text(m.gn||'g',p.X(m.ng[0]),p.Y(m.ng[1]),{col:RD,font:'italic bold 22px Arial',align:'center'});
+  ss.forEach(x=>{ if(Math.abs(m.f(x))>.05) p.seg(x,0,x,m.f(x),VI,2,[5,5]); p.dot(x,m.f(x),VI,7); });
+  nz.forEach(x=>p.dot(x,0,VI,7));
+  [...new Set([...ss,...nz,...iv])].filter(x=>Math.abs(x)>1e-9).forEach(x=>{ const y=ss.includes(x)?m.f(x):nz.includes(x)?1:0, d=(m.dx||{})[x]??(y<-.05||Math.abs(y)<=.05?14:0), o=y<-.05?-14:17; p.text(de(x),p.X(x)+d*(y<-.05?0:1),p.Y(0)+o,{font:'bold 15px Arial',align:'center',bg:false,col:ss.includes(x)||nz.includes(x)?VI:'#000'}); });
+  (m.al||[]).forEach(([s,x,y,t,c,bis])=>{ if(k>=s&&k<(bis??999)) p.text(t,p.X(x),p.Y(y),{col:c==='o'?OG:c==='f'?BL:c==='g'?RD:TK,font:'bold 19px Arial',align:'center'}); }); }
+
+/* ================= Integralrechnung Woche 8: Bestände und Gesamtmengen ================= */
+const GF='rgba(46,125,50,.26)';
+/* Quadratische Kästchen, t‑Achse beginnt immer links: m.g=[t,y] je Kästchen, m.ls=[t,y] Schritt der Zahlen */
+function raster(p,m){ const [a,b,c,d]=m.w,[gx,gy]=m.g||[.5,.5],W=p.w-60,nx=(b-a)/gx,ny=(d-c)/gy,h=Math.round(Math.min(m.hmax||620,W/nx*ny+60));
+  if(h!==p.h){ const q=window.devicePixelRatio||1; p.h=h; p.cv.height=h*q; p.cv.style.height=h+'px'; p.c=p.cv.getContext('2d'); p.c.scale(q,q); }
+  const k=Math.min(W/nx,(h-60)/ny); p.win(a,a+W/k*gx,c,c+(h-60)/k*gy,30); p.clear(); p.grid(gx,gy,'#e2e2e2'); }
+/* Fläche zwischen u und v: u oben grün (Zunahme), v oben orange schraffiert (Abnahme) */
+function zu(p,u,v,a,b,col){ if(b<=a) return; const c=p.c,n=400,pts=[...Array(n+1)].map((_,i)=>a+(b-a)*i/n);
+  const weg=h=>{ c.beginPath(); pts.forEach((x,i)=>{ const X=p.X(x),Y=p.Y(h(x)); i?c.lineTo(X,Y):c.moveTo(X,Y); }); [...pts].reverse().forEach(x=>c.lineTo(p.X(x),p.Y(v(x)))); c.closePath(); };
+  p.clip(); weg(x=>Math.max(u(x),v(x))); c.fillStyle=col||GF; c.fill(); c.restore();
+  if(pts.some(x=>u(x)<v(x)-1e-6)){ p.clip(); weg(x=>Math.min(u(x),v(x))); c.fillStyle=OF; c.fill(); c.clip(); c.strokeStyle='rgba(230,81,0,.75)'; c.lineWidth=1.6; c.beginPath(); for(let k=-60;k<160;k++){ c.moveTo(k*9,p.h); c.lineTo(k*9+p.h,0); } c.stroke(); c.restore(); } }
+/* m.K=[{f,c,a,b,d,s}] Graphen · m.fl=[[ab Schritt,von,bis,oben,unten,Farbe]] · m.pt=[[ab,t,y,Text,dx,dy]] · m.al=[[ab,t,y,Text,Farbe]]
+   m.vl=[[ab,t]] senkrecht gestrichelt, Zahl fett an der t‑Achse · m.hl=[[ab,y,Text,Farbe]] waagerecht gestrichelt */
+function gr(p,m,k){ raster(p,m); const c=p.c, K=(m.K||[]).filter(q=>k>=(q.s||0)), al=(m.al||[]).filter(q=>k>=q[0]), pt=(m.pt||[]).filter(q=>k>=q[0]), vl=(m.vl||[]).filter(q=>k>=q[0]);
+  (m.fl||[]).forEach(([s,a,b,u,v,col])=>{ if(k>=s) zu(p,u,v||NUL,a,b,col); });
+  const stoer=[]; K.forEach(q=>{ const a=q.a??0,b=q.b??p.x1; for(let i=0;i<=500;i++){ const x=a+(b-a)*i/500,y=q.f(x); if(y>=p.y0&&y<=p.y1) stoer.push([p.X(x),p.Y(y)]); } });
+  vl.forEach(([,x,y])=>{ for(let i=0;i<=40;i++) stoer.push([p.X(x),p.Y((y??0)*i/40)]); });
+  const box=[]; const wd=(t,f)=>{ c.font=f; return c.measureText(t).width; };
+  al.forEach(([,x,y,t])=>{ const w=wd(t,'bold 19px Arial'); box.push([p.X(x)-w/2-3,p.Y(y)-13,p.X(x)+w/2+3,p.Y(y)+13]); });
+  pt.forEach(([,x,y])=>box.push([p.X(x)-8,p.Y(y)-8,p.X(x)+8,p.Y(y)+8]));
+  const frei=b=>!stoer.some(([x,y])=>x>b[0]-2&&x<b[2]+2&&y>b[1]-1&&y<b[3]+1)&&!box.some(q=>q[0]<b[2]&&q[2]>b[0]&&q[1]<b[3]&&q[3]>b[1])&&b[0]>0&&b[2]<p.w&&b[1]>0&&b[3]<p.h;
+  const setz=(t,L,f='13px Arial',col='#000')=>{ const w=wd(t,f); for(const [x,y] of L){ const b=[x-w/2,y-7,x+w/2,y+7]; if(frei(b)){ box.push(b); p.text(t,x,y,{font:f,align:'center',bg:false,col}); return true; } } return false; };
+  c.strokeStyle='#000'; c.fillStyle='#000'; c.lineWidth=1.5; c.beginPath(); c.moveTo(p.X(p.x0),p.Y(0)); c.lineTo(p.X(p.x1),p.Y(0)); c.moveTo(p.X(0),p.Y(p.y0)); c.lineTo(p.X(0),p.Y(p.y1)); c.stroke(); p.arrow(p.X(p.x1),p.Y(0),0); p.arrow(p.X(0),p.Y(p.y1),-Math.PI/2);
+  const fB='bold 16px Arial', w1=wd(m.ax[0],fB), w2=wd(m.ax[1],fB); setz(m.ax[1],[[p.X(0)+12+w2/2,p.Y(p.y1)+8]],fB); if(!setz(m.ax[0],[[p.X(p.x1)-w1/2-4,p.Y(0)-16],[p.X(p.x1)-w1/2-4,p.Y(0)+20],[p.X(p.x1)-w1/2-4,p.Y(0)-34]],fB)) p.text(m.ax[0],p.X(p.x1)-w1/2-4,p.Y(0)-16,{font:fB,align:'center'});
+  const tick=(x,y,s)=>{ c.strokeStyle='#000'; c.lineWidth=1; c.beginPath(); if(s){ c.moveTo(p.X(0)-4,p.Y(y)); c.lineTo(p.X(0)+4,p.Y(y)); } else { c.moveTo(p.X(x),p.Y(0)-4); c.lineTo(p.X(x),p.Y(0)+4); } c.stroke(); };
+  vl.forEach(([,x,y,,dx])=>{ const Y=p.Y(0), t=de(x), u=(y??0)<0; const L=u?[[0,-15],[14,-15],[-14,-15],[0,16]]:[[0,16],[14,16],[-14,16],[0,-15]]; setz(t,L.map(q=>[p.X(x)+(dx??q[0]),Y+q[1]]),'bold 15px Arial',VI); });
+  for(let x=Math.ceil(p.x0/m.ls[0]+.2)*m.ls[0];x<=p.x1-m.ls[0]*.35;x+=m.ls[0]){ if(Math.abs(x)<1e-9) continue; tick(x,0); if(!vl.some(q=>Math.abs(q[1]-x)<1e-6)) setz(de(x),[[0,15],[9,15],[-9,15],[0,-14],[10,-14]].map(q=>[p.X(x)+q[0],p.Y(0)+q[1]])); }
+  for(let y=Math.ceil(p.y0/m.ls[1]+.15)*m.ls[1];y<=p.y1-m.ls[1]*.4;y+=m.ls[1]) if(Math.abs(y)>1e-9){ tick(0,y,1); const w=wd(de(y),'13px Arial')/2+7; setz(de(y),[[-w,0],[-w,-9],[-w,9],[w+2,-9],[w+2,9]].map(q=>[p.X(0)+q[0],p.Y(y)+q[1]])); }
+  (m.hl||[]).forEach(([s,y,t,col,dy])=>{ if(k>=s){ p.seg(0,y,p.x1,y,col||GREY,2,[8,6]); p.text(t,p.X(p.x1)-8,p.Y(y)+(dy||-14),{col:col||GREY,font:'bold 15px Arial',align:'right'}); } });
+  if(m.band) m.band(p,k);
+  K.forEach(q=>p.fn(q.f,q.c||RD,q.lw||4,q.a??0,q.b??p.x1,q.d||[]));
+  vl.forEach(([,x,y])=>{ if(y) p.seg(x,0,x,y,VI,2,[5,5]); p.dot(x,0,VI,5); });
+  pt.forEach(([,x,y,t,dx,dy])=>{ p.dot(x,y,VI,7); if(t&&t.includes('_')) rlab(p,x,y,t,dx||0,dy||-20,VI); else if(t) p.text(t,p.X(x)+(dx||0),p.Y(y)+(dy||-20),{col:VI,font:'bold 16px Arial',align:'center'}); });
+  al.forEach(([,x,y,t,col])=>p.text(t,p.X(x),p.Y(y),{col:col||GR,font:'bold 19px Arial',align:'center'})); }
+
+/* ================= Integralrechnung Woche 9: Gemischte Aufgaben ================= */
+const TB=(a,b,f)=>INT(a,b,f,'t');
+const TAB=(k,rows)=>`<table class="vzt">${rows.map((r,i)=>`<tr><th>${k[i]}</th>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table>`;
+const ROT=t=>`<div class="red"><b>${t}</b></div>`;
+const KAE=(a,b,c)=>`1 Kästchen ≙ ${a} · ${b} = ${c}`, LE='1 Kästchen ≙ 0,5 LE';
+const D_=t=>`<div>${t}</div>`;
+const FORM={
+ MB:()=>fr('B(b) − B(a)','b − a'), MR:()=>fr(TB('a','b','r(t)'),'b − a'),
+ CASA:()=>casBox('solve(diff(6t² · '+E('−t')+', t) = 0, t)','{t = 0; t = 2}'),
+ CASW:()=>casBox('solve(diff(6t² · '+E('−t')+', t, 2) = 0, t)','{t = 0,586; t = 3,414}'),
+ CASI:()=>casBox(TB(0,8,'(6t² · '+E('−t')+')'),'11,835'),
+ CASB:()=>casBox('solve('+INT(0,'t','(6x² · '+E('−x')+')')+' = 6, t)','{t = 2,674}')};
+const vK=t=>-.25*t**3+1.5*t*t, sK=t=>-(t**4)/16+.5*t**3;
+const XV=['t in s','v in m/s'], XS=['t in s','s in m'];
+const KG={w:[-.7,7.4,-.7,9.3], ls:[1,1], ax:XV, K:[{f:vK,b:6}]}, KS={w:[-.7,7.4,-2,31], g:[.5,2], ls:[1,4], ax:XS};
+const V3=['einsetzen','ableiten','integrieren'];
+const VIER=[
+ {q:()=>'<b>A</b> &nbsp;Wann ist das Kart am schnellsten?', r:1, h:'Gesucht ist die Stelle mit dem größten Wert von v.'},
+ {q:()=>'<b>B</b> &nbsp;Wann nimmt die Geschwindigkeit am stärksten zu?', r:1, h:'Gesucht ist der größte Anstieg von v. Dafür wird zweimal abgeleitet.'},
+ {q:()=>'<b>C</b> &nbsp;Wie weit fährt das Kart?', r:2, h:'v ist die Änderungsrate des Weges. Das Integral liefert die ganze Strecke.'},
+ {q:()=>'<b>D</b> &nbsp;Wie schnell ist es im Durchschnitt?', r:2, h:'Erst die ganze Strecke berechnen, dann durch die Zeit dividieren.'}];
+const WELCH=[
+ {q:()=>`${BB('B(t)')}: Follower. &nbsp;Wie viele sind es nach 5 Tagen?`, r:0, h:'B(5) berechnen, mehr nicht.'},
+ {q:()=>`${BB('B(t)')}: Akkustand. &nbsp;Wie schnell sinkt er nach 2 h?`, r:1, h:'B′(2) ist die Änderungsrate in diesem Moment.'},
+ {q:()=>`${RR('r(t)')}: neue Follower pro Tag. &nbsp;Wie viele kommen in einer Woche dazu?`, r:2, h:'Integral über die Rate von 0 bis 7'},
+ {q:()=>`${RR('r(t)')}: Zufluss in den Pool in l/min. &nbsp;Wie groß ist er nach 3 min?`, r:0, h:'r(3) berechnen. Die Rate ist schon gegeben.'},
+ {q:()=>`${RR('r(t)')}: Zufluss in den Pool in l/min. &nbsp;Wann ist er am größten?`, r:1, h:'r′(t) = 0 lösen und die Ränder vergleichen.'},
+ {q:()=>`${BB('f(x)')}: Rand eines Blumenbeets. &nbsp;Wie viel Erde wird gebraucht?`, r:2, h:'Flächeninhalt mit dem Integral, dann mit der Tiefe multiplizieren.'}];
+const gD=t=>-1.5*t*t+6*t, GD=t=>-.5*t**3+3*t*t;
+const fo=t=>-(t**3)+9*t*t+20;
+const f0=x=>x**3-6*x*x+9*x, f2=x=>.25*x**3-3*x, W12=Math.sqrt(12), f3=x=>(3-x)*ex(x);
+const g1=x=>x**3/8-1.5*x*x+4.5*x, g2=x=>(x+1)*ex(x), g3=x=>.25*(x*x-4)**2;
+const hB=t=>-(t**3)/8+.75*t*t+2, rS=t=>6*t*t*ex(-t), BS=t=>12-(6*t*t+12*t+12)*ex(-t), hu=x=>-(x**3)/16+.375*x*x;
+const VO=E('−t'), FL='rgba(0,131,143,.24)';
+const T={
+1:[
+ {lab:'Die vier Fragen', custom:'vier', G:KG, kae:KAE('0,5 s','0,5 m/s','0,25 m')},
+ {lab:'Die Kartfahrt', custom:'fahrt', G:KG, D:KS, kae:KAE('0,5 s','0,5 m/s','0,25 m')},
+ {lab:'Auflösung', name:`${RR('v(t) = −0,25t³ + 1,5t²')}, &nbsp;0 ≤ t ≤ 6`, kae:KAE('0,5 s','0,5 m/s','0,25 m'),
+  G:{...KG, vl:[[1,4,8],[2,2,4]], fl:[[3,0,6,vK]], hl:[[4,4.5,'Durchschnitt: 4,5 m/s',TK]], al:[[3,3.9,2.6,'27 m']], pt:[[1,4,8,'H(4 | 8)',0,-20],[2,2,4,'W(2 | 4)',-50,-8]]},
+  heads:[['A &nbsp;Am schnellsten?','v′(t) = 0'],['B &nbsp;Stärkste Zunahme?','v″(t) = 0'],['C &nbsp;Wie weit?','integrieren'],['D &nbsp;Im Durchschnitt?','Strecke : Zeit']],
+  steps:[D_('v′(t) = −0,75t² + 3t = t · (−0,75t + 3) = 0 &nbsp;→&nbsp; t<sub>1</sub> = 0, &nbsp;t<sub>2</sub> = 4')+D_('v″(t) = −1,5t + 3, &nbsp;v″(4) = −3 &lt; 0 &nbsp;→&nbsp; Hochpunkt')+D_('<b>Nach 4 s mit 8 m/s,</b> das sind 28,8 km/h.'),
+   D_('−1,5t + 3 = 0 &nbsp;→&nbsp; t = 2, &nbsp;v‴(t) = −1,5 ≠ 0')+D_('v′(2) = 3 &nbsp;→&nbsp; <b>Nach 2 s</b> nimmt v am stärksten zu, um 3 m/s in jeder Sekunde.'),
+   D_(`${TB(0,6,'v(t)')} = ${KL('−'+Q(1,16)+'t⁴ + '+Q(1,2)+'t³',0,6)} = −81 + 108 = 27`)+D_('s · m/s = m &nbsp;→&nbsp; <b>Das Kart fährt 27 m weit.</b>'),
+   D_('27 m : 6 s = <b>4,5 m/s</b>')+D_('Das Rechteck mit der Höhe 4,5 ist genauso groß wie die Fläche unter v.')+ROT('Nicht den Mittelwert aus Anfang und Ende nehmen! Der wäre hier 0 m/s.')]}
+],
+2:[
+ {lab:'Gleicher Term, andere Bedeutung', custom:'deut', kae:''},
+ {lab:'Entscheidungshilfe', custom:'hilfe', karo:true},
+ {lab:'Welches Verfahren?', custom:'rech', karo:true, items:WELCH, btn:V3, name:'Was müsst ihr tun?', nochmal:'Was ist gegeben: der Bestand oder die Rate? Und was ist gesucht?'},
+ {lab:'Jetzt ihr', jetzt:true, jetztTxt:'Jetzt ihr (ohne CAS)!', name:'Der Tanzclip', task:`Nach einem Tanzclip wächst die Zahl der Follower: ${BB('B(t) = −t³ + 9t² + 20')} (t in Tagen, 0 ≤ t ≤ 6).<br><b>a)</b> Wann kommen am schnellsten neue Follower dazu, und wie viele pro Tag?<br><b>b)</b> Wie viele kommen im Durchschnitt pro Tag dazu?`, kae:KAE('0,5 Tage','10 Follower','5'), kae:'1 Kästchen ≙ 0,5 Tage und 10 Follower',
+  G:{w:[-.7,7.4,-12,148], g:[.5,10], ls:[1,20], ax:['t in Tagen','B in Followern'], K:[{f:fo,c:BL,b:6}], pt:[[9,3,74,'W(3 | 74)',-56,-6],[9,0,20,'',0,0],[9,6,128,'',0,0]], band:(p,k)=>{ if(k>=9) p.seg(0,20,6,128,TK,3,[9,7]); }},
+  heads:[['Was ist gegeben?',''],['a) Stärkste Zunahme','B″(t) = 0'],['b) Mittlere Änderungsrate','']],
+  steps:[D_('B(t) ist der Bestand. Die Änderungsrate ist B′(t) = −3t² + 18t.'),
+   D_('B″(t) = −6t + 18 = 0 &nbsp;→&nbsp; t = 3, &nbsp;B‴(t) = −6 ≠ 0')+D_('B′(3) = −27 + 54 = 27. &nbsp;An den Rändern ist B′(0) = B′(6) = 0.')+D_('Nach 3 Tagen kommen 27 Follower pro Tag dazu.'),
+   D_(`${fr('B(6) − B(0)','6 − 0')} = ${fr('128 − 20','6')} = 18 &nbsp;→&nbsp; im Durchschnitt 18 Follower pro Tag`)]}
+],
+3:[
+ {lab:'Roter Faden', name:BB('f(x) = x³ − 6x² + 9x')+' &nbsp;(bekannt aus Teil 1)', kae:LE,
+  G:{w:[-.9,4.7,-.9,5], ls:[1,1], ax:XY, K:[{f:f0,c:BL,a:-1}], pt:[[1,0,0,'',0,0],[1,3,0,'',0,0],[2,1,4,'H(1 | 4)',0,-20],[2,3,0,'T(3 | 0)',0,38],[3,2,2,'W(2 | 2)',52,-6]], fl:[[4,0,3,f0,null,FL]], band:(p,k)=>{ if(k===4) p.text('6,75 FE',p.X(1.1),p.Y(1.6),{col:TK,font:'bold 19px Arial',align:'center'}); if(k>=5){ p.seg(2.68,.78,2.25,.45,VI,1.5); p.seg(2,0,2,2,VI,3); p.text('6 FE',p.X(1.05),p.Y(1),{col:VI,font:'bold 17px Arial',align:'center'}); p.text('0,75 FE',p.X(3.02),p.Y(.92),{col:VI,font:'bold 17px Arial',align:'center'}); } }},
+  heads:[['Nullstellen','f(x) = 0'],['Extrempunkte','f′(x) = 0'],['Wendepunkt','f″(x) = 0'],['Eingeschlossene Fläche','integrieren'],['Wie teilt die Senkrechte durch W die Fläche?','']],
+  steps:[D_('x · (x² − 6x + 9) = x · (x − 3)² = 0 &nbsp;→&nbsp; x<sub>1</sub> = 0, &nbsp;x<sub>2</sub> = 3'),
+   D_('3x² − 12x + 9 = 0 &nbsp;→&nbsp; x² − 4x + 3 = 0 &nbsp;→&nbsp; 1 und 3')+D_('f″(1) = −6 &lt; 0 &nbsp;→&nbsp; <b>H(1 | 4)</b> &emsp; f″(3) = 6 &gt; 0 &nbsp;→&nbsp; <b>T(3 | 0)</b>'),
+   D_('6x − 12 = 0 &nbsp;→&nbsp; x = 2, &nbsp;f‴(x) = 6 ≠ 0 &nbsp;→&nbsp; <b>W(2 | 2)</b>'),
+   D_(`${INT(0,3,'f(x)')} = ${KL(Q(1,4)+'x⁴ − 2x³ + '+Q(9,2)+'x²',0,3)}`)+D_('= 20,25 − 54 + 40,5 = 6,75 &nbsp;→&nbsp; <b>A = 6,75 FE</b>'),
+   D_('F(2) − F(0) = 4 − 16 + 18 = 6 &nbsp;→&nbsp; links 6 FE')+D_('6,75 FE − 6 FE = 0,75 FE &nbsp;→&nbsp; rechts 0,75 FE')]},
+ {lab:'Tangente ★★', name:'Die Tangente im Hochpunkt', task:`${BB('f(x) = x³ − 6x² + 9x')}. Die Tangente in H(1 | 4) schließt mit dem Graphen eine Fläche ein. <b>Wie groß ist sie?</b>`, kae:LE,
+  G:{w:[-.9,5,-.9,5], ls:[1,1], ax:XY, K:[{f:f0,c:BL,a:-1},{f:()=>4,c:RD,a:-1,s:1}], pt:[[0,1,4,'H',0,-20],[2,4,4,'S(4 | 4)',-44,-20],[4,2,2,'W',-22,8]], fl:[[3,1,4,()=>4,f0,FL],[4,0,3,f0,null,'rgba(106,27,154,.16)']], al:[[1,.35,4.3,'t',RD],[3,2.75,2.8,'6,75 FE',TK],[4,.95,1.4,'6,75 FE',VI]]},
+  heads:[['Tangente',''],['Wo trifft sie den Graphen noch?',''],['Obere minus untere Funktion',''],['Warum sind beide Flächen gleich groß?','']],
+  steps:[D_('In H ist der Anstieg 0 &nbsp;→&nbsp; t(x) = 4'),
+   D_('x³ − 6x² + 9x = 4 &nbsp;→&nbsp; x = 1 (Berührstelle) und x = 4')+D_('Probe: f(4) = 64 − 96 + 36 = 4'),
+   D_(`${INT(1,4,'(4 − f(x))')} = ${KL('4x − '+Q(1,4)+'x⁴ + 2x³ − '+Q(9,2)+'x²',1,4)}`)+D_('= 8 − 1,25 = 6,75 &nbsp;→&nbsp; <b>A = 6,75 FE</b>'),
+   D_('Der Graph ist punktsymmetrisch zu W. Dreht man ihn um 180° um W, wird aus der x-Achse die Tangente.')]},
+ {lab:'Mit Symmetrie', name:BB('f(x) = '+Q(1,4)+'x³ − 3x'), kae:LE,
+  G:{w:[-4.6,4.6,-4.9,5], ls:[1,1], ax:XY, K:[{f:f2,c:BL,a:-5,b:5}], pt:[[2,-W12,0,'−√12',-28,-16],[2,0,0,'',0,0],[2,W12,0,'√12',26,18],[3,-2,4,'H(−2 | 4)',0,-20],[3,2,-4,'T(2 | −4)',0,22]], fl:[[5,-W12,W12,f2,null,FL]], al:[[5,-1.85,1.6,'9 FE',TK],[5,1.85,-1.6,'9 FE',OG]]},
+  heads:[['Symmetrie',''],['Nullstellen','f(x) = 0'],['Extrempunkte','f′(x) = 0'],['Wendepunkt','f″(x) = 0'],['Eingeschlossene Fläche','']],
+  steps:[D_(`f(−x) = −${Q(1,4)}x³ + 3x = −f(x) &nbsp;→&nbsp; punktsymmetrisch zum Koordinatenursprung`),
+   D_(`x · (${Q(1,4)}x² − 3) = 0 &nbsp;→&nbsp; x<sub>1</sub> = 0, &nbsp;x<sub>2,3</sub> = ±√12 ≈ ±3,46`),
+   D_(`${Q(3,4)}x² − 3 = 0 &nbsp;→&nbsp; x = ±2`)+D_('f″(−2) = −3 &lt; 0 &nbsp;→&nbsp; <b>H(−2 | 4)</b>, mit der Symmetrie <b>T(2 | −4)</b>'),
+   D_('1,5x = 0 &nbsp;→&nbsp; x = 0, &nbsp;f‴(x) = 1,5 ≠ 0 &nbsp;→&nbsp; <b>W(0 | 0)</b>'),
+   D_(`${INT('−√12',0,'f(x)')} = ${KL(Q(1,16)+'x⁴ − '+Q(3,2)+'x²','−√12',0)} = 0 − (9 − 18) = 9`)+D_('A = 2 · 9 FE = <b>18 FE</b>')+ROT('Das Integral von −√12 bis √12 ist 0. Nie über eine Nullstelle hinweg!')]},
+ {lab:'Mit e‑Funktion', name:BB('f(x) = (3 − x) · '+EX), kae:LE,
+  G:{w:[-3.1,4.3,-1.1,8.5], ls:[1,1], ax:XY, K:[{f:f3,c:BL,a:-4,b:3.2}], pt:[[1,3,0,'S_x(3 | 0)',46,-18],[1,0,3,'S_y(0 | 3)',-48,-8],[2,2,ex(2),'H(2 | e²)',0,-20],[3,1,2*Math.E,'W(1 | 2e)',-54,-6]], fl:[[5,0,3,f3,null,FL]], al:[[5,1.6,2.4,'16,09 FE',TK]]},
+  heads:[['Schnittpunkte mit den Achsen',''],['Hochpunkt','f′(x) = 0'],['Wendepunkt','f″(x) = 0'],['Ist F(x) = (4 − x) · eˣ eine Stammfunktion?','Probe'],['Fläche mit beiden Achsen','']],
+  steps:[D_(`${EX} wird nie 0 &nbsp;→&nbsp; 3 − x = 0 &nbsp;→&nbsp; S<sub>x</sub>(3 | 0) &emsp; f(0) = 3 &nbsp;→&nbsp; S<sub>y</sub>(0 | 3)`),
+   D_(`f′(x) = −${EX} + (3 − x) · ${EX} = (2 − x) · ${EX} = 0 &nbsp;→&nbsp; x = 2`)+D_(`f″(x) = (1 − x) · ${EX}, &nbsp;f″(2) = −e² &lt; 0 &nbsp;→&nbsp; <b>H(2 | e²) ≈ H(2 | 7,39)</b>`),
+   D_(`(1 − x) · ${EX} = 0 &nbsp;→&nbsp; x = 1, &nbsp;f‴(1) = −e ≠ 0`)+D_('<b>W(1 | 2e) ≈ W(1 | 5,44)</b>'),
+   D_(`F′(x) = −${EX} + (4 − x) · ${EX} = (3 − x) · ${EX} = f(x) &nbsp;✓`),
+   D_(`${INT(0,3,'f(x)')} = F(3) − F(0) = e³ − 4 &nbsp;→&nbsp; <b>A ≈ 16,09 FE</b>`)]},
+ {lab:'Jetzt ihr a', jetzt:true, jetztTxt:'Jetzt ihr (ohne CAS)!', name:BB('f(x) = '+Q(1,8)+'x³ − '+Q(3,2)+'x² + '+Q(9,2)+'x'), task:'Berechnet Nullstellen, Extrempunkte, Wendepunkt und die Fläche, die der Graph mit der x-Achse einschließt. Skizziert den Graphen.', kae:LE,
+  G:{w:[-.9,7.6,-.9,5], ls:[1,1], ax:XY, K:[{f:g1,c:BL,a:-1,b:7.4,s:9}], pt:[[9,0,0,'',0,0],[9,2,4,'H(2 | 4)',0,-20],[9,6,0,'T(6 | 0)',0,32],[9,4,2,'W(4 | 2)',50,-8]], fl:[[9,0,6,g1,null,FL]], al:[[9,2.1,1.6,'13,5 FE',TK]]},
+  heads:[['Nullstellen',''],['Extrempunkte',''],['Wendepunkt',''],['Fläche','']],
+  steps:[D_(`${Q(1,8)}x · (x² − 12x + 36) = ${Q(1,8)}x · (x − 6)² = 0 &nbsp;→&nbsp; 0 und 6`),
+   D_(`${Q(3,8)}x² − 3x + ${Q(9,2)} = 0 &nbsp;→&nbsp; x² − 8x + 12 = 0 &nbsp;→&nbsp; 2 und 6`)+D_('f″(2) = −1,5 &nbsp;→&nbsp; H(2 | 4) &emsp; f″(6) = 1,5 &nbsp;→&nbsp; T(6 | 0)'),
+   D_(`${Q(3,4)}x − 3 = 0 &nbsp;→&nbsp; x = 4, &nbsp;f‴(x) = ${Q(3,4)} ≠ 0 &nbsp;→&nbsp; W(4 | 2)`),
+   D_(`${KL(Q(1,32)+'x⁴ − '+Q(1,2)+'x³ + '+Q(9,4)+'x²',0,6)} = 40,5 − 108 + 81 = 13,5 &nbsp;→&nbsp; A = 13,5 FE`)]},
+ {lab:'Jetzt ihr b', jetzt:true, jetztTxt:'Jetzt ihr (ohne CAS)!', name:BB('f(x) = (x + 1) · '+EX), task:`<b>1.</b> Berechnet die Nullstelle und den Tiefpunkt.<br><b>2.</b> Zeigt, dass ${TT('F(x) = x · '+EX)} eine Stammfunktion von f ist.<br><b>3.</b> Wie groß ist die Fläche zwischen Graph und x-Achse über dem Intervall von −1 bis 1?`, kae:LE,
+  G:{w:[-4.3,2.3,-1,6], ls:[1,1], ax:XY, K:[{f:g2,c:BL,a:-5,b:1.15}], pt:[[9,-1,0,'',0,0],[9,-2,g2(-2),'T(−2 | −0,14)',0,26]], fl:[[9,-1,1,g2,null,FL]], al:[[9,.5,.7,'3,09 FE',TK]]},
+  heads:[['Nullstelle und Tiefpunkt',''],['Probe mit der Produktregel',''],['Fläche','']],
+  steps:[D_('x + 1 = 0 &nbsp;→&nbsp; x = −1')+D_(`f′(x) = (x + 2) · ${EX} = 0 &nbsp;→&nbsp; x = −2, &nbsp;f″(−2) = ${E('−2')} &gt; 0 &nbsp;→&nbsp; T(−2 | −${E('−2')}) ≈ T(−2 | −0,14)`),
+   D_(`F′(x) = 1 · ${EX} + x · ${EX} = (x + 1) · ${EX} = f(x) &nbsp;✓`),
+   D_(`F(1) − F(−1) = e + ${fr(1,'e')} &nbsp;→&nbsp; A ≈ 3,09 FE`)]},
+ {lab:'Jetzt ihr c ★★', jetzt:true, jetztTxt:'Jetzt ihr (ohne CAS)!', name:BB('f(x) = '+Q(1,4)+'x⁴ − 2x² + 4'), task:`Berechnet Nullstellen, Extrempunkte und die eingeschlossene Fläche.<br>Tipp: ${Q(1,4)}x⁴ − 2x² + 4 = ${Q(1,4)} · (x² − 4)²`, kae:LE,
+  G:{w:[-3.6,3.6,-.9,5.4], ls:[1,1], ax:XY, K:[{f:g3,c:BL,a:-4,b:4,s:9}], pt:[[9,-2,0,'T_1(−2 | 0)',0,32],[9,2,0,'T_2(2 | 0)',0,32],[9,0,4,'H(0 | 4)',54,-14]], fl:[[9,-2,2,g3,null,FL]], al:[[9,.62,1.5,'8,53 FE',TK]]},
+  heads:[['Nullstellen und Symmetrie',''],['Extrempunkte',''],['Fläche','']],
+  steps:[D_('x² − 4 = 0 &nbsp;→&nbsp; x = ±2 &emsp; f(−x) = f(x) &nbsp;→&nbsp; achsensymmetrisch zur y‑Achse'),
+   D_('f′(x) = x³ − 4x = x · (x² − 4) = 0 &nbsp;→&nbsp; 0 und ±2')+D_('f″(x) = 3x² − 4: &nbsp;f″(0) = −4 &nbsp;→&nbsp; H(0 | 4) &emsp; f″(±2) = 8 &nbsp;→&nbsp; T(±2 | 0)'),
+   D_(`2 · ${KL(Q(1,20)+'x⁵ − '+Q(2,3)+'x³ + 4x',0,2)} = 2 · (${Q(8,5)} − ${Q(16,3)} + 8) = ${Q(128,15)} &nbsp;→&nbsp; A ≈ 8,53 FE`)]}
+],
+4:[
+ {lab:'Bach nach dem Gewitter', name:'Der Bestand ist gegeben (ohne CAS)', task:`Nach einem Gewitter steigt der Bach: ${BB('h(t) = −'+Q(1,8)+'t³ + '+Q(3,4)+'t² + 2')} (t in h, h in dm, 0 ≤ t ≤ 6).`, kae:'1 Kästchen ≙ 0,5 h und 0,5 dm',
+  G:{w:[-.7,7.4,-.7,7.3], ls:[1,1], ax:['t in h','h in dm'], K:[{f:hB,c:BL,b:6}], pt:[[1,4,6,'H(4 | 6)',0,-20],[2,2,4,'W(2 | 4)',-50,-8],[3,0,2,'',0,0]], band:(p,k)=>{ if(k>=3) p.seg(0,2,4,6,TK,3,[9,7]); }},
+  heads:[['Wann steht das Wasser am höchsten?','h′(t) = 0'],['Wann steigt es am stärksten?','h″(t) = 0'],['Wie schnell steigt es von 0 bis 4 h im Durchschnitt?',''],['Was bedeutet das Integral von h?','']],
+  steps:[D_(`−${Q(3,8)}t² + ${Q(3,2)}t = 0 &nbsp;→&nbsp; 0 und 4, &nbsp;h″(4) = −1,5 &lt; 0`)+D_('Ränder: h(0) = 2, &nbsp;h(6) = 2 &nbsp;→&nbsp; <b>nach 4 h mit 6 dm</b>'),
+   D_(`−${Q(3,4)}t + ${Q(3,2)} = 0 &nbsp;→&nbsp; t = 2, &nbsp;h′(2) = −1,5 + 3 = 1,5`)+D_('<b>Nach 2 h steigt das Wasser um 1,5 dm/h.</b>'),
+   D_(`${fr('6 dm − 2 dm','4 h')} = <b>1 dm/h</b>`),
+   D_('Nichts Sinnvolles! h ist schon der Bestand, da wird nichts aufsummiert.')+ROT('Erst prüfen: Bestand oder Rate?')]},
+ {lab:'Neues Handyspiel', name:'Die Rate ist gegeben (mit CAS)', task:`Ein Handyspiel kommt heraus: ${RR('r(t) = 6t² · '+VO)} (t in Tagen, r in Tausend Downloads/Tag, 0 ≤ t ≤ 8).`, kae:KAE('0,5 Tage','500 Downloads/Tag','250 Downloads'),
+  G:{w:[-.8,9.8,-.6,4.4], ls:[1,1], ax:['t in Tagen','r in Tausend/Tag'], K:[{f:rS,b:8}], vl:[[1,2,rS(2)],[2,3.414,rS(3.414)]], fl:[[3,0,8,rS]], hl:[[4,1.479,'Durchschnitt: 1,48',TK]], al:[[3,2.5,.8,'11,8 Tausend']]},
+  D:{w:[-.8,9.8,-2,15], g:[.5,1], ls:[1,2], ax:['t in Tagen','B in Tausend'], K:[{f:BS,c:BL,b:8,s:3}], hl:[[5,6,'6 Tausend']], pt:[[5,2.674,6,'nach 2,7 Tagen',74,18]]},
+  heads:[['Wann ist die Rate am größten?','r′(t) = 0'],['Wann geht sie am stärksten zurück?','r″(t) = 0'],['Wie viele Downloads insgesamt?','integrieren'],['Wie viele im Durchschnitt pro Tag?',''],['Wann sind 6000 Downloads erreicht?','']],
+  steps:['@CASA@'+D_('r(0) = 0, &nbsp;r(2) ≈ 3,25 &nbsp;→&nbsp; <b>nach 2 Tagen, rund 3250 pro Tag</b>'),
+   '@CASW@'+D_('Bei 0,586 steigt die Rate am stärksten, bei 3,414 fällt sie am stärksten.')+D_('<b>Nach rund 3,4 Tagen</b>'),
+   '@CASI@'+D_('<b>In 8 Tagen sind es rund 11 835 Downloads.</b>'),
+   D_('11 835 Downloads : 8 Tage ≈ <b>1480 Downloads pro Tag</b>'),'@CASB@'+D_('<b>Nach rund 2,7 Tagen</b>')]},
+ {lab:'Jetzt ihr', jetzt:true, jetztTxt:'Jetzt ihr (ohne CAS)!', name:'Der Sprunghügel', task:`Für den Bikepark wird ein Hügel aufgeschüttet. Sein Querschnitt ist ${BB('f(x) = −'+Q(1,16)+'x³ + '+Q(3,8)+'x²')} (x und f(x) in m, 0 ≤ x ≤ 6). Er ist <b>2 m</b> breit.<br><b>a)</b> Wie hoch ist er? &emsp;<b>b)</b> Wo ist die Auffahrt am steilsten, und wie viel Prozent Anstieg sind das? &emsp;<b>c)</b> Wie viel Erde wird gebraucht?`, kae:LE.replace('LE','m'),
+  G:{w:[-.7,7.4,-.9,3.4], ls:[1,1], ax:['x in m','f(x) in m'], K:[{f:hu,c:BL,b:6}], pt:[[9,4,2,'H(4 | 2)',0,-20],[9,2,1,'W(2 | 1)',-52,-8]], fl:[[9,0,6,hu,null,FL]], al:[[9,3.9,.75,'6,75 m²',TK]]},
+  heads:[['a) Höhe','f′(x) = 0'],['b) Steilste Stelle der Auffahrt','f″(x) = 0'],['c) Querschnitt und Volumen','']],
+  steps:[D_(`−${Q(3,16)}x² + ${Q(3,4)}x = 0 &nbsp;→&nbsp; 0 und 4, &nbsp;f″(4) = −${Q(3,4)} &lt; 0 &nbsp;→&nbsp; f(4) = 2`)+D_('Der Hügel ist 2 m hoch.'),
+   D_(`−${Q(3,8)}x + ${Q(3,4)} = 0 &nbsp;→&nbsp; x = 2, &nbsp;f′(2) = −0,75 + 1,5 = 0,75`)+D_('Bei x = 2 beträgt der Anstieg 75 %.'),
+   D_(`${KL('−'+Q(1,64)+'x⁴ + '+Q(1,8)+'x³',0,6)} = −20,25 + 27 = 6,75 &nbsp;→&nbsp; A = 6,75 m²`)+D_('V = A · b = 6,75 m² · 2 m = 13,5 m³ Erde')]},
+ {lab:'Erkläre deinen Lösungsweg', custom:'partner', karo:true}
+]};
+
+const neu=t=>({mi:0,open:T[t].map(()=>0),sol:T[t].map(()=>false),z:{},wa:{},t:0,dm:0});
+const S={}, P={}, PD={}; [1,2,3,4].forEach(t=>{ P[t]=new Plot($('c'+t)); PD[t]=new Plot($('d'+t)); S[t]=neu(t); });
+const slider=(id,l,v,a,b,st)=>`<div class="slrow" style="margin:8px 0"><span style="min-width:60px">${l}</span><input class="tk" type="range" id="${id}" min="${a}" max="${b}" step="${st}" value="${v}"><span class="val" id="${id}v" style="min-width:70px;color:${TK}"></span></div>`;
+const zTab=(s,k,L,w=42,hh=60)=>`<table class="vzt" style="width:100%">${L.map((q,i)=>`<tr><th data-z="${k}${i}" style="width:${w}%;cursor:pointer;white-space:normal">${q[0]}</th>${zudeck(k+i,s.z[k+i],q[1],hh)}</tr>`).join('')}</table>`;
+let lauf=0; const stop=()=>{ cancelAnimationFrame(lauf); lauf=0; };
+/* Szene: Kart mit Fuchs auf der Geraden, 0 bis 27 m */
+function kart(p,t){ const c=p.c,W=p.w,H=p.h,s=sK(t),X=m=>46+m*(W-130)/27,y=H-54; p.clear();
+  const g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,'#BFE3FA'); g.addColorStop(1,'#F4FAFF'); c.fillStyle=g; c.fillRect(0,0,W,H); c.fillStyle='#A9CF8A'; c.fillRect(0,H-92,W,92); c.fillStyle='#5F6368'; c.fillRect(0,H-66,W,42);
+  for(let i=0;i*24<W;i++){ c.fillStyle=i%2?'#fff':'#D32F2F'; c.fillRect(i*24,H-72,24,6); }
+  c.textBaseline='alphabetic'; for(let m=0;m<=27;m+=3){ c.strokeStyle='#fff'; c.lineWidth=2; c.beginPath(); c.moveTo(X(m),H-66); c.lineTo(X(m),H-58); c.stroke(); c.fillStyle='#000'; c.font='bold 13px Arial'; c.textAlign='center'; c.fillText(m+(m===27?' m':''),X(m),H-8); }
+  c.strokeStyle=TK; c.lineWidth=5; c.beginPath(); c.moveTo(X(0),H-28); c.lineTo(X(s),H-28); c.stroke();
+  const v=vK(t); c.save(); c.translate(X(s),y); c.scale(1.25,1.25);
+  if(v>.3){ c.strokeStyle='rgba(255,255,255,.9)'; c.lineWidth=2; for(let i=0;i<3;i++){ c.beginPath(); c.moveTo(-34,-22+i*8); c.lineTo(-34-v*4,-22+i*8); c.stroke(); } }
+  c.fillStyle='#D2691E'; c.beginPath(); c.moveTo(-16,-16); c.quadraticCurveTo(-34,-30,-26,-38); c.quadraticCurveTo(-14,-30,-8,-16); c.fill();
+  c.fillStyle='#00838F'; c.beginPath(); c.roundRect(-10,-28,16,18,5); c.fill();
+  c.fillStyle='#E8792B'; c.beginPath(); c.arc(0,-36,10,0,7); c.fill(); c.beginPath(); c.moveTo(-9,-41); c.lineTo(-8,-55); c.lineTo(0,-45); c.fill(); c.beginPath(); c.moveTo(1,-45); c.lineTo(7,-55); c.lineTo(9,-41); c.fill();
+  c.fillStyle='#fff'; c.beginPath(); c.moveTo(3,-37); c.lineTo(17,-32); c.lineTo(4,-27); c.fill(); c.fillStyle='#111'; c.beginPath(); c.arc(16,-32,2.2,0,7); c.arc(4,-38,1.8,0,7); c.fill();
+  c.fillStyle='#FDD835'; c.beginPath(); c.moveTo(-26,-4); c.lineTo(-22,-15); c.lineTo(14,-15); c.lineTo(32,-4); c.closePath(); c.fill(); c.strokeStyle='#333'; c.lineWidth=1.5; c.stroke();
+  [-17,20].forEach(x=>{ c.save(); c.translate(x,-1); c.rotate(s*3); c.fillStyle='#222'; c.beginPath(); c.arc(0,0,8,0,7); c.fill(); c.strokeStyle='#bbb'; c.lineWidth=2; c.beginPath(); c.moveTo(-5,0); c.lineTo(5,0); c.moveTo(0,-5); c.lineTo(0,5); c.stroke(); c.restore(); }); c.restore(); }
+
+const fragen=(m,s,R,sc,vor)=>{ sc.innerHTML=(vor||'')+m.items.map((q,i)=>{ const g=s.wa[i], f=g!==undefined; return `<div class="box" style="font-size:19px;line-height:1.5;padding:8px 14px"><div>${q.q()}</div>${m.btn.map((l,j)=>`<button class="btn${f&&g===j?(j===q.r?' ok':' no'):''}" data-wa="${i},${j}">${l}</button>`).join('')}<div style="min-height:30px">${f&&g===q.r?`<span style="color:${GR}">${q.h}</span>`:f?m.nochmal:''}</div></div>`; }).join(''); JN('wa',s,R); };
+
+function render(t){ stop(); const s=S[t], m=T[t][s.mi], R=()=>render(t); sel('msel'+t,T[t],s,String(t),R);
+  $('fx'+t).innerHTML=C(m.name||''); $('ex'+t).innerHTML=''; $('ctrl'+t).innerHTML=''; const sc=$('schema'+t); hide('fx'+t,!m.name); hide('d'+t,!m.D&&!(m.custom==='deut'&&s.dm===1&&s.z.r0));
+  $('lab'+t).innerHTML=m.karo?'Platz zum Rechnen und Skizzieren':m.kae;
+  if(m.custom==='vier'){
+    fragen({items:VIER,btn:V3,nochmal:'v ist gegeben. Ist ein Wert, eine Stelle oder eine Gesamtmenge gesucht?'},s,R,sc,`<div class="box" style="font-size:19px;line-height:1.5">Der Fuchs fährt Kart. ${RR('v(t) = −0,25t³ + 1,5t²')} ist seine Geschwindigkeit (t in s, v in m/s) für 0 ≤ t ≤ 6.<br><b>Noch nicht rechnen!</b> Was müsst ihr bei jeder Frage tun?</div>`);
+  } else if(m.custom==='fahrt'){
+    const L=[['Wo liest man die Geschwindigkeit ab?','Direkt am Graphen von v. Das ist die Geschwindigkeit in diesem Moment.'],['Wo steckt die Strecke?','In der Fläche unter dem Graphen von v.'],['Was passiert mit s, wenn v kleiner wird?','s wächst weiter, nur langsamer.']];
+    sc.innerHTML=`<div class="box" style="padding:8px"><canvas id="szc" width="600" height="190" style="width:600px;height:190px;max-width:100%;display:block;margin:auto"></canvas><div id="szt" style="font-size:20px;margin-top:6px;text-align:center"></div></div>${slider('zt','Zeit',s.t,0,6,.05)}<button class="btn" id="los">▶ Losfahren</button><button class="btn" id="null">Zurück an den Start</button><div class="box" style="margin-top:8px"><h3>Erst beobachten, dann antippen</h3>${zTab(s,'t',L,40,56)}</div><div class="infok"><b>Aus der Geschichte:</b> Um 1636 beschrieb der Franzose Pierre de Fermat ein Verfahren, mit dem man größte und kleinste Werte findet. Newton und Leibniz waren da noch gar nicht geboren.</div>`;
+    const ps=new Plot($('szc')); const zeig=()=>{ const u=s.t; kart(ps,u); $('szt').innerHTML=`${RR('v = '+de(vK(u),1)+' m/s')} &emsp; ${BB('s = '+de(sK(u),1)+' m')}`; $('zt').value=u; $('ztv').textContent=de(u,1)+' s';
+      gr(P[1],{...KG,fl:[[0,0,u,vK]],pt:[[0,u,vK(u),'',0,0]]},0); gr(PD[1],{...KS,K:u>0?[{f:sK,c:BL,b:u}]:[],pt:[[0,u,sK(u),'',0,0]]},0); };
+    const knopf=()=>$('los').textContent=lauf?'❚❚ Anhalten':'▶ Losfahren';
+    $('los').onclick=()=>{ if(lauf){ stop(); knopf(); return; } if(s.t>=6) s.t=0; let l=null; const tick=x=>{ if(l!==null) s.t=Math.min(6,s.t+(x-l)/1000*.8); l=x; zeig(); if(s.t<6) lauf=requestAnimationFrame(tick); else { lauf=0; knopf(); } }; lauf=requestAnimationFrame(tick); knopf(); };
+    $('null').onclick=()=>{ stop(); s.t=0; zeig(); knopf(); }; $('zt').oninput=e=>{ stop(); knopf(); s.t=+e.target.value; zeig(); }; wireZ(s,R); zeig(); return;
+  } else if(m.custom==='deut'){
+    const b=s.dm===0, L=b?[['Wie lautet die Antwort?',`g′(t) = −3t + 6 = 0 &nbsp;→&nbsp; t = 2, &nbsp;g(2) = 6<br><b>Nach 2 h sind 60 Personen da.</b>`]]:[['Wie lautet die Antwort?',`g(t) ≥ 0, also kommen die ganze Zeit Personen dazu.<br>${TB(0,4,'g(t)')} = ${KL('−0,5t³ + 3t²',0,4)} = −32 + 48 = 16<br><b>Am Ende, nach 4 h, sind 160 Personen da.</b>`]];
+    $('lab2').innerHTML=b?'1 Kästchen ≙ 0,5 h und 5 Personen':KAE('0,5 h','5 Personen/h','2,5 Personen');
+    sc.innerHTML=`<div class="box" style="font-size:20px;line-height:1.5">Ein Jugendclub öffnet 4 Stunden lang. Gegeben ist <b>g(t) = −1,5t² + 6t</b> (t in h, 0 ≤ t ≤ 4).<br><b>Wann sind die meisten Personen da, und wie viele sind es?</b></div>
+     <div class="box"><h3>Was bedeutet g?</h3><button class="btn${b?' on':''}" data-dm="0">${b?'':''}g ist der Bestand</button><button class="btn${b?'':' on'}" data-dm="1">g ist die Änderungsrate</button><div style="font-size:19px;line-height:1.5;margin-top:8px">${b?`${BB('g(t) gibt an, wie viele Personen da sind')} (in Zehn Personen).`:`${RR('g(t) gibt an, wie viele Personen pro h dazukommen')} (in Zehn Personen/h). Am Anfang ist der Club leer.`}</div></div>
+     <div class="box"><h3>Erst überlegen, dann antippen</h3>${zTab(s,b?'b':'r',L,26,120)}</div>${s.z.b0&&s.z.r0?`<div class="box" style="border-color:${RD};font-size:20px">${ROT('Gleicher Term, andere Antwort! Zuerst immer fragen: Bestand oder Rate?')}</div>`:''}`;
+    sc.querySelectorAll('[data-dm]').forEach(q=>q.onclick=()=>{ s.dm=+q.dataset.dm; R(); }); wireZ(s,R);
+    const w=[-.6,5.3,-.7,7.2];
+    gr(P[2],b?{w,ls:[1,1],ax:['t in h','g in Zehn Personen'],K:[{f:gD,c:BL,b:4}],pt:s.z.b0?[[0,2,6,'H(2 | 6)',0,-20]]:[]}:{w,ls:[1,1],ax:['t in h','g in Zehn Personen/h'],K:[{f:gD,b:4}],fl:s.z.r0?[[0,0,4,gD]]:[],al:s.z.r0?[[0,2,2.4,'160 Personen']]:[]},0);
+    if(!b&&s.z.r0) gr(PD[2],{w:[-.6,5.3,-1.6,19],g:[.5,2],ls:[1,4],ax:['t in h','B in Zehn Personen'],K:[{f:GD,c:BL,b:4}],pt:[[0,4,16,'160 Personen',20,-20]]},0);
+    return;
+  } else if(m.custom==='hilfe'){
+    sc.innerHTML=`<div class="fx">Gesucht ist …</div>${zTab(s,'h',[
+     ['ein Wert zu einem Zeitpunkt','<b>einsetzen</b>'],
+     ['der größte oder kleinste Wert','<b>Ableitung = 0</b>, Ränder vergleichen'],
+     ['die stärkste Zunahme oder Abnahme','<b>zweite Ableitung = 0</b>, Ränder vergleichen'],
+     [`die Änderungsrate, und der ${BB('Bestand')} ist gegeben`,'<b>ableiten</b>'],
+     [`eine Gesamtmenge oder der Bestand, und die ${RR('Rate')} ist gegeben`,'<b>integrieren</b> (Anfangsbestand nicht vergessen)'],
+     ['ein Flächeninhalt','<b>Nullstellen</b> berechnen, dann <b>integrieren</b>']],50,58)}
+     <div class="box" style="margin-top:12px;font-size:20px;line-height:1.6"><b style="color:${TK}">Merke:</b> f′(x) ist die Änderungsrate in diesem Moment.</div>`; wireZ(s,R);
+  } else if(m.custom==='partner'){
+    sc.innerHTML=`<div class="fx">Partneraufgabe</div><div class="box" style="font-size:19px;line-height:1.6"><b>Partner A</b> erklärt den Tanzclip (Reiter ②, Jetzt ihr).<br><b>Partner B</b> erklärt den Sprunghügel (Reiter ④, Jetzt ihr).<br>Einer erklärt, der andere hört zu und stellt danach drei Fragen. Dann wird getauscht.</div>
+     <div class="box"><h3>Die drei Fragen</h3><div style="font-size:21px;line-height:1.8">1) &nbsp;Was war gegeben: Bestand, Rate oder Querschnitt?<br>2) &nbsp;Warum hast du dieses Verfahren benutzt?<br>3) &nbsp;Passt die Einheit, und was bedeutet das Ergebnis?</div></div>
+     <div class="box"><h3>Satzanfänge, die helfen (antippen)</h3>${zTab(s,'p',[['Gegeben','„Gegeben ist …, das ist ein Bestand / eine Rate.“'],['Verfahren','„Ich leite ab, weil …“ oder „Ich integriere, weil …“'],['Rechnung','„Zuerst …, danach …, zum Schluss …“'],['Kontrolle','„Das kann stimmen, denn …“'],['Antwort','„Das bedeutet, dass …“']],26,46)}</div>`; wireZ(s,R);
+  } else if(m.custom==='rech'){ fragen(m,s,R,sc);
+  } else { sc.innerHTML=C(taskBox(m.task))+schemaHTML(null,m,s,String(t)); wireSchema(m,s,String(t),R); }
+  zeichne(t); }
+function zeichne(t){ const s=S[t], m=T[t][s.mi], p=P[t], k=shown(m,s);
+  if(m.karo){ raster(p,{w:[0,14.5,0,10],hmax:460}); const c=p.c; p.clear(); c.strokeStyle='#dcdcdc'; c.lineWidth=1; c.beginPath(); for(let x=10;x<=630;x+=20){ c.moveTo(x,10); c.lineTo(x,p.h-10); } for(let y=10;y<=p.h-10;y+=20){ c.moveTo(10,y); c.lineTo(630,y); } c.stroke(); return; }
+  gr(p,m.G,k); if(m.D) gr(PD[t],m.D,k); }
+function render1(){render(1)} function render2(){render(2)} function render3(){render(3)} function render4(){render(4)}
+
+/* ---------- Alles löschen ---------- */
+const rb=$('resetBtn'); let rbT;
+rb.onclick=()=>{ if(!rb.classList.contains('confirm')){ rb.classList.add('confirm'); rb.textContent='Wirklich löschen?'; rbT=setTimeout(()=>{rb.classList.remove('confirm'); rb.textContent='Alles löschen';},3000); return; }
+  clearTimeout(rbT); rb.classList.remove('confirm'); rb.textContent='Alles löschen'; [1,2,3,4].forEach(t=>S[t]=neu(t)); setTab(1); };
+setTab(1);
+</script>
+<style id="pen-style">
+.penbox{display:inline-flex;align-items:center;gap:4px;margin-left:8px}
+.penbox.float{position:fixed;left:10px;bottom:10px;z-index:9999;background:#fff;border:1.5px solid #00805F;border-radius:10px;padding:5px 7px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.penbox button{width:34px;height:34px;border-radius:50%;border:2px solid #bbb;background:#fff;cursor:pointer;padding:0;font-size:17px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.penbox button.c{background:var(--c)}
+.penbox button.c::after{content:'✎';color:#fff;font-size:15px}
+.penbox button.on{border-color:#E9B72B;box-shadow:0 0 0 3px #E9B72B}
+.penbox button.geo{width:auto;border-radius:8px;padding:0 8px;font-size:13px;font-weight:bold;gap:3px}
+.pen-host{position:relative}
+canvas.ink{position:absolute;left:0;top:0;pointer-events:none;z-index:30}
+body.pen-on canvas.ink{pointer-events:auto;touch-action:none;cursor:crosshair}
+body.pen-on.radier canvas.ink{cursor:cell}
+.geodr{position:absolute;left:0;top:0;width:0;height:0;z-index:40;transform-origin:0 0}
+.geodr svg{position:absolute;overflow:visible;pointer-events:none;font-family:Arial,sans-serif}
+.geodr .koerper{pointer-events:visiblePainted;cursor:move;touch-action:none}
+.geodr .dreh{pointer-events:visiblePainted;cursor:grab;touch-action:none}
+@media print{.penbox,canvas.ink,.geodr{display:none!important}}
+</style><script id="pen-script">(()=>{
+if(/schueler/.test(location.search))return;
+const FARBEN=[['#111','Schwarz'],['#C62828','Rot'],['#2E7D32','Grün'],['#1565C0','Blau']];
+let hosts=[...document.querySelectorAll('main>section')];
+if(!hosts.length)hosts=[document.querySelector('main')||document.body];
+let modus=null;
+const box=document.createElement('span');box.className='penbox';
+box.innerHTML=FARBEN.map(([c,n])=>`<button class="c" style="--c:${c}" data-m="${c}" title="Stift ${n}"></button>`).join('')
+ +'<button data-m="radier" title="Radiergummi">🧽</button><button class="geo" data-g="1" title="Geodreieck ein/aus: verschieben am Körper, drehen am Kreis, mit dem Stift an der langen Kante entlang zeichnen">📐 Geodreieck</button>';
+const kopf=document.querySelector('header');kopf.insertBefore(box,document.getElementById('resetBtn'));
+const bar=kopf;
+const knoepfe=()=>box.querySelectorAll('button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===modus));
+const setze=m=>{modus=(modus===m?null:m);document.body.classList.toggle('pen-on',!!modus);document.body.classList.toggle('radier',modus==='radier');knoepfe();};
+const sichtbar=()=>hosts.find(h=>h.classList.contains('on'))||hosts.find(h=>h.offsetParent!==null)||hosts[0];
+/* ---------- Geodreieck ---------- */
+const CM=28,L=16*CM,H=L/2,R=150;
+const G={cx:0,cy:0,a:0,an:false,host:null};
+const geo=document.createElement('div');geo.className='geodr';geo.style.display='none';
+(function(){let t='';
+ t+=`<polygon class="koerper" points="${-L/2},0 ${L/2},0 0,${-H}" fill="rgba(200,230,255,.55)" stroke="#0D47A1" stroke-width="1.6"/>`;
+ t+=`<line x1="0" y1="0" x2="0" y2="${-H}" stroke="#0D47A1" stroke-width=".8" stroke-dasharray="4 3"/>`;
+ for(let i=-15;i<=15;i++){const x=i*CM/2,gross=i%2===0;
+  t+=`<line x1="${x}" y1="0" x2="${x}" y2="${gross?-12:-7}" stroke="#0D47A1" stroke-width="1.2"/>`;
+  if(gross)t+=`<text x="${x}" y="-16" font-size="11" text-anchor="middle" fill="#0D47A1">${Math.abs(i/2)}</text>`;}
+ t+=`<path d="M${-R},0 A${R},${R} 0 0 1 ${R},0" fill="none" stroke="#0D47A1" stroke-width="1"/>`;
+ for(let d=10;d<180;d+=10){const r=d*Math.PI/180,c=Math.cos(r),s=Math.sin(r),r1=R-(d%30===0?12:6);
+  t+=`<line x1="${(R*c).toFixed(1)}" y1="${(-R*s).toFixed(1)}" x2="${(r1*c).toFixed(1)}" y2="${(-r1*s).toFixed(1)}" stroke="#0D47A1" stroke-width="1"/>`;
+  if(d%30===0)t+=`<text x="${((R-24)*c).toFixed(1)}" y="${(-(R-24)*s+4).toFixed(1)}" font-size="10" text-anchor="middle" fill="#0D47A1">${d}°</text>`;}
+ t+=`<text class="gw" x="0" y="-60" font-size="15" font-weight="bold" text-anchor="middle" fill="#0D47A1">0°</text>`;
+ t+=`<g class="dreh"><circle cx="${L/2-46}" cy="-18" r="14" fill="#0D47A1"/><text x="${L/2-46}" y="-12.5" font-size="16" text-anchor="middle" fill="#fff">↻</text></g>`;
+ geo.innerHTML=`<svg width="${L+20}" height="${H+20}" viewBox="${-L/2-10} ${-H-10} ${L+20} ${H+20}" style="left:${-L/2-10}px;top:${-H-10}px">${t}</svg>`;})();
+const gwText=geo.querySelector('.gw');
+function geoZeichne(){geo.style.transform=`translate(${G.cx}px,${G.cy}px) rotate(${G.a}deg)`;let w=((-G.a)%180+180)%180;gwText.textContent=Math.round(w)+'°';}
+function geoPlatz(h){const r=h.getBoundingClientRect();G.cx=Math.min(h.offsetWidth/2,Math.max(L/2+10,h.offsetWidth/2));
+ G.cy=Math.max(H+20,Math.min(h.scrollHeight-20,window.innerHeight*0.6-r.top));}
+function geoZeigen(an){G.an=an;const h=sichtbar();if(an){if(G.host!==h){h.appendChild(geo);G.host=h;geoPlatz(h);}geo.style.display='';geoZeichne();}else geo.style.display='none';
+ box.querySelector('.geo').classList.toggle('on',an);}
+const hp=(e,h)=>{const r=h.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
+let zug=null;
+geo.addEventListener('pointerdown',e=>{const k=e.target.closest('.koerper,.dreh');if(!k)return;e.preventDefault();e.stopPropagation();
+ geo.setPointerCapture(e.pointerId);const [x,y]=hp(e,G.host);
+ zug=k.classList.contains('dreh')?{dreh:true,w0:Math.atan2(y-G.cy,x-G.cx)*180/Math.PI-G.a}:{dx:x-G.cx,dy:y-G.cy};});
+geo.addEventListener('pointermove',e=>{if(!zug)return;e.preventDefault();const [x,y]=hp(e,G.host);
+ if(zug.dreh){let a=Math.atan2(y-G.cy,x-G.cx)*180/Math.PI-zug.w0;const n=Math.round(a/15)*15;if(Math.abs(a-n)<2.5)a=n;G.a=a;}
+ else{G.cx=x-zug.dx;G.cy=y-zug.dy;}geoZeichne();});
+const geoEnde=()=>{zug=null;};geo.addEventListener('pointerup',geoEnde);geo.addEventListener('pointercancel',geoEnde);
+function aufKante(x,y,immer){const a=G.a*Math.PI/180,c=Math.cos(a),s=Math.sin(a),dx=x-G.cx,dy=y-G.cy;
+ let lx=dx*c+dy*s;const ly=-dx*s+dy*c;if(!immer&&(Math.abs(ly)>26||Math.abs(lx)>L/2+6))return null;
+ lx=Math.max(-L/2,Math.min(L/2,lx));return [G.cx+lx*c,G.cy+lx*s];}
+/* ---------- Stifte ---------- */
+const flaechen=hosts.map(h=>{
+ h.classList.add('pen-host');
+ const cv=document.createElement('canvas');cv.className='ink';h.appendChild(cv);
+ const F={h,cv,ctx:cv.getContext('2d'),striche:[],w:1};
+ const groesse=()=>{const r=window.devicePixelRatio||1,w=h.offsetWidth,hh=h.scrollHeight;if(!w)return;
+  F.w=w;cv.style.width=w+'px';cv.style.height=hh+'px';cv.width=Math.round(w*r);cv.height=Math.round(hh*r);F.ctx.setTransform(r,0,0,r,0,0);male(F);};
+ F.groesse=groesse;
+ try{new ResizeObserver(groesse).observe(h);}catch(e){window.addEventListener('resize',groesse);}
+ groesse();
+ let akt=null;
+ const pkt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/F.w,(e.clientY-r.top)/F.w];};
+ cv.addEventListener('pointerdown',e=>{if(!modus)return;e.preventDefault();cv.setPointerCapture(e.pointerId);
+  if(modus==='radier'){radiere(F,pkt(e));akt={radier:true};return;}
+  const p=pkt(e),k=(G.an&&G.host===h)?aufKante(p[0]*F.w,p[1]*F.w,false):null;
+  if(k){const q=[k[0]/F.w,k[1]/F.w];akt={c:modus,p:[q,q.slice()],kante:true};}else akt={c:modus,p:[p]};
+  F.striche.push(akt);male(F);});
+ cv.addEventListener('pointermove',e=>{if(!akt)return;e.preventDefault();
+  if(akt.radier){radiere(F,pkt(e));return;}
+  if(akt.kante){const p=pkt(e),k=aufKante(p[0]*F.w,p[1]*F.w,true);akt.p[1]=[k[0]/F.w,k[1]/F.w];male(F);return;}
+  akt.p.push(pkt(e));male(F);});
+ const ende=()=>{akt=null;};
+ cv.addEventListener('pointerup',ende);cv.addEventListener('pointercancel',ende);
+ return F;
+});
+function male(F){const c=F.ctx;c.clearRect(0,0,F.cv.width,F.cv.height);c.lineCap='round';c.lineJoin='round';
+ for(const s of F.striche){c.strokeStyle=s.c;c.lineWidth=3;c.beginPath();
+  s.p.forEach(([x,y],i)=>{i?c.lineTo(x*F.w,y*F.w):c.moveTo(x*F.w,y*F.w);});
+  if(s.p.length===1){c.lineTo(s.p[0][0]*F.w+.1,s.p[0][1]*F.w);}c.stroke();}}
+function radiere(F,[x,y]){const r=14/F.w,vorher=F.striche.length;
+ F.striche=F.striche.filter(s=>!s.p.some(([a,b])=>Math.hypot(a-x,b-y)<r));if(F.striche.length!==vorher)male(F);}
+const leeren=F=>{F.striche=[];male(F);};
+box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.g){geoZeigen(!G.an);return;}
+ if(b.dataset.m)setze(b.dataset.m);});
+const rB=document.getElementById('resetBtn');rB.addEventListener('click',()=>{if(rB.classList.contains('confirm'))flaechen.forEach(leeren);},true);
+document.addEventListener('click',e=>{if(e.target.closest('.mode button,#sel4 button')){const F=flaechen.find(f=>f.h===sichtbar());if(F)leeren(F);}},true);
+const c1=null,cA=null;
+if(c1)c1.addEventListener('click',()=>{if(c1.classList.contains('warn')){const F=flaechen.find(f=>f.h===sichtbar());if(F)leeren(F);}},true);
+if(cA)cA.addEventListener('click',()=>{if(cA.classList.contains('warn'))flaechen.forEach(leeren);},true);
+document.querySelectorAll('#tabs button').forEach(t=>t.addEventListener('click',()=>setTimeout(()=>{flaechen.forEach(f=>f.groesse());if(G.an){G.host=null;geoZeigen(true);}},50)));
+})();</script></body>
+</html>
