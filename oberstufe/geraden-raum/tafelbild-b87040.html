@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tafelbild · Geraden im Raum</title>
+<meta name="claude:search" content="Interaktives Tafelbild Analytische Geometrie gA Woche 5: Geraden im Raum, Parameterform, Stützvektor, Richtungsvektor, Punktprobe, Punkt zwischen A und B, mit drehbaren Bildern, Stiften und Geodreieck.">
+<style>
+:root{--tuerkis:#00838F;--f:#1565C0;--d:#C62828;--tan:#E65100;--ht:#2E7D32;--fw:#6A1B9A;--up:#2E7D32;--down:#AD1457}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff;color:#000}
+header{display:flex;align-items:center;gap:16px;padding:10px 20px;border-bottom:3px solid var(--tuerkis)}
+header h1{font-size:26px;margin:0;flex:1}
+header small{display:block;font-size:13px;color:#555;font-weight:normal;letter-spacing:.5px;text-transform:uppercase}
+nav{display:flex;gap:6px;padding:10px 20px 0;flex-wrap:wrap}
+nav button{font:bold 16px Arial;padding:10px 18px;border:2px solid var(--tuerkis);border-bottom:none;border-radius:10px 10px 0 0;background:#fff;color:var(--tuerkis);cursor:pointer}
+nav button.active{background:var(--tuerkis);color:#fff}
+main{border-top:2px solid var(--tuerkis);padding:16px 20px;min-height:640px}
+.btn{font:bold 15px Arial;padding:9px 14px;border:2px solid #333;border-radius:8px;background:#fff;cursor:pointer;margin:3px 4px 3px 0}
+.btn:hover{background:#f2f2f2}
+.btn.on{background:#333;color:#fff}
+.btn.warn{border-color:#b71c1c;color:#b71c1c}
+.btn.warn.confirm{background:#b71c1c;color:#fff}
+.btn.sol{border-color:#C62828;color:#C62828;padding:5px 10px;font-size:14px;margin:0}
+.btn.sol.on{background:#C62828;color:#fff}
+.btn.ok{border-color:#2E7D32;background:#2E7D32;color:#fff}
+.btn.no{border-color:#AD1457;background:#AD1457;color:#fff}
+.row{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}
+.panel{flex:1;min-width:340px;max-width:540px}
+.box{border:2px solid #333;border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.box h3{margin:0 0 8px;font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fx{font-size:22px;font-weight:bold;margin:6px 0}
+.info{font-size:19px;line-height:1.6;min-height:60px}
+.cards{display:flex;flex-wrap:wrap;gap:8px}
+.card{border:2px dashed var(--tuerkis);border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:bold;color:var(--tuerkis);background:#fff;min-width:140px}
+.card:hover{background:#eef7f8}
+#popup{position:fixed;inset:0;background:rgba(255,255,255,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:50;cursor:pointer}
+#popup .inner{background:#fff;border:3px solid var(--tuerkis);border-radius:16px;padding:30px 40px;max-width:860px;font-size:27px;line-height:1.45;box-shadow:0 10px 40px rgba(0,0,0,.2);animation:pop .25s ease}
+#popup .inner b.t{display:block;font-size:20px;color:var(--tuerkis);letter-spacing:.5px;margin-bottom:8px}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.stack{display:flex;flex-direction:column}
+.cvlabel{font:bold 15px Arial;color:#555;margin:2px 0}
+.mode{margin-bottom:10px}
+.step{border:2px solid #333;border-radius:10px;margin-bottom:8px;overflow:hidden}
+.step .hd{display:flex;align-items:center;gap:10px;padding:7px 12px;background:#f3f3f3;font-weight:bold;font-size:17px;cursor:pointer}
+.step .hd .n{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--tuerkis);color:#fff;flex:none}
+.step .hd u{text-decoration-thickness:2px;text-underline-offset:4px}
+.step .hd .bed{color:#C62828;font-weight:bold;font-size:19px}
+.step .bd{padding:8px 14px 10px 50px;font-size:19px;line-height:1.7;min-height:40px}
+.step.closed .bd>*{visibility:hidden}
+.step.blank .bd{background:repeating-linear-gradient(#fff 0 33px,#e4e4e4 33px 34px)}
+.l{display:grid;grid-template-columns:auto 1fr;column-gap:22px;align-items:baseline}
+.l .h{color:#555;font-size:16px}
+.red{color:#C62828}
+.res{font-weight:bold}
+.hp{color:var(--ht);font-weight:bold}
+.sms{color:var(--up);font-weight:bold}
+.smf{color:var(--down);font-weight:bold}
+table.vzt{border-collapse:collapse;font-size:18px;margin:4px 0}
+table.vzt td,table.vzt th{border:2px solid #333;padding:4px 12px;text-align:center;white-space:nowrap}
+table.vzt th{background:#f3f3f3;text-align:left}
+.choice{display:flex;gap:12px;flex-wrap:wrap}
+.choice .opt{border:3px solid #ccc;border-radius:12px;padding:6px;cursor:pointer;text-align:center;font:bold 18px Arial;background:#fff}
+.choice .opt.ok{border-color:#2E7D32;background:#eef7ee}
+.choice .opt.no{border-color:#AD1457;background:#fbeef3}
+input[type=range]{width:100%;accent-color:#E65100;height:28px}
+footer{text-align:right;font-size:13px;color:#333;padding:10px 20px;border-top:1px solid #ccc}
+.hidden{display:none!important}
+
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;margin:0 2px}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
+.fr.s{font-size:.75em}.fr.s>span:first-child{border-bottom-width:1.5px}
+.slrow{display:flex;align-items:center;gap:12px;font:bold 17px Arial;max-width:640px}
+.slrow input{flex:1}
+input.blue{accent-color:#1565C0}
+.u{background:#B2EBF2;color:#006064;font-weight:bold;padding:0 5px;border-radius:5px}
+.v{background:#FFE0B2;color:#BF360C;font-weight:bold;padding:0 5px;border-radius:5px}
+.inn{background:#DCEDC8;color:#33691E;font-weight:bold;padding:0 5px;border-radius:5px}
+.aus{background:#E3F2FD;color:#0D47A1;font-weight:bold;padding:0 5px;border-radius:5px}
+.mach{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:bold 17px Arial;margin:4px 0 8px;max-width:640px;min-height:40px}
+.mach .mb{border:2px solid #333;border-radius:8px;padding:6px 10px}
+.mach .ar{color:#777}
+.mach .mv{white-space:nowrap}
+.box h3 .btn.sol{flex:none}
+.stack{max-width:690px}
+.blk{font:bold 15px Arial;color:#00838F;letter-spacing:.5px;margin:10px 0 4px;border-bottom:2px solid #00838F;padding-bottom:2px}
+.pa{color:#00838F;font-weight:bold}
+.btn.ok .pa,.btn.no .pa{color:#fff}
+.asl{margin:6px 0}.asl input{accent-color:#00838F}
+table.wt{width:100%}table.wt th{width:42%}
+.eq{display:grid;grid-template-columns:auto auto auto 1fr;column-gap:8px;align-items:center}
+.eq>span:nth-child(4n+1){text-align:right}.eq .h{color:#555;font-size:16px;padding-left:14px}
+.panel.wide{max-width:680px;min-width:min(520px,100%)}
+.int{display:inline-flex;align-items:center;white-space:nowrap;vertical-align:middle;line-height:1}
+.int .iz{font:400 2.1em/1 "Times New Roman",serif;transform:scaleY(1.15)}
+.int .ig{display:inline-flex;flex-direction:column;justify-content:space-between;height:2.7em;font-size:.68em;margin:0 .45em 0 .3em}
+.int .ig .gu{margin-left:-.35em}
+.cas{border:2px solid #555;border-radius:8px;overflow:hidden;max-width:420px;background:#F7FAF7}.cas>div{padding:6px 12px}.cas .ch{background:#E0E0E0;font-size:14px;font-weight:bold;padding:3px 12px}.cas .ce{text-align:right;font-weight:bold;font-size:22px}
+sup{line-height:0;font-size:.68em;vertical-align:.5em}
+sup.hb{font-size:.6em;vertical-align:.8em;display:inline-block;line-height:1;margin-left:1px}
+sup.hb .fr{vertical-align:middle}sup.hb .fr>span:first-child{border-bottom-width:1.5px}
+input.tk{accent-color:#00838F}
+.infok{background:#FFF8DC;border-left:6px solid #D4A017;border-radius:6px;padding:10px 14px;font-size:17px;line-height:1.5;margin-bottom:12px}
+.kl{display:inline-flex;align-items:stretch;vertical-align:middle;white-space:nowrap}
+.kl .kb{border:2px solid currentColor;border-top:0;border-bottom:0;padding:5px 7px;position:relative;display:inline-flex;align-items:center}
+.kl .kb::before,.kl .kb::after{content:'';position:absolute;top:0;bottom:0;width:6px;border-top:2px solid currentColor;border-bottom:2px solid currentColor}
+.kl .kb::before{left:0}.kl .kb::after{right:0}
+.kl .kg{display:inline-flex;flex-direction:column;justify-content:space-between;font-size:.68em;line-height:1;margin-left:4px}
+.eq{row-gap:5px}
+.fx:has(.int){margin-bottom:14px}.fx .int,.box .int{margin:4px 0}
+.satz{font-size:27px;line-height:1.5;text-align:center}
+.ov{text-decoration:overline;text-decoration-thickness:2px}
+.stack{width:650px}.box h3{font-size:18px}
+.wz{font-size:1.25em;line-height:1;vertical-align:-.08em}.wu{border-top:2px solid currentColor;padding:1px 3px 0;display:inline-block;line-height:1.2;margin-left:-1px}header h1 small{text-transform:none}
+.step .hd{font-size:18px}.step .bd{padding-left:20px;font-size:20px}
+table.vf{border-collapse:collapse;font-size:26px;margin:10px 0 8px}
+table.vf th,table.vf td{border:2px solid #333;width:128px;height:66px;text-align:center}
+table.vf th{background:#f3f3f3;font-size:23px}table.vf td{font-weight:bold}table.vf td.mk{background:#FFF3C4}
+table.vf td i{display:inline-block;width:70px;height:36px;border:1.5px dashed #aaa;border-radius:5px}
+.leg{font-size:20px;line-height:1.6}
+table.vzt{width:100%}table.vzt th,table.vzt td{white-space:normal;text-align:left;cursor:pointer;font-size:18px;line-height:1.4;padding:6px 12px}
+table.wt{border-collapse:collapse;font-size:20px;width:auto;margin:4px 0}table.wt th,table.wt td{border:2px solid #333;padding:5px 14px;text-align:center}table.wt th{background:#f3f3f3;width:auto}
+.st{margin:8px 0 12px;display:grid;grid-template-columns:10cm auto;column-gap:14px;align-items:center}.stl{grid-column:1/3;font-size:17px;margin-bottom:3px}
+.stb{width:10cm;height:34px;border:2px solid #333;background:#fff}.stb>div{height:100%;background:#C2410C}.stw{font:bold 22px Arial;color:#C2410C}
+.slrow{margin:8px 0}.slrow>span:first-child{min-width:110px}.val{min-width:44px;color:#00838F;font-size:20px}
+.pl{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:6px 0 12px;max-width:640px}
+.so{border:3px solid #9E9E9E;border-radius:12px;height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:24px;color:#555;background:#FAFAFA}.so b{font-size:16px}.so small{font-size:15px;font-weight:bold}
+.so.ra{border-color:#C2410C;color:#C2410C;background:#FFF3EC}.so.an{box-shadow:0 0 0 5px #F2B705}
+.qz{font-size:20px;line-height:1.45}.qz>div:first-child{margin-bottom:6px}.hz{min-height:28px;font-size:18px;margin-top:4px}
+@media(max-width:700px){.stack{width:100%}.stack svg{width:100%;height:auto}}
+.bk{display:inline-flex;align-items:center;vertical-align:middle;line-height:1.05;margin:0 2px}
+.bk>i{font:400 2.1em/1 "Times New Roman",serif;transform:scaleY(1.1)}
+.bk>span{display:inline-flex;flex-direction:column;text-align:center;font-weight:bold}
+.wdh{display:flex;gap:8px;margin-bottom:8px}
+.so.weg{opacity:.28}.so.jetzt{box-shadow:0 0 0 5px #F2B705}
+table.pr{border-collapse:collapse;width:100%;font-size:18px}table.pr th,table.pr td{border:2px solid #333;padding:7px 6px;text-align:center;height:70px}
+table.pr th{background:#f3f3f3;font-size:16px}table.pr td:first-child{text-align:left;width:37%;line-height:1.3}
+table.pr td[data-z]{cursor:pointer;font-weight:bold;font-size:20px}table.pr .j{color:#2E7D32}table.pr .n{color:#C62828}
+.slot{display:flex;gap:12px;margin:8px 0 12px}.slot .so{flex:1;cursor:pointer;height:110px}
+.pf{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pf>div{border:2px dashed #aaa;border-radius:8px;height:58px;display:flex;align-items:center;justify-content:center;gap:5px}.pf>div.da{border:2px solid #333}
+.k{display:inline-flex;width:32px;height:32px;border-radius:7px;align-items:center;justify-content:center;font:bold 17px Arial;border:2px solid #9E9E9E;color:#555;background:#FAFAFA}.k.t{border-color:#C2410C;color:#C2410C;background:#FFF3EC}
+.fak{display:flex;gap:10px;align-items:stretch;margin:10px 0}.fak>div{flex:1;border:3px solid #333;border-radius:12px;text-align:center;padding:10px 6px;font-size:17px}.fak b.g{display:flex;align-items:center;justify-content:center;font-size:27px;min-height:64px}.fak>span{align-self:center;font:bold 28px Arial}
+.tkal{max-width:620px}.tkal table{border-collapse:collapse;width:100%;font-size:24px;background:#fff}.tkal th,.tkal td{border:1.5px solid #888;padding:6px 14px;text-align:right;height:44px}.tkal th{background:#E8E8E8;text-align:center;width:90px}.tkal tr.z td{background:#DCEDC8;font-weight:bold}.tkal .fo{font:bold 19px Arial;min-height:36px;border-top:2px solid #555}
+.kb.rund{border-radius:14px;border-top:0;border-bottom:0;padding:3px 7px}.kb.rund::before,.kb.rund::after{display:none}
+.val{min-width:34px}.slrow{margin:3px 0}.dreh{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px;color:#555;max-width:640px;margin:2px 0}.dreh .btn{font-size:14px;padding:5px 10px}.btn:disabled{opacity:.35;cursor:default}
+svg.raum{touch-action:none;cursor:grab;display:block;border:1px solid #CFE3EA;border-radius:8px;user-select:none;-webkit-user-select:none}
+.vk{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.2;padding:2px 9px;margin:2px 3px;border:solid currentColor;border-width:0 2.5px;border-radius:13px/50%;white-space:nowrap}
+.vk b{font-weight:bold}
+.vc{position:relative;display:inline-block;white-space:nowrap;padding-top:.16em;line-height:1.1;font-weight:bold}
+.vc::before{content:'';position:absolute;left:0;right:0;top:.07em;border-top:.085em solid currentColor}
+.vc::after{content:'';position:absolute;right:.01em;top:-.03em;width:.2em;height:.2em;border:solid currentColor;border-width:.085em .085em 0 0;transform:rotate(45deg)}
+.vg{display:grid;grid-template-columns:auto auto 1fr;column-gap:8px;row-gap:6px;align-items:center;justify-content:start}
+.vg>div{display:flex;align-items:center;flex-wrap:wrap;gap:2px 5px}.vg>div:nth-child(3n+1){justify-content:flex-end}
+.mk{font-size:25px;font-weight:bold;text-align:center;border:3px dashed #00838F;border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.step .bd .vg{font-size:20px}.nz{font-size:17px;color:#555}table.vzt td .vk{font-size:17px;line-height:1.1}
+.nz .tw{color:#111}.red .nz .tw{color:#C62828}
+.bt{display:inline-block;border:solid currentColor;border-width:0 2px;padding:1px 4px;margin:0 2px;line-height:1.15;white-space:nowrap}
+.gls{display:grid;grid-template-columns:auto auto auto auto 1fr;column-gap:9px;row-gap:3px;align-items:center;font-size:20px;margin:6px 0}.gls>div:nth-child(5n+2){text-align:right}
+.le{background:#E0F7FA;color:#00606A;border-radius:6px;padding:2px 8px;font-size:17px;font-weight:bold;white-space:nowrap}
+.cas .ci{font:bold 17px "Courier New",monospace}
+</style>
+</head>
+<body>
+<header>
+  <h1><small>Mathematik gA · Analytische Geometrie · Woche 5 · Tafelbild</small><span style="color:var(--tuerkis)">Geraden im Raum</span></h1>
+  <button class="btn warn" id="resetBtn">Alles löschen</button>
+</header>
+<nav id="tabs"><button data-tab="1" class=active>① Wo steckt die Bohrmaschine?</button><button data-tab="2">② Geradengleichung</button><button data-tab="3">③ Punktprobe</button><button data-tab="4">④ Wo auf der Geraden?</button></nav>
+<main>
+<section id="t1" class="row"><div class="stack"><div id="m1" class="mode"></div><div id="v1"></div></div><div class="panel wide"><div class="fx" id="f1"></div><div id="s1"></div><div class="cards" style="margin-top:8px"><div class="card" data-pop="Gerade|Eine Gerade hat keinen Anfang und kein Ende.<br><br>Jede Zahl für t liefert genau einen Punkt.">Gerade</div><div class="card" data-pop="Parameter t|t darf jede reelle Zahl sein: positiv, negativ, 0 oder eine Dezimalzahl.<br><br>t ∈ ℝ">Parameter t</div><div class="card" data-pop="Name der Geraden|Der Name steht immer davor:<br><br>g: <span class='vc'>x</span> = …">Name der Geraden</div></div></div></section>
+<section id="t2" class="row hidden"><div class="stack"><div id="m2" class="mode"></div><div id="v2"></div></div><div class="panel wide"><div class="fx" id="f2"></div><div id="s2"></div><div class="cards" style="margin-top:8px"><div class="card" data-pop="Parameterform|g: <span class='vc'>x</span> = <span class='vc'>OA</span> + t · <span class='vc'>AB</span>">Parameterform</div><div class="card" data-pop="Stützvektor und Richtungsvektor|<b style='color:#6A1B9A'>Stützvektor</b> <span class='vc'>OA</span>: bringt mich auf die Gerade<br><b style='color:#C2410C'>Richtungsvektor</b> <span class='vc'>AB</span>: gibt die Richtung an">Stützvektor und Richtungsvektor</div><div class="card" data-pop="Achtung, Falle|<b class='red'>Stützvektor und Richtungsvektor nicht vertauschen.</b><br><br>Das t steht immer beim Richtungsvektor.">Achtung, Falle</div></div></div></section>
+<section id="t3" class="row hidden"><div class="stack"><div id="m3" class="mode"></div><div id="v3"></div></div><div class="panel wide"><div class="fx" id="f3"></div><div id="s3"></div><div class="cards" style="margin-top:8px"><div class="card" data-pop="Punktprobe|1. Punkt für <span class='vc'>x</span> einsetzen<br>2. t in jeder Zeile berechnen<br>3. Vergleichen: überall dasselbe t?">Punktprobe</div><div class="card" data-pop="Achtung, Falle 1|<b class='red'>t muss in allen drei Zeilen gleich sein.</b><br><br>Zwei passende Zeilen reichen nicht.">Achtung, Falle 1</div><div class="card" data-pop="Achtung, Falle 2|<b class='red'>Steht im Richtungsvektor eine 0, muss die Koordinate dort genau mit dem Stützvektor übereinstimmen.</b>">Achtung, Falle 2</div></div></div></section>
+<section id="t4" class="row hidden"><div class="stack"><div id="m4" class="mode"></div><div id="v4"></div></div><div class="panel wide"><div class="fx" id="f4"></div><div id="s4"></div><div class="cards" style="margin-top:8px"><div class="card" data-pop="Lage am Parameter|Mit <span class='vc'>AB</span> als Richtungsvektor:<br>t = 0: in A<br>t = 1: in B<br>0 &lt; t &lt; 1: zwischen A und B<br>t &gt; 1: hinter B<br>t &lt; 0: vor A">Lage am Parameter</div><div class="card" data-pop="Gerade oder Strecke?|Die Gerade geht ohne Ende weiter.<br><br>Die Strecke AB ist nur das Stück von A bis B.">Gerade oder Strecke?</div><div class="card" data-pop="Achtung, Falle|<b class='red'>0 ≤ t ≤ 1 gilt nur, wenn <span class='vc'>AB</span> der Richtungsvektor ist.</b>">Achtung, Falle</div></div></div></section>
+</main>
+<div id="popup"><div class="inner" id="popInner"></div></div>
+<footer>Erstellt von Marion Klugmann (Januar 2027) mit freundlicher Unterstützung von Claude.</footer>
+<script>
+const $=id=>document.getElementById(id);
+/* ─── Räumlicher Zeichner Analytische Geometrie (eine Quelle für alle Materialien) ─── */
+const AG=(()=>{
+const CX='#C62828',CY='#2E7D32',CZ='#1565C0';
+const col=c=>t=>`<b style="color:${c}">${t}</b>`,xx=col(CX),yy=col(CY),zz=col(CZ),mi=v=>String(v).replace('.',',').replace('-','−');
+const pt=(n,a,b,c)=>`<span style="white-space:nowrap">${n}(${xx(mi(a))} | ${yy(mi(b))} | ${zz(mi(c))})</span>`,pk=(n,p)=>`<span style="white-space:nowrap">${n}(${p.map(mi).join(' | ')})</span>`,tx=(n,p)=>`${n}(${p.map(mi).join(' | ')})`;
+/* ---------- Räumliches Koordinatensystem ----------
+   Heftbild: y und z 2 Kästchen je LE, x 1 Kästchendiagonale je LE. Gedreht: senkrechte Parallelprojektion. */
+const RAD=Math.PI/180,HR=[-1,2,0],HU=[-1,0,2],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const kr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function sicht(s){const da=s.da||0,de=s.de||0,b=Math.min(1,Math.hypot(da,de)/12),a=(26.57+da)*RAD,e=(24.1+de)*RAD,c=2.15;
+  const r=[-Math.sin(a)*c,Math.cos(a)*c,0],u=[-Math.cos(a)*Math.sin(e)*c,-Math.sin(a)*Math.sin(e)*c,Math.cos(e)*c];
+  const R=HR.map((v,i)=>v+(r[i]-v)*b),U=HU.map((v,i)=>v+(u[i]-v)*b);return {R,U,V:kr(R,U),b};}
+/* o: ax [x,y,z] Achsenende, neg [x,y,z] Achsenanfang, drehp, pts, koerper, flaechen, linien, pfeile */
+function bild(o,s){const ax=o.ax||[5,5,5],ng=o.neg||[1,1,1],W=o.W||640,M=sicht(s||{});
+  const E=[[ax[0],0,0],[-ng[0],0,0],[0,ax[1],0],[0,-ng[1],0],[0,0,ax[2]],[0,0,-ng[2]],...(o.raum||[])],hx=E.map(p=>dot(HR,p)),hy=E.map(p=>dot(HU,p));
+  const x0=Math.min(...hx),x1=Math.max(...hx),y0=Math.min(...hy),y1=Math.max(...hy),k=Math.min(o.kmax||34,Math.floor((W-64)/(x1-x0)),Math.floor((o.Hmax||504)-64)/(y1-y0)|0);
+  const H=Math.round((y1-y0)*k+64),ox=Math.round((W-(x1-x0)*k)/2-x0*k),oy=Math.round(32+y1*k);
+  const dp=o.drehp||[ax[0]/2.5,ax[1]/2.5,ax[2]/2.5],vx=dot(HR,dp)-dot(M.R,dp),vy=dot(HU,dp)-dot(M.U,dp);
+  const P=p=>[ox+(dot(M.R,p)+vx)*k,oy-(dot(M.U,p)+vy)*k],f=v=>v.toFixed(1),S=p=>P(p).map(f).join(' ');
+  let h='';
+  if(M.b<.02){for(let x=ox%k;x<=W;x+=k)h+=`<path d="M${x} 0V${H}"/>`;for(let y=oy%k;y<=H;y+=k)h+=`<path d="M0 ${y}H${W}"/>`;h=`<g stroke="#CFE3EA" stroke-width="1">${h}</g>`;}
+  const txt=(x,y,t,c,z=17,a='middle')=>`<text x="${f(x)}" y="${f(y)}" font-size="${z}" font-weight="bold" fill="${c}" text-anchor="${a}" stroke="#fff" stroke-width="5" stroke-linejoin="round" paint-order="stroke">${t}</text>`;
+  (o.flaechen||[]).forEach(q=>h+=`<polygon points="${q.p.map(p=>P(p).map(f).join(',')).join(' ')}" fill="${q.c}" fill-opacity="${q.o||.18}" stroke="${q.c}" stroke-width="1.5"/>`);
+  let zahl='';const ZP=[],AN=[],OP=[],ZL=[],SG=[],LP=[];const seg=(a,b)=>SG.push([P(a),P(b)]);
+  [[0,CX,'x'],[1,CY,'y'],[2,CZ,'z']].forEach(([i,c,n])=>{const e=v=>{const p=[0,0,0];p[i]=v;return p;},a=P(e(-ng[i])),b=P(e(ax[i])),d=[b[0]-a[0],b[1]-a[1]],l=Math.hypot(...d)||1;
+    if(l<14){h+=`<circle cx="${b[0]}" cy="${b[1]}" r="5" fill="${c}"/>`;zahl+=txt(b[0]-14,b[1]-10,n,c,20);return;}
+    const u=[d[0]/l,d[1]/l],q=[-u[1],u[0]];
+    h+=`<path d="M${f(a[0])} ${f(a[1])}L${f(b[0]-u[0]*6)} ${f(b[1]-u[1]*6)}" stroke="${c}" stroke-width="2.6"/><path d="M${f(b[0])} ${f(b[1])}l${f(-u[0]*14+q[0]*6)} ${f(-u[1]*14+q[1]*6)}l${f(-q[0]*12)} ${f(-q[1]*12)}z" fill="${c}"/>`;
+    const sg=i===1?1:(q[0]<0?1:-1),nn=[q[0]*sg,q[1]*sg];
+    AN.push([b[0]+nn[0]*18+u[0]*2,b[1]+nn[1]*18]);zahl+=txt(b[0]+nn[0]*18+u[0]*2,b[1]+nn[1]*18+6,n,c,21);
+    if(!o.ohnez)for(let v=-ng[i]+(ng[i]%1?ng[i]%1:0);v<ax[i]-.4;v++){if(!v||v<=-ng[i])continue;const p=P(e(v));h+=`<path d="M${f(p[0]-q[0]*5)} ${f(p[1]-q[1]*5)}L${f(p[0]+q[0]*5)} ${f(p[1]+q[1]*5)}" stroke="${c}" stroke-width="2"/>`;if(!(o.ohne||[]).includes('xyz'[i]+v))ZL.push([p[0]+nn[0]*16,p[1]+nn[1]*16,mi(v),c]);}});
+  h+=zahl;
+  let lab='',tp='';
+  (o.koerper||[]).forEach(K=>{const V=K.V,nam=Object.keys(V),mid=[0,1,2].map(i=>nam.reduce((a,n)=>a+V[n][i],0)/nam.length),ed={};
+    let fl='';
+    K.F.forEach(F=>{const A=V[F[0]],B=V[F[1]],C=V[F[2]];let n=kr([0,1,2].map(i=>B[i]-A[i]),[0,1,2].map(i=>C[i]-A[i]));if(dot(n,[0,1,2].map(i=>A[i]-mid[i]))<0)n=n.map(v=>-v);const vis=dot(n,M.V)>1e-6;
+      if(vis&&K.opak)OP.push([...F].map(c=>P(V[c])));if(vis&&K.opak)fl+=`<polygon points="${[...F].map(c=>P(V[c]).map(f).join(',')).join(' ')}" fill="#fff"/>`;
+      if(vis&&K.fuell!==0)fl+=`<polygon points="${[...F].map(c=>P(V[c]).map(f).join(',')).join(' ')}" fill="${K.farbe||'#00838F'}" fill-opacity="${K.fuell||.16}"/>`;
+      [...F].forEach((c,i)=>{const d=F[(i+1)%F.length],y=[c,d].sort().join('');(ed[y]=ed[y]||[]).push(vis);});});
+    h+=fl;const L=Object.entries(ed).filter(([y,vv])=>(!K.sichtbar||vv.some(v=>v))&&(!K.nur||K.nur.includes(y))&&!(K.weg||[]).includes(y)).sort((a,b)=>a[1].some(v=>v)-b[1].some(v=>v));
+    L.forEach(([y,a])=>{seg(V[y[0]],V[y[1]]);const sb=K.strich?!K.strich.includes(y):a.some(v=>v)||K.alle;h+=`<path d="M${S(V[y[0]])}L${S(V[y[1]])}" stroke="${K.hell&&K.hell.includes(y)?'#C2410C':K.kante||'#004D54'}" stroke-width="${sb?3.2:2.4}" ${sb?'':'stroke-dasharray="8 6"'}/>`;});
+    if(K.tap)tp+=L.map(([y])=>`<path data-e="${y}" d="M${S(V[y[0]])}L${S(V[y[1]])}" stroke="#000" stroke-opacity="0" stroke-width="22" style="cursor:pointer"/>`).join('');
+    const mp=P(mid);nam.forEach(n=>{if(K.zeig&&!K.zeig.includes(n))return;const p=P(V[n]);h+=`<circle cx="${f(p[0])}" cy="${f(p[1])}" r="4" fill="#000"/>`;
+      let d=[p[0]-mp[0],p[1]-mp[1]];const of=K.off&&K.off[n];const l=Math.hypot(...d)||1;d=of&&M.b<.5?of:[d[0]/l*19,d[1]/l*19];LP.push([p[0]+d[0],p[1]+d[1]]);lab+=txt(p[0]+d[0],p[1]+d[1]+6,n,'#000',19);});});
+  (o.linien||[]).forEach(q=>q.p.slice(1).forEach((p,i)=>seg(q.p[i],p)));
+  (o.linien||[]).forEach(q=>h+=`<path d="M${q.p.map(S).join('L')}" stroke="${q.c||'#000'}" stroke-width="${q.w||3}" ${q.d?'stroke-dasharray="7 6"':''}/>`);
+  /* Vektorpfeile: {p:[Fuß,Spitze], c Farbe, n Name mit Pfeil, pre Text davor, t Lage des Namens 0..1, off, w, d gestrichelt, kl klammer} */
+  (o.pfeile||[]).forEach(q=>{const a=P(q.p[0]),b=P(q.p[1]),c=q.c||'#C2410C',w=q.w||4.5,d=[b[0]-a[0],b[1]-a[1]],l=Math.hypot(...d);seg(q.p[0],q.p[1]);
+    if(l<8){h+=`<circle cx="${f(b[0])}" cy="${f(b[1])}" r="5" fill="${c}"/>`;}
+    else{const u=[d[0]/l,d[1]/l],z=Math.min(17,l*.6),s=z*.45;h+=`<path d="M${f(a[0])} ${f(a[1])}L${f(b[0]-u[0]*z*.8)} ${f(b[1]-u[1]*z*.8)}" stroke="${c}" stroke-width="${w}" ${q.d?'stroke-dasharray="9 6"':''}/><path d="M${f(b[0])} ${f(b[1])}l${f(-u[0]*z-u[1]*s)} ${f(-u[1]*z+u[0]*s)}l${f(u[1]*2*s)} ${f(-u[0]*2*s)}z" fill="${c}"/>`;}
+    if(!q.n)return;const tt=q.t===undefined?.5:q.t,nn=l?[-d[1]/l,d[0]/l]:[0,-1],g=nn[1]>0?-1:1,of=q.off&&M.b<.5?q.off:[nn[0]*g*20,nn[1]*g*20],x=a[0]+d[0]*tt+of[0],y=a[1]+d[1]*tt+of[1],pre=q.pre||'',bw=s=>[...s].reduce((m,ch)=>m+(ch===' '?5.6:/[A-Z]/.test(ch)?14.4:/[·.,|]/.test(ch)?6:/[−+]/.test(ch)?11.7:11.3),0),wp=bw(pre),wn=bw(q.n),x0=x-(wp+wn)/2,xa=x0+wp+1,xe=x0+wp+wn-1;
+    for(let i=0;i<=2;i++)LP.push([x0+(wp+wn)*i/2,y]);
+    lab+=txt(x0,y+7,(pre+q.n).replace(/ /g,'\u00a0'),c,20,'start');q.n.replace(/[A-Za-z]+/g,(m,i)=>{const u=x0+wp+bw(q.n.slice(0,i)),pf=`M${f(u)} ${f(y-12)}H${f(u+bw(m)+1)}m-5 -4l5 4l-5 4`;lab+=`<path d="${pf}" stroke="#fff" stroke-width="6"/><path d="${pf}" stroke="${c}" stroke-width="2"/>`;});});
+  /* Winkelbögen: {m Scheitel, a, b Schenkelrichtungen, r Radius in LE, n Beschriftung, rw rechter Winkel (Punkt), aus Beschriftung außen, c, z} */
+  (o.boegen||[]).forEach(q=>{const e=v=>{const l=Math.hypot(...v);return v.map(x=>x/l);},u=e(q.a),w=e(q.b),ph=Math.acos(Math.max(-1,Math.min(1,dot(u,w)))),c=q.c||'#111',r=q.r||1,at=(t,g)=>{const i=Math.sin((1-t)*ph)/Math.sin(ph),j=Math.sin(t*ph)/Math.sin(ph);return u.map((x,n)=>q.m[n]+g*r*(i*x+j*w[n]));};
+    if(Math.sin(ph)<.001)return;const L=[];for(let i=0;i<=24;i++)L.push(P(at(i/24,1)));
+    h+=`<path d="M${P(q.m).map(f).join(' ')}L${L.map(p=>p.map(f).join(' ')).join('L')}Z" fill="${c}" fill-opacity=".12"/><path d="M${L.map(p=>p.map(f).join(' ')).join('L')}" stroke="${c}" stroke-width="2.8"/>`;
+    for(let i=0;i<24;i+=4)SG.push([L[i],L[i+4]]);const m=P(at(.5,q.n?(q.aus||.62):.55));
+    if(q.rw)h+=`<circle cx="${f(m[0])}" cy="${f(m[1])}" r="4" fill="${c}"/>`;else if(q.n){LP.push(m);lab+=txt(m[0],m[1]+6,q.n,c,q.z||16);}});
+  (o.pts||[]).forEach(q=>{const [a,b,c]=q.p,z=q.zug===undefined?0:q.zug,A=[[0,0,0],[a,0,0],[a,b,0],[a,b,c]];
+    if(z>=2&&a&&b)h+=`<path d="M${S([a,b,0])}L${S([0,b,0])}" stroke="#777" stroke-width="1.8" stroke-dasharray="6 5"/>`;
+    [CX,CY,CZ].forEach((cc,i)=>{if(z>i&&S(A[i])!==S(A[i+1]))seg(A[i],A[i+1]),h+=`<path d="M${S(A[i])}L${S(A[i+1])}" stroke="${cc}" stroke-width="5" stroke-opacity=".85" stroke-linecap="round"/>`;});
+    if(z>=2&&a&&b)seg([a,b,0],[0,b,0]);
+    if(q.da===false)return;const p=P(q.p),cc=q.c||'#000';
+    const qs=q.st&&(()=>{const e=P(q.p.map((v,i)=>v+q.st[i])),x=e[0]-p[0],y=e[1]-p[1],l=Math.hypot(x,y);return l<3?null:[-y/l*9,x/l*9];})(),frei=p=>!(o.linien||[]).some(L=>L.p.slice(1).some((b,i)=>{const a=L.p[i],u=b.map((v,j)=>v-a[j]),w=p.map((v,j)=>v-a[j]),n=dot(u,u)||1,t=Math.max(0,Math.min(1,dot(u,w)/n));return Math.hypot(...w.map((v,j)=>v-t*u[j]))<.01;}));
+    h+=q.nur?'':q.motte?`<g transform="translate(${f(p[0])} ${f(p[1])})" stroke="#4E342E" stroke-width="1.5"><path d="M0 -1C-5 -14 -18 -13 -16 -3C-15 3 -6 3 0 1C6 3 15 3 16 -3C18 -13 5 -14 0 -1Z" fill="#BCAAA4"/><path d="M0 1C-4 4 -11 6 -9 11C-6 14 -1 8 0 3C1 8 6 14 9 11C11 6 4 4 0 1Z" fill="#D7CCC8"/><path d="M0 -6V8" stroke-width="4" stroke-linecap="round"/></g>`:qs?`<path d="M${f(p[0]-qs[0])} ${f(p[1]-qs[1])}L${f(p[0]+qs[0])} ${f(p[1]+qs[1])}" stroke="${cc}" stroke-width="4"/>${frei(q.p)?`<path d="M${f(p[0]-qs[1])} ${f(p[1]+qs[0])}L${f(p[0]+qs[1])} ${f(p[1]-qs[0])}" stroke="${cc}" stroke-width="4"/>`:''}`:q.kam?`<g transform="translate(${f(p[0])} ${f(p[1])})" stroke="#111" stroke-width="2"><path d="M0 0V9"/><rect x="-15" y="9" width="30" height="19" rx="4" fill="#00838F"/><path d="M15 15l11 -5v17l-11 -5z" fill="#333"/><circle cx="-6" cy="18" r="4.5" fill="#E0F7FA"/><circle r="3" fill="#111"/></g>`:q.drohne?`<g transform="translate(${f(p[0])} ${f(p[1])})" stroke="#111" stroke-width="2"><path d="M-22 -9L22 9M22 -9L-22 9" stroke-width="4"/><ellipse cx="-22" cy="-11" rx="13" ry="4" fill="#E0F7FA"/><ellipse cx="22" cy="-11" rx="13" ry="4" fill="#E0F7FA"/><ellipse cx="-22" cy="7" rx="13" ry="4" fill="#E0F7FA"/><ellipse cx="22" cy="7" rx="13" ry="4" fill="#E0F7FA"/><rect x="-12" y="-9" width="24" height="18" rx="7" fill="${cc}"/><circle r="4" fill="#fff"/></g>`
+      :`<path d="M${f(p[0]-7)} ${f(p[1]-7)}l14 14m0 -14l-14 14" stroke="${cc}" stroke-width="4"/>`;
+    const d=q.off||[16,-12];if(q.n)for(let i=0;i<(q.n.length>3?6:1);i++)LP.push([p[0]+d[0]+i*18,p[1]+d[1]-5]);if(q.n)lab+=txt(p[0]+d[0],p[1]+d[1]+(q.drohne?-6:0),q.n,cc,19,d[0]<-4?'end':d[0]>4?'start':'middle');});
+  const ab=(x,y,[a,b])=>{const d=[b[0]-a[0],b[1]-a[1]],l=d[0]**2+d[1]**2||1,t=Math.max(0,Math.min(1,((x-a[0])*d[0]+(y-a[1])*d[1])/l));return Math.hypot(x-a[0]-t*d[0],y-a[1]-t*d[1]);};
+  /* Achsenzahlen nur dort, wo keine Linie und keine Beschriftung im Weg ist */
+  const inn=(x,y,Q)=>{let i=0;Q.forEach((a,j)=>{const b=Q[(j+1)%Q.length];if((a[1]>y)!==(b[1]>y)&&x<a[0]+(y-a[1])*(b[0]-a[0])/(b[1]-a[1]))i^=1;});return i;};
+  ZL.forEach(([x,y,t,c])=>{if(OP.some(Q=>inn(x,y,Q))||AN.some(q=>Math.hypot(q[0]-x,q[1]-y)<22)||SG.some(q=>ab(x,y,q)<10)||LP.some(q=>Math.hypot(q[0]-x,q[1]-y)<19)||ZP.some(q=>Math.hypot(q[0]-x,q[1]-y)<19))return;ZP.push([x,y]);lab=txt(x,y+5,t,c,14)+lab;});
+  return `<svg data-g="${k},${ox},${oy}" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" font-family="Arial" fill="none" class="raum" style="background:#fff;max-width:100%;height:auto;display:block" role="img" aria-label="Räumliches Koordinatensystem">${h}${lab}${tp}</svg>`;}
+/* ---------- Körper ---------- */
+/* Spaltenvektor und Name mit Pfeil als HTML (CSS: .vk, .vc) */
+const vk=(...v)=>{v=v.flat();return `<span class="vk">${v.map((q,i)=>`<b style="color:${[CX,CY,CZ][i]}">${typeof q==='number'?mi(q):q}</b>`).join('')}</span>`;},vc=n=>`<span class="vc">${n}</span>`;
+const quader=(a,b,c,o=[0,0,0])=>{const q=(x,y,z)=>[x+o[0],y+o[1],z+o[2]];return {V:{A:q(0,0,0),B:q(a,0,0),C:q(a,b,0),D:q(0,b,0),E:q(0,0,c),F:q(a,0,c),G:q(a,b,c),H:q(0,b,c)},F:['ABCD','EFGH','ABFE','BCGF','CDHG','DAEH'],off:{A:[-15,-10],B:[-16,8],C:[6,20],D:[19,6],E:[-17,-6],F:[-18,-2],G:[16,14],H:[18,-8]}};};
+const pyr=(a,h,o=[0,0])=>({V:{A:[o[0],o[1],0],B:[o[0]+a,o[1],0],C:[o[0]+a,o[1]+a,0],D:[o[0],o[1]+a,0],S:[o[0]+a/2,o[1]+a/2,h]},F:['ABCD','ABS','BCS','CDS','DAS'],off:{A:[-16,-9],B:[-16,10],C:[8,21],D:[18,18],S:[0,-18]}});
+const PY=pyr(6,4),P2=pyr(4,5,[2,1]);
+const HAUS={V:{A:[0,0,0],B:[4,0,0],C:[4,6,0],D:[0,6,0],E:[0,0,3],F:[4,0,3],G:[4,6,3],H:[0,6,3],P:[2,0,5],Q:[2,6,5]},F:['ABCD','BCGF','ADHE','ABFPE','DCGQH','FGQP','EHQP'],off:{A:[15,-9],B:[-16,10],C:[8,21],D:[18,16],E:[17,-9],F:[-18,2],G:[17,10],H:[18,2],P:[-8,-16],Q:[10,-16]}};
+const ZELT={V:{A:[0,0,0],B:[4,0,0],C:[4,5,0],D:[0,5,0],E:[2,0,3],F:[2,5,3]},F:['ABCD','BCFE','ADFE','ABE','DCF'],off:{A:[15,-9],B:[-16,10],C:[8,21],D:[18,16],E:[-10,-15],F:[10,-16]}};
+const DOPP={V:{A:[3,0,0],B:[0,3,0],C:[-3,0,0],D:[0,-3,0],E:[0,0,3],F:[0,0,-3]},F:['ABE','BCE','CDE','DAE','ABF','BCF','CDF','DAF'],off:{A:[-8,22],B:[20,-10],C:[20,-8],D:[-18,-10],E:[18,-8],F:[18,14]}};
+const TURM={V:{A:[0,0,0],B:[4,0,0],C:[4,4,0],D:[0,4,0],E:[0,0,6],F:[4,0,6],G:[4,4,6],H:[0,4,6],S:[2,2,9]},F:['ABCD','ABFE','BCGF','CDHG','DAEH','EFS','FGS','GHS','HES'],off:{A:[15,-9],B:[-16,10],C:[8,21],D:[18,16],E:[17,10],F:[-18,2],G:[17,10],H:[18,2],S:[0,-17]}};
+const WUE=quader(4,4,4,[-2,-2,-2]);WUE.off={A:[15,-8],B:[-16,10],C:[8,21],D:[18,8],E:[-4,-16],F:[-18,0],G:[17,12],H:[18,-6]};
+const nurE=(K,e,z,x={})=>({...K,nur:e,zeig:z,fuell:0,alle:1,...x});
+const GK=['AB','BC','CD','AD'];
+const ebene=(n,g=5)=>({xy:{p:[[0,0,0],[g,0,0],[g,g,0],[0,g,0]],c:CZ,o:.2},xz:{p:[[0,0,0],[g,0,0],[g,0,g],[0,0,g]],c:CY,o:.2},yz:{p:[[0,0,0],[0,g,0],[0,g,g],[0,0,g]],c:CX,o:.2}}[n]);
+
+/* Bild in ein Element setzen und mit Finger oder Maus drehbar machen; gibt {s, zeig(o), heft(), fahr(da,de)} zurück */
+function dreh(el,o,cb){const s={da:0,de:0};let k=o;const z=()=>{el.innerHTML=bild(k,s);const g=el.querySelector('svg');g.style.touchAction='none';g.style.cursor='grab';g.onpointerdown=e=>{e.preventDefault();let x=e.clientX,y=e.clientY;
+  const mv=q=>{s.da=((s.da-(q.clientX-x)*.5+540)%360)-180;s.de=Math.max(-110,Math.min(65.9,s.de+(q.clientY-y)*.45));x=q.clientX;y=q.clientY;z();},up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);};if(cb)cb(s);};
+ const fahr=(a,e)=>{const a0=s.da,e0=s.de,t0=performance.now();(function f(n){const q=Math.max(0,Math.min(1,(n-t0)/900)),w=q*q*(3-2*q);s.da=a0+(a-a0)*w;s.de=e0+(e-e0)*w;z();if(q<1)requestAnimationFrame(f);})(t0);};
+ z();return{s,zeig(n){k=n;z();},heft(){s.da=s.de=0;z();},fahr};}
+return{vk,vc,CX,CY,CZ,xx,yy,zz,mi,pt,pk,tx,bild,quader,pyr,PY,P2,HAUS,ZELT,DOPP,TURM,WUE,nurE,GK,ebene,dreh,sicht};})();
+const {CX,CY,CZ,xx,yy,zz,mi,pt,tx,bild,vk,vc}=AG,CP='#2E7D32',CO='#C2410C',CL='#6A1B9A',CT='#00838F',OV='#555';
+/* ---------- Popup, Reiter, Schema ---------- */
+const popup=$('popup');
+document.querySelectorAll('.card').forEach(k=>k.onclick=()=>{const p=k.dataset.pop,i=p.indexOf('|');$('popInner').innerHTML='<b class="t">'+p.slice(0,i)+'</b>'+p.slice(i+1);popup.style.display='flex';});
+popup.onclick=()=>popup.style.display='none';
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(+b.dataset.tab));
+function setTab(t){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('active',+b.dataset.tab===t));[1,2,3,4].forEach(i=>$('t'+i).classList.toggle('hidden',i!==t));render(t);}
+function schema(m,st){let h='';
+  if(m.jetzt)h+=`<div class="box" style="padding:8px 12px"><h3>${m.jt||'Jetzt ihr!'} <button class="btn sol${st.sol[st.mi]?' on':''}" data-sol>${st.sol[st.mi]?'Lösung ausblenden':'Lösung zeigen'}</button></h3></div>`;
+  m.steps.forEach((s,i)=>{const on=m.jetzt?st.sol[st.mi]:i<st.open[st.mi];
+    h+=`<div class="step${on?'':(m.jetzt?' blank closed':' closed')}"><div class="hd" data-hd="${i}"><span class="n">${m.abc?'abcdef'[i]:i+1}</span><span>${m.abc?m.heads[i]:`<u>${m.heads[i]}</u>`}</span></div><div class="bd${m.jetzt?' red':''}">${s}</div></div>`;});
+  if(!m.jetzt)h+=`<div><button class="btn" data-nx>Nächster Schritt</button><button class="btn" data-al>Alle Schritte</button><button class="btn" data-zu>Zudecken</button></div>`;
+  return h.replace(/((?:[A-Z]′?)?\(−?\d \| −?\d \| −?\d\),?)/g,'<span style="white-space:nowrap">$1</span>');}
+const zTab=(s,k,L,w=42,hh=56)=>`<table class="vzt">${L.map((q,i)=>`<tr><th data-z="${k}${i}" style="width:${w}%">${q[0]}</th><td data-z="${k}${i}" style="height:${hh}px">${s.z[k+i]?q[1]:'&nbsp;'}</td></tr>`).join('')}</table>`;
+const quiz=(L,s)=>L.map((q,i)=>{const g=s.wa[i],f=g!==undefined;return `<div class="box qz"><div><b>${q.q}</b></div>${['stimmt','stimmt nicht'].map((l,j)=>`<button class="btn${f&&g===j?(j===q.r?' ok':' no'):''}" data-wa="${i},${j}">${l}</button>`).join('')}<div class="hz">${f?(g===q.r?`<span style="color:${CP}">${q.h}</span>`:'Überlegt noch einmal.'):''}</div></div>`;}).join('');
+const slider=(id,r,l,v,a,b,c,sp=1)=>`<div class="slrow"><span style="color:${c};min-width:24px">${l}</span><input type="range" id="${id}" data-r="${r}" min="${a}" max="${b}" step="${sp}" value="${v}" style="accent-color:${c}"><span class="val" style="color:${c}">${mi(v)}</span></div>`;
+const aufg=t=>`<div class="box" style="font-size:20px;line-height:1.5">${t}</div>`;
+/* ---------- Rechnen und Schreiben ---------- */
+const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mal=(k,a)=>a.map(v=>k*v),O=[0,0,0];
+const halb='<span class="fr s"><span>1</span><span>2</span></span>',kl=v=>v<0?`(${mi(v)})`:mi(v);
+const vg=(...z)=>`<div class="vg">${z.map(([a,b,g])=>`<div>${a}</div><div>${g===undefined?'=':g}</div><div>${b}</div>`).join('')}</div>`;
+const AB=vc('AB'),BA=vc('BA'),OA=vc('OA'),OB=vc('OB'),OC=vc('OC'),OD=vc('OD'),OM=vc('OM'),BC=vc('BC'),va=vc('a'),vb=vc('b'),vu=vc('u'),vv=vc('v'),vx=vc('x');
+const wuerfel=(p,c,r=.42)=>{const q=AG.quader(2*r,2*r,2*r,[p[0]-r,p[1]-r,p[2]]);return {...q,zeig:[],opak:1,sichtbar:1,farbe:c,kante:c,fuell:.45};};
+const btn=(a,l,on)=>`<button class="btn${on?' on':''}" ${a}>${l}</button>`;
+const wz=t=>`<span style="white-space:nowrap"><span class="wz">√</span><span class="wu">${t}</span></span>`,be=x=>`<span class="bt">${x}</span>`,AC=vc('AC'),vca=vc('c'),DC=vc('DC'),AD=vc('AD');
+const fb=(c,t)=>`<span style="color:${c}">${t}</span>`,A_=fb(CO,va),B_=fb(CL,vb),C_=fb(CT,vca),zl=(...x)=>`<div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px">${x.map(q=>`<span>${q}</span>`).join('')}</div>`;
+const br=(a,b)=>`<span class="fr s"><span>${a}</span><span>${b}</span></span>`,de=(v,n=2)=>mi((Math.round(v*10**n)/10**n).toFixed(n)),len=v=>Math.hypot(...v);
+/* Gleichungssystem: drei Zeilen in den Achsenfarben */
+const gls=(...z)=>`<div class="gls">${z.map((q,i)=>`<div style="color:${[CX,CY,CZ][i]}"><b>${'xyz'[i]}</b></div><div>${q[0]}</div><div>=</div><div>${q[1]}</div><div class="nz">${q[2]||''}</div>`).join('')}</div>`;
+const kgr=x=>`<span style="font-size:1.7em;vertical-align:middle;font-weight:400">(</span>${x}<span style="font-size:1.7em;vertical-align:middle;font-weight:400">)</span>`;
+const FR=(a,b)=>{let n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];if(n[2]<0||(n[2]===0&&n[0]<0))n=n.map(v=>-v);const l=Math.hypot(...n),e=Math.asin(n[2]/l)*180/Math.PI,g=Math.atan2(n[1],n[0])*180/Math.PI;return `${(((g-26.57+540)%360)-180).toFixed(2)},${(e-24.1).toFixed(2)}`;};
+const bz=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`,F=(p,c=CT,o=.16)=>({p,c,o}),PA2=(n,p,off,c)=>({p,n,off,c});
+/* ---------- Geraden ---------- */
+const pu=(a,u,t)=>a.map((v,i)=>v+t*u[i]),ger=(a,u,r,x={})=>({p:[pu(a,u,r[0]),pu(a,u,r[1])],c:CT,w:4,...x});
+const gl=(a,u,n='g')=>`<span style="white-space:nowrap">${n?n+': ':''}${vx} = ${fb(CL,vk(a))} + t · ${fb(CO,vk(u))}</span>`;
+const gT=(a,u,t,n,off,o=[-10,-12])=>({p:pu(a,u,t),n,c:CT,off:o,nur:1});
+const PG=(n,p,u,off,c)=>({p,n,off,c,st:u}),nw=t=>`<span style="white-space:nowrap">${t}</span>`,ok='<b style="color:#2E7D32">liegt auf g</b>',nok='<b class="red">liegt nicht auf g</b>';
+const ring=(m,u,r=.55)=>{const e=v=>{const l=Math.hypot(...v);return v.map(x=>x/l);},a=e([-u[1],u[0],0]),n=e(u),b=[n[1]*a[2]-n[2]*a[1],n[2]*a[0]-n[0]*a[2],n[0]*a[1]-n[1]*a[0]],L=[];for(let i=0;i<=32;i++){const w=i/16*Math.PI;L.push(m.map((v,j)=>v+r*(Math.cos(w)*a[j]+Math.sin(w)*b[j])));}return {p:L,c:'#C99700',w:6};};
+const bt=t=>{const q={'-0.25':'−'+br(1,4)};return q[t]||mi(t);};
+const BO={a:[5,1,4],u:[-1,2,-1],o:{ax:[7,8.5,5.5],neg:[1,1.5,1],drehp:[3,4,2]}},AU={a:[4,1,3],b:[3,4,4],u:[-1,3,1]},DR={a:[0,1,1],u:[1,2,1]},RI=[[3,4,3],[3,7,4]];
+const LS={a:[5,1,1],b:[1,5,3],u:[-4,4,2]},MO=[[2,4,2.5],[0,6,3.5],[6,3,2.5]],PA={a:[4,1,2],b:[2,4,4],u:[-2,3,2]},F4={a:[4,1,1],b:[2,5,3]};
+const zone=t=>t<0?['vor A',CX]:t===0?['genau in A','#111']:t<1?['zwischen A und B',CP]:t===1?['genau in B','#111']:['hinter B',CX];
+const EIGEN={
+bohr(s){const {a,u,o}=BO,t=s.tt,e=pu(a,u,t),P=[];for(let i=0;i<Math.floor(t+1e-9);i++)P.push({p:[pu(a,u,i),pu(a,u,i+1)],c:CO,w:5});if(t%1)P.push({p:[pu(a,u,Math.floor(t)),e],c:CO,w:5});
+ return {b:bild({...o,linien:t?[{p:[a,e],c:'#BDBDBD',w:17}]:[],pfeile:P,pts:[PG('Start',a,u,[-12,-16]),...(t?[{p:e,n:'',zug:3,st:u}]:[])]},s),
+  ex:slider('rt1','tt','Schritte',t,0,3,CO,.5),
+  r:kopf(`<b>Eine Tunnelbohrmaschine bohrt immer geradeaus. Wo steckt sie?</b> <span class="le">1 LE = 10 m</span><br>`+zl(`Start: ${pt('',...a)}`,`in jedem Schritt: ${fb(CO,vk(u))}`))+tipp(zTab(s,'b',[['Nach 1 Schritt',pt('',4,3,3)],['Nach 3 Schritten',pt('',2,7,1)],['Nach 2,5 Schritten',`${pt('',2.5,6,1.5)}<br><span class="nz">x-Koordinate: 5 + 2,5 · (−1) = 2,5</span>`],['Wie rechnet man das?','Start + Anzahl der Schritte · ein Schritt']],36,48))};},
+gleich(s){const {a,u,o}=BO,t=s.tt,e=pu(a,u,t);
+ return {b:bild({...o,linien:s.f.g?[ger(a,u,[-1.25,3.5])]:[],pfeile:[{p:[O,a],c:CL,n:'OA',w:5,t:.55},...(t?[{p:[a,e],c:CO,w:5}]:[])],pts:[PG('A',a,u,[-12,-14]),...(t?[PG('X',e,u,[10,-14],'#111')]:[]),...(s.f.g?[gT(a,u,-1.1,'g',0,[6,-14])]:[])]},s),
+  ex:slider('rt1','tt','t',t,-1,3,CO,.5)+`<div>${btn('data-f="g"','Alle Punkte zeigen',s.f.g)}</div>`,
+  r:`<div class="box" style="font-size:21px"><b>Jede Zahl für t liefert einen Punkt X.</b><div style="margin-top:8px;display:flex;align-items:center;flex-wrap:wrap;gap:2px 4px">${vx} = ${fb(CL,vk(a))} + <b style="color:${CO}">${kl(t)}</b> · ${fb(CO,vk(u))} = ${vk(e)}</div></div>`+tipp(zTab(s,'g',[['t = 0','Man bleibt beim Startpunkt A.'],['t negativ','Man geht rückwärts.'],['alle Zahlen t ∈ ℝ','Es entsteht eine <b>Gerade</b>, in beide Richtungen ohne Ende.']],32,46))+(s.z.g2?`<div class="mk" style="font-size:23px">${gl(a,u)}</div><div class="box" style="font-size:19px">Der Name der Geraden steht immer davor.</div>`:'')};},
+quiz1(s){const {a,u,o}=BO;return {b:bild({...o,linien:[ger(a,u,[-1.25,3.5])],pts:[PG('A',a,u,[-12,-14]),gT(a,u,-1.1,'g',0,[6,-14]),...(s.wa[0]===1?[PG('t = 1,5',pu(a,u,1.5),u,[8,-14],CO)]:[])]},s),
+  r:kopf(gl(a,u))+quiz([{q:'„Für t = 1,5 gibt es keinen Punkt, weil es keine halben Schritte gibt.“',r:1,h:'Richtig, das stimmt nicht. Es ist der Punkt (3,5 | 4 | 2,5).'},{q:'„Für t = 0 bekommt man den Punkt A.“',r:0,h:'Richtig. Dann bleibt nur der erste Vektor übrig.'},{q:'„Nach dem letzten Schritt der Bohrmaschine hört auch die Gerade auf.“',r:1,h:'Richtig, das stimmt nicht. Die Gerade geht in beide Richtungen ohne Ende weiter.'}],s)};},
+aufbau(s){const {a,b,u}=AU;
+ return {b:bild({ax:[5.5,7.5,6],neg:[1,1,1],drehp:[2,3,2],linien:s.z.a2?[ger(a,u,[-.8,1.9])]:[],pfeile:[...(s.z.a0?[{p:[O,a],c:CL,n:'OA',w:5,t:.5}]:[]),...(s.z.a1?[{p:[a,b],c:CO,n:'AB',w:5,t:.5}]:[])],pts:[PG('A',a,u,[-12,-12]),PG('B',b,u,[8,-16]),...(s.z.a2?[gT(a,u,1.85,'g')]:[])]},s),
+  r:kopf(`<b>Gesucht ist die Gerade g durch zwei Punkte.</b><br>${pt('A',...a)} und ${pt('B',...b)}`)+tipp(zTab(s,'a',[['Wie komme ich auf die Gerade?',`Mit ${fb(CL,OA)} = ${vk(a)}<br><b style="color:${CL}">Stützvektor</b>`],['In welche Richtung geht es weiter?',`Mit ${fb(CO,AB)} = ${OB} − ${OA} = ${vk(u)}<br><b style="color:${CO}">Richtungsvektor</b>`],['Wie weit?','<b>Parameter t</b>, jede reelle Zahl ist erlaubt']],38,84))+(s.z.a2?`<div class="mk">g: ${vx} = ${fb(CL,OA)} + t · ${fb(CO,AB)}</div><div class="box" style="font-size:20px">Hier: ${gl(a,u)}</div>`:'')};},
+tausch(s){const {a,b,u}=AU,f=s.f.x;
+ return {b:bild({ax:[5.5,7.5,6],neg:[2,1,1],drehp:[2,3,2],linien:[ger(a,u,[-.8,1.9]),...(f?[ger(u,a,[-.25,1.35],{c:CX})]:[])],pfeile:f?[{p:[O,u],c:CL,w:5},{p:[u,pu(u,a,1)],c:CO,w:5}]:[{p:[O,a],c:CL,w:5},{p:[a,b],c:CO,w:5}],pts:[PG('A',a,u,[-12,-12]),PG('B',b,u,f?[-10,-16]:[10,20]),gT(a,u,1.85,'g')]},s),
+  ex:`<div>${btn('data-f="x"','Vektoren vertauschen',f)}</div>`,
+  r:kopf(`<b>Was passiert, wenn man die beiden Vektoren vertauscht?</b>`)+`<div class="box" style="font-size:21px">${f?`<b class="red">vertauscht:</b> ${vx} = ${fb(CL,vk(u))} + t · ${fb(CO,vk(a))}`:`<b style="color:${CP}">richtig:</b> ${gl(a,u)}`}</div>`+tipp(zTab(s,'t',[['Wo startet man?',`Im Punkt ${tx('',u)}. Er liegt nicht auf g.`],['Wohin geht es?',`In Richtung ${OA}, nicht von A nach B.`],['Ergebnis','<b class="red">Eine ganz andere Gerade.</b> A liegt nicht darauf.']],32,50))+`<div class="box" style="border-color:#C62828;font-size:20px"><b class="red">Zuerst der Stützvektor ohne t, dann t mal Richtungsvektor.</b></div>`};},
+quiz2(s){const a=[1,1,4],u=[2,4,-2];return {b:bild({ax:[5,8,5.5],neg:[1,1,1],drehp:[2,3,2],linien:[ger(a,u,[-.35,1.5])],pfeile:s.wa[1]===0?[{p:[a,pu(a,u,1)],c:CO,w:5},{p:[a,pu(a,u,-.5)],c:CL,w:5}]:[],pts:[PG('P',a,u,[10,-14]),PG('Q',[3,5,2],u,[10,-14]),gT(a,u,1.45,'g')]},s),
+  r:quiz([{q:'„Zu jeder Geraden gibt es genau eine Gleichung.“',r:1,h:'Richtig, das stimmt nicht. Mia und Ben hatten beide recht.'},{q:`„Statt ${vk(u)} darf als Richtungsvektor auch ${vk(-1,-2,1)} stehen.“`,r:0,h:'Richtig. Beide sind parallel, der zweite zeigt nur in die andere Richtung.'},{q:`„Auch ${vk(0,0,0)} darf Richtungsvektor sein.“`,r:1,h:'Richtig, das stimmt nicht. Der Nullvektor hat keine Richtung, man käme nie vom Fleck.'}],s)};},
+ringe(s){const {a,u}=DR;
+ return {b:bild({ax:[5.5,8.5,5.5],neg:[1,1,1],drehp:[2,4,2.5],linien:[ger(a,u,[0,3.5],{d:1,c:CO}),...RI.map(m=>ring(m,u))],pts:[{p:a,n:'Start',drohne:1,c:CO,off:[24,26]},...RI.map((m,i)=>({p:m,n:'Ring '+(i+1),c:'#7A5C00',off:[-16,-26],nur:1}))]},s),
+  ex:`<div>${btn('data-seite="-30,35"','▶ Bild drehen')}${btn('data-seite="-26.57,65.9"','▶ Von oben ansehen')}</div>`,
+  r:kopf(`<b>Fliegt die Drohne durch beide Ringe?</b><br>`+zl(`Start: ${pt('',...a)}`,`Flugrichtung: ${fb(CO,vk(u))}`)+`Ring 1: Mitte ${pt('',...RI[0])}<br>Ring 2: Mitte ${pt('',...RI[1])}`)+tipp(zTab(s,'r',[['Was sagt das Heftbild?','Beide Ringe liegen genau auf der Flugbahn.'],['Was sagt das gedrehte Bild?','Nur <b>Ring 2</b> wird getroffen.']],38,54))+(s.z.r1?'<div class="mk" style="font-size:22px">Im Heftbild kann man nicht ablesen,<br>ob ein Punkt auf einer Geraden liegt.</div>':'')};},
+probe(s){const {a,u}=DR,w=s.v2,m=RI[w],T=m.map((v,i)=>(v-a[i])/u[i]),z=(i,c)=>`${c(m[i])} = ${c(a[i])} + t${u[i]>1?' · '+c(u[i]):''} &nbsp;→&nbsp; <b>t = ${mi(T[i])}</b>`;
+ return {b:bild({ax:[5.5,8.5,5.5],neg:[1,1,1],drehp:[2,4,2.5],linien:[ger(a,u,[-.4,3.5]),ring(m,u)],pts:[PG('A',a,u,[10,20]),{p:m,n:'Ring '+(w+1),c:'#7A5C00',off:[-16,-26],nur:1},gT(a,u,3.45,'g',0,[10,-8])]},s),
+  ex:`<div>${btn('data-set="v2,0"','Ring 1',!w)}${btn('data-set="v2,1"','Ring 2',w===1)}${btn('data-seite="-30,35"','▶ Bild drehen')}</div>`,
+  r:kopf(`<b>Liegt die Mitte von Ring ${w+1} auf g?</b><div style="display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px">${fb('#7A5C00',vk(m))} = ${fb(CL,vk(a))} + t · ${fb(CO,vk(u))}</div>`)+tipp(zTab(s,'p'+w,[['Zeile x',z(0,xx)],['Zeile y',z(1,yy)],['Zeile z',z(2,zz)],['Ergebnis',w?`überall t = 3: Der Punkt ${ok}.`:`verschiedene t: Der Punkt ${nok}.`]],24,44))+(s.z['p'+w+3]?'<div class="mk" style="font-size:22px">Überall dasselbe t: Punkt liegt auf g.<br>Sonst: Punkt liegt nicht auf g.</div>':'')};},
+cas(s){const a=[2,1,3],u=[1,3,-1];return {b:bild({ax:[5.5,8.5,5],neg:[1,2.5,1],drehp:[2,3,2],linien:[ger(a,u,[-.8,2.4])],pts:[PG('A',a,u,[10,-14]),PG('P',[4,7,1],u,[10,-14]),gT(a,u,-.75,'g',0,[0,-14])]},s),
+  r:kopf(`${gl(a,u)} &nbsp;und&nbsp; ${pt('P',4,7,1)}<br><b>Rechnet erst von Hand. Der ClassPad kontrolliert jede Zeile.</b>`)+[['Zeile x','solve(4=2+t,t)','{t=2}','x'],['Zeile y','solve(7=1+3·t,t)','{t=2}','y'],['Zeile z','solve(1=3−t,t)','{t=2}','z']].map(([t,c,e,k])=>`<div style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><div class="cas" style="flex:1;max-width:none"><div class="ch">${t}</div><div style="display:flex;justify-content:space-between;align-items:center"><span class="ci" style="font-size:19px;line-height:1.5">${c}</span><b style="font-size:21px">${s.f[k]?e:'&nbsp;'}</b></div></div>${btn(`data-f="${k}"`,'EXE',s.f[k])}</div>`).join('')+(s.f.x&&s.f.y&&s.f.z?`<div class="mk" style="font-size:21px">Dreimal t = 2: P ${ok}.</div>`:'')};},
+quiz3(s){const a=[2,1,3],u=[2,0,1];return {b:bild({ax:[7,5,6.5],neg:[1,1,1],drehp:[3,1,3],linien:s.wa[1]===0?[ger(a,u,[-1,2])]:[],pts:s.wa[1]===0?[PG('A',a,u,[12,16]),gT(a,u,1.9,'g')]:[]},s),
+  r:quiz([{q:'„Zeile x und Zeile y liefern beide t = 2. Dann liegt der Punkt sicher auf g.“',r:1,h:'Richtig, das stimmt nicht. Auch Zeile z muss t = 2 liefern.'},{q:'„Steht im Richtungsvektor in der y-Zeile eine 0, haben alle Punkte der Geraden dieselbe y-Koordinate.“',r:0,h:'Richtig. Am y-Wert ändert sich dann nie etwas.'},{q:'„Kommt überall t = −4 heraus, liegt der Punkt nicht auf der Geraden.“',r:1,h:'Richtig, das stimmt nicht. Negative Zahlen sind für t erlaubt.'}],s)};},
+motten(s){const {a,b,u}=LS,c=[CP,CX,CX];
+ return {b:bild({ax:[7.5,7.5,5],neg:[1,1,1],drehp:[3,3,1.5],linien:[{p:[[5,1,0],a],c:'#555',w:8},{p:[[1,5,0],b],c:'#555',w:8},{p:[a,b],c:'#E53935',w:3.5},...(s.f.g?[ger(a,u,[-.3,1.45],{d:1,w:2.5})]:[])],pts:[{p:a,n:'Sender A',off:[-14,-8],nur:1},{p:b,n:'Empfänger B',off:[-12,-16],nur:1},...MO.map((m,i)=>({p:m,n:String(i+1),motte:1,c:s.z['m'+i]?c[i]:'#111',off:i===2?[-16,-14]:[14,24]}))]},s),
+  ex:`<div>${btn('data-f="g"','Gerade durch A und B zeigen',s.f.g)}${btn('data-seite="-26.57,65.9"','▶ Von oben ansehen')}${btn('data-seite="50,0"','▶ Von der Seite ansehen')}</div>`,
+  r:kopf(`<b>Nachts im Museum: Der Laserstrahl läuft von A nach B. Welche Motte löst den Alarm aus?</b><br>${gl(a,u)}<br>Motten: ${pt('1',...MO[0])}, ${pt('2',...MO[1])}, ${pt('3',...MO[2])}`)+tipp(zTab(s,'m',[['Motte 1',`überall t = 0,75<br><b style="color:${CP}">im Strahl: Alarm!</b>`],['Motte 2','überall t = 1,25<br>auf der Geraden, aber hinter dem Empfänger'],['Motte 3',`t = −0,25; t = 0,5; t = 0,75<br>gar nicht auf der Geraden`]],26,58))};},
+param(s){const {a,b,u}=PA,t=s.tt,e=pu(a,u,t),[n,c]=zone(t);
+ return {b:bild({ax:[7,8.5,7],neg:[1,2.5,1],drehp:[3,3,3],linien:[ger(a,u,[-1.1,2.15],{w:2.5}),{p:[a,b],c:CP,w:7}],pts:[PG('A',a,u,[-12,-14]),PG('B',b,u,[-10,-16]),PG('X',e,u,[12,20],c==='#111'?CO:c)]},s),
+  ex:slider('rt4','tt','t',t,-1,2,CO,.25),
+  r:kopf(`${gl(a,u)}<br><span class="nz">Der Richtungsvektor ist ${AB}.</span>`)+`<div class="box" style="font-size:24px;text-align:center">t = <b>${mi(t)}</b>: X liegt <b style="color:${c}">${n}</b></div>`+tipp(zTab(s,'q',[['t = 0','in A'],['t = 1','in B'],['0 < t < 1','zwischen A und B'],['t > 1','hinter B'],['t < 0','vor A']],36,38))};},
+falle4(s){const {a,b}=F4,h=s.v2,u=h?[-1,2,1]:[-2,4,2],t=s.tt,e=pu(a,u,t),drin=h?t<=2:t<=1;
+ return {b:bild({ax:[6,9.5,5.5],neg:[1,1,1],drehp:[3,4,2],linien:[ger(a,sub(b,a),[-.3,1.6],{w:2.5}),{p:[a,b],c:CP,w:7}],pfeile:[{p:[a,pu(a,u,1)],c:CO,w:5}],pts:[PG('A',a,u,[-12,-14]),PG('B',b,u,[-8,-16]),PG('X',e,u,[10,24],drin?CP:CX)]},s),
+  ex:`<div>${btn('data-set="v2,0"',`Richtungsvektor ${AB}`,!h)}${btn('data-set="v2,1"','halb so langer Richtungsvektor',h)}</div>`+slider('rt4','tt','t',t,0,3-(h?0:1.5),CO,.25),
+  r:kopf(`${pt('A',...a)}, ${pt('B',...b)}<br>${gl(a,u)}`)+`<div class="box" style="font-size:23px;text-align:center">t = <b>${mi(t)}</b>: X liegt ${drin?`<b style="color:${CP}">auf der Strecke</b>`:'<b class="red">hinter B</b>'}</div>`+tipp(zTab(s,'h',[[`Mit ${AB} = ${vk(-2,4,2)}`,'Zur Strecke gehören alle t von 0 bis 1.'],[`Mit ${vk(-1,2,1)}`,'Zur Strecke gehören alle t von 0 bis 2.']],42,70))+`<div class="box" style="border-color:#C62828;font-size:20px"><b class="red">0 ≤ t ≤ 1 gilt nur, wenn ${AB} der Richtungsvektor ist.</b></div>`};},
+quiz4(s){const {a,b,u}=PA;return {b:bild({ax:[7,8.5,7],neg:[1,2.5,1],drehp:[3,3,3],linien:[ger(a,u,[-1.1,2.15],{w:2.5}),{p:[a,b],c:CP,w:7}],pts:[PG('A',a,u,[-12,-14]),PG('B',b,u,[-10,-16]),...(s.wa[0]===0?[PG('M',pu(a,u,.5),u,[10,22],CO)]:[])]},s),
+  r:quiz([{q:`„Mit ${AB} als Richtungsvektor gehört t = 0,5 zum Mittelpunkt der Strecke AB.“`,r:0,h:'Richtig. Man geht genau den halben Weg von A nach B.'},{q:'„Jeder Punkt der Geraden liegt auch auf der Strecke AB.“',r:1,h:'Richtig, das stimmt nicht. Die Strecke ist nur das Stück von A bis B.'},{q:`„Startet man in A und nimmt ${BA} als Richtungsvektor, dann gehört t = −1 zu B.“`,r:0,h:`Richtig. ${BA} zeigt von B weg, deshalb muss man rückwärts gehen.`}],s)};}
+};
+Object.keys(EIGEN).filter(k=>/quiz/.test(k)).forEach(k=>{const f=EIGEN[k];EIGEN[k]=s=>{const q=f(s);q.r=q.r.replace(/t = (−?[\d,]+)/g,'<span style="white-space:nowrap">t = $1</span>');return q;};});
+const M1={a:[4,2,1],u:[-1,2,2]},M2={a:[1,1,4],u:[2,4,-2]},M3={a:[2,1,3],u:[1,3,-1]},M4={a:[4,1,2],u:[-2,3,0]},M5={a:[6,1,1],b:[3,7,4],u:[-3,6,3]},M6={a:[7,1,2],b:[1,4,8],u:[-6,3,6]};
+const J1={a:[2,0,3],u:[3,4,-2]},J2={a:[6,3,2],u:[-3,0,1]},J3={a:[3,2,0],u:[-1,1,2]},J4={a:[1,4,1],u:[2,-1,3]},J5={a:[1,0,2],u:[1,3,2]},J6={a:[1,3,0],b:[5,1,4],u:[4,-2,4]},J7={a:[4,0,1],u:[-2,2,1]},J8={a:[1,1,5],u:[1,2,-1]};
+const gz=(a,u)=>`<div>${gl(a,u)}</div>`,zn=(l,r,t)=>[l,r,t?`<b class="tw">t = ${t}</b>`:''];
+const T={
+1:[
+ {lab:'Immer geradeaus',custom:'bohr'},
+ {lab:'Aus Schritten wird eine Gleichung',custom:'gleich'},
+ {lab:'Stimmt das?',custom:'quiz1'}],
+2:[
+ {lab:'So entsteht die Gleichung',custom:'aufbau'},
+ {lab:'Beispiel 1',name:'Gerade durch zwei Punkte',task:`${pt('A',4,2,1)}, ${pt('B',3,4,3)}<br><b>Gebt eine Gleichung der Geraden g durch A und B an. Berechnet die Punkte für t = 2 und t = −1.</b>`,v:(k,s)=>bild({ax:[6.5,7.5,6.5],neg:[1,1,1.5],raum:[[5.4,-.6,-1.9]],drehp:[3,3,2],linien:k>=2?[ger(M1.a,M1.u,[-1.3,2.4])]:[],pfeile:k>=1?[{p:[M1.a,[3,4,3]],c:CO,w:5}]:[],pts:[PG('A',M1.a,M1.u,[12,20]),PG('B',[3,4,3],M1.u,[12,18]),...(k>=2?[gT(M1.a,M1.u,2.3,'g')]:[]),...(k>=3?[PG('t = 2',[2,6,5],M1.u,[12,18],CP)]:[]),...(k>=4?[PG('t = −1',[5,0,-1],M1.u,[12,16],CP)]:[])]},s),
+  heads:['Richtungsvektor','Gleichung','t = 2 einsetzen','t = −1 einsetzen'],steps:[`<div>${fb(CO,AB)} = ${OB} − ${OA} = ${vk('3 − 4','4 − 2','3 − 1')} = ${vk(-1,2,2)}</div>`,gz(M1.a,M1.u),`<div>${vk(4,2,1)} + 2 · ${vk(-1,2,2)} = ${vk(2,6,5)} → Punkt (2 | 6 | 5)</div>`,`<div>${vk(4,2,1)} − 1 · ${vk(-1,2,2)} = ${vk(5,0,-1)} → Punkt (5 | 0 | −1)</div>`]},
+ {lab:'Beispiel 2: Mia und Ben',name:'Zwei Gleichungen für dieselbe Gerade?',task:`Gerade durch ${pt('P',1,1,4)} und ${pt('Q',3,5,2)}<br>`+zl(`<b>Mia:</b> ${gl(M2.a,M2.u)}`,`<b>Ben:</b> ${gl([3,5,2],[1,2,-1])}`)+'<b>Wer hat recht?</b>',v:(k,s)=>bild({ax:[5,8,5.5],neg:[1,1,1],drehp:[2,3,2],linien:k>=3?[ger(M2.a,M2.u,[-.35,1.5])]:[],pfeile:[...(k>=1?[{p:[M2.a,[3,5,2]],c:CO,w:5}]:[]),...(k>=3?[{p:[[3,5,2],[4,7,1]],c:CP,w:5}]:[])],pts:[PG('P',M2.a,M2.u,[10,-14]),PG('Q',[3,5,2],M2.u,[10,-14]),...(k>=3?[gT(M2.a,M2.u,1.45,'g',0,[10,-10])]:[]),...(k>=4?[PG('(2 | 3 | 3)',[2,3,3],M2.u,[12,-12],CL)]:[])]},s),
+  heads:['Mia prüfen','Ben: Stützvektor','Ben: Richtungsvektor','Derselbe Punkt, anderes t'],steps:[`<div>Stützvektor ${vc('OP')}, Richtungsvektor ${vc('PQ')} = ${vk(2,4,-2)} ✓</div>`,`<div>${vk(3,5,2)} ist ${vc('OQ')}. Q liegt auf der Geraden ✓</div>`,`<div>${vk(1,2,-1)} = ${halb} · ${vk(2,4,-2)}: parallel, gleiche Richtung ✓</div>`,'<div><b>Beide haben recht.</b> Nur t ist anders. Zum Punkt (2 | 3 | 3) gehört</div><div>bei Mia t = 0,5 und bei Ben t = −1.</div>']},
+ {lab:'Nicht vertauschen!',custom:'tausch'},
+ {lab:'Stimmt das?',custom:'quiz2'},
+ {lab:'Jetzt ihr',jetzt:true,abc:1,name:'Gleichung und Punkte',task:`a) Gerade g durch ${pt('A',2,0,3)} und ${pt('B',5,4,1)}<br>Gebt eine Gleichung an.<br>b) ${gl(J2.a,J2.u,'h')}<br>Berechnet die Punkte für t = 1, t = 2 und t = −1.`,v:(k,s)=>bild({ax:[9.5,6.5,5],neg:[1,1,1],drehp:[4,2,2],linien:k?[ger(J1.a,J1.u,[-.3,1.35]),ger(J2.a,J2.u,[-1.1,2.3],{c:CL})]:[],pts:k?[PG('A',J1.a,J1.u,[10,-14]),PG('B',[5,4,1],J1.u,[10,-12]),gT(J1.a,J1.u,1.3,'g',0,[10,8]),PG('1',[3,3,3],J2.u,[-10,-14],CL),PG('2',[0,3,4],J2.u,[-10,-14],CL),PG('−1',[9,3,1],J2.u,[-10,-14],CL),gT(J2.a,J2.u,0,'h',0,[-10,-14])].map(q=>q.n==='h'?{...q,c:CL}:q):[PG('A',J1.a,J1.u,[10,-14]),PG('B',[5,4,1],J1.u,[10,-12])]},s),
+  heads:['Gleichung von g','Punkte von h'],steps:[`<div>${AB} = ${vk(3,4,-2)} → ${gl(J1.a,J1.u)}</div>`,'<div>t = 1 → (3 | 3 | 3)</div><div>t = 2 → (0 | 3 | 4)</div><div>t = −1 → (9 | 3 | 1)</div>']},
+ {lab:'Jetzt ihr ★★ a',jetzt:true,jt:'Jetzt ihr! ★★',name:'Parallel zur y-Achse',task:`Die Gerade g geht durch ${pt('P',3,1,2)} und ist parallel zur y&#8209;Achse.<br><b>Gebt eine Gleichung an. Was haben alle Punkte von g gemeinsam?</b>`,v:(k,s)=>bild({ax:[5,6.5,4.5],neg:[1,1,1],drehp:[2,2,1.5],linien:k?[ger([3,1,2],[0,1,0],[-1.8,5])]:[],pfeile:k?[{p:[[3,1,2],[3,2,2]],c:CO,w:5}]:[],pts:[PG('P',[3,1,2],[0,1,0],[-6,-14]),...(k?[gT([3,1,2],[0,1,0],4.8,'g',0,[0,-14])]:[])]},s),
+  heads:['Richtungsvektor','Gleichung','Gemeinsamkeit'],steps:[`<div>Richtung der y-Achse: ${vk(0,1,0)}</div>`,gz([3,1,2],[0,1,0]),'<div>Alle Punkte haben x = 3 und z = 2. Nur y ändert sich.</div>']},
+ {lab:'Jetzt ihr ★★ b',jetzt:true,jt:'Jetzt ihr! ★★',name:'Kante einer Pyramide',task:`Die Pyramide aus Woche 1 hat die Ecke ${pt('B',6,0,0)} und die Spitze ${pt('S',3,3,4)}.<br><b>Stellt die Gleichung der Geraden durch B und S auf. Welcher Punkt der Kante liegt in der Höhe 2?</b>`,v:(k,s)=>bild({ax:[7.5,7.5,5.5],neg:[1,1,1],drehp:[3,3,1.5],koerper:[{...AG.PY,hell:['BS']}],linien:k?[ger([6,0,0],[-3,3,4],[-.15,1.25])]:[],pts:k?[PG('t = 0,5',[4.5,1.5,2],[-3,3,4],[-12,-10],CO)]:[]},s),
+  heads:['Gleichung','Höhe 2: Zeile z','Punkt'],steps:[gz([6,0,0],[-3,3,4]),vg(['0 + t · 4','2'],['t','0,5']),`<div>${vk(6,0,0)} + 0,5 · ${vk(-3,3,4)} = ${vk(4.5,1.5,2)}</div><div>Punkt (4,5 | 1,5 | 2), die Mitte der Kante</div>`]}],
+3:[
+ {lab:'Durch den Ring?',custom:'ringe'},
+ {lab:'So geht die Punktprobe',custom:'probe'},
+ {lab:'Beispiel 1',name:'Liegt der Punkt auf der Geraden?',task:`${gl(M3.a,M3.u)}<br><b>Untersucht, ob ${pt('P',4,7,1)} und ${pt('Q',1,-2,5)} auf g liegen.</b>`,v:(k,s)=>bild({ax:[5.5,8.5,6.5],neg:[1,3.5,1],drehp:[2,2,2],linien:[ger(M3.a,M3.u,[-1.3,2.4])],pts:[PG('A',M3.a,M3.u,[10,-14]),k>=2?PG('P',[4,7,1],M3.u,[10,-14],CP):{p:[4,7,1],n:'P',off:[12,-12]},{p:[1,-2,5],n:'Q',off:[12,-8],c:k>=4?CX:'#111'},gT(M3.a,M3.u,2.35,'g',0,[6,24])]},s),
+  heads:['P einsetzen','Vergleichen','Q einsetzen','Vergleichen'],steps:[gls(zn('4','2 + t','2'),zn('7','1 + t · 3','2'),zn('1','3 + t · (−1)','2')),`<div>überall t = 2: P ${ok}.</div>`,gls(zn('1','2 + t','−1'),zn('−2','1 + t · 3','−1'),zn('5','3 + t · (−1)','−2')),`<div>−1, −1 und <b class="red">−2</b>: Q ${nok}.</div><div class="nz">Zwei gleiche Zeilen reichen nicht.</div>`]},
+ {lab:'Beispiel 2: Achtung, 0',name:'Eine 0 im Richtungsvektor',task:`${gl(M4.a,M4.u)}<br><b>Untersucht, ob ${pt('P',0,7,2)} und ${pt('R',2,4,3)} auf g liegen.</b>`,v:(k,s)=>bild({ax:[5.5,9,5],neg:[1,1,1],drehp:[2,4,2],linien:[ger(M4.a,M4.u,[-.5,2.4])],pts:[PG('A',M4.a,M4.u,[-8,-14]),k>=2?PG('P',[0,7,2],M4.u,[4,-16],CP):{p:[0,7,2],n:'P',off:[8,-14]},{p:[2,4,3],n:'R',off:[12,-10],c:k>=4?CX:'#111'},gT(M4.a,M4.u,2.3,'g',0,[8,24])]},s),
+  heads:['P einsetzen','Zeile z ansehen','R einsetzen','Zeile z ansehen'],steps:[gls(zn('0','4 + t · (−2)','2'),zn('7','1 + t · 3','2'),zn('2','2 + t · 0','')),`<div>2 = 2 stimmt für jedes t: P ${ok}.</div>`,gls(zn('2','4 + t · (−2)','1'),zn('4','1 + t · 3','1'),zn('3','2 + t · 0','')),`<div><b class="red">3 = 2 ist falsch</b>, egal welches t: R ${nok}.</div>`]},
+ {lab:'ClassPad',custom:'cas'},
+ {lab:'Stimmt das?',custom:'quiz3'},
+ {lab:'Jetzt ihr',jetzt:true,abc:1,name:'Punktprobe',task:`${gl(J3.a,J3.u)}<br><b>Untersucht, ob die Punkte auf g liegen.</b><br>`+zl(`a) ${pt('P',1,4,4)}`,`b) ${pt('Q',4,1,2)}`),v:(k,s)=>bild({ax:[5.5,6,6],neg:[1,1,1.5],drehp:[2,2,2],linien:[ger(J3.a,J3.u,[-.6,2.5])],pts:[PG('A',J3.a,J3.u,[12,16]),...(k?[PG('P',[1,4,4],J3.u,[12,18],CP),{p:[4,1,2],n:'Q',off:[-12,-12],c:CX}]:[]),gT(J3.a,J3.u,2.45,'g')]},s),
+  heads:['Punkt P','Punkt Q'],steps:[gls(zn('1','3 + t · (−1)','2'),zn('4','2 + t','2'),zn('4','0 + t · 2','2'))+'<div>P liegt auf g.</div>',gls(zn('4','3 + t · (−1)','−1'),zn('1','2 + t','−1'),zn('2','0 + t · 2','1'))+'<div>Q liegt nicht auf g.</div>']},
+ {lab:'Jetzt ihr ★★ a',jetzt:true,jt:'Jetzt ihr! ★★',name:'Zwei Koordinaten fehlen',task:`${gl(J4.a,J4.u)}<br>Der Punkt ${nw(`R(${xx('a')} | ${yy(2)} | ${zz('b')})`)} liegt auf g.<br><b>Bestimmt a und b.</b>`,v:(k,s)=>bild({ax:[6.5,6.5,8.5],neg:[1,1,1.5],drehp:[3,2,3],linien:[ger(J4.a,J4.u,[-.6,2.3])],pts:[PG('A',J4.a,J4.u,[12,-8]),...(k?[PG('R',[5,2,7],J4.u,[12,-8],CP)]:[]),gT(J4.a,J4.u,2.25,'g',0,[-10,-8])]},s),
+  heads:['Zeile y liefert t','a und b'],steps:[vg(['2','4 + t · (−1)'],['t','2']),vg(['a','1 + 2 · 2 = 5'],['b','1 + 2 · 3 = 7'])+'<div>R(5 | 2 | 7)</div>']},
+ {lab:'Jetzt ihr ★★ b',jetzt:true,jt:'Jetzt ihr! ★★',name:'Drei Punkte, eine Gerade?',task:`${pt('A',1,0,2)}, ${pt('B',2,3,4)}, ${pt('C',4,9,8)}<br><b>Untersucht, ob die drei Punkte auf einer Geraden liegen.</b>`,v:(k,s)=>bild({ax:[5.5,10.5,9.5],neg:[1,1.5,1],drehp:[2,4,4],linien:k?[ger(J5.a,J5.u,[-.4,3.3])]:[],pts:[PG('A',J5.a,J5.u,[12,20]),PG('B',[2,3,4],J5.u,[12,20]),PG('C',[4,9,8],J5.u,[10,22])]},s),
+  heads:['Gerade durch A und B','Punktprobe mit C','Antwort'],steps:[gz(J5.a,J5.u),gls(zn('4','1 + t','3'),zn('9','0 + t · 3','3'),zn('8','2 + t · 2','3')),'<div>Ja, alle drei Punkte liegen auf einer Geraden.</div>']}],
+4:[
+ {lab:'Löst die Lichtschranke aus?',custom:'motten'},
+ {lab:'Was t verrät',custom:'param'},
+ {lab:'Beispiel 1',name:'Zwischen A und B?',task:`${pt('A',6,1,1)}, ${pt('B',3,7,4)}<br><b>Wo auf der Geraden AB liegen ${pt('P',4,5,3)}, ${pt('Q',2,9,5)} und ${pt('R',7,-1,0)}?</b>`,v:(k,s)=>bild({ax:[8,10.5,6.5],neg:[1,2,1],raum:[[7.6,-2.3,-.6]],drehp:[4,4,2],linien:[...(k?[ger(M5.a,M5.u,[-.5,1.5],{w:2.5})]:[]),{p:[M5.a,M5.b],c:k?CP:'#111',w:k?6:2.5}],pts:[PG('A',M5.a,M5.u,[-10,-14]),PG('B',M5.b,M5.u,[-8,-16]),...(k>=2?[PG('P',[4,5,3],M5.u,[10,24],CP)]:[]),...(k>=3?[PG('Q',[2,9,5],M5.u,[8,24],CX)]:[]),...(k>=4?[PG('R',[7,-1,0],M5.u,[-10,-14],CX)]:[])]},s),
+  heads:['Gleichung mit AB','Punkt P','Punkt Q','Punkt R'],steps:[gz(M5.a,M5.u),`<div>überall t = ${br(2,3)} → <b>zwischen A und B</b></div>`,`<div>überall t = ${br(4,3)} → größer als 1, also <b>hinter B</b></div>`,`<div>überall t = −${br(1,3)} → negativ, also <b>vor A</b></div>`]},
+ {lab:'Beispiel 2: Schiene',name:'Haltepunkte auf einer Schiene',task:`Eine Schiene läuft gerade von ${pt('A',7,1,2)} nach ${pt('B',1,4,8)}. Ein Wagen startet in A und hält nach 3 LE und nach 6 LE.<br><b>Berechnet die beiden Haltepunkte.</b>`,v:(k,s)=>bild({ax:[8.5,6,9.5],neg:[1,1,1],drehp:[4,2,4],linien:[{p:[M6.a,M6.b],c:'#8D6E00',w:6}],pts:[PG('A',M6.a,M6.u,[-12,-10]),PG('B',M6.b,M6.u,[12,-8]),...(k>=3?[PG('3 LE',[5,2,4],M6.u,[14,10],CP)]:[]),...(k>=4?[PG('6 LE',[3,3,6],M6.u,[14,10],CP)]:[])]},s),
+  heads:['Länge der Schiene','Anteil am Weg','Nach 3 LE','Nach 6 LE'],steps:[`<div>${AB} = ${vk(-6,3,6)}, &nbsp; ${be(AB)} = ${wz('36 + 9 + 36')} = ${wz(81)} = 9 LE</div>`,`<div>3 LE von 9 LE: t = ${br(1,3)} &nbsp;&nbsp; 6 LE von 9 LE: t = ${br(2,3)}</div>`,`<div>${vk(7,1,2)} + ${br(1,3)} · ${vk(-6,3,6)} = ${vk(5,2,4)} → (5 | 2 | 4)</div>`,`<div>${vk(7,1,2)} + ${br(2,3)} · ${vk(-6,3,6)} = ${vk(3,3,6)} → (3 | 3 | 6)</div>`]},
+ {lab:'Andere Gleichung, anderes t',custom:'falle4'},
+ {lab:'Stimmt das?',custom:'quiz4'},
+ {lab:'Jetzt ihr',jetzt:true,abc:1,name:'Wo liegt der Punkt?',task:`${pt('A',1,3,0)}, ${pt('B',5,1,4)}<br><b>Liegen die Punkte auf der Geraden AB? Wenn ja, wo?</b><br>`+zl(`a) ${pt('P',4,1.5,3)}`,`b) ${pt('Q',-1,4,-2)}`),v:(k,s)=>bild({ax:[6.5,5.5,5.5],neg:[2,1,3],drehp:[2,2,1],linien:[...(k?[ger(J6.a,J6.u,[-.65,1.2],{w:2.5})]:[]),{p:[J6.a,J6.b],c:k?CP:'#111',w:k?6:2.5}],pts:[PG('A',J6.a,J6.u,[10,-12]),PG('B',J6.b,J6.u,[-12,-10]),...(k?[PG('P',[4,1.5,3],J6.u,[10,-12],CP),PG('Q',[-1,4,-2],J6.u,[10,-12],CX)]:[])]},s),
+  heads:['Punkt P','Punkt Q'],steps:[`<div>${vx} = ${vk(J6.a)} + t · ${vk(J6.u)}</div><div>überall t = 0,75: zwischen A und B</div>`,'<div>überall t = −0,5: auf der Geraden, vor A</div>']},
+ {lab:'Jetzt ihr ★★ a',jetzt:true,jt:'Jetzt ihr! ★★',name:'Genau 6 LE entfernt',task:`${gl(J7.a,J7.u)}<br><b>Welche Punkte von g sind von ${pt('A',4,0,1)} genau 6 LE entfernt?</b>`,v:(k,s)=>bild({ax:[9,6,5],neg:[1,5,2],raum:[[8.7,-5.2,-1.4]],drehp:[4,0,1],linien:[ger(J7.a,J7.u,[-2.3,2.4])],pts:[PG('A',J7.a,J7.u,[-10,-14]),...(k?[PG('t = 2',[0,4,3],J7.u,[-8,-16],CP),PG('t = −2',[8,-4,-1],J7.u,[14,16],CP)]:[]),gT(J7.a,J7.u,2.35,'g',0,[8,20])]},s),
+  heads:['Länge des Richtungsvektors','t bestimmen','Punkte'],steps:[`<div>${wz('(−2)² + 2² + 1²')} = ${wz(9)} = 3, also 3 LE</div>`,'<div>6 LE sind zwei Schritte, vorwärts oder rückwärts: t = 2 oder t = −2</div>','<div>(0 | 4 | 3) und (8 | −4 | −1)</div>']},
+ {lab:'Jetzt ihr ★★ b',jetzt:true,jt:'Jetzt ihr! ★★',name:'Welche t gehören zur Strecke?',task:`${gl(J8.a,J8.u)}<br>Auf g liegen ${pt('A',2,3,4)} und ${pt('B',5,9,1)}.<br><b>Welche Werte für t gehören zur Strecke AB?</b>`,v:(k,s)=>bild({ax:[7,10.5,6.5],neg:[1,1,1],drehp:[3,4,2.5],linien:[ger(J8.a,J8.u,[-.5,4.6],{w:2.5}),...(k?[{p:[[2,3,4],[5,9,1]],c:CP,w:6}]:[])],pts:[PG('A',[2,3,4],J8.u,[10,-14]),PG('B',[5,9,1],J8.u,[10,-14]),gT(J8.a,J8.u,-.45,'g',0,[10,-8])]},s),
+  heads:['t für A','t für B','Strecke AB'],steps:['<div>2 = 1 + t, 3 = 1 + t · 2, 4 = 5 − t: t = 1</div>','<div>5 = 1 + t, 9 = 1 + t · 2, 1 = 5 − t: t = 4</div>','<div>1 ≤ t ≤ 4</div>']}]
+};
+const neu=t=>({mi:0,open:T[t].map(()=>0),sol:T[t].map(()=>false),z:{},wa:{},da:0,de:0,f:{},a:0,vx:2,vy:6,vz:2,phi:45,w:0,v2:0,tt:0});
+const S={};[1,2,3,4].forEach(t=>S[t]=neu(t));
+const kopf=t=>`<div class="box" style="font-size:22px;line-height:1.45">${t}</div>`,tipp=h=>`<div class="box"><h3>Erst überlegen, dann antippen</h3>${h}</div>`;
+function render(t){const s=S[t],m=T[t][s.mi],R=()=>render(t),v=$('v'+t),sc=$('s'+t);
+ $('m'+t).innerHTML=T[t].map((q,i)=>`<button class="btn${i===s.mi?' on':''}" data-mi="${i}">${q.lab}</button>`).join('');
+ $('f'+t).innerHTML=m.name||'';$('f'+t).classList.toggle('hidden',!m.name);
+ const k=m.jetzt?(s.sol[s.mi]?9:0):s.open[s.mi];let bi='',ex='';
+ if(m.custom){const q=EIGEN[m.custom](s,t);bi=q.b;ex=q.ex||'';sc.innerHTML=q.r;}
+ else{bi=m.v(k,s);sc.innerHTML=(m.task?aufg(m.task):'')+schema(m,s);}
+ if(s.zug){v.querySelector('svg.raum').outerHTML=bi;v.querySelectorAll('input[data-r]').forEach(e=>e.parentNode.querySelector('.val').textContent=mi(s[e.dataset.r]));}else v.innerHTML=bi+`<div class="dreh"><span>↻ Mit dem Finger oder der Maus drehen</span><button class="btn" data-heft${M0(s)?' disabled':''}>Zurück zum Heftbild</button></div>`+ex;
+ const sec=$('t'+t),on=(q,f)=>sec.querySelectorAll(q).forEach(b=>b.onclick=()=>{f(b);R();});
+ on('[data-mi]',b=>{s.mi=+b.dataset.mi;s.da=s.de=0;s.a=0;s.w=0;s.v2=0;s.tt=['param','gleich'].includes(T[t][s.mi].custom)?.5:0;s.f={};});on('[data-z]',b=>s.z[b.dataset.z]=!s.z[b.dataset.z]);
+ on('[data-heft]',()=>s.da=s.de=0);on('[data-f]',b=>s.f[b.dataset.f]=!s.f[b.dataset.f]);on('[data-set]',b=>{const [q,w]=b.dataset.set.split(',');s[q]=isNaN(w)?w:+w;if(T[t][s.mi].custom==='falle4')s.tt=0;});sec.querySelectorAll('[data-lauf]').forEach(b=>b.onclick=()=>{if(s.w){s.w=0;s.a=0;}lauf(s,+b.dataset.lauf,R);});
+ sec.querySelectorAll('[data-seite]').forEach(b=>b.onclick=()=>fahre(s,...b.dataset.seite.split(',').map(Number),R));
+ on('[data-wa]',b=>{const [i,j]=b.dataset.wa.split(',').map(Number);s.wa[i]=j;});
+ on('[data-sol]',()=>s.sol[s.mi]=!s.sol[s.mi]);on('[data-nx]',()=>s.open[s.mi]=Math.min(m.steps.length,s.open[s.mi]+1));on('[data-al]',()=>s.open[s.mi]=m.steps.length);on('[data-zu]',()=>s.open[s.mi]=0);
+ if(!m.jetzt)on('[data-hd]',b=>s.open[s.mi]=Math.max(s.open[s.mi],+b.dataset.hd+1));
+ sec.querySelectorAll('[data-null]').forEach(b=>b.onclick=()=>{s.w=0;s.a=0;R();});sec.querySelectorAll('[data-direkt]').forEach(b=>b.onclick=()=>{s.w=1;s.a=0;lauf(s,2,R);});
+ sec.querySelectorAll('input[data-r]').forEach(el=>el.oninput=e=>{s[el.dataset.r]=+e.target.value;zieh(t,el.id,R);});
+ const g=v.querySelector('svg.raum');if(g)g.onpointerdown=e=>{e.preventDefault();let x=e.clientX,y=e.clientY;
+  const mv=q=>{s.da=((s.da-(q.clientX-x)*.45+540)%360)-180;s.de=Math.max(-110,Math.min(65.9,s.de+(q.clientY-y)*.4));x=q.clientX;y=q.clientY;R();},up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);};
+}
+function M0(s){return Math.hypot(s.da,s.de)<.3;}
+function fahre(s,a,e,R){const a0=s.da,e0=s.de,t0=performance.now();(function f(n){const q=Math.max(0,Math.min(1,(n-t0)/900)),w=q*q*(3-2*q);s.da=a0+(a-a0)*w;s.de=e0+(e-e0)*w;R();if(q<1)requestAnimationFrame(f);})(t0);}
+function lauf(s,z,R){const a0=s.a,t0=performance.now(),d=Math.max(1,900*Math.abs(z-a0));(function f(n){const q=Math.max(0,Math.min(1,(n-t0)/d));s.a=a0+(z-a0)*(q*q*(3-2*q));R();if(q<1)requestAnimationFrame(f);})(t0);}
+/* Regler beim Ziehen im DOM behalten, der Zahlenwert daneben wird mit aktualisiert */
+function zieh(t,id,R){S[t].zug=1;R();S[t].zug=0;}
+const rb=$('resetBtn');let rbT;
+rb.onclick=()=>{if(!rb.classList.contains('confirm')){rb.classList.add('confirm');rb.textContent='Wirklich löschen?';rbT=setTimeout(()=>{rb.classList.remove('confirm');rb.textContent='Alles löschen';},3000);return;}
+ clearTimeout(rbT);rb.classList.remove('confirm');rb.textContent='Alles löschen';[1,2,3,4].forEach(t=>S[t]=neu(t));setTab(1);};
+setTab(1);
+
+</script>
+<style id="pen-style">
+.penbox{display:inline-flex;align-items:center;gap:4px;margin-left:8px}
+.penbox.float{position:fixed;left:10px;bottom:10px;z-index:9999;background:#fff;border:1.5px solid #00805F;border-radius:10px;padding:5px 7px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.penbox button{width:34px;height:34px;border-radius:50%;border:2px solid #bbb;background:#fff;cursor:pointer;padding:0;font-size:17px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.penbox button.c{background:var(--c)}
+.penbox button.c::after{content:'✎';color:#fff;font-size:15px}
+.penbox button.on{border-color:#E9B72B;box-shadow:0 0 0 3px #E9B72B}
+.penbox button.geo{width:auto;border-radius:8px;padding:0 8px;font-size:13px;font-weight:bold;gap:3px}
+.pen-host{position:relative}
+canvas.ink{position:absolute;left:0;top:0;pointer-events:none;z-index:30}
+body.pen-on canvas.ink{pointer-events:auto;touch-action:none;cursor:crosshair}
+body.pen-on.radier canvas.ink{cursor:cell}
+.geodr{position:absolute;left:0;top:0;width:0;height:0;z-index:40;transform-origin:0 0}
+.geodr svg{position:absolute;overflow:visible;pointer-events:none;font-family:Arial,sans-serif}
+.geodr .koerper{pointer-events:visiblePainted;cursor:move;touch-action:none}
+.geodr .dreh{pointer-events:visiblePainted;cursor:grab;touch-action:none}
+@media print{.penbox,canvas.ink,.geodr{display:none!important}}
+</style><script id="pen-script">(()=>{
+if(/schueler/.test(location.search))return;
+const FARBEN=[['#111','Schwarz'],['#C62828','Rot'],['#2E7D32','Grün'],['#1565C0','Blau']];
+let hosts=[...document.querySelectorAll('main>section')];
+if(!hosts.length)hosts=[document.querySelector('main')||document.body];
+let modus=null;
+const box=document.createElement('span');box.className='penbox';
+box.innerHTML=FARBEN.map(([c,n])=>`<button class="c" style="--c:${c}" data-m="${c}" title="Stift ${n}"></button>`).join('')
+ +'<button data-m="radier" title="Radiergummi">🧽</button><button class="geo" data-g="1" title="Geodreieck ein/aus: verschieben am Körper, drehen am Kreis, mit dem Stift an der langen Kante entlang zeichnen">📐 Geodreieck</button>';
+const kopf=document.querySelector('header');kopf.insertBefore(box,document.getElementById('resetBtn'));
+const bar=kopf;
+const knoepfe=()=>box.querySelectorAll('button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===modus));
+const setze=m=>{modus=(modus===m?null:m);document.body.classList.toggle('pen-on',!!modus);document.body.classList.toggle('radier',modus==='radier');knoepfe();};
+const sichtbar=()=>hosts.find(h=>h.classList.contains('on'))||hosts.find(h=>h.offsetParent!==null)||hosts[0];
+/* ---------- Geodreieck ---------- */
+const CM=28,L=16*CM,H=L/2,R=150;
+const G={cx:0,cy:0,a:0,an:false,host:null};
+const geo=document.createElement('div');geo.className='geodr';geo.style.display='none';
+(function(){let t='';
+ t+=`<polygon class="koerper" points="${-L/2},0 ${L/2},0 0,${-H}" fill="rgba(200,230,255,.55)" stroke="#0D47A1" stroke-width="1.6"/>`;
+ t+=`<line x1="0" y1="0" x2="0" y2="${-H}" stroke="#0D47A1" stroke-width=".8" stroke-dasharray="4 3"/>`;
+ for(let i=-15;i<=15;i++){const x=i*CM/2,gross=i%2===0;
+  t+=`<line x1="${x}" y1="0" x2="${x}" y2="${gross?-12:-7}" stroke="#0D47A1" stroke-width="1.2"/>`;
+  if(gross)t+=`<text x="${x}" y="-16" font-size="11" text-anchor="middle" fill="#0D47A1">${Math.abs(i/2)}</text>`;}
+ t+=`<path d="M${-R},0 A${R},${R} 0 0 1 ${R},0" fill="none" stroke="#0D47A1" stroke-width="1"/>`;
+ for(let d=10;d<180;d+=10){const r=d*Math.PI/180,c=Math.cos(r),s=Math.sin(r),r1=R-(d%30===0?12:6);
+  t+=`<line x1="${(R*c).toFixed(1)}" y1="${(-R*s).toFixed(1)}" x2="${(r1*c).toFixed(1)}" y2="${(-r1*s).toFixed(1)}" stroke="#0D47A1" stroke-width="1"/>`;
+  if(d%30===0)t+=`<text x="${((R-24)*c).toFixed(1)}" y="${(-(R-24)*s+4).toFixed(1)}" font-size="10" text-anchor="middle" fill="#0D47A1">${d}°</text>`;}
+ t+=`<text class="gw" x="0" y="-60" font-size="15" font-weight="bold" text-anchor="middle" fill="#0D47A1">0°</text>`;
+ t+=`<g class="dreh"><circle cx="${L/2-46}" cy="-18" r="14" fill="#0D47A1"/><text x="${L/2-46}" y="-12.5" font-size="16" text-anchor="middle" fill="#fff">↻</text></g>`;
+ geo.innerHTML=`<svg width="${L+20}" height="${H+20}" viewBox="${-L/2-10} ${-H-10} ${L+20} ${H+20}" style="left:${-L/2-10}px;top:${-H-10}px">${t}</svg>`;})();
+const gwText=geo.querySelector('.gw');
+function geoZeichne(){geo.style.transform=`translate(${G.cx}px,${G.cy}px) rotate(${G.a}deg)`;let w=((-G.a)%180+180)%180;gwText.textContent=Math.round(w)+'°';}
+function geoPlatz(h){const r=h.getBoundingClientRect();G.cx=Math.min(h.offsetWidth/2,Math.max(L/2+10,h.offsetWidth/2));
+ G.cy=Math.max(H+20,Math.min(h.scrollHeight-20,window.innerHeight*0.6-r.top));}
+function geoZeigen(an){G.an=an;const h=sichtbar();if(an){if(G.host!==h){h.appendChild(geo);G.host=h;geoPlatz(h);}geo.style.display='';geoZeichne();}else geo.style.display='none';
+ box.querySelector('.geo').classList.toggle('on',an);}
+const hp=(e,h)=>{const r=h.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
+let zug=null;
+geo.addEventListener('pointerdown',e=>{const k=e.target.closest('.koerper,.dreh');if(!k)return;e.preventDefault();e.stopPropagation();
+ geo.setPointerCapture(e.pointerId);const [x,y]=hp(e,G.host);
+ zug=k.classList.contains('dreh')?{dreh:true,w0:Math.atan2(y-G.cy,x-G.cx)*180/Math.PI-G.a}:{dx:x-G.cx,dy:y-G.cy};});
+geo.addEventListener('pointermove',e=>{if(!zug)return;e.preventDefault();const [x,y]=hp(e,G.host);
+ if(zug.dreh){let a=Math.atan2(y-G.cy,x-G.cx)*180/Math.PI-zug.w0;const n=Math.round(a/15)*15;if(Math.abs(a-n)<2.5)a=n;G.a=a;}
+ else{G.cx=x-zug.dx;G.cy=y-zug.dy;}geoZeichne();});
+const geoEnde=()=>{zug=null;};geo.addEventListener('pointerup',geoEnde);geo.addEventListener('pointercancel',geoEnde);
+function aufKante(x,y,immer){const a=G.a*Math.PI/180,c=Math.cos(a),s=Math.sin(a),dx=x-G.cx,dy=y-G.cy;
+ let lx=dx*c+dy*s;const ly=-dx*s+dy*c;if(!immer&&(Math.abs(ly)>26||Math.abs(lx)>L/2+6))return null;
+ lx=Math.max(-L/2,Math.min(L/2,lx));return [G.cx+lx*c,G.cy+lx*s];}
+/* ---------- Stifte ---------- */
+const flaechen=hosts.map(h=>{
+ h.classList.add('pen-host');
+ const cv=document.createElement('canvas');cv.className='ink';h.appendChild(cv);
+ const F={h,cv,ctx:cv.getContext('2d'),striche:[],w:1};
+ const groesse=()=>{const r=window.devicePixelRatio||1,w=h.offsetWidth,hh=h.scrollHeight;if(!w)return;
+  F.w=w;cv.style.width=w+'px';cv.style.height=hh+'px';cv.width=Math.round(w*r);cv.height=Math.round(hh*r);F.ctx.setTransform(r,0,0,r,0,0);male(F);};
+ F.groesse=groesse;
+ try{new ResizeObserver(groesse).observe(h);}catch(e){window.addEventListener('resize',groesse);}
+ groesse();
+ let akt=null;
+ const pkt=e=>{const r=cv.getBoundingClientRect();return [(e.clientX-r.left)/F.w,(e.clientY-r.top)/F.w];};
+ cv.addEventListener('pointerdown',e=>{if(!modus)return;e.preventDefault();cv.setPointerCapture(e.pointerId);
+  if(modus==='radier'){radiere(F,pkt(e));akt={radier:true};return;}
+  const p=pkt(e),k=(G.an&&G.host===h)?aufKante(p[0]*F.w,p[1]*F.w,false):null;
+  if(k){const q=[k[0]/F.w,k[1]/F.w];akt={c:modus,p:[q,q.slice()],kante:true};}else akt={c:modus,p:[p]};
+  F.striche.push(akt);male(F);});
+ cv.addEventListener('pointermove',e=>{if(!akt)return;e.preventDefault();
+  if(akt.radier){radiere(F,pkt(e));return;}
+  if(akt.kante){const p=pkt(e),k=aufKante(p[0]*F.w,p[1]*F.w,true);akt.p[1]=[k[0]/F.w,k[1]/F.w];male(F);return;}
+  akt.p.push(pkt(e));male(F);});
+ const ende=()=>{akt=null;};
+ cv.addEventListener('pointerup',ende);cv.addEventListener('pointercancel',ende);
+ return F;
+});
+function male(F){const c=F.ctx;c.clearRect(0,0,F.cv.width,F.cv.height);c.lineCap='round';c.lineJoin='round';
+ for(const s of F.striche){c.strokeStyle=s.c;c.lineWidth=3;c.beginPath();
+  s.p.forEach(([x,y],i)=>{i?c.lineTo(x*F.w,y*F.w):c.moveTo(x*F.w,y*F.w);});
+  if(s.p.length===1){c.lineTo(s.p[0][0]*F.w+.1,s.p[0][1]*F.w);}c.stroke();}}
+function radiere(F,[x,y]){const r=14/F.w,vorher=F.striche.length;
+ F.striche=F.striche.filter(s=>!s.p.some(([a,b])=>Math.hypot(a-x,b-y)<r));if(F.striche.length!==vorher)male(F);}
+const leeren=F=>{F.striche=[];male(F);};
+box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.g){geoZeigen(!G.an);return;}
+ if(b.dataset.m)setze(b.dataset.m);});
+const rB=document.getElementById('resetBtn');rB.addEventListener('click',()=>{if(rB.classList.contains('confirm'))flaechen.forEach(leeren);},true);
+document.addEventListener('click',e=>{if(e.target.closest('.mode button,#sel4 button')){const F=flaechen.find(f=>f.h===sichtbar());if(F)leeren(F);}},true);
+const c1=null,cA=null;
+if(c1)c1.addEventListener('click',()=>{if(c1.classList.contains('warn')){const F=flaechen.find(f=>f.h===sichtbar());if(F)leeren(F);}},true);
+if(cA)cA.addEventListener('click',()=>{if(cA.classList.contains('warn'))flaechen.forEach(leeren);},true);
+document.querySelectorAll('#tabs button').forEach(t=>t.addEventListener('click',()=>setTimeout(()=>{flaechen.forEach(f=>f.groesse());if(G.an){G.host=null;geoZeigen(true);}},50)));
+})();</script></body>
+</html>

@@ -409,7 +409,7 @@ function render(t){const s=S[t],m=T[t][s.mi],R=()=>render(t),v=$('v'+t),sc=$('s'
  const k=m.jetzt?(s.sol[s.mi]?9:0):s.open[s.mi];let bi='',ex='';
  if(m.custom){const q=EIGEN[m.custom](s,t);bi=q.b;ex=q.ex||'';sc.innerHTML=q.r;}
  else{bi=m.v(k,s);sc.innerHTML=(m.task?aufg(m.task):'')+schema(m,s);}
- v.innerHTML=bi+`<div class="dreh"><span>↻ Mit dem Finger oder der Maus drehen</span><button class="btn" data-heft${M0(s)?' disabled':''}>Zurück zum Heftbild</button></div>`+ex;
+ if(s.zug){v.querySelector('svg.raum').outerHTML=bi;v.querySelectorAll('input[data-r]').forEach(e=>e.parentNode.querySelector('.val').textContent=mi(s[e.dataset.r]));}else v.innerHTML=bi+`<div class="dreh"><span>↻ Mit dem Finger oder der Maus drehen</span><button class="btn" data-heft${M0(s)?' disabled':''}>Zurück zum Heftbild</button></div>`+ex;
  const sec=$('t'+t),on=(q,f)=>sec.querySelectorAll(q).forEach(b=>b.onclick=()=>{f(b);R();});
  on('[data-mi]',b=>{s.mi=+b.dataset.mi;s.da=s.de=0;s.a=0;s.w=0;s.v2=0;s.f={};});on('[data-z]',b=>s.z[b.dataset.z]=!s.z[b.dataset.z]);
  on('[data-heft]',()=>s.da=s.de=0);on('[data-f]',b=>s.f[b.dataset.f]=!s.f[b.dataset.f]);on('[data-set]',b=>{const [q,w]=b.dataset.set.split(',');s[q]=isNaN(w)?w:+w;});sec.querySelectorAll('[data-lauf]').forEach(b=>b.onclick=()=>{if(s.w){s.w=0;s.a=0;}lauf(s,+b.dataset.lauf,R);});
@@ -427,7 +427,7 @@ function M0(s){return Math.hypot(s.da,s.de)<.3;}
 function fahre(s,a,e,R){const a0=s.da,e0=s.de,t0=performance.now();(function f(n){const q=Math.max(0,Math.min(1,(n-t0)/900)),w=q*q*(3-2*q);s.da=a0+(a-a0)*w;s.de=e0+(e-e0)*w;R();if(q<1)requestAnimationFrame(f);})(t0);}
 function lauf(s,z,R){const a0=s.a,t0=performance.now(),d=Math.max(1,900*Math.abs(z-a0));(function f(n){const q=Math.max(0,Math.min(1,(n-t0)/d));s.a=a0+(z-a0)*(q*q*(3-2*q));R();if(q<1)requestAnimationFrame(f);})(t0);}
 /* Regler beim Ziehen im DOM behalten, der Zahlenwert daneben wird mit aktualisiert */
-function zieh(t,id,R){const alt=$(id),val=alt.value;R();const n=$(id),h=n.oninput;n.replaceWith(alt);alt.value=val;alt.oninput=h;alt.focus();}
+function zieh(t,id,R){S[t].zug=1;R();S[t].zug=0;}
 const rb=$('resetBtn');let rbT;
 rb.onclick=()=>{if(!rb.classList.contains('confirm')){rb.classList.add('confirm');rb.textContent='Wirklich löschen?';rbT=setTimeout(()=>{rb.classList.remove('confirm');rb.textContent='Alles löschen';},3000);return;}
  clearTimeout(rbT);rb.classList.remove('confirm');rb.textContent='Alles löschen';[1,2,3,4].forEach(t=>S[t]=neu(t));setTab(1);};
